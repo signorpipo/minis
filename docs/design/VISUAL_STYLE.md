@@ -247,6 +247,7 @@ Decision for now: **keep the look test as the technical base** and move on. Rais
 - The scientist's lightning glimpse.
 - The concept frames and the 3D look test still show the older Mini (smaller, thin outline, soft shading); update them when the Minis are next drawn.
 - Ink and dither in play: does hatching or dither crawl distractingly on moving pieces at speed? Is a piece's cell count and egg state readable at 2x pixels? Test in prototype 1 with the grey boxes.
+- **Which ink-and-dither variant** (A to F on the [variants page](../art/shader-picker/ink-dither.html)): not picked yet. The direction is settled; the exact settings will be refined together with the shaders and the scene composition in a later session. Card A (the recipe in section 2b) stands until then.
 - The exact 6 to 8 colour palette, and how 7 gel colours map onto it.
 - The Minis' outline weight next to the thin ink edges.
 - The concept frames and the 3D look test don't show the ink-and-dither look yet.
