@@ -10,7 +10,7 @@ A fast-paced, stressful, endless falling-block game for PC. Merge to keep your b
 - "Minis" alone is hard to search (M&M's Minis), so the subtitle should always be used where people find the game (store page, title screen).
 
 ## Visual direction
-The full visual direction, its rules and the evidence behind it are in [docs/VISUAL_STYLE.md](VISUAL_STYLE.md): a glass culture tank in a dusky mad-scientist lab, gel pieces with glowing eggs, white Minis, and an interface built into the lab. Decisions there that touch gameplay:
+The full visual direction, its rules and the evidence behind it are in [VISUAL_STYLE.md](VISUAL_STYLE.md): a glass culture tank in a dusky mad-scientist lab, gel pieces with glowing eggs, white Minis, and an interface built into the lab. Decisions there that touch gameplay:
 - **No ghost piece** (no landing preview).
 - The **next piece** waits in an injector bulb above the spawn point.
 - **Auto-pop warning:** the body trembles and its eggs crack shortly before. No alarm light.
@@ -87,7 +87,7 @@ The full visual direction, its rules and the evidence behind it are in [docs/VIS
 - **Stuck Minis become platforms:** if a Mini makes no progress for about 2 s (it cannot go any higher), it **stops** in a clear brace pose and becomes a **step** for other Minis. If it stays stuck a long time it dozes off (still a step). It moves again as soon as a path opens.
 - **Mini stairs:** Minis can climb on top of stopped Minis (a stopped Mini counts as a 1-cell step). A crowd of stuck Minis slowly builds its own living stair. **Every move is still one step up:** stopped Minis form a staircase, and a Mini can never jump onto a tower taller than one step. If a stopped Mini finds a way again, it moves on (anyone on top falls off).
 - When a stopped Mini's life runs out it turns to **stone in place** (no rolling), so the living stair becomes a real stone step that helps the others. Free-walking Minis still roll downhill as a ball when they die.
-- Minis are a small set of states: walk (ooze), hop (1 cell), fall, lifted, knocked, platform (brace, then dozing), escaping, dying. Their look and animation for each state are in [docs/VISUAL_STYLE.md](VISUAL_STYLE.md).
+- Minis are a small set of states: walk (ooze), hop (1 cell), fall, lifted, knocked, platform (brace, then dozing), escaping, dying. Their look and animation for each state are in [VISUAL_STYLE.md](VISUAL_STYLE.md).
 - Minis **can't be killed** by pieces. If a piece or falling body hits one, it gets lifted on top of it. You can use this as an elevator, but it costs space and the extra blocks don't get time to hatch.
 - **Exception:** if a Mini is lifted but there's no room above it (it's already on the top row), it dies: it curls into a ball and rolls down like any dying Mini.
 - Each Mini has a life timer (half as long if it was panicked). When it runs out, the Mini curls into a ball, **rolls downhill** (falls if the cell below is empty, otherwise rolls toward the lower side), and becomes a **stone block** where it stops. Stones often fill holes, which can help finish lines, but they can also block a stair.
@@ -119,7 +119,7 @@ The full visual direction, its rules and the evidence behind it are in [docs/VIS
 - **Do walking Minis block each other?** Minis are about 0.8 of a cell wide. Proposal: walking Minis can pass through each other; only stopped Minis (platforms) are solid. To confirm.
 - **Line-clear melt timing:** the ~1 s melt pauses play (inputs wait for the chain). It may feel slow at high fall speed; consider shortening it as speed rises.
 - Piece order: random, or a "bag" (each of the 7 pieces once per 7) with a seed? To discuss again.
-- Readability: mostly answered in [docs/VISUAL_STYLE.md](VISUAL_STYLE.md) (debris, stone, poppable, panicked Minis, exit countdowns, Mini life by color). Still to check in play: minimum sizes and how readable it all is at speed.
+- Readability: mostly answered in [VISUAL_STYLE.md](VISUAL_STYLE.md) (debris, stone, poppable, panicked Minis, exit countdowns, Mini life by color). Still to check in play: minimum sizes and how readable it all is at speed.
 - Pop rule (4 eggs and half full): fair, or too punishing? To test.
 - Keeping eggs on merge: does it make popping too easy? To test.
 - How long the door timers are, and how often both are open.
