@@ -6,12 +6,13 @@ The look: a glass culture tank in a dusky mad-scientist lab, with soft gel piece
 **Name:** the full title is **Minis: A Tetromino Experiment** (title screen, store page). Everywhere a short name or ID is needed (project, package, code, folders, file names), use **Minis** / `minis`. Never use "Tetris" or a "-tris" name anywhere: it is a trademark. "Tetromino" is a free maths word. The reasoning is in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md#name).
 
 Phase: design and look tests are done; the real game is not built yet.
-Target: TypeScript for the web, three.js, Vite, PC first.
+Target: the browser first (Steam maybe later), PC. TypeScript, plain three.js, Vite.
 
 ## Sources of truth
 
 - [docs/design/GAME_DESIGN.md](docs/design/GAME_DESIGN.md): the gameplay rules, open questions and the build plan. Read it before any gameplay work.
 - [docs/design/VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md): the visual direction, the rules every screen must follow, the Mini design, and the evidence. **Read it before any visual work** (rendering, materials, colors, effects, menus, Minis).
+- [docs/design/TECH.md](docs/design/TECH.md): the stack, code layout, game loop, models, audio, saving and tests. Read it before setting up or changing code structure.
 - If code and these docs disagree, the docs win. When we decide something new in chat, update the matching doc in the same step (no extra confirmation needed).
 
 ## Design rule that is never broken
@@ -20,7 +21,7 @@ Target: TypeScript for the web, three.js, Vite, PC first.
 
 ## Project layout
 
-- `src/`, `package.json`, `index.html` at the root: the real game (not created yet).
+- `src/`, `package.json`, `index.html` at the root: the real game (not created yet). Folders inside `src/`, `assets/` and `tools/blender/` are described in TECH.md.
 - `lookdev/`: the 3D look test (TypeScript + Vite + three.js). Kept as a separate reference; the game copies rendering code from it, it does not grow into the game. Run with `npm --prefix lookdev run dev`.
 - `docs/design/`: the living design docs.
 - `docs/presentations/`: the PDFs and slideshow made to discuss the game, with the scripts that build them.
@@ -30,17 +31,18 @@ Target: TypeScript for the web, three.js, Vite, PC first.
 ## Code rules
 
 - English for code, comments and docs. Use the game's words in names (`Mini`, `Body`, `Egg`, `Intake`).
-- Strict TypeScript. Formatting is done by Prettier (standard settings), not by hand.
-- **The rules engine is separate from three.js.** Game logic (board, merging, eggs, Minis, intakes, score) is plain TypeScript with no rendering imports, so it can be tested on its own. Rendering only reads the game state.
+- Strict TypeScript. Formatting and linting are done by Biome (standard settings), not by hand.
+- **The rules engine is separate from three.js.** Game logic (board, merging, eggs, Minis, intakes, score) lives in `src/core`, plain TypeScript that imports only `src/config`: no three.js, no browser APIs. Rendering only reads the game state. Import directions are in TECH.md and enforced by lint.
+- **Fixed step, ticks, whole numbers.** `core` runs at 60 ticks per second and counts time in ticks with whole numbers. No system clock, no `Math.random` in `core`.
 - **All tunable numbers live in one config file** (egg time, Mini life, intake timers, combo window, fall speed, melt times). No magic numbers in the logic.
-- **Randomness is seeded.** The same seed gives the same game, so bugs and runs can be replayed.
+- **Randomness is seeded.** The same seed and the same inputs give the same game, so bugs and runs can be replayed (replay tests check this).
 - Small libraries may be added freely (say so). Ask before adding a big one (physics engine, UI framework, state library).
 
 ## Checking work
 
 Before saying something is done:
 - Run the typecheck.
-- Run the unit tests (Vitest) when game rules change; new rules get tests.
+- Run the unit and replay tests (Vitest) when game rules change; new rules get tests.
 - For visual changes, open the preview in the browser and take a screenshot.
 - For rendering changes, check fps and draw calls.
 Say plainly what was checked and what was not.
