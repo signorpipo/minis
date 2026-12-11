@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minis concept frame</title>
+<meta name="claude:search" content="A vector concept frame for a falling-block game set in a dusky lab, in two versions, with a harsh art-direction review of the first version and the list of changes made in the second. Glass culture tank, gel blocks with glowing eggs, tiny white creatures, glowing exit portals. Before and after comparison.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a blunt art-direction review pinned next to the redraw
+   IDEA: a review board, before and after with marked-up notes
+   PICTURE: the frame, switchable between v1 and v2
+   COLOUR and TYPE: dusk navy #0a131c, pale ink, cream #ffe2a6 accent; Space Grotesk + Inter
+   LAYOUT: title and switch, frame, then review and changes side by side */
+:root{color-scheme:dark;--bg:#0a131c;--ink:#e3ece7;--mute:#93a5a2;--line:#21313f;--acc:#ffe2a6;--bad:#ff8a6a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{padding:14px max(3vw,14px) 10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font:600 20px/1.1 'Space Grotesk',Inter,sans-serif;margin:0;flex:1 1 280px}
+.sw{display:flex;gap:6px}
+button{font:500 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:#101c27;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--acc);color:var(--acc)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.frame{margin:0 max(3vw,14px);border-radius:12px;overflow:hidden;border:1px solid var(--line);line-height:0}
+.frame svg{width:100%;height:auto;display:block}
+.frame .v1 .notes{display:none}
+.hidden{display:none}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;padding:22px max(3vw,14px) 40px;max-width:1500px}
+h2{font:600 17px 'Space Grotesk',Inter,sans-serif;margin:0 0 10px}
+ol{margin:0;padding-left:1.3em;color:var(--mute);font-size:15px}
+li{margin:0 0 10px}
+li b{color:var(--ink);font-weight:500}
+.sev{font-size:12px;font-weight:600;padding:1px 7px;border-radius:6px;margin-right:6px;white-space:nowrap}
+.hi{background:#3a1f19;color:var(--bad)}.md{background:#33301c;color:#f0d27a}.lo{background:#1b2a33;color:#9ac2d6}
+.still{margin-top:22px}
+</style>
+</head>
+<body>
+<header><h1>Minis concept frame: the review and v2</h1>
+<div class="sw" role="group" aria-label="Version"><button class="on" data-v="v2" type="button">v2, after review</button><button data-v="v1" type="button">v1, before</button></div></header>
+<div class="frame"><div class="v2">%%V2%%</div><div class="v1 hidden">%%V1%%</div></div>
+<div class="cols">
+<section>
+<h2>The review of v1</h2>
+<ol>
+<li><span class="sev hi">high</span><b>The window steals the frame.</b> The brightest, largest shape in v1 is the window, not the tank. The eye goes left to the rain before it ever finds the game.</li>
+<li><span class="sev hi">high</span><b>The board is too small.</b> The tank was about 60% of the frame's height, surrounded by props. This read as a lab with a toy in it, not a game. The playfield has to own the screen.</li>
+<li><span class="sev hi">high</span><b>Bodies don't read as bodies.</b> Every cell had its own outline, so an 8-cell body looked like 8 blocks. That breaks the core rule: one body, one count. And the cell count, which the design says each body shows, was missing entirely.</li>
+<li><span class="sev hi">high</span><b>Colors fight the signals.</b> Mint gel next to mint Minis, amber gel next to cream eggs and the amber closing door, coral gel next to coral panic. When the gel uses the same colors as the warnings, nothing warns.</li>
+<li><span class="sev hi">high</span><b>The exits are the weakest thing on screen.</b> They're the whole goal of the game, yet the tubes were faint, and the door rings were hidden behind the frame posts (a drawing bug). Countdown pips were tiny.</li>
+<li><span class="sev md">medium</span><b>Poppable is too subtle.</b> A soft halo in the body's own color barely differs from a normal body. This is the main thing the player clicks, so it must be unmistakable.</li>
+<li><span class="sev md">medium</span><b>Debris looks like a ghost piece.</b> A dashed, see-through outline is the classic "landing preview" in falling-block games. Players will read it wrong.</li>
+<li><span class="sev md">medium</span><b>Minis are small and blend in.</b> At 19 px, mint on teal, they disappear. There's also no way to see a Mini's remaining life.</li>
+<li><span class="sev md">medium</span><b>The interface floats.</b> Score and next piece hovered in empty space with no frame, and there was no fall-speed reading.</li>
+<li><span class="sev lo">low</span><b>The tank's back grid competes with the gel.</b> Grid lines behind see-through gel make every cell look busy.</li>
+<li><span class="sev lo">low</span><b>Too much set dressing.</b> Three full shelves, a desk and a monitor add noise for little mood.</li>
+</ol>
+</section>
+<section>
+<h2>What changed in v2</h2>
+<ol>
+<li><b>Window kept, but tamed.</b> Small, high, dim, half behind a pipe. It still says "rainy night, mad scientist" without pulling the eye.</li>
+<li><b>Bigger tank.</b> About 75% of the frame's height and centered, with the lamp's light pooling on it. Props are cut down to two dim shelves.</li>
+<li><b>One outline per body, plus its count.</b> Cells fuse into one gel shape with a single contour, and every body shows its cell count in a small badge (8, 4, 4…).</li>
+<li><b>A reserved color language.</b> Gel only uses cool tones, teal through magenta. Warm cream means eggs and life. White means Minis. White-cyan means an open exit. Red-orange means danger: panic and a closing door. Each signal now has a color no gel can steal.</li>
+<li><b>Exits as portals.</b> Glowing doors set into the tank walls, with suction lines into the open one. The closing door has a big countdown ring and "2s". The tubes are thicker and clearly glass.</li>
+<li><b>Poppable = white outline and halo.</b> The two poppable bodies (the cobalt 4 and the sea-green 4) stand out at a glance from anywhere.</li>
+<li><b>Debris is solid frosted grey-blue with cracks.</b> Clearly dead gel, and never confused with a preview.</li>
+<li><b>Bigger white Minis, with life shown by color.</b> 24 px, white with a warm glow and dark eyes. An old Mini (on the magenta 4) has faded to grey, showing life without bars. Panicked ones are red-orange with motion lines.</li>
+<li><b>Interface on small glass panels.</b> Collected and combo, a fall-speed meter, and the next piece in a vial.</li>
+<li><b>Calmer tank back.</b> No grid, just a soft gradient, faint caustic light and warm egg light pooling at the bottom.</li>
+</ol>
+<div class="still">
+<h2>Still not solved</h2>
+<ol>
+<li><b>Mini life is only readable up close.</b> The grey fade works for one Mini; with 15 on screen it may need a stronger cue (getting smaller, or flickering at the very end).</li>
+<li><b>Egg timers aren't shown.</b> You see eggs, but not how soon the next one finishes. The forming egg is a dim dot; a growing glow might be enough.</li>
+<li><b>Seven gel colors in one cool range are close together.</b> Teal against sea green and indigo against purple are near each other. Worth testing with five colors, or with stronger lightness steps.</li>
+<li><b>It's still a flat illustration.</b> Real light, soft shadows and the gel's depth have to come from the 3D version or a painted concept.</li>
+</ol>
+</div>
+</section>
+</div>
+<script>{const f=document.querySelector('.frame');document.querySelectorAll('.sw button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.sw button').forEach(x=>x.classList.toggle('on',x===b));f.querySelector('.v1').classList.toggle('hidden',b.dataset.v!=='v1');f.querySelector('.v2').classList.toggle('hidden',b.dataset.v!=='v2')}))}</script>
+</body>
+</html>

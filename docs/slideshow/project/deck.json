@@ -1,0 +1,58 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T12:18:14Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "Minis game concept",
+ "cover": "cover",
+ "order": [
+  "cover",
+  "idea",
+  "merge",
+  "eggs",
+  "hatch",
+  "climb",
+  "tension",
+  "costs",
+  "doors",
+  "stone",
+  "next"
+ ],
+ "sections": {
+  "s1": {
+   "description": "What the game is, in one picture and four verbs.",
+   "start": "cover"
+  },
+  "s2": {
+   "description": "The three core rules: merging, eggs and hatching.",
+   "start": "merge"
+  },
+  "s3": {
+   "description": "The Minis, the tension and the choices that make it a game.",
+   "start": "climb"
+  },
+  "s4": {
+   "description": "Where the project stands and what comes next.",
+   "start": "next"
+  }
+ },
+ "faces": {
+  "fredoka": {
+   "family": "Fredoka",
+   "href": "https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&display=swap"
+  },
+  "nunito-sans": {
+   "family": "Nunito Sans",
+   "href": "https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap"
+  }
+ },
+ "designSystems": []
+}

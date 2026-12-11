@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minis concept frame</title>
+<meta name="claude:search" content="A vector concept illustration of one frame of a falling-block game set in a dusky laboratory. A glass culture tank holds colored gel blocks with glowing eggs; tiny cute microbe creatures climb, sleep and get sucked up collection tubes. Numbered notes explain each element. A mood frame or key art sketch.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet design board, the frame speaks
+   IDEA: a key-art frame pinned up for review, with numbered notes
+   PICTURE: the full SVG frame, edge to edge
+   COLOUR and TYPE: dusk navy #0a131c, pale ink, mint #7dffb2 accent; Space Grotesk + Inter
+   LAYOUT: title, frame, notes toggle, numbered list in two columns */
+:root{color-scheme:dark;--bg:#0a131c;--ink:#e3ece7;--mute:#8fa3a0;--line:#21313f;--glow:#7dffb2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{padding:14px max(3vw,14px) 8px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+h1{font:600 20px/1.1 'Space Grotesk',Inter,sans-serif;margin:0;flex:1 1 260px}
+header span{color:var(--mute);font-size:14px}
+button{font:500 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--glow);background:none;color:var(--glow);cursor:pointer}
+button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.frame{margin:0 max(3vw,14px);border-radius:12px;overflow:hidden;border:1px solid var(--line);line-height:0}
+.frame svg{width:100%;height:auto;display:block}
+body.hide .notes{display:none}
+ol{columns:2 340px;column-gap:40px;margin:18px max(3vw,14px) 36px;padding-left:1.4em;color:var(--mute);font-size:15px}
+li{margin:0 0 8px;break-inside:avoid}
+li b{color:var(--ink);font-weight:500}
+@media(max-width:600px){ol{columns:1}}
+</style>
+</head>
+<body>
+<header><h1>Minis concept frame: dusk in the culture lab</h1><span>Vector sketch for layout, palette and readability, not final art.</span><button id="t" type="button">Hide notes</button></header>
+<div class="frame">%%SVG%%</div>
+<ol>
+<li><b>Gel body with eggs.</b> Tinted, see-through gel. Eggs glow warm cream inside, filling from the top row, center first.</li>
+<li><b>Poppable body.</b> 4 or more eggs and at least half full: the gel gets a soft halo in its own color. Click to pop.</li>
+<li><b>Living stair.</b> A sleeping Mini (eyes closed, flattened) becomes a step, and another Mini climbs on it toward the exit.</li>
+<li><b>Stone and debris.</b> Stone is matte grey with cracks (a dead Mini). Debris is dull, cloudy, dashed: lifeless gel with no eggs.</li>
+<li><b>Calm and panicked Minis.</b> Calm Minis are mint, with little cilia. A panicked one is coral, with a worried mouth and sweat marks.</li>
+<li><b>Open exit.</b> A collection tube with a mint ring. Collected Minis float up the tube and out of the tank.</li>
+<li><b>Closing exit.</b> Amber ring with countdown pips above the door: 2 of 5 left.</li>
+<li><b>Falling piece.</b> Fresh gel, no eggs yet, with faint motion lines.</li>
+<li><b>Score and combo.</b> Minis collected, with a ring that drains as the combo timer runs out.</li>
+<li><b>Next piece.</b> Shown in a small glass vial, matching the lab theme.</li>
+<li><b>The lab around the tank.</b> Dusk through a rainy window, jar shelves, a monitor and one lamp lighting the tank. Mysterious, not horror.</li>
+</ol>
+<script>{const b=document.getElementById('t');b.addEventListener('click',()=>{document.body.classList.toggle('hide');b.textContent=document.body.classList.contains('hide')?'Show notes':'Hide notes'})}</script>
+</body>
+</html>
