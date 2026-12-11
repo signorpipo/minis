@@ -1,6 +1,6 @@
 # Minis: A Tetromino Experiment
 
-A fast, stressful, endless falling-block game for PC. Landed pieces merge when their cell counts match, slowly fill with eggs, and hatch into Minis. The player pops bodies at the right moment and builds stairs so the Minis can reach an open exit. Points come only from Minis that escape.
+A fast, stressful, endless falling-block game for PC. Landed pieces merge when their cell counts match, slowly fill with eggs, and hatch into Minis. The player pops bodies at the right moment and builds stairs so the Minis can reach an open intake, where the lab collects them as specimens (they don't escape). Points come only from collected Minis.
 The look: a glass culture tank in a dusky mad-scientist lab, with soft gel pieces, glowing eggs and white Minis, all in stylized real-time 3D.
 
 **Name:** the full title is **Minis: A Tetromino Experiment** (title screen, store page). Everywhere a short name or ID is needed (project, package, code, folders, file names), use **Minis** / `minis`. Never use "Tetris" or a "-tris" name anywhere: it is a trademark. "Tetromino" is a free maths word. The reasoning is in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md#name).
@@ -29,10 +29,10 @@ Target: TypeScript for the web, three.js, Vite, PC first.
 
 ## Code rules
 
-- English for code, comments and docs. Use the game's words in names (`Mini`, `Body`, `Egg`, `Exit`).
+- English for code, comments and docs. Use the game's words in names (`Mini`, `Body`, `Egg`, `Intake`).
 - Strict TypeScript. Formatting is done by Prettier (standard settings), not by hand.
-- **The rules engine is separate from three.js.** Game logic (board, merging, eggs, Minis, exits, score) is plain TypeScript with no rendering imports, so it can be tested on its own. Rendering only reads the game state.
-- **All tunable numbers live in one config file** (egg time, Mini life, door timers, combo window, fall speed, melt times). No magic numbers in the logic.
+- **The rules engine is separate from three.js.** Game logic (board, merging, eggs, Minis, intakes, score) is plain TypeScript with no rendering imports, so it can be tested on its own. Rendering only reads the game state.
+- **All tunable numbers live in one config file** (egg time, Mini life, intake timers, combo window, fall speed, melt times). No magic numbers in the logic.
 - **Randomness is seeded.** The same seed gives the same game, so bugs and runs can be replayed.
 - Small libraries may be added freely (say so). Ask before adding a big one (physics engine, UI framework, state library).
 

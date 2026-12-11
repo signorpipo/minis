@@ -33,15 +33,15 @@ A **glass culture tank in a dusky mad-scientist lab**, seen from one fixed camer
 4. **Reserved colors** (no other element may use them):
    - **White:** Minis only. Gel highlights and outlines use the gel's own color.
    - **Amber-cream:** eggs and life.
-   - **Cyan:** open exit.
-   - **Red-orange:** danger (panicked Minis, closing exit).
+   - **Cyan:** open intake.
+   - **Red-orange:** danger (panicked Minis, closing intake).
    - **Amber phosphor:** terminal screens (outside the tank).
    - **Gel:** cool tones only, teal to magenta.
 5. **Readability first:**
    - Eggs must never look like Minis.
    - A poppable body must be obvious from anywhere.
-   - A closing exit must be noticed from the corner of the eye.
-6. **Glow is earned, not default** (from the 3D look test): only things that matter may glow (eggs, exits, poppable bodies, screens). **Minis must not glow.** Bloom stays subtle; if everything glows, nothing reads.
+   - A closing intake must be noticed from the corner of the eye.
+6. **Glow is earned, not default** (from the 3D look test): only things that matter may glow (eggs, intakes, poppable bodies, screens). **Minis must not glow.** Bloom stays subtle; if everything glows, nothing reads.
    - Gel should still look **juicy and luminous** (a soft inner light and bright rims, which the designer liked in the concept), but a normal body must not bloom. Strong glow is the poppable signal.
 7. **Light, not noise:** one key lamp, a soft backlight, warm glows. Few props, no floating signs or notes.
 
@@ -61,7 +61,7 @@ A **glass culture tank in a dusky mad-scientist lab**, seen from one fixed camer
 
 ### Pieces, bodies and eggs
 - **Soft gel** (like agar), squishy and wobbly, with a soft inner light (see rule 6). Each piece type has its own cool-toned color.
-- **Gel palette** (7 colors, from the look test; a 5-color option merges sea into teal and purple into indigo): teal `#39c2b4`, sky `#52a8f0`, cobalt `#5b7cf2`, indigo `#8a6cf0`, purple `#b468e0`, magenta `#e0589f`, sea `#4fbf86`. Signals: egg `#ffc867`, open exit `#5fe0ff`, danger `#ff5a3d`, amber screens `#ffb347`.
+- **Gel palette** (7 colors, from the look test; a 5-color option merges sea into teal and purple into indigo): teal `#39c2b4`, sky `#52a8f0`, cobalt `#5b7cf2`, indigo `#8a6cf0`, purple `#b468e0`, magenta `#e0589f`, sea `#4fbf86`. Signals: egg `#ffc867`, open intake `#5fe0ff`, danger `#ff5a3d`, amber screens `#ffb347`.
 - A body is **one fused gel shape with one outline**, with its **cell count** faintly engraved.
 - **Poppable:** the gel glows brighter in its own color, with a thick outline in its own color.
 - **Debris:** solid frosted grey-blue gel with cracks (never dashed or see-through).
@@ -82,7 +82,7 @@ Decided in a dedicated question session (four rounds). Inspiration: the **cute-a
 
 **Acting (poses and movement)**
 - **Calm:** oozes along like a slug, tuft swaying.
-- **Happy** (near an open exit): stretches tall, small bounces.
+- **Happy** (near an open intake): stretches tall, small bounces.
 - **Panicked:** white body with a **red-orange outline**, sweat, frantic hopping instead of oozing, tuft standing straight up.
 - **Tired or old:** flatter and slower, tuft drooping, fading to grey.
 - **Climbing:** a quick hop up **one cell**. Never two cells on its own.
@@ -97,12 +97,13 @@ Decided in a dedicated question session (four rounds). Inspiration: the **cute-a
 
 **Key moments**
 - **Hatching:** the egg bursts like a soap bubble; the Mini plops out, shakes itself and blinks.
-- **Leaving:** it stretches toward the intake like taffy, gets slurped in with a pop and tumbles up the tube (the same Minis then appear in the score jars).
+- **Collected:** it stretches toward the intake like taffy, gets slurped in with a pop and tumbles up the tube (the same Minis then appear in the specimen jars).
 - **Knocked** by a rolling ball or **lifted** by a landing piece: it tumbles or gets squashed flat, with **comic dizzy stars** (small and pale, never amber or red, so they don't read as eggs or danger).
 - **Death (walking Mini):** tears, x eyes, curls into a ball, rolls downhill (knocking others), hardens into stone **with its dot eyes engraved**.
 - **Death (platform Mini):** same tears and x eyes, but it hardens **in place** (no rolling), so the living stair becomes a real stone step.
 
-### Exits
+### Intakes (where Minis are collected)
+The Minis don't escape: the lab collects them as specimens.
 - **Round riveted intakes** in the tank walls, with a **funnel mouth** into the tank, connected to glass tubes.
 - **Open:** a spinning fan behind cyan light, air and dust swirling in, cyan light spilling into the tank. Collected Minis tumble up the tube.
 - **Closing:** an **iris** closing, red light through the shrinking gap. No arrows or symbols.
@@ -142,7 +143,7 @@ Decided in a dedicated question session (four rounds). Inspiration: the **cute-a
 
 ### Sound (notes so far, to design properly later)
 - **Old-horror-movie organic sounds:** squelchy, wet pops when eggs hatch and gels merge; a juicy melt for line clears.
-- **The lab:** rain and thunder that grow with speed, the intake fans' whirr, the iris clank when a door closes, the injector's "bloop", the slurp when a Mini leaves, a soft CRT hum from the screens.
+- **The lab:** rain and thunder that grow with speed, the intake fans' whirr, the iris clank when an intake closes, the injector's "bloop", the slurp when a Mini is collected, a soft CRT hum from the screens.
 - **The scientist:** a laugh (never seen), maybe tied to the lightning glimpse.
 - **Minis:** tiny squeaks and burps; the platform squash; a sad little sigh before turning to stone. Panicked Minis are audibly frantic.
 - The calm mode should also soften thunder and alarm-like sounds.

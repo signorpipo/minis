@@ -1,6 +1,6 @@
 # Minis: A Tetromino Experiment — design notes
 
-A fast-paced, stressful, endless falling-block game for PC. Merge to keep your blocks from hatching, pop them at the right moment to release Minis, and build stairs so the Minis can reach an open exit.
+A fast-paced, stressful, endless falling-block game for PC. Merge to keep your blocks from hatching, pop them at the right moment to release Minis, and build stairs so the Minis can reach an open intake, where the lab collects them as specimens.
 
 ## Name
 - **Full title:** Minis: A Tetromino Experiment. **Short name and ID:** Minis (`minis` in code and files).
@@ -44,12 +44,12 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
   - Body on the left half: each row fills from its right end toward the left wall.
   - Body on the right half: each row fills from its left end toward the right wall.
   - Body across the center: each row fills from its middle outward.
-- Why: an early pop then leaves the leftover cells against the wall, where the exits are, so they make a natural first step for a stair.
+- Why: an early pop then leaves the leftover cells against the wall, where the intakes are, so they make a natural first step for a stair.
 - The effect only shows in the last, partly filled row (full rows hatch completely), and it does nothing for 1-cell-wide shapes like a vertical I.
 - Only **fully formed** eggs hatch. Every cell without a finished egg stays behind as a block.
 - **Manual pop (to test):** a body can be popped when it has **at least 4 finished eggs AND at least half of its cells are eggs**. A poppable body shows a clear sign (it glows). A 4 with 2 eggs can't pop (not 4 eggs yet), and a 16 with 4 eggs can't pop either (it needs 8). This stops big bodies from being popped cheaply.
 - Clicking hatches only the egg cells, and the rest stays behind as a smaller body with no eggs. These Minis are **calm** (normal life timer).
-- **Auto-pop:** when a body is all eggs it hatches on its own. These Minis are **panicked** (a "hurry up" state, like the late-game rush in classic arcade games): they have **half the life timer** and **move faster**. If a path is ready, the speed helps them escape. If not, many will turn to stone.
+- **Auto-pop:** when a body is all eggs it hatches on its own. These Minis are **panicked** (a "hurry up" state, like the late-game rush in classic arcade games): they have **half the life timer** and **move faster**. If a path is ready, the speed gets them collected sooner. If not, many will turn to stone.
 - Because eggs form from the top, popping early removes the top of a body and leaves its base, so you can't dig down by popping.
 - Emergent skill: click right before the last egg finishes to avoid panicked Minis. But that leaves a 1-cell leftover (debris), which is hard to match, so you'll usually need a line clear to get rid of it.
 - Since eggs always sit on the top cells, an auto-pop (all eggs) always takes the whole body.
@@ -82,61 +82,63 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 ## Minis
 - Minis walk on your blocks and turn around at walls.
 - **Climbing:** Minis can only hop up a **1-cell step**. They can never climb 2 cells on their own; anything taller than 1 cell blocks them unless other Minis form a step.
-- Each Mini **picks a target door once** (when it hatches, or when its door closes) and sticks to it. This avoids pacing back and forth in the middle of the board.
-- When a door closes, Minis wait a short moment (about 0.3 s) before turning around, so it looks natural.
+- Each Mini **picks a target intake once** (when it hatches, or when its intake closes) and sticks to it. This avoids pacing back and forth in the middle of the board.
+- When an intake closes, Minis wait a short moment (about 0.3 s) before turning around, so it looks natural.
 - **Stuck Minis become platforms:** if a Mini makes no progress for about 2 s (it cannot go any higher), it **stops** in a clear brace pose and becomes a **step** for other Minis. If it stays stuck a long time it dozes off (still a step). It moves again as soon as a path opens.
 - **Mini stairs:** Minis can climb on top of stopped Minis (a stopped Mini counts as a 1-cell step). A crowd of stuck Minis slowly builds its own living stair. **Every move is still one step up:** stopped Minis form a staircase, and a Mini can never jump onto a tower taller than one step. If a stopped Mini finds a way again, it moves on (anyone on top falls off).
 - When a stopped Mini's life runs out it turns to **stone in place** (no rolling), so the living stair becomes a real stone step that helps the others. Free-walking Minis still roll downhill as a ball when they die.
-- Minis are a small set of states: walk (ooze), hop (1 cell), fall, lifted, knocked, platform (brace, then dozing), escaping, dying. Their look and animation for each state are in [VISUAL_STYLE.md](VISUAL_STYLE.md).
+- Minis are a small set of states: walk (ooze), hop (1 cell), fall, lifted, knocked, platform (brace, then dozing), being collected, dying. Their look and animation for each state are in [VISUAL_STYLE.md](VISUAL_STYLE.md).
 - Minis **can't be killed** by pieces. If a piece or falling body hits one, it gets lifted on top of it. You can use this as an elevator, but it costs space and the extra blocks don't get time to hatch.
 - **Exception:** if a Mini is lifted but there's no room above it (it's already on the top row), it dies: it curls into a ball and rolls down like any dying Mini.
 - Each Mini has a life timer (half as long if it was panicked). When it runs out, the Mini curls into a ball, **rolls downhill** (falls if the cell below is empty, otherwise rolls toward the lower side), and becomes a **stone block** where it stops. Stones often fill holes, which can help finish lines, but they can also block a stair.
 - **The ball knocks other Minis:** any Mini in its path is bumped and falls down to the cell below (it isn't hurt). This can knock Minis off your stairs, so crowds and dying Minis make each other unpredictable.
 - Stone falls like normal Tetris blocks, never merges, never hatches, and is removed only by a line clear.
 
-## Exits
-- Two exits, one on the **left** wall and one on the **right**, at about **3/4 of the board height** (a few rows below the top). Close enough to the top that building up to them is a risk.
-- Exits **open and close** on timers: sometimes both are open, sometimes only one.
-- Fairness rules: a closing door always shows a countdown, and both doors are never closed at the same time.
-- Moving exits mean you keep rebuilding your stairs in a new direction.
+## Intakes (collecting the Minis)
+- The Minis are not escaping: they are **specimens**, and the lab **collects** them for analysis. Round **intakes** in the tank walls suck them into tubes that end in the specimen jars.
+- Minis are **drawn to open intakes** (the airflow and the cyan light pull them, like moths). Story to confirm.
+- Two intakes, one on the **left** wall and one on the **right**, at about **3/4 of the board height** (a few rows below the top). Close enough to the top that building up to them is a risk.
+- Intakes **open and close** on timers: sometimes both are open, sometimes only one.
+- Fairness rules: a closing intake always shows a countdown, and both intakes are never closed at the same time.
+- Moving intakes mean you keep rebuilding your stairs in a new direction.
 
 ## Feedback strength (game feel)
 - Match feedback to importance: **small** for a merge, **medium** for a manual pop or a line clear, **large** for an auto-pop. The auto-pop is announced by the body itself (trembling, cracking eggs) and by panicked Minis, not by an alarm light (see the visual direction).
 - Freeze frames stay under 0.15 s and never happen during a hard drop. No more than 3 flashes per second (a panicked swarm could flash a lot).
 
 ## Teaching the systems
-- An endless run unlocks systems over the first minutes instead of showing everything at once. Starting idea: 0-1 min merges and eggs; 1-2 min Minis with one door; 2-4 min doors open and close; 4+ min panic and rolling stone.
+- An endless run unlocks systems over the first minutes instead of showing everything at once. Starting idea: 0-1 min merges and eggs; 1-2 min Minis with one intake; 2-4 min intakes open and close; 4+ min panic and rolling stone.
 
 ## Score and game over
-- Endless, no win. Points come **only** from Minis that escape. Every Mini scores the same, wherever it came from (manual pop or auto-pop), times the combo.
-- Combo: escapes less than 2.5 s apart raise the multiplier.
+- Endless, no win. Points come **only** from Minis that are collected. Every Mini scores the same, wherever it came from (manual pop or auto-pop), times the combo.
+- Combo: collections less than 2.5 s apart raise the multiplier.
 - Fall speed increases the longer you survive.
 - Game over when the stack reaches the top (a new piece can't spawn). The best score is saved.
-- There are a lot of timers (eggs, Mini life, doors, combo, fall speed). That fits a stressful game, but each timer must be easy to read. To be checked in play.
+- There are a lot of timers (eggs, Mini life, intakes, combo, fall speed). That fits a stressful game, but each timer must be easy to read. To be checked in play.
 
 ## Open questions
-- **Can Minis still reach the exits?** Exits sit at 3/4 height and Minis now only hop 1 cell, so every escape needs a built stair or a living staircase. Watch in the first Mini prototype whether escapes are too rare (fallbacks: lower exits early in a run, or let the teaching phase start with a low door).
+- **Can Minis still reach the intakes?** Intakes sit at 3/4 height and Minis now only hop 1 cell, so every collection needs a built stair or a living staircase. Watch in the first Mini prototype whether collections are too rare (fallbacks: lower intakes early in a run, or let the teaching phase start with a low intake).
 - **Do walking Minis block each other?** Minis are about 0.8 of a cell wide. Proposal: walking Minis can pass through each other; only stopped Minis (platforms) are solid. To confirm.
 - **Line-clear melt timing:** the ~1 s melt pauses play (inputs wait for the chain). It may feel slow at high fall speed; consider shortening it as speed rises.
 - Piece order: random, or a "bag" (each of the 7 pieces once per 7) with a seed? To discuss again.
-- Readability: mostly answered in [VISUAL_STYLE.md](VISUAL_STYLE.md) (debris, stone, poppable, panicked Minis, exit countdowns, Mini life by color). Still to check in play: minimum sizes and how readable it all is at speed.
+- Readability: mostly answered in [VISUAL_STYLE.md](VISUAL_STYLE.md) (debris, stone, poppable, panicked Minis, intake countdowns, Mini life by color). Still to check in play: minimum sizes and how readable it all is at speed.
 - Pop rule (4 eggs and half full): fair, or too punishing? To test.
 - Keeping eggs on merge: does it make popping too easy? To test.
-- How long the door timers are, and how often both are open.
+- How long the intake timers are, and how often both are open.
 - Should merges also earn pop charges? (Parked.)
 
 ## Ideas parked for later
 - Line clears releasing a Mini (removed for now: a line is just a clear).
 - Touch screen version.
 - A pop could break nearby stone (rejected for now: only lines remove stone).
-- Minis collect items before leaving.
+- Minis collect items before being collected.
 - Handmade levels with goals.
 
 ## Build plan (when we prototype again)
 One question per prototype, each with a short brief (question, keep-if, kill-if, timebox), played by someone who didn't design it:
 1. "Is merge + eggs + popping fun on its own?"
-2. "Do the Minis read clearly and feel fair?" (one exit)
-3. "What door rhythm feels good?" (two doors, debris, rolling stone, ball knock)
+2. "Do the Minis read clearly and feel fair?" (one intake)
+3. "What intake rhythm feels good?" (two intakes, debris, rolling stone, ball knock)
 
 ## Note
 The old `index.html` prototype (old scoring, one exit, no living staircase, old "Peeps" name) was deleted; it is still in the first git commit if ever needed.
