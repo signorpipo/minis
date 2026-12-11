@@ -1,14 +1,63 @@
-# Minis (merge-block falling-block game)
+# Minis
 
-Read these before working on the game:
-- [GAME_DESIGN.md](GAME_DESIGN.md): the gameplay rules (merging, eggs, popping, Minis, exits, score), open questions and the build plan.
-- [docs/VISUAL_STYLE.md](docs/VISUAL_STYLE.md): the agreed visual direction, the rules every screen must follow, the Mini design, and the evidence (concept frames, 3D tests, reference games) with links to every file.
+A fast, stressful, endless falling-block game for PC. Landed pieces merge when their cell counts match, slowly fill with eggs, and hatch into Minis. The player pops bodies at the right moment and builds stairs so the Minis can reach an open exit. Points come only from Minis that escape.
+The look: a glass culture tank in a dusky mad-scientist lab, with soft gel pieces, glowing eggs and white Minis, all in stylized real-time 3D.
 
-Project layout:
-- `index.html`: an old gameplay prototype, out of date (kept only as reference).
-- `lookdev/`: 3D look test in TypeScript + Vite + three.js; the technical base for the real game's rendering. Run with `npm --prefix lookdev run dev`.
-- `docs/concept/`: flat concept frames v1 to v7 (`review.html` shows them all; `gen7.py` is current).
-- `docs/visual-inspiration/`: reference game pickers with screenshots.
-- `docs/mood-test/`: the first, rougher 3D test.
+The name "Minis" is the current name, used in the docs and the code. A naming discussion is still to come.
 
-Target: TypeScript for the web, three.js, PC first.
+Phase: design and look tests are done; the real game is not built yet.
+Target: TypeScript for the web, three.js, Vite, PC first.
+
+## Sources of truth
+
+- [docs/design/GAME_DESIGN.md](docs/design/GAME_DESIGN.md): the gameplay rules, open questions and the build plan. Read it before any gameplay work.
+- [docs/design/VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md): the visual direction, the rules every screen must follow, the Mini design, and the evidence. **Read it before any visual work** (rendering, materials, colors, effects, menus, Minis).
+- If code and these docs disagree, the docs win. When we decide something new in chat, update the matching doc in the same step (no extra confirmation needed).
+
+## Design rule that is never broken
+
+- **Diegetic UI only.** No interface drawn over the game. Every readout (score, gauges, next piece, menus, settings) is a physical object in the lab.
+
+## Project layout
+
+- `src/`, `package.json`, `index.html` at the root: the real game (not created yet).
+- `lookdev/`: the 3D look test (TypeScript + Vite + three.js). Kept as a separate reference; the game copies rendering code from it, it does not grow into the game. Run with `npm --prefix lookdev run dev`.
+- `docs/design/`: the living design docs.
+- `docs/presentations/`: the PDFs and slideshow made to discuss the game, with the scripts that build them.
+- `docs/art/`: concept frames (`concept/`, `gen7.py` is current), reference game pickers (`visual-inspiration/`) and the first 3D mood test (`mood-test/`).
+- `.claude/skills/`: copied skills (see Skills below). `worktime.sh` estimates work time from `.claude/timelog.csv`.
+
+## Code rules
+
+- English for code, comments and docs. Use the game's words in names (`Mini`, `Body`, `Egg`, `Exit`).
+- Strict TypeScript. Formatting is done by Prettier (standard settings), not by hand.
+- **The rules engine is separate from three.js.** Game logic (board, merging, eggs, Minis, exits, score) is plain TypeScript with no rendering imports, so it can be tested on its own. Rendering only reads the game state.
+- **All tunable numbers live in one config file** (egg time, Mini life, door timers, combo window, fall speed, melt times). No magic numbers in the logic.
+- **Randomness is seeded.** The same seed gives the same game, so bugs and runs can be replayed.
+- Small libraries may be added freely (say so). Ask before adding a big one (physics engine, UI framework, state library).
+
+## Checking work
+
+Before saying something is done:
+- Run the typecheck.
+- Run the unit tests (Vitest) when game rules change; new rules get tests.
+- For visual changes, open the preview in the browser and take a screenshot.
+- For rendering changes, check fps and draw calls.
+Say plainly what was checked and what was not.
+
+## Git
+
+- Commit after each finished step, with a clear message. Never push without asking (there is no remote yet).
+- Ignored: `node_modules/`, `dist/`, `.claude/timelog.csv`.
+
+## Working together
+
+- When a decision has several parts, ask with an interactive question panel that explains each question with visuals, one round at a time.
+- Docs are written in plain, short sentences.
+
+## Skills
+
+Game skills in `.claude/skills/` worth using:
+- Now: `prototype-fast` (one-question prototypes, matches the build plan), `game-feel`, `puzzle`, `game-docs`, `game-ui-ux`, `grilling` (stress-testing a plan).
+- Later, when building: `game-ai` (Mini movement), `input-systems`, `audio-design`, `procedural-gen`.
+The website-design skills (`hallmark`, `design-taste-frontend`, `impeccable`, `ui-ux-pro-max`, `web-design-guidelines`) are for web pages, not for the game's look, which follows VISUAL_STYLE.md.

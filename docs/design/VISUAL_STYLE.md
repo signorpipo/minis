@@ -2,27 +2,21 @@
 
 The agreed visual direction for Minis, the evidence behind it, and what is still open.
 Decisions were made with the designer through four reference rounds, seven concept frames, two 3D tests, a five-round question session on the game's look and a four-round session on the Minis.
-Gameplay rules live in [GAME_DESIGN.md](../GAME_DESIGN.md).
+Gameplay rules live in [GAME_DESIGN.md](GAME_DESIGN.md).
 
 **Evidence at a glance.** Everything is saved in this project; the artifacts are private copies you can open from claude.ai.
 
 | What | Local files (open in a browser) | Artifact |
 |---|---|---|
-| Concept frames v1 to v7, with the reviews and a version switch | [docs/concept/review.html](concept/review.html) · drawings [v1.svg](concept/v1.svg) to [v7.svg](concept/v7.svg) · generators `gen.py` to `gen7.py` (`gen7.py` is current) | [link](https://claude.ai/artifact/FeWAT86JrVTE13o5Bc5SNC) |
-| 3D look test (TypeScript + three.js) | source [lookdev/](../lookdev/) · run `npm --prefix lookdev run dev` · built copy in `lookdev/dist/` | [link](https://claude.ai/artifact/PPP1H1taAv6LD5VbsU8Hhp) |
-| First 3D mood test | [docs/mood-test/index.html](mood-test/index.html) (loads three.js from the internet) | [link](https://claude.ai/artifact/XeT22WrSAsT96R9gV6QDiE) |
-| Reference round 1 (20 games) | [docs/visual-inspiration/index.html](visual-inspiration/index.html) (images load from Steam, needs internet) | none |
-| Reference round 2 (30 games) | [docs/visual-inspiration/picker30.html](visual-inspiration/picker30.html) (images saved in `img/`) | [link](https://claude.ai/artifact/PGM42M3JJBYaF42HW9WAQs) |
-| Reference round 3 (30 games) | [docs/visual-inspiration/picker3.html](visual-inspiration/picker3.html) | [link](https://claude.ai/artifact/SiHfLSyyWWYGD9uxNDDgVs) |
-| Reference round 4 (30 indie games) | [docs/visual-inspiration/picker4.html](visual-inspiration/picker4.html) | [link](https://claude.ai/artifact/71Rtc1pn4WBtwfFgdTeaRP) |
+| Concept frames v1 to v7, with the reviews and a version switch | [docs/art/concept/review.html](../art/concept/review.html) · drawings [v1.svg](../art/concept/v1.svg) to [v7.svg](../art/concept/v7.svg) · generators `gen.py` to `gen7.py` (`gen7.py` is current) | [link](https://claude.ai/artifact/FeWAT86JrVTE13o5Bc5SNC) |
+| 3D look test (TypeScript + three.js) | source [lookdev/](../../lookdev/) · run `npm --prefix lookdev run dev` · build with `npm --prefix lookdev run build` | [link](https://claude.ai/artifact/PPP1H1taAv6LD5VbsU8Hhp) |
+| First 3D mood test | [docs/art/mood-test/index.html](../art/mood-test/index.html) (loads three.js from the internet) | [link](https://claude.ai/artifact/XeT22WrSAsT96R9gV6QDiE) |
+| Reference round 1 (20 games) | [docs/art/visual-inspiration/index.html](../art/visual-inspiration/index.html) (images load from Steam, needs internet) | none |
+| Reference round 2 (30 games) | [docs/art/visual-inspiration/picker30.html](../art/visual-inspiration/picker30.html) (images saved in `img/`) | [link](https://claude.ai/artifact/PGM42M3JJBYaF42HW9WAQs) |
+| Reference round 3 (30 games) | [docs/art/visual-inspiration/picker3.html](../art/visual-inspiration/picker3.html) | [link](https://claude.ai/artifact/SiHfLSyyWWYGD9uxNDDgVs) |
+| Reference round 4 (30 indie games) | [docs/art/visual-inspiration/picker4.html](../art/visual-inspiration/picker4.html) | [link](https://claude.ai/artifact/71Rtc1pn4WBtwfFgdTeaRP) |
 
-Note: the older [Minis_Design_Decisions.pdf](Minis_Design_Decisions.pdf) and [Minis_Slideshow](Minis_Slideshow.html) were made before this visual work and don't include it.
-
----|---|
-| Concept frame v1 to v7, with reviews | [artifact](https://claude.ai/artifact/FeWAT86JrVTE13o5Bc5SNC) · source [docs/concept/](concept/) (`gen7.py` is current) |
-| 3D look test (TypeScript + three.js) | [artifact](https://claude.ai/artifact/PPP1H1taAv6LD5VbsU8Hhp) · source [lookdev/](../lookdev/) (`npm --prefix lookdev run dev`) |
-| First 3D mood test | [artifact](https://claude.ai/artifact/XeT22WrSAsT96R9gV6QDiE) · source [docs/mood-test/](mood-test/) |
-| Reference pickers | round 1 [docs/visual-inspiration/index.html](visual-inspiration/index.html) · [round 2](https://claude.ai/artifact/PGM42M3JJBYaF42HW9WAQs) · [round 3](https://claude.ai/artifact/SiHfLSyyWWYGD9uxNDDgVs) · [round 4](https://claude.ai/artifact/71Rtc1pn4WBtwfFgdTeaRP) |
+Note: the older [Minis_Design_Decisions.pdf](../presentations/Minis_Design_Decisions.pdf) and [Minis_Slideshow](../presentations/Minis_Slideshow.html) were made before this visual work and don't include it.
 
 ---
 

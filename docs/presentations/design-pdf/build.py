@@ -1,7 +1,7 @@
 """Builds the illustrated design-decisions document (HTML), then print it to PDF with headless Chrome.
 
-Run:  python docs/design-pdf/build.py
-Out:  docs/design-pdf/design.html  and  docs/Minis_Design_Decisions.pdf
+Run:  python docs/presentations/design-pdf/build.py
+Out:  docs/presentations/design-pdf/design.html  and  docs/presentations/Minis_Design_Decisions.pdf
 """
 import os, subprocess, sys, datetime
 

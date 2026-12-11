@@ -1,10 +1,10 @@
-"""Exports the Minis slideshow from project/ into two files in docs/:
+"""Exports the Minis slideshow from project/ into two files in docs/presentations/:
 
   Minis_Slideshow.html  - plays in any browser: arrow keys / space / click to move, F for fullscreen,
                           animations play as each slide arrives
   Minis_Slideshow.pdf   - one page per slide, in its finished (still) look
 
-Run:  python docs/slideshow/export.py
+Run:  python docs/presentations/slideshow/export.py
 (gen.py rebuilds project/ from scratch if you change the slides' content.)
 """
 import json, os, subprocess
