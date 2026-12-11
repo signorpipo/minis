@@ -6,13 +6,13 @@ The look: a glass culture tank in a dusky mad-scientist lab, with soft gel piece
 **Name:** the full title is **Minis: A Tetromino Experiment** (title screen, store page). Everywhere a short name or ID is needed (project, package, code, folders, file names), use **Minis** / `minis`. Never use "Tetris" or a "-tris" name anywhere: it is a trademark. "Tetromino" is a free maths word. The reasoning is in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md#name).
 
 Phase: design and look tests are done; the real game is not built yet.
-Target: the browser first (Steam maybe later), PC. TypeScript, plain three.js, Vite.
+Target: the browser first (Steam maybe later), PC. TypeScript, plain three.js with WebGPURenderer and TSL, Vite.
 
 ## Sources of truth
 
 - [docs/design/GAME_DESIGN.md](docs/design/GAME_DESIGN.md): the gameplay rules, open questions and the build plan. Read it before any gameplay work.
 - [docs/design/VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md): the visual direction, the rules every screen must follow, the Mini design, and the evidence. **Read it before any visual work** (rendering, materials, colors, effects, menus, Minis).
-- [docs/design/TECH.md](docs/design/TECH.md): the stack, code layout, game loop, models, audio, saving and tests. Read it before setting up or changing code structure.
+- [docs/design/TECH.md](docs/design/TECH.md): the stack, code layout, game loop, rendering playbook, models, audio, saving and tests. Read it before setting up or changing code structure.
 - If code and these docs disagree, the docs win. When we decide something new in chat, update the matching doc in the same step (no extra confirmation needed).
 
 ## Design rule that is never broken
@@ -36,6 +36,7 @@ Target: the browser first (Steam maybe later), PC. TypeScript, plain three.js, V
 - **Fixed step, ticks, whole numbers.** `core` runs at 60 ticks per second and counts time in ticks with whole numbers. No system clock, no `Math.random` in `core`.
 - **All tunable numbers live in one config file** (egg time, Mini life, intake timers, combo window, fall speed, melt times). No magic numbers in the logic.
 - **Randomness is seeded.** The same seed and the same inputs give the same game, so bugs and runs can be replayed (replay tests check this).
+- **three.js APIs change fast** (WebGPU and TSL change almost every release). Check every three.js API against the pinned version's docs before using it; don't rely on memory (old names like `Clock`, `renderAsync`, `PostProcessing`, `ShaderMaterial` with WebGPU are common mistakes). Read the release notes before any upgrade.
 - Small libraries may be added freely (say so). Ask before adding a big one (physics engine, UI framework, state library).
 
 ## Checking work

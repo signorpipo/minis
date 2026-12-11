@@ -16,15 +16,19 @@ Decided with the designer in a three-round question session. Nothing is set up y
 | Package manager | npm |
 | Format and lint | Biome (one tool, standard settings) |
 | Tests | Vitest |
-| 3D | three.js (latest, 0.187 when decided), plain, no React |
+| 3D | three.js (latest, 0.187 when decided), plain, no React, **WebGPURenderer** (`three/webgpu`) with automatic WebGL 2 fallback. Version pinned. |
+| Shaders | **TSL** (`three/tsl`) node materials only. No `ShaderMaterial` or `onBeforeCompile` (they don't run on WebGPURenderer). |
 | Text in the lab (terminal, labels) | troika-three-text |
-| Bloom and color grading | pmndrs `postprocessing` |
-| Animation (squish, wobble, tweens) | Our own springs and tweens |
+| Post-processing | three.js built-in **RenderPipeline** (`three/addons/tsl/display/`): bloom, GTAO, SMAA/FXAA, LUT. Not pmndrs `postprocessing` (WebGL only). |
+| Animation (squish, wobble, tweens) | Our own springs and tweens, plus `maath` (pmndrs, small) for smooth damping. GSAP or Theatre.js only later, for cutscenes. |
 | Effect physics (drips, debris) | Our own simple particles; Rapier only if really needed (ask first: it's big) |
 | Audio | Our own small Web Audio wrapper |
-| Debug panel | lil-gui (dev builds only) |
+| Debug panel | lil-gui, `stats-gl` (GPU time) and the three.js Inspector (dev builds only) |
+| Model optimization | `@gltf-transform/cli` at build time: Meshopt geometry, KTX2 textures, pruning |
 
 Libraries: small ones may be added freely (say so); ask before a big one. Start on the latest versions. `lookdev/` stays on its old versions as a frozen reference.
+
+**Why WebGPURenderer:** it's the advice for new projects in 2026, its built-in pipeline has the effects we need (and selective bloom through an emissive layer), and TSL code also runs on the WebGL 2 fallback. Costs: the API changes almost every release (pin the version, read the migration notes before upgrading) and it isn't automatically faster (measure). The look test's one `onBeforeCompile` hook and its EffectComposer chain get rewritten in TSL when copied.
 
 **Why plain three.js** (not React Three Fiber or Babylon.js): the interface is all inside the 3D lab, so React's strength (web UI) isn't needed, and it would add a layer between our fixed-step loop and the renderer. The look test is already plain three.js, so its code can be copied. Babylon.js was a fair option but would mean restarting the look test.
 
@@ -54,6 +58,34 @@ tools/
 - **One seeded random generator** inside `core`. Same seed + same inputs = same game, every time.
 - Inputs reach `core` as commands stamped with a tick number. A run can be saved as seed + command list and replayed exactly.
 - `config` may state values in seconds for readability, but they are turned into ticks once, at load.
+
+## Rendering playbook
+Agreed from research on how professional three.js work is made. Each point serves [VISUAL_STYLE.md](VISUAL_STYLE.md).
+
+**Color and light**
+- Linear color workflow, sRGB output, always a tone mapper: **AgX or Khronos Neutral** (not ACES, which shifts saturated colors). Tune exposure.
+- **At most three dynamic lights:** key lamp, teal backlight, plus warm emissive glows. Soft fill from an environment map.
+- **Baked lighting for the static lab and tank:** Blender scripts bake AO and light into textures on a second UV set. glTF can't carry lightmaps, so export the lightmap in the AO slot and move it to `lightMap` on load.
+- **Shadows only where they matter:** few casters, a shadow camera fitted tightly to the tank, static shadows not re-rendered every frame (`shadow.autoUpdate = false`). Soft blob shadows under small things.
+- **Fog and the teal backlight** push the room back and pull the tank forward.
+
+**Post-processing** (RenderPipeline, in this order)
+- **Selective bloom:** render an emissive layer (MRT) and bloom only that: eggs, open intakes, poppable bodies, screens. Half resolution.
+- **GTAO** for contact darkness between moving pieces (reduced resolution).
+- **Color grading LUT** for the fixed dusk palette.
+- **SMAA** (or FXAA) for anti-aliasing.
+
+**Materials**
+- **Gel:** a fresnel rim (bright edges) plus a cheap thickness trick for the soft inner light. No real transmission.
+- **Minis:** two-step toon ramp (white plus one grey, nearest filtering) and a thick dark outline with a small wobble (inverted hull). The built-in toon outline is the fallback.
+- Anything inside gel is opaque. Keep transparent surfaces few and large.
+
+**Performance**
+- **Draw calls: target about 150** (the look test needed about 655). `InstancedMesh` for repeated things (rivets, eggs, bulbs), `BatchedMesh` for different shapes sharing a material, merge the static lab, share materials. Check `renderer.info`.
+- Compress every `.glb` with gltf-transform (Meshopt, KTX2).
+- **No stutters:** `compileAsync` behind the loading screen, pixel ratio capped at 2, object pools instead of creating and disposing during play.
+- Use `Timer` (not the deprecated `Clock`) and `setAnimationLoop`.
+- Measure GPU time with stats-gl on every rendering change; test on a weak laptop.
 
 ## Models
 - **Gameplay things in three.js code:** gel bodies, eggs, Minis, stone, debris. They change shape and wobble every frame, so they're built and animated in code (as in the look test).

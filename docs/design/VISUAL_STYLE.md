@@ -149,6 +149,7 @@ The Minis don't escape: the lab collects them as specimens.
 - The calm mode should also soften thunder and alarm-like sounds.
 
 ### Tech
+- How each of these is built now (WebGPU, TSL, selective bloom, baking, performance targets) is in [TECH.md](TECH.md#rendering-playbook).
 - **TypeScript + three.js** for the web, fixed camera, 2.5D.
 - **Gel material:** the cheap **glow shell** (transparent, fresnel rim, emissive) is the default, with its emissive kept low so normal bodies don't bloom (rule 6). Real see-through gel nearly doubles draw calls and looks darker.
 - **Minis:** toon shading (two tones) plus an inverted-hull outline with a small vertex wobble for the line boil.
