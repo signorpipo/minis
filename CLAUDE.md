@@ -3,9 +3,9 @@
 A fast, stressful, endless falling-block game for PC. Landed pieces merge when their cell counts match, slowly fill with eggs, and hatch into Minis. The player pops bodies at the right moment and builds stairs so the Minis can reach an open intake, where the lab collects them as specimens (they don't escape). Points come only from collected Minis.
 The look: a glass culture tank in a dusky mad-scientist lab, real-time 3D redrawn by an **ink-and-dither** filter (tiny dusk palette, ordered dither, thin ink, hatching, cream paper, 2x pixels), with amber eggs, cyan intakes, danger red and the white Minis in full colour on top.
 
-**Name:** the full title is **Minis: A Tetromino Experiment** (title screen, store page). Everywhere a short name or ID is needed (project, package, code, folders, file names), use **Minis** / `minis`. Never use "Tetris" or a "-tris" name anywhere: it is a trademark. "Tetromino" is a free maths word. The reasoning is in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md#name).
+**Name:** the full title is **Minis: A Tetromino Experiment** (title screen, store page). Everywhere a short name or ID is needed (project, package, code, folders, file names), use **Minis** / `minis`. Never use "Tetris" or a "-tris" name as a name, or in anything players will see (title, store page, menus, code identifiers): it is a trademark. Internal design notes may compare the game to it. "Tetromino" is a free maths word. The reasoning is in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md#name).
 
-Phase: design and look tests are done; the real game is not built yet.
+Phase: design, look tests, naming and technical planning are done; the real game is not built yet. What comes next is in ISSUES.md (#1 to #4, #9).
 Target: the browser first (Steam maybe later), PC. TypeScript, plain three.js with WebGPURenderer and TSL, Vite.
 
 ## Sources of truth
@@ -26,7 +26,7 @@ Target: the browser first (Steam maybe later), PC. TypeScript, plain three.js wi
 - `src/`, `package.json`, `index.html` at the root: the real game (not created yet). Folders inside `src/`, `assets/` and `tools/blender/` are described in TECH.md.
 - `lookdev/`: the 3D look test (TypeScript + Vite + three.js). Kept as a separate reference; the game copies rendering code from it, it does not grow into the game. Run with `npm --prefix lookdev run dev`.
 - `docs/design/`: the living design docs.
-- `docs/presentations/`: the PDFs and slideshow made to discuss the game, with the scripts that build them.
+- `docs/presentations/`: the PDFs and slideshow made to discuss the game, with the scripts that build them. They predate the name, the collecting story and the ink-and-dither look: history, not sources of truth.
 - `docs/art/`: concept frames (`concept/`, `gen7.py` is current), reference game pickers (`visual-inspiration/`), the shader pickers (`shader-picker/`) and the first 3D mood test (`mood-test/`).
 - `ISSUES.md` at the root: the issue list.
 - `.claude/skills/`: copied skills (see Skills below). `worktime.sh` estimates work time from `.claude/timelog.csv`.
@@ -48,6 +48,7 @@ Before saying something is done:
 - Run the typecheck.
 - Run the unit and replay tests (Vitest) when game rules change; new rules get tests.
 - For visual changes, open the preview in the browser and take a screenshot.
+- The browser preview pane has **no internet**: pages that load three.js from a CDN (the pickers in `docs/art/`) stay blank there. Test them with the `static` config in `.claude/launch.json` and a temporary copy whose import map points to `/lookdev/node_modules/three/` (same version, 0.170), then delete the copy.
 - For rendering changes, check fps and draw calls.
 Say plainly what was checked and what was not.
 
@@ -68,6 +69,8 @@ Say plainly what was checked and what was not.
 ## Working together
 
 - When a decision has several parts, ask with an interactive question panel that explains each question with visuals, one round at a time.
+- For visual choices (styles, variants, layouts), build a live picker page: source in `docs/art/`, published as a private artifact, with ratings and a Copy button whose text the designer pastes back.
+- Claude looks up facts itself (files, versions, the web); the designer makes the decisions. Recommend one option, don't just list them.
 - Docs are written in plain, short sentences.
 
 ## Skills

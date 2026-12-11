@@ -18,7 +18,7 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#9**
+Next number: **#10**
 
 ## Open
 
@@ -69,6 +69,12 @@ Next number: **#9**
 - **What:** The concept frames and `lookdev/` still show the old Minis, too much bloom, and no ink-and-dither filter.
 - **Done when:** decided whether to update them or leave them as history (the game will copy code from `lookdev/`, not its look).
 - **Notes:** Listed in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) section 7.
+
+### #9 · Set the sound direction
+- **Type:** art · **Status:** todo · **Opened:** 2026-12-11
+- **What:** A design session on the game's sound: squelchy organic hatching and merging, the lab (rain, thunder, fans, iris clank, injector, slurp, CRT hum), Mini squeaks and sighs, the scientist's laugh, and calm-mode softening. Every sound is generated in code (TECH.md).
+- **Done when:** a sound section in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) replaces the current notes, and TECH.md's audio section is updated if needed.
+- **Notes:** The `audio-design` skill in `.claude/skills/` covers buses, ducking and variation.
 
 ## Done
 
