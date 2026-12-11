@@ -15,6 +15,7 @@ Gameplay rules live in [GAME_DESIGN.md](GAME_DESIGN.md).
 | Reference round 2 (30 games) | [docs/art/visual-inspiration/picker30.html](../art/visual-inspiration/picker30.html) (images saved in `img/`) | [link](https://claude.ai/artifact/PGM42M3JJBYaF42HW9WAQs) |
 | Reference round 3 (30 games) | [docs/art/visual-inspiration/picker3.html](../art/visual-inspiration/picker3.html) | [link](https://claude.ai/artifact/SiHfLSyyWWYGD9uxNDDgVs) |
 | Reference round 4 (30 indie games) | [docs/art/visual-inspiration/picker4.html](../art/visual-inspiration/picker4.html) | [link](https://claude.ai/artifact/71Rtc1pn4WBtwfFgdTeaRP) |
+| Shader style picker (12 styles rendered live on the same scene) | [docs/art/shader-picker/index.html](../art/shader-picker/index.html) (loads three.js from the internet) | [link](https://claude.ai/artifact/T1NU2kWKYxtakhok8ehyAw) |
 
 Note: the older [Minis_Design_Decisions.pdf](../presentations/Minis_Design_Decisions.pdf) and [Minis_Slideshow](../presentations/Minis_Slideshow.html) were made before this visual work and don't include it.
 

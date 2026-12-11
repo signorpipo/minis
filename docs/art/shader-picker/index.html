@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minis shader picker</title>
+<meta name="claude:search" content="A picker page that renders twelve shader styles live on the same small 3D scene: a gel block, an egg, a white blob creature and a stone. Each style can be rated love, maybe or no, and the picks are copied as one line of text. Covers realistic PBR, glow, toon and cel shading with ink outlines, matcap, Gooch, low-poly, halftone, Moebius hatching, painterly Kuwahara and retro dithering.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f2128;--card:#16303a;--line:#29505c;--ink:#e7f2f1;--mute:#9fbcbf;--cyan:#5fe0ff;--amber:#ffc867;--red:#ff7a66}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(22px,3vw,28px);margin-bottom:12px}
+h3{font-size:19px}
+a{color:var(--cyan)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header p{max-width:62ch;color:var(--mute);margin:12px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card.love{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
+.card.no{opacity:.6}
+.view{aspect-ratio:4/3;width:100%;background:#0b1a20}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tag{align-self:flex-start;font-size:13px;padding:2px 10px;border-radius:99px;background:#20414c;color:var(--mute)}
+.tag.plan{background:#123f49;color:var(--cyan)}
+.tag.rej{background:#3e2622;color:var(--red)}
+.look{margin:0}
+.fit{margin:0;color:var(--mute);font-size:15px}
+.rate{display:flex;gap:8px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#102730;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button[aria-pressed=true]{background:var(--cyan);color:#06222a;border-color:var(--cyan)}
+.rate button[data-v=no][aria-pressed=true]{background:var(--red);border-color:var(--red);color:#2a0e09}
+.rate button[data-v=maybe][aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#2e1f00}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:760px){.pick{grid-template-columns:minmax(0,1fr)}}
+textarea{width:100%;min-height:120px;font:16px/1.5 Inter,sans-serif;color:var(--ink);background:#0b1a20;border:1px solid var(--line);border-radius:10px;padding:12px}
+.counts{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px}
+.counts b{font-family:Sora,sans-serif;font-size:32px;display:block;line-height:1}
+.counts span{color:var(--mute);font-size:14px}
+ul.src{columns:2 300px;padding-left:18px;margin:0}
+ul.src li{margin-bottom:8px;break-inside:avoid}
+small,.note{color:var(--mute);font-size:14px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:5}
+#status{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Shader style picker</h1>
+    <p>Twelve ways to shade the same little tank scene: a gel T-piece, an amber egg, a Mini and a stone. Rate each one; your picks become one line you can copy back to Claude.</p>
+    <div class="bar">
+      <button type="button" id="spin" aria-pressed="true">Turning</button>
+      <span id="status">Loading three.js…</span>
+    </div>
+  </div>
+</header>
+
+<main class="band" style="padding-top:0">
+  <div class="wrap grid" id="grid"></div>
+</main>
+
+<section class="band" style="background:#0b1a20">
+  <div class="wrap pick">
+    <div>
+      <h2>Your picks</h2>
+      <div class="counts" id="counts"></div>
+      <textarea id="out" readonly aria-label="Your picks as text"></textarea>
+      <div class="bar">
+        <button type="button" id="copy">Copy my picks</button>
+        <span id="copied" class="note" aria-live="polite"></span>
+      </div>
+    </div>
+    <div>
+      <h2>Notes for Claude</h2>
+      <label for="notes" class="note">Mixes you like, such as "gel from one, Minis from another".</label>
+      <textarea id="notes" placeholder="Gel like the rim one, Minis inked, whole frame slightly painterly"></textarea>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Where these styles come from</h2>
+    <ul class="src">
+      <li><a href="https://blog.maximeheckel.com/posts/moebius-style-post-processing">Moebius-style post-processing and other stylized shaders</a> (Maxime Heckel)</li>
+      <li><a href="https://blog.maximeheckel.com/posts/the-art-of-dithering-and-retro-shading-web">The art of dithering and retro shading for the web</a> (Maxime Heckel)</li>
+      <li><a href="https://blog.maximeheckel.com/posts/post-processing-as-a-creative-medium/">Post-processing shaders as a creative medium</a> (Maxime Heckel)</li>
+      <li><a href="https://blog.maximeheckel.com/posts/field-guide-to-tsl-and-webgpu/">Field guide to TSL and WebGPU</a> (Maxime Heckel)</li>
+      <li><a href="https://tympanus.net/codrops/2025/06/04/building-a-real-time-dithering-shader/">Building a real-time dithering shader</a> (Codrops)</li>
+      <li><a href="https://tympanus.net/codrops/2024/02/20/case-study-ronin161s-portfolio-2024/">Ronin161 portfolio case study: custom toon shader</a> (Codrops)</li>
+      <li><a href="https://threejs.org/docs/pages/ToonOutlinePassNode.html">ToonOutlinePassNode</a> and <a href="https://threejs.org/docs/pages/OutlineEffect.html">OutlineEffect</a> (three.js docs)</li>
+      <li><a href="https://github.com/boytchev/tsl-textures">tsl-textures</a>: procedural textures in TSL</li>
+      <li><a href="https://github.com/verekia/tslfx">TSLFX</a>: effects and SDFs in TSL</li>
+      <li><a href="https://gamedev.net/shaderlab/61-fresnel-and-rim-lighting/">Fresnel and rim lighting</a> (GameDev.net)</li>
+      <li><a href="https://www.shadertoy.com/">Shadertoy</a> and <a href="https://thebookofshaders.com/">The Book of Shaders</a>: the classic shader collection and course</li>
+    </ul>
+    <p class="note" style="margin-top:16px">Previews are simplified WebGL versions written for this page. The game itself will build the chosen style in TSL on WebGPU.</p>
+  </div>
+</section>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script>
+{
+const S=[
+ {id:'pbr',name:'Realistic PBR',tag:'Common in games',look:'Physically based light with real see-through gel (transmission), glossy reflections from an environment map.',fit:'Rich and grown-up, but heavy: real transmission nearly doubled draw calls in the look test, and it fights the cartoon Minis.'},
+ {id:'glow',name:'Glow shell',tag:'Look test today',look:'Semi-transparent emissive gel with heavy bloom, the current look test.',fit:'Juicy at first sight, but everything glows, including the Minis. This is the "too much bloom" verdict.'},
+ {id:'plan',name:'Rim gel and inked Minis',tag:'In our plan',look:'Opaque gel with bright fresnel rims and a soft core; Minis in two-tone cel shading with a wobbling ink line.',fit:'What TECH.md and VISUAL_STYLE.md agreed: luminous gel, readable hand-drawn Minis, cheap to render.'},
+ {id:'toon',name:'Toon, three bands',tag:'Common in games',look:'Classic cel shading: light falls into three hard bands, no outlines.',fit:'Clean and friendly (think Nintendo); the gel loses its glassy feel.'},
+ {id:'ink',name:'Cel shading with ink everywhere',tag:'Common in games',look:'Two bands plus a thick boiling ink outline on every object, like a moving cartoon.',fit:'The "everything drawn" test VISUAL_STYLE.md asked for; strongest cute-creepy identity.'},
+ {id:'rimall',name:'Rim light everywhere',tag:'Stylized',look:'The rim-and-core gel shader used on every object, Minis included.',fit:'Very cohesive and soft, but the Minis read less clearly against the gel.'},
+ {id:'matcap',name:'Matcap clay',tag:'Stylized',look:'Lighting baked into a sphere image, so every object looks like painted clay.',fit:'Very cheap and charming, but lights and lightning can\'t change it.'},
+ {id:'gooch',name:'Gooch warm and cool',tag:'Stylized',look:'Technical-illustration shading: lit sides warm, shadow sides cool blue, thin outlines.',fit:'Clear shapes and a mood of its own; can feel like a diagram.'},
+ {id:'low',name:'Flat low-poly',tag:'Common in games',look:'Faceted shapes with flat lighting per face.',fit:'Fast and stylish, but gel and blobs lose their softness.'},
+ {id:'halftone',name:'Comic halftone',tag:'Post-process',look:'The image redrawn as printed comic dots on paper.',fit:'Strong retro-comic flavour; busy when many small things move.'},
+ {id:'hatch',name:'Moebius ink hatching',tag:'Post-process',look:'Flat colours, ink edges and pen hatching in the shadows, like a graphic novel.',fit:'Beautiful and eerie; hatching can swim on moving pieces.'},
+ {id:'paint',name:'Painterly (Kuwahara)',tag:'Post-process',look:'A filter that turns the render into soft brush strokes.',fit:'Moody and unusual; small details like eyes and egg counts blur.'},
+ {id:'dither',name:'Retro dither',tag:'Rejected direction',look:'Chunky pixels and an ordered dither with a tiny palette.',fit:'For contrast only: pixel art was ruled out in VISUAL_STYLE.md.'}
+];
+const KEY='minis-shader-picks-v1';
+let picks={};try{picks=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){picks={}}
+const grid=document.getElementById('grid');
+grid.innerHTML=S.map(s=>`<article class="card" id="c-${s.id}"><div class="view" data-id="${s.id}"></div><div class="body"><span class="tag ${s.tag==='In our plan'?'plan':s.tag==='Rejected direction'?'rej':''}">${s.tag}</span><h3>${s.name}</h3><p class="look">${s.look}</p><p class="fit">${s.fit}</p><div class="rate" role="group" aria-label="Rate ${s.name}">${[['love','Love it'],['maybe','Maybe'],['no','Not for us']].map(([v,l])=>`<button type="button" data-id="${s.id}" data-v="${v}" aria-pressed="false">${l}</button>`).join('')}</div></div></article>`).join('');
+const notes=document.getElementById('notes');
+try{notes.value=localStorage.getItem(KEY+'-notes')||''}catch(e){}
+function paint(){
+ for(const b of grid.querySelectorAll('.rate button'))b.setAttribute('aria-pressed',picks[b.dataset.id]===b.dataset.v?'true':'false');
+ for(const s of S){const c=document.getElementById('c-'+s.id);c.classList.toggle('love',picks[s.id]==='love');c.classList.toggle('no',picks[s.id]==='no')}
+ const by=v=>S.filter(s=>picks[s.id]===v).map(s=>s.name);
+ const L=by('love'),M=by('maybe'),N=by('no');
+ document.getElementById('counts').innerHTML=[[L.length,'love it'],[M.length,'maybe'],[N.length,'not for us'],[S.length-L.length-M.length-N.length,'not rated']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
+ const n=notes.value.trim();
+ document.getElementById('out').value=`Shader picks: Love: ${L.join(', ')||'none'} · Maybe: ${M.join(', ')||'none'} · Not for us: ${N.join(', ')||'none'}`+(n?` · Notes: ${n}`:'');
+ try{localStorage.setItem(KEY,JSON.stringify(picks));localStorage.setItem(KEY+'-notes',notes.value)}catch(e){}
+}
+grid.addEventListener('click',e=>{const b=e.target.closest('.rate button');if(!b)return;const id=b.dataset.id,v=b.dataset.v;picks[id]=picks[id]===v?undefined:v;if(!picks[id])delete picks[id];paint()});
+notes.addEventListener('input',paint);
+document.getElementById('copy').addEventListener('click',async()=>{const t=document.getElementById('out');const msg=document.getElementById('copied');try{await navigator.clipboard.writeText(t.value);msg.textContent='Copied. Paste it in the chat.'}catch(e){t.focus();t.select();msg.textContent='Selected: press Ctrl+C to copy.'}});
+paint();
+window.__STYLES=S;
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+{
+const status=document.getElementById('status');
+const canvas=document.getElementById('gl');
+let R;
+try{R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true})}catch(e){status.textContent='WebGL is not available in this browser, so the previews cannot render.';throw e}
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.toneMapping=THREE.AgXToneMapping;R.toneMappingExposure=1.15;
+const env=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),0.04).texture;
+const srgb=h=>new THREE.Color(h).convertLinearToSRGB();
+const C={gel:'#39c2b4',egg:'#ffc867',mini:'#f4f6f5',stone:'#8b9296',floor:'#1d3640',ink:'#141018'};
+
+const cells=[[-1,0],[0,0],[1,0],[0,1]];
+const tGeo=mergeGeometries(cells.map(([x,y])=>{const g=new RoundedBoxGeometry(1,1,1,4,0.2);g.translate(x,y,0);return g}));
+const tLow=mergeGeometries(cells.map(([x,y])=>{const g=new THREE.BoxGeometry(.96,.96,.96);g.translate(x,y,0);return g}));
+const miniGeo=new THREE.SphereGeometry(.42,40,28),miniLow=new THREE.IcosahedronGeometry(.42,1);
+const eggGeo=new THREE.SphereGeometry(.24,32,20),eggLow=new THREE.IcosahedronGeometry(.24,0);
+const stoneGeo=new RoundedBoxGeometry(.9,.9,.9,3,.26),stoneLow=new THREE.BoxGeometry(.9,.9,.9);
+const eyeGeo=new THREE.SphereGeometry(.05,12,8);
+const tuftGeo=new THREE.TorusGeometry(.09,.026,8,16,Math.PI);
+const floorGeo=new THREE.PlaneGeometry(14,8);
+
+function grad(a){const d=new Uint8Array(a.length*4);a.forEach((v,i)=>d.set([v,v,v,255],i*4));const t=new THREE.DataTexture(d,a.length,1);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t}
+const g3=grad([70,160,255]),g2=grad([120,255]);
+function matcapTex(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const r=x.createRadialGradient(92,82,8,128,128,130);r.addColorStop(0,'#fffaf0');r.addColorStop(.4,'#d8cfc4');r.addColorStop(.82,'#6b5d58');r.addColorStop(1,'#2b2326');x.fillStyle=r;x.fillRect(0,0,256,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+const mcap=matcapTex();
+
+const VS=`varying vec3 vN;varying vec3 vV;void main(){vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`;
+const L=new THREE.Vector3(3,5,4).normalize();
+function rimMat(hex,emit){return new THREE.ShaderMaterial({uniforms:{uC:{value:srgb(hex)},uL:{value:L},uE:{value:emit||0}},vertexShader:VS,fragmentShader:`uniform vec3 uC;uniform vec3 uL;uniform float uE;varying vec3 vN;varying vec3 vV;void main(){vec3 n=normalize(vN);float d=max(dot(n,uL),0.);float w=(d+.45)/1.45;float ndv=clamp(dot(n,normalize(vV)),0.,1.);float rim=pow(1.-ndv,2.2);vec3 c=uC*(.32+.42*w)+uC*.32*pow(ndv,2.)+rim*(uC*.75+vec3(.3))+uE*uC;gl_FragColor=vec4(c,1.);}`})}
+function goochMat(hex){return new THREE.ShaderMaterial({uniforms:{uC:{value:srgb(hex)},uL:{value:L}},vertexShader:VS,fragmentShader:`uniform vec3 uC;uniform vec3 uL;varying vec3 vN;varying vec3 vV;void main(){vec3 n=normalize(vN);vec3 v=normalize(vV);float t=(1.+dot(n,uL))*.5;vec3 cool=vec3(.08,.14,.42)+.25*uC;vec3 warm=vec3(.62,.5,.18)+.5*uC;vec3 c=mix(cool,warm,t);c+=pow(max(dot(n,normalize(uL+v)),0.),48.)*.55;gl_FragColor=vec4(c,1.);}`})}
+const outlines=[];
+function hull(w,boil){const m=new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{uT:{value:0},uW:{value:w},uB:{value:boil}},vertexShader:`uniform float uT;uniform float uW;uniform float uB;float h(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}void main(){float f=floor(uT*8.);vec3 p=position+normal*uW*(1.+uB*(h(floor(position*6.)+f)-.5)*1.1);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,fragmentShader:`void main(){gl_FragColor=vec4(.06,.05,.08,1.);}`});outlines.push(m);return m}
+const std=(hex,o={})=>new THREE.MeshStandardMaterial({color:hex,roughness:.6,...o});
+const toon=(hex,g,o={})=>new THREE.MeshToonMaterial({color:hex,gradientMap:g,...o});
+const ink=new THREE.MeshBasicMaterial({color:C.ink});
+
+const MAT={
+ pbr:()=>({env:1,gel:new THREE.MeshPhysicalMaterial({color:'#6fe0d2',transmission:.92,thickness:.5,roughness:.12,ior:1.33,attenuationColor:'#2aa89c',attenuationDistance:4,emissive:C.gel,emissiveIntensity:.12}),egg:new THREE.MeshPhysicalMaterial({color:C.egg,roughness:.3,clearcoat:1,emissive:'#ff9a2e',emissiveIntensity:.35}),mini:new THREE.MeshPhysicalMaterial({color:C.mini,roughness:.5,clearcoat:.4}),stone:std(C.stone,{roughness:.95}),floor:std(C.floor,{roughness:.9,envMapIntensity:.2})}),
+ glow:()=>({post:'bloom',gel:std(C.gel,{emissive:C.gel,emissiveIntensity:1.1,transparent:true,opacity:.6,roughness:.3}),egg:std(C.egg,{emissive:C.egg,emissiveIntensity:2.2}),mini:std(C.mini,{emissive:'#ffffff',emissiveIntensity:.55}),stone:std(C.stone,{emissive:'#8b9296',emissiveIntensity:.15}),floor:std(C.floor)}),
+ plan:()=>({gel:rimMat(C.gel),egg:rimMat(C.egg,.55),mini:toon(C.mini,g2),stone:toon(C.stone,g2),floor:toon(C.floor,g3),ol:{mini:hull(.045,1),stone:hull(.03,1)}}),
+ toon:()=>({gel:toon(C.gel,g3),egg:toon(C.egg,g3,{emissive:'#a8661a',emissiveIntensity:.5}),mini:toon(C.mini,g3),stone:toon(C.stone,g3),floor:toon(C.floor,g3)}),
+ ink:()=>({gel:toon(C.gel,g2),egg:toon(C.egg,g2,{emissive:'#a8661a',emissiveIntensity:.4}),mini:toon(C.mini,g2),stone:toon(C.stone,g2),floor:toon(C.floor,g2),ol:{all:hull(.04,1)}}),
+ rimall:()=>({gel:rimMat(C.gel),egg:rimMat(C.egg,.55),mini:rimMat(C.mini),stone:rimMat(C.stone),floor:std(C.floor)}),
+ matcap:()=>{const m=h=>new THREE.MeshMatcapMaterial({matcap:mcap,color:h});return{gel:m(C.gel),egg:m(C.egg),mini:m(C.mini),stone:m(C.stone),floor:new THREE.MeshBasicMaterial({color:'#16303a'})}},
+ gooch:()=>({gel:goochMat(C.gel),egg:goochMat(C.egg),mini:goochMat(C.mini),stone:goochMat(C.stone),floor:std(C.floor),ol:{all:hull(.018,0)}}),
+ low:()=>{const l=h=>new THREE.MeshLambertMaterial({color:h,flatShading:true});return{low:1,gel:l(C.gel),egg:l(C.egg),mini:l(C.mini),stone:l(C.stone),floor:l(C.floor)}},
+ halftone:()=>{const l=h=>new THREE.MeshLambertMaterial({color:h});return{post:'halftone',bg:'#c9c1ad',gel:l(C.gel),egg:l(C.egg),mini:l(C.mini),stone:l(C.stone),floor:l('#b9b09a')}},
+ hatch:()=>{const l=h=>new THREE.MeshLambertMaterial({color:h});return{post:'hatch',bg:'#bfb7a4',gel:l(C.gel),egg:l(C.egg),mini:l(C.mini),stone:l(C.stone),floor:l('#cfc4ab')}},
+ paint:()=>({post:'paint',env:1,gel:std(C.gel,{roughness:.3}),egg:std(C.egg,{emissive:C.egg,emissiveIntensity:.4}),mini:std(C.mini),stone:std(C.stone,{roughness:.9}),floor:std(C.floor)}),
+ dither:()=>({post:'dither',gel:std(C.gel),egg:std(C.egg,{emissive:C.egg,emissiveIntensity:.4}),mini:std(C.mini),stone:std(C.stone),floor:std(C.floor)})
+};
+
+const PV=`varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}`;
+const PH=`uniform sampler2D tD;uniform vec2 uR;varying vec2 vU;vec3 g(vec3 c){return pow(clamp(c,0.,1.),vec3(1./2.2));}vec3 T(vec2 uv){return g(texture2D(tD,uv).rgb*1.25);}float Lu(vec2 uv){return dot(T(uv),vec3(.299,.587,.114));}`;
+const POST={
+ bloom:`vec3 B(vec2 uv){return max(texture2D(tD,uv).rgb-.6,0.);}void main(){vec2 px=1./uR;vec3 c=texture2D(tD,vU).rgb;vec3 b=vec3(0.);for(int i=0;i<12;i++){float a=float(i)*.5236;vec2 d=vec2(cos(a),sin(a));b+=B(vU+d*px*6.)+B(vU+d*px*15.)*.8+B(vU+d*px*28.)*.55;}c+=b/12.*1.8;c=c/(1.+c*.35);gl_FragColor=vec4(g(c),1.);}`,
+ halftone:`void main(){float s=7.;vec2 p=vU*uR;mat2 r=mat2(.7071,-.7071,.7071,.7071);mat2 ri=mat2(.7071,.7071,-.7071,.7071);vec2 q=r*p;vec2 cell=(floor(q/s)+.5)*s;vec3 col=T((ri*cell)/uR);float l=dot(col,vec3(.299,.587,.114));float rad=(1.-l)*s*.66;float ink=1.-smoothstep(rad-.8,rad+.8,length(q-cell));vec3 paper=vec3(.96,.93,.85);vec3 c=mix(paper,col,.5);c=mix(c,vec3(.09,.07,.11),ink*.85);gl_FragColor=vec4(c,1.);}`,
+ hatch:`void main(){vec2 px=1./uR;vec3 col=T(vU);float l=dot(col,vec3(.299,.587,.114));float gx=-Lu(vU+px*vec2(-1.,-1.))-2.*Lu(vU+px*vec2(-1.,0.))-Lu(vU+px*vec2(-1.,1.))+Lu(vU+px*vec2(1.,-1.))+2.*Lu(vU+px*vec2(1.,0.))+Lu(vU+px*vec2(1.,1.));float gy=-Lu(vU+px*vec2(-1.,-1.))-2.*Lu(vU+px*vec2(0.,-1.))-Lu(vU+px*vec2(1.,-1.))+Lu(vU+px*vec2(-1.,1.))+2.*Lu(vU+px*vec2(0.,1.))+Lu(vU+px*vec2(1.,1.));float e=smoothstep(.22,.42,length(vec2(gx,gy)));vec2 p=vU*uR;float h=0.;if(l<.42&&mod(p.x+p.y,7.)<1.2)h=1.;if(l<.28&&mod(p.x-p.y,7.)<1.2)h=1.;if(l<.15&&mod(p.x+p.y+3.5,7.)<1.2)h=1.;vec3 fl=floor(col*3.+.5)/3.;vec3 c=mix(vec3(.97,.94,.86),fl,.72);c=mix(c,vec3(.1,.08,.1),max(h*.75,e));gl_FragColor=vec4(c,1.);}`,
+ paint:`vec3 P(vec2 uv){return g(texture2D(tD,uv).rgb*.9);}void main(){vec2 px=1./uR;vec3 m0=vec3(0.),m1=vec3(0.),m2=vec3(0.),m3=vec3(0.),s0=vec3(0.),s1=vec3(0.),s2=vec3(0.),s3=vec3(0.);for(int j=0;j<=6;j++)for(int i=0;i<=6;i++){vec3 a=P(vU+vec2(-i,-j)*px);m0+=a;s0+=a*a;vec3 b=P(vU+vec2(i,-j)*px);m1+=b;s1+=b*b;vec3 c=P(vU+vec2(i,j)*px);m2+=c;s2+=c*c;vec3 d=P(vU+vec2(-i,j)*px);m3+=d;s3+=d*d;}float n=49.;m0/=n;m1/=n;m2/=n;m3/=n;vec3 v0=abs(s0/n-m0*m0),v1=abs(s1/n-m1*m1),v2=abs(s2/n-m2*m2),v3=abs(s3/n-m3*m3);float a0=v0.r+v0.g+v0.b,a1=v1.r+v1.g+v1.b,a2=v2.r+v2.g+v2.b,a3=v3.r+v3.g+v3.b;vec3 r=m0;float b=a0;if(a1<b){b=a1;r=m1;}if(a2<b){b=a2;r=m2;}if(a3<b){r=m3;}gl_FragColor=vec4(r,1.);}`,
+ dither:`float by(vec2 p){int x=int(mod(p.x,4.)),y=int(mod(p.y,4.));float m[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);return m[x+y*4]/16.;}void main(){float ps=3.;vec2 p=floor(vU*uR/ps);vec3 c=T((p*ps+ps*.5)/uR);vec3 q=floor(c*3.+(by(p)-.5)*.95+.5)/3.;gl_FragColor=vec4(q,1.);}`
+};
+const quadGeo=new THREE.PlaneGeometry(2,2);
+const quadCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+
+function build(id){
+ const M=MAT[id]();const sc=new THREE.Scene();const G=new THREE.Group();sc.add(G);
+ if(M.env)sc.environment=env;
+ const ol=M.ol||{};
+ const add=(geo,mat,pos,scl,key)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);if(scl)m.scale.set(...scl);G.add(m);const o=ol[key]||ol.all;if(o&&key){const h=new THREE.Mesh(geo,o);h.position.copy(m.position);h.scale.copy(m.scale);G.add(h)}return m};
+ add(M.low?tLow:tGeo,M.gel,[0,0,0],null,'gel');
+ add(M.low?eggLow:eggGeo,M.egg,[1,.76,0],[1,1.22,1],'egg');
+ add(M.low?miniLow:miniGeo,M.mini,[-1,.86,0],[1,.85,1],'mini');
+ add(eyeGeo,ink,[-1.13,.92,.355]);add(eyeGeo,ink,[-.87,.92,.355]);
+ const tf=add(tuftGeo,ink,[-1,1.2,0]);tf.rotation.z=.3;
+ add(M.low?stoneLow:stoneGeo,M.stone,[2.35,0,0],null,'stone');
+ add(eyeGeo,ink,[2.22,.08,.44],[.8,.8,.5]);add(eyeGeo,ink,[2.48,.08,.44],[.8,.8,.5]);
+ const f=new THREE.Mesh(floorGeo,M.floor);f.rotation.x=-Math.PI/2;f.position.y=-.5;sc.add(f);
+ sc.add(new THREE.HemisphereLight(0x9fd8e0,0x1a1420,.7));
+ const k=new THREE.DirectionalLight(0xfff0d8,2.4);k.position.set(3,5,4);sc.add(k);
+ const b=new THREE.DirectionalLight(0x5fe0ff,1.3);b.position.set(-3,2,-4);sc.add(b);
+ let post=null;
+ if(M.post){post={rt:new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}),sc:new THREE.Scene()};post.mat=new THREE.ShaderMaterial({uniforms:{tD:{value:post.rt.texture},uR:{value:new THREE.Vector2(4,4)}},vertexShader:PV,fragmentShader:PH+POST[M.post],depthTest:false,depthWrite:false});post.sc.add(new THREE.Mesh(quadGeo,post.mat))}
+ return{sc,G,post,bg:new THREE.Color(M.bg||'#122a33')};
+}
+const cam=new THREE.PerspectiveCamera(34,4/3,.1,50);cam.position.set(.55,1.9,7.4);cam.lookAt(.55,.35,0);
+const views=[...document.querySelectorAll('.view')].map(el=>({el,...build(el.dataset.id)}));
+status.textContent='Live previews running.';
+
+const spin=document.getElementById('spin');
+let turning=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const setSpin=()=>{spin.setAttribute('aria-pressed',String(turning));spin.textContent=turning?'Turning':'Paused'};setSpin();
+spin.addEventListener('click',()=>{turning=!turning;setSpin()});
+
+let ang=0,last=0;
+function frame(ts){
+ const dt=last?Math.min((ts-last)/1000,.1):0;last=ts;if(turning)ang+=dt*.45;
+ const W=innerWidth,H=innerHeight;const sz=R.getSize(new THREE.Vector2());if(sz.x!==W||sz.y!==H)R.setSize(W,H,false);
+ R.setScissorTest(false);R.setClearColor(0x000000,0);R.clear();
+ for(const m of outlines)m.uniforms.uT.value=ts/1000;
+ for(const v of views){
+  const r=v.el.getBoundingClientRect();if(r.bottom<0||r.top>H||r.right<0||r.left>W||r.width<2)continue;
+  v.G.rotation.y=Math.sin(ang)*.55;cam.aspect=r.width/r.height;cam.updateProjectionMatrix();
+  const x=r.left,y=H-r.bottom;
+  if(v.post){
+   const pr=R.getPixelRatio(),w=Math.max(4,Math.round(r.width*pr)),h=Math.max(4,Math.round(r.height*pr));
+   if(v.post.rt.width!==w||v.post.rt.height!==h){v.post.rt.setSize(w,h);v.post.mat.uniforms.uR.value.set(w,h)}
+   R.setRenderTarget(v.post.rt);R.setScissorTest(false);R.setClearColor(v.bg,1);R.render(v.sc,cam);
+   R.setRenderTarget(null);R.setViewport(x,y,r.width,r.height);R.setScissor(x,y,r.width,r.height);R.setScissorTest(true);R.render(v.post.sc,quadCam);
+  }else{
+   R.setRenderTarget(null);R.setViewport(x,y,r.width,r.height);R.setScissor(x,y,r.width,r.height);R.setScissorTest(true);R.setClearColor(v.bg,1);R.render(v.sc,cam);
+  }
+ }
+}
+R.setAnimationLoop(frame);
+}
+</script>
+</body>
+</html>
