@@ -1,7 +1,7 @@
 # Minis: A Tetromino Experiment
 
 A fast, stressful, endless falling-block game for PC. Landed pieces merge when their cell counts match, slowly fill with eggs, and hatch into Minis. The player pops bodies at the right moment and builds stairs so the Minis can reach an open intake, where the lab collects them as specimens (they don't escape). Points come only from collected Minis.
-The look: a glass culture tank in a dusky mad-scientist lab, with soft gel pieces, glowing eggs and white Minis, all in stylized real-time 3D.
+The look: a glass culture tank in a dusky mad-scientist lab, real-time 3D redrawn by an **ink-and-dither** filter (tiny dusk palette, ordered dither, thin ink, hatching, cream paper, 2x pixels), with amber eggs, cyan intakes, danger red and the white Minis in full colour on top.
 
 **Name:** the full title is **Minis: A Tetromino Experiment** (title screen, store page). Everywhere a short name or ID is needed (project, package, code, folders, file names), use **Minis** / `minis`. Never use "Tetris" or a "-tris" name anywhere: it is a trademark. "Tetromino" is a free maths word. The reasoning is in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md#name).
 
@@ -15,9 +15,10 @@ Target: the browser first (Steam maybe later), PC. TypeScript, plain three.js wi
 - [docs/design/TECH.md](docs/design/TECH.md): the stack, code layout, game loop, rendering playbook, models, audio, saving and tests. Read it before setting up or changing code structure.
 - If code and these docs disagree, the docs win. When we decide something new in chat, update the matching doc in the same step (no extra confirmation needed).
 
-## Design rule that is never broken
+## Design rules that are never broken
 
 - **Diegetic UI only.** No interface drawn over the game. Every readout (score, gauges, next piece, menus, settings) is a physical object in the lab.
+- **Ink and dither over the whole frame; signals and Minis bypass it** at full colour ([VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) rule 8 and section 2b).
 
 ## Project layout
 

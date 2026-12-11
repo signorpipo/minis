@@ -23,7 +23,7 @@ Note: the older [Minis_Design_Decisions.pdf](../presentations/Minis_Design_Decis
 
 ## 1. The direction in one paragraph
 
-A **glass culture tank in a dusky mad-scientist lab**, seen from one fixed camera like a small diorama world (Moncage is the closest reference). Stylized real-time 3D with moody light: a dim blue-teal room, rain and lightning at a big arched window, and warm glows inside the tank. The pieces are **soft coloured gel**; **eggs glow inside** them with tiny embryos; **white Minis** with dark outlines walk on top and get **sucked out by round intakes**. **Everything is part of the lab**: score, gauges, next piece and menus are physical objects, not interface laid on top. The feeling is **playful, satisfying, eerie and darkly funny**.
+A **glass culture tank in a dusky mad-scientist lab**, seen from one fixed camera like a small diorama world (Moncage is the closest reference). Real-time 3D redrawn by an **ink-and-dither filter** (see section 2b): a tiny dusk palette blended with an ordered dither, thin ink edges, hatching in the shadows, a cream paper tone in the light, fine chunky pixels. Under it, moody light: a dim blue-teal room, rain and lightning at a big arched window, and warm glows inside the tank. The pieces are **soft coloured gel**; **eggs glow inside** them with tiny embryos; **white Minis** with dark outlines walk on top and get **sucked out by round intakes**. **Everything is part of the lab**: score, gauges, next piece and menus are physical objects, not interface laid on top. The feeling is **playful, satisfying, eerie and darkly funny**.
 
 ## 2. Rules that every screen must follow
 
@@ -43,8 +43,21 @@ A **glass culture tank in a dusky mad-scientist lab**, seen from one fixed camer
    - A poppable body must be obvious from anywhere.
    - A closing intake must be noticed from the corner of the eye.
 6. **Glow is earned, not default** (from the 3D look test): only things that matter may glow (eggs, intakes, poppable bodies, screens). **Minis must not glow.** Bloom stays subtle; if everything glows, nothing reads.
-   - Gel should still look **juicy and luminous** (a soft inner light and bright rims, which the designer liked in the concept), but a normal body must not bloom. Strong glow is the poppable signal.
+   - Gel should still look **juicy** (a soft inner light and bright rims), now expressed as lighter palette steps and denser or lighter dither, not as real glow. A normal body must not bloom. The poppable signal is full colour plus strong outline.
 7. **Light, not noise:** one key lamp, a soft backlight, warm glows. Few props, no floating signs or notes.
+8. **Ink and dither over the whole frame; signals and Minis bypass it.** Amber eggs, cyan open intakes, red-orange danger and the white Minis are drawn at full colour on top of the filter, so they always pop out of the palette. In this look, "glow" (rule 6) means exactly this: the only full-colour things on screen.
+
+## 2b. The ink-and-dither look
+Chosen with the [shader style picker](../art/shader-picker/index.html) and a two-round question session (December 2026). The lab is still real 3D; a full-screen filter redraws it as a printed, retro-computer graphic novel.
+- **Where:** the whole frame (room, tank, pieces). Signal colours and the Minis bypass it (rule 8).
+- **Palette:** **6 to 8 colours** in a **dusk** mood: deep ink-teal darks, mid teals, and **cream paper** as the lightest tone. Example: `#0e1c22`, `#1f3b44`, `#2f6a68`, `#5fae9f`, `#a9c9b8`, `#efe6d2` (to tune). Gel colours map onto palette steps, so piece types stay distinguishable by tone and pattern.
+- **Dither:** an **ordered (Bayer) dither** blends between neighbouring palette tones. It is the shading.
+- **Pixels:** fine, **2x** (each art pixel is 2×2 screen pixels).
+- **Ink:** **thin** edges along shapes (thinner than the rejected "ink everywhere" outlines).
+- **Hatching:** pen hatching in **all shadows**, denser as it gets darker.
+- **Paper:** a cream paper tone in the lights, maybe a faint grain.
+- **Not pixel art:** nothing is hand-drawn pixel by pixel; it is a filter over 3D, so the camera, light and squish still work.
+- Liked from the picker: Moebius ink hatching (paper tone, ink edges, flat colours, graphic-novel mood) and retro dither (chunky pixels, dither texture, tiny palette, retro computer feel), blended.
 
 ## 3. Decisions by area
 
@@ -75,7 +88,7 @@ Decided in a dedicated question session (four rounds). Inspiration: the **cute-a
 
 **Look**
 - **3D, rendered to look hand-drawn:** a thick, slightly uneven dark outline with a **subtle line boil** (the line wiggles slightly every few frames), and **two-tone cel shading** (white plus one grey shadow shape). No glow.
-- The drawn look applies to **Minis only** for now; an "everything drawn" version of the whole game is to be tested in a later look test.
+- The Minis **bypass the ink-and-dither filter** (rule 8): they keep this drawn look in full white on top of the dithered world, which makes them read instantly. Their outline weight next to the thin ink edges is still to tune (section 7).
 - **Body:** a **round blob**, **opaque white**, **no limbs**, with a small **hair tuft** on top. **All identical.** About **0.8 of a cell** wide.
 - **Face:** **black dot eyes that never change**, with two exceptions: **closed lines while sleeping** and **x eyes when dying**. **No mouth.** The **body does the acting.**
 - **Slightly gross**, always coming from the lower front of the body (a hidden mouth): a **snot bubble** and **drool** while sleeping, **sweat drops** when panicked, **tears** before turning to stone, a **burp bubble** now and then.
@@ -152,7 +165,8 @@ The Minis don't escape: the lab collects them as specimens.
 ### Tech
 - How each of these is built now (WebGPU, TSL, selective bloom, baking, performance targets) is in [TECH.md](TECH.md#rendering-playbook).
 - **TypeScript + three.js** for the web, fixed camera, 2.5D.
-- **Gel material:** the cheap **glow shell** (transparent, fresnel rim, emissive) is the default, with its emissive kept low so normal bodies don't bloom (rule 6). Real see-through gel nearly doubles draw calls and looks darker.
+- **Gel material:** opaque, with a rim and a soft core that the filter turns into palette steps. Real see-through gel nearly doubles draw calls and looks darker. (The glow-shell gel of the look test is dropped.)
+- **The filter:** a full-screen pass, described in [TECH.md](TECH.md#rendering-playbook).
 - **Minis:** toon shading (two tones) plus an inverted-hull outline with a small vertex wobble for the line boil.
 - Anything inside see-through gel must be opaque, or it disappears.
 
@@ -167,7 +181,7 @@ What the next level needs (none of this is a three.js limit):
 2. **Real modelled assets** (Blender): bevelled, detailed, retro-industrial machines instead of primitive boxes and cylinders.
 3. **Baked lighting and ambient occlusion** for the static lab and tank, so contact shadows and soft light come for free and cheaply.
 4. **Art-directed materials:** worn metal, glass with real reflections, a custom gel shader (inner glow, soft rim, slight wobble) instead of stock materials.
-5. **Color grading** with a fixed palette, plus the value plan from the concept reviews (darkest darks, brightest lights, one focal point).
+5. **The ink-and-dither palette** (section 2b) does the color grading, plus the value plan from the concept reviews (darkest darks, brightest lights, one focal point).
 6. Possibly **a concept artist** for one key frame and the Minis, to set a target to render towards.
 
 Decision for now: **keep the look test as the technical base** and move on. Raise the rendering quality later, with the points above as the checklist.
@@ -180,7 +194,7 @@ Decision for now: **keep the look test as the technical base** and move on. Rais
 - Round 3 (closest to the target): Little Nightmares III, Somerville, Hello Neighbor 2, Kena: Bridge of Spirits, Superliminal, Q.U.B.E. 2, Viewfinder, Stray, COCOON, DREDGE, The Gardens Between, Ratchet & Clank: Rift Apart, Hob.
 - Round 4 (indie, fixed or side camera): White Shadows, Black The Fall, The Pedestrian, HUMANITY, Lara Croft GO, **Moncage (favorite)**, Bad North, Twelve Minutes, Pode.
 - **Pattern:** real-time stylized 3D, strong moody lighting (light pools in darkness, glow, fog), polished and readable, cute-creepy or clean sci-fi, fixed camera on a contained space.
-- **Not wanted:** hand-drawn or 2D art (Cuphead, Hollow Knight, Limbo, Ori), pixel art, flat bright minimal (Pikuniku, Grow Home), realistic gritty (BioShock), microbe sims (Spore, Thrive), clay (The Swapper).
+- **Not wanted:** hand-drawn or 2D art (Cuphead, Hollow Knight, Limbo, Ori), hand-made pixel art (a pixel and dither *filter over 3D* is now the look, section 2b), flat bright minimal (Pikuniku, Grow Home), realistic gritty (BioShock), microbe sims (Spore, Thrive), clay (The Swapper).
 
 ### Concept frames (flat vector, seven versions)
 - **v1:** first sketch. **v2:** after a harsh self-review: bigger tank, fused bodies with counts, the color language, exits as portals.
@@ -189,6 +203,11 @@ Decision for now: **keep the look test as the technical base** and move on. Rais
 - **v6:** injector, eggs with embryos, fan and iris intakes, background lights, bloomier gel, retro machines.
 - **v7 (current):** v6 without the ghost piece, sign, doorway and scientist shadow.
 - The flat frames settled layout, palette and readability, but cannot show light or gel.
+
+### Shader style picker (December 2026)
+- 13 styles rendered live on the same scene ([picker](../art/shader-picker/index.html)).
+- **Loved:** Moebius ink hatching, retro dither. **Maybe:** rim gel with inked Minis, three-band toon, rim light everywhere, Gooch, flat low-poly, comic halftone. **Not for us:** realistic PBR, glow shell, cel shading with ink everywhere, matcap clay, painterly.
+- Follow-up questions settled section 2b.
 
 ### First 3D mood test
 - Darkness plus the creepy mood was **too creepy**; the red alarm light **too strong**; overall it read as a basic game-jam prototype.
@@ -216,15 +235,22 @@ Decision for now: **keep the look test as the technical base** and move on. Rais
 | Bright lab first | Dusk first; bright is a later escalation idea |
 | Minis climbing 2 cells alone (jump, hang, pull up) | Minis only hop 1 cell; taller steps need a living staircase |
 | Big-head Minis, limbs, eyes with pupils, a mouth, random variations | The designer kept the simple round blob; the body does the acting |
+| Realistic PBR with see-through gel | Not the look; heavy, and fights the cartoon Minis |
+| Glow-shell gel with heavy bloom (look test) | Everything glows; replaced by ink and dither with full-colour signals |
+| Cel shading with thick ink outlines on everything | Outlines too thick, and no paper or hatching |
+| Matcap clay, painterly (Kuwahara) filter | Not chosen in the shader picker |
 
 ## 7. Still open
 - Raising the rendering quality (section 4), and whether to bring in a concept artist.
 - Number of gel colors (7 vs 5); both can be compared in the look test.
 - The scientist's lightning glimpse.
 - The concept frames and the 3D look test still show the older Mini (smaller, thin outline, soft shading); update them when the Minis are next drawn.
-- Testing an "everything drawn" look (inked outlines and cel shading on the whole game), as suggested by the Mini decisions.
+- Ink and dither in play: does hatching or dither crawl distractingly on moving pieces at speed? Is a piece's cell count and egg state readable at 2x pixels? Test in prototype 1 with the grey boxes.
+- The exact 6 to 8 colour palette, and how 7 gel colours map onto it.
+- The Minis' outline weight next to the thin ink edges.
+- The concept frames and the 3D look test don't show the ink-and-dither look yet.
 - Bright lab and full escalation (later).
 - Gauge and switch labels must stay readable at a glance in 3D.
 - Performance on a weak laptop.
-- The look test still has the old Minis and too much bloom; it is kept only as the technical base (section 4).
+- The look test still has the old Minis, too much bloom and no ink-and-dither filter; it is kept only as the technical base (section 4).
 - A proper sound direction (only notes so far).

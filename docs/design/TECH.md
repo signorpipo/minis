@@ -19,7 +19,7 @@ Decided with the designer in a three-round question session. Nothing is set up y
 | 3D | three.js (latest, 0.187 when decided), plain, no React, **WebGPURenderer** (`three/webgpu`) with automatic WebGL 2 fallback. Version pinned. |
 | Shaders | **TSL** (`three/tsl`) node materials only. No `ShaderMaterial` or `onBeforeCompile` (they don't run on WebGPURenderer). |
 | Text in the lab (terminal, labels) | troika-three-text |
-| Post-processing | three.js built-in **RenderPipeline** (`three/addons/tsl/display/`): bloom, GTAO, SMAA/FXAA, LUT. Not pmndrs `postprocessing` (WebGL only). |
+| Post-processing | three.js built-in **RenderPipeline** (`three/addons/tsl/display/`) plus our own **ink-and-dither** pass in TSL. Not pmndrs `postprocessing` (WebGL only). |
 | Animation (squish, wobble, tweens) | Our own springs and tweens, plus `maath` (pmndrs, small) for smooth damping. GSAP or Theatre.js only later, for cutscenes. |
 | Effect physics (drips, debris) | Our own simple particles; Rapier only if really needed (ask first: it's big) |
 | Audio | Our own small Web Audio wrapper |
@@ -69,15 +69,19 @@ Agreed from research on how professional three.js work is made. Each point serve
 - **Shadows only where they matter:** few casters, a shadow camera fitted tightly to the tank, static shadows not re-rendered every frame (`shadow.autoUpdate = false`). Soft blob shadows under small things.
 - **Fog and the teal backlight** push the room back and pull the tank forward.
 
-**Post-processing** (RenderPipeline, in this order)
-- **Selective bloom:** render an emissive layer (MRT) and bloom only that: eggs, open intakes, poppable bodies, screens. Half resolution.
-- **GTAO** for contact darkness between moving pieces (reduced resolution).
-- **Color grading LUT** for the fixed dusk palette.
-- **SMAA** (or FXAA) for anti-aliasing.
+**Post-processing: the ink-and-dither look** ([VISUAL_STYLE.md](VISUAL_STYLE.md) section 2b; RenderPipeline, in this order)
+- **Scene pass at half resolution** (the 2x art pixels), with MRT outputs: colour, normal + depth (for ink edges), and a **signal layer** (eggs, open intakes, danger, Minis: colour plus mask).
+- **GTAO** feeds contact darkness into the shading before it's quantized, so it shows up as hatching and darker dither.
+- **Tone mapping** (AgX/Neutral), then **palette quantize with an ordered Bayer dither** onto the 6 to 8 colour dusk palette. This replaces the LUT.
+- **Hatching** in all shadows, denser when darker. Screen-space hatching swims on moving pieces: try anchoring it to the object or the board grid if it distracts.
+- **Thin ink edges** from depth and normal discontinuities, 1 art pixel wide.
+- **Paper tone** in the lights, optional faint grain.
+- **Composite the signal layer on top at full colour**, then upscale with nearest filtering to the screen. A small bloom on the signal layer only, if it helps.
+- No SMAA/FXAA: the pixel look replaces anti-aliasing.
 
 **Materials**
-- **Gel:** a fresnel rim (bright edges) plus a cheap thickness trick for the soft inner light. No real transmission.
-- **Minis:** two-step toon ramp (white plus one grey, nearest filtering) and a thick dark outline with a small wobble (inverted hull). The built-in toon outline is the fallback.
+- **Gel:** a fresnel rim plus a soft core, opaque. Under the filter these become lighter palette steps and lighter dither, so keep the shading values clear and well separated.
+- **Minis:** rendered into the signal layer so they bypass the filter: two-step toon ramp (white plus one grey) and a dark outline with a small wobble (inverted hull). Outline weight to tune against the thin ink edges.
 - Anything inside gel is opaque. Keep transparent surfaces few and large.
 
 **Performance**
