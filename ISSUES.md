@@ -1,0 +1,75 @@
+# Issues
+
+The project's issue list: bugs, tasks and chores, kept here instead of an online tracker.
+Design questions ("should X work like Y?") stay in the open-question lists of the design docs; an issue here is something to **do** or **fix**.
+
+**How it works**
+- Each issue has a number (`#1`, `#2`, …). Numbers are never reused.
+- New issues go at the end of **Open**. Use the template below.
+- When an issue is finished, move it to **Done** with the date and the commit that closed it.
+- Status: `todo`, `doing`, `blocked` (say on what), `waiting on designer`.
+- Type: `bug`, `task`, `chore`, `art`, `tech`.
+
+```
+### #N · Short title
+- **Type:** task · **Status:** todo · **Opened:** YYYY-MM-DD
+- **What:** one or two sentences.
+- **Done when:** how we know it's finished.
+- **Notes:** links, findings, decisions (newest last).
+```
+
+Next number: **#9**
+
+## Open
+
+### #1 · Pick the ink-and-dither variant
+- **Type:** art · **Status:** waiting on designer · **Opened:** 2026-12-11
+- **What:** Choose one of variants A to F on the [variants page](docs/art/shader-picker/ink-dither.html) (or a mix), then settle the exact palette and how the 7 gel colours map onto it.
+- **Done when:** the choice is written into [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) section 2b and removed from its section 7.
+- **Notes:** Card A (the recipe in section 2b) stands until then. Planned for the "Refine shaders and scene composition" session.
+
+### #2 · Refine the Minis' animation
+- **Type:** art · **Status:** todo · **Opened:** 2026-12-11
+- **What:** A design session on the Minis' states and moves, gel squish, hatching, intakes and camera moves, and how they read under ink and dither.
+- **Done when:** the decisions are in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) (and [TECH.md](docs/design/TECH.md) where technical).
+- **Notes:** A session card was proposed on 2026-12-11.
+
+### #3 · Refine shaders and scene composition
+- **Type:** art · **Status:** todo · **Opened:** 2026-12-11
+- **What:** Tune the ink-and-dither settings, the Minis' outline weight next to the thin ink, and the scene's framing, lights, props and value plan.
+- **Done when:** the decisions are in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) and [TECH.md](docs/design/TECH.md).
+- **Notes:** Includes #1. A session card was proposed on 2026-12-11.
+
+### #4 · Build prototype 1: merge, eggs and popping
+- **Type:** tech · **Status:** todo · **Opened:** 2026-12-11
+- **What:** Set up the stack from [TECH.md](docs/design/TECH.md) at the project root, write `src/core` with tests for pieces, merging, eggs and popping, and draw it with grey boxes.
+- **Done when:** it answers "is merge + eggs + popping fun on its own?" in a playtest by someone who didn't design it (build plan in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md)).
+- **Notes:** Also check whether ink and dither stays readable at 2x pixels on moving pieces (VISUAL_STYLE.md section 7).
+
+### #5 · Rename the project folder to `minis`
+- **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
+- **What:** The folder is still called `tetris`. Rename it to `minis` to match the naming rule in [CLAUDE.md](CLAUDE.md).
+- **Done when:** the folder is renamed and a session opened in the new folder works.
+- **Notes:** Best done by the designer outside a Claude session, since sessions run inside the folder. Nothing in the project depends on the folder's name.
+
+### #6 · Check and register a domain for the game
+- **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
+- **What:** Find a free domain for "Minis: A Tetromino Experiment" (plain `minis` names are taken) and register it.
+- **Done when:** a domain is registered, or we decide not to need one yet.
+- **Notes:** Claude can check availability but can't buy it.
+
+### #7 · Shrink the repository before pushing to GitHub
+- **Type:** chore · **Status:** todo · **Opened:** 2026-12-11
+- **What:** The copied skills include a 23 MB `.exe` (`.claude/skills/impeccable/scripts/bin/windows-x64/impeccable.exe`), making the repo about 60 MB.
+- **Done when:** before the first push, we've decided whether to keep it, ignore it, or drop that skill.
+- **Notes:** Only matters once a GitHub remote is added.
+
+### #8 · Update the concept frames and the look test to the current look
+- **Type:** art · **Status:** todo · **Opened:** 2026-12-11
+- **What:** The concept frames and `lookdev/` still show the old Minis, too much bloom, and no ink-and-dither filter.
+- **Done when:** decided whether to update them or leave them as history (the game will copy code from `lookdev/`, not its look).
+- **Notes:** Listed in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) section 7.
+
+## Done
+
+_Nothing yet._

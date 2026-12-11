@@ -13,6 +13,7 @@ Target: the browser first (Steam maybe later), PC. TypeScript, plain three.js wi
 - [docs/design/GAME_DESIGN.md](docs/design/GAME_DESIGN.md): the gameplay rules, open questions and the build plan. Read it before any gameplay work.
 - [docs/design/VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md): the visual direction, the rules every screen must follow, the Mini design, and the evidence. **Read it before any visual work** (rendering, materials, colors, effects, menus, Minis).
 - [docs/design/TECH.md](docs/design/TECH.md): the stack, code layout, game loop, rendering playbook, models, audio, saving and tests. Read it before setting up or changing code structure.
+- [ISSUES.md](ISSUES.md): the project's issue list (bugs, tasks, chores). No online tracker is used. See "Issues" below.
 - If code and these docs disagree, the docs win. When we decide something new in chat, update the matching doc in the same step (no extra confirmation needed).
 
 ## Design rules that are never broken
@@ -26,7 +27,8 @@ Target: the browser first (Steam maybe later), PC. TypeScript, plain three.js wi
 - `lookdev/`: the 3D look test (TypeScript + Vite + three.js). Kept as a separate reference; the game copies rendering code from it, it does not grow into the game. Run with `npm --prefix lookdev run dev`.
 - `docs/design/`: the living design docs.
 - `docs/presentations/`: the PDFs and slideshow made to discuss the game, with the scripts that build them.
-- `docs/art/`: concept frames (`concept/`, `gen7.py` is current), reference game pickers (`visual-inspiration/`) and the first 3D mood test (`mood-test/`).
+- `docs/art/`: concept frames (`concept/`, `gen7.py` is current), reference game pickers (`visual-inspiration/`), the shader pickers (`shader-picker/`) and the first 3D mood test (`mood-test/`).
+- `ISSUES.md` at the root: the issue list.
 - `.claude/skills/`: copied skills (see Skills below). `worktime.sh` estimates work time from `.claude/timelog.csv`.
 
 ## Code rules
@@ -53,6 +55,15 @@ Say plainly what was checked and what was not.
 
 - Commit after each finished step, with a clear message. Never push without asking (there is no remote yet).
 - Ignored: `node_modules/`, `dist/`, `.claude/timelog.csv`.
+
+## Issues
+
+[ISSUES.md](ISSUES.md) is the issue tracker. Keep it current without being asked:
+- **Read it** at the start of any work session, and check whether the task at hand matches an open issue.
+- **Add an issue** for anything found that is to do or fix and isn't done right away: bugs, follow-ups, chores, things waiting on the designer. Use the template in the file, take the "Next number" and raise it by one. Numbers are never reused.
+- **Update it** as work moves: status, findings and decisions go in the issue's notes.
+- **Close it** by moving it to Done with the date and the commit hash, in the same commit as the work when possible. Mention the issue number in the commit message (for example "Closes #4").
+- Design questions stay in the open-question lists of GAME_DESIGN.md and VISUAL_STYLE.md, not here.
 
 ## Working together
 
