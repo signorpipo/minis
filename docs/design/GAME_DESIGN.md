@@ -96,7 +96,7 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 
 ## Intakes (collecting the Minis)
 - The Minis are not escaping: they are **specimens**, and the lab **collects** them for analysis. Round **intakes** in the tank walls suck them into tubes that end in the specimen jars.
-- Minis are **drawn to open intakes** (the airflow and the cyan light pull them, like moths). Story to confirm.
+- Minis are **drawn to open intakes** (the airflow and the cyan light pull them, like moths to a lamp).
 - Two intakes, one on the **left** wall and one on the **right**, at about **3/4 of the board height** (a few rows below the top). Close enough to the top that building up to them is a risk.
 - Intakes **open and close** on timers: sometimes both are open, sometimes only one.
 - Fairness rules: a closing intake always shows a countdown, and both intakes are never closed at the same time.
