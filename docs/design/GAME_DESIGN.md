@@ -1,6 +1,13 @@
-# Minis — design notes
+# Minis: A Tetromino Experiment — design notes
 
 A fast-paced, stressful, endless falling-block game for PC. Merge to keep your blocks from hatching, pop them at the right moment to release Minis, and build stairs so the Minis can reach an open exit.
+
+## Name
+- **Full title:** Minis: A Tetromino Experiment. **Short name and ID:** Minis (`minis` in code and files).
+- **Why:** "Minis" is cute and is what the creatures feel like. The subtitle links the game to falling-block puzzles and to the lab.
+- **Tetromino** = a shape of four squares joined edge to edge (all seven pieces are tetrominoes). It's a free maths word (tetra = four, plus the "-omino" of domino). "Tetris" and "-tris" names are a trademark: never use them.
+- **Checked and dropped:** Petri Panic (a WarioWare microgame), Gloomlings (an egg-hatching creature game), Ecto Minis (a Ghostbusters toy line), Retro Minis (a Hasbro toy line), Minis Escape (too close to the "Mini Escapes" mobile series), Tetro Minis (liked the meaning, but it didn't feel right).
+- "Minis" alone is hard to search (M&M's Minis), so the subtitle should always be used where people find the game (store page, title screen).
 
 ## Visual direction
 The full visual direction, its rules and the evidence behind it are in [docs/VISUAL_STYLE.md](VISUAL_STYLE.md): a glass culture tank in a dusky mad-scientist lab, gel pieces with glowing eggs, white Minis, and an interface built into the lab. Decisions there that touch gameplay:

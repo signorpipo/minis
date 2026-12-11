@@ -1,9 +1,9 @@
-# Minis
+# Minis: A Tetromino Experiment
 
 A fast, stressful, endless falling-block game for PC. Landed pieces merge when their cell counts match, slowly fill with eggs, and hatch into Minis. The player pops bodies at the right moment and builds stairs so the Minis can reach an open exit. Points come only from Minis that escape.
 The look: a glass culture tank in a dusky mad-scientist lab, with soft gel pieces, glowing eggs and white Minis, all in stylized real-time 3D.
 
-The name "Minis" is the current name, used in the docs and the code. A naming discussion is still to come.
+**Name:** the full title is **Minis: A Tetromino Experiment** (title screen, store page). Everywhere a short name or ID is needed (project, package, code, folders, file names), use **Minis** / `minis`. Never use "Tetris" or a "-tris" name anywhere: it is a trademark. "Tetromino" is a free maths word. The reasoning is in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md#name).
 
 Phase: design and look tests are done; the real game is not built yet.
 Target: TypeScript for the web, three.js, Vite, PC first.
