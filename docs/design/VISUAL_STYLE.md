@@ -94,6 +94,10 @@ The game becomes a **handmade sticker diorama**, with a different material for e
 - **Pop:** the body's sticker **tears and peels away**; the egg stickers **burst into Mini cutouts**.
 - **Cardboard:** **painted pastel cardboard**, with **brown board showing at the cut edges**; edge thickness medium (3 of 5).
 - **Stone:** a dead Mini becomes a **grey cardboard cutout with its eyes still printed**: part of the world now.
+- **Sticker test verdict (December 2026):** the designer **likes the UI, the pieces and the Minis**. **The eggs, the stone Mini and the cardboard are temporary**: the cardboard's heavy shadow and brown edges are "not what I meant". Critique outcomes:
+  - **Keep as is:** the busy, fully stickered look (borders, shadows and shine on everything); the 8 px tinted borders; **stickers that stretch and squish** (it's part of the charm).
+  - **Fix:** egg stickers read as coins (new egg design); the tank frame must contrast with the aqua board (different value or temperature); the tank's back becomes **painted card**, not a flat digital gradient; try a **varied shine** placed by the light (keep the current light feel); give the **Minis' paper border a light tint** and keep every other border visibly tinted, never near-white, so white stays the Minis'; push the **lab-specimen identity into the stickers** (specimen numbers, inventory stamps, jar labels, warning stickers) rather than generic craft props.
+  - **Later, for "dark but cute":** stickers can **age**: fade, peel, stain, tear and get taped back together.
 
 - **First test verdict (comic-test):** the outlined pieces work. Open: the Minis need more character in this style and a thinner outline; the machines must match the pieces' style; maybe one outline weight for everything (see ISSUES.md #12).
 - Everything in section 3 that is not about 3D rendering still stands (layout, colours, weather escalation, intakes, pedestal, Mini states).
