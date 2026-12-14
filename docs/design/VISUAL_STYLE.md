@@ -41,7 +41,7 @@ A **glass culture tank in a bright, pastel toy lab** on a rainy day, seen from o
    - **Amber:** eggs and life (glowing, saturated). Also the score digits, outside the tank.
    - **Cyan:** open intake.
    - **Red-orange:** danger (closing intake, panicked Minis). The exact shade is to tune.
-   - **Gel:** pastels, warm ones included (section 3). Warm gels must stay clearly paler and duller than egg amber.
+   - **Gel:** cool pastels by default (section 3). Warm pastels come back only if a test shows eggs stay clear.
 5. **Readability first:**
    - Eggs must never look like Minis, or like yellow or peach gel.
    - A poppable body must be obvious from anywhere.
@@ -73,7 +73,8 @@ A **glass culture tank in a bright, pastel toy lab** on a rainy day, seen from o
 
 ### Pieces, bodies and eggs
 - **Jelly gel:** soft, glossy, squishy and wobbly, with a soft inner light and a highlight. Each piece type has its own colour.
-- **Gel palette, 7 pastels for the 7 piece types** (to tune): mint `#8fe0b4`, sky `#7cc6f2`, blue `#7e9cf0`, lilac `#b39af0`, pink `#ee9cc8`, yellow `#ffe08a`, peach `#ffb999`. Signals: egg `#ffc867`, open intake `#5fe0ff`, danger `#ff5a3d`, score digits `#ffb347`.
+- **Gel palette, 7 cool pastels for the 7 piece types** (to tune): mint `#8fe0b4`, teal `#6fd0c8`, sky `#7cc6f2`, blue `#7e9cf0`, lilac `#b39af0`, orchid `#d99ae0`, pink `#ee9cc8`. Colour is only for looks, so close shades are acceptable; edges between bodies must still read.
+- **Warm pastels on hold:** yellow `#ffe08a` and peach `#ffb999` were picked in round 4, then put on hold after the critic review. They come back only if a test shows amber eggs stay clearly visible inside them. Signals: egg `#ffc867`, open intake `#5fe0ff`, danger `#ff5a3d`, score digits `#ffb347`.
 - A landed body is **one fused soft shape** (like `render test.png`). **No number is shown.** The cells stay readable inside it, for example a **subtle inner light per cell** or faint seams, so the player can count them and see when a body is close to poppable.
 - **Poppable:** the gel glows brighter in its own colour, with a strong rim in its own colour.
 - **Debris:** solid frosted grey-blue gel with cracks (never dashed or see-through).
@@ -92,7 +93,7 @@ A **glass culture tank in a bright, pastel toy lab** on a rainy day, seen from o
 **Acting (poses and movement)**
 - **Calm:** waddles along on its nubs, tuft swaying.
 - **Happy** (near an open intake): stretches tall, small bounces.
-- **Panicked:** sweat, frantic hopping, tuft standing straight up. The old red-orange outline is gone with the outlines; a new danger signal is to design (section 7).
+- **Panicked:** sweat, frantic hopping, tuft standing straight up, plus a **strong red-orange signal** (a tint or a flash on the body) that reads at game size. The exact form is to design (section 7).
 - **Tired or old:** flatter and slower, tuft drooping, fading to grey.
 - **Climbing:** a quick hop up **one cell**. Never two cells on its own.
 
@@ -143,7 +144,7 @@ The Minis don't escape: the lab collects them as specimens.
 
 ### Movement and effects
 - **Squishy everywhere.**
-- **Falling piece:** always stretches while falling, more the faster it falls; jiggles on rotate and land; always reads exactly on the grid.
+- **Falling piece:** stretches a little while falling, but **never so much that its column is unclear**; it always reads exactly on the grid. Jiggles on rotate and land are **short**. Juice confirms actions; it must never blur the information the player needs.
 - **No ghost piece:** the player judges where it lands.
 - **Merge:** gels flow together with a squish and a few bubbles (small).
 - **Manual pop:** egg cells burst like soap bubbles, Minis tumble out (medium).
@@ -189,7 +190,8 @@ A deliberately harsh review. Agreed with the designer:
 - **The light ink touch may save the look.** Agreed; test early.
 - Kept as is: the title still works with no experimenter, since the lab and machines carry it.
 - To see in play: whether soft, stretching pieces with no ghost piece cause misjudged drops.
-- Not answered yet: warm gels vs amber eggs, escalation in a bright look, the panicked Mini signal, too many places for the eye (combo needle at the bottom, small bulbs, a moving conveyor at the edges).
+- **The five first steps, agreed:** (1) fix the board size and make one mock frame at the real cell size; (2) cool gels only until a test proves warm ones read (the "bold count label" part is replaced by countable cells, no numbers); (3) plan an escalation for the bright look and give panicked Minis a strong signal; (4) keep the squish but limit it; (5) test the light ink touch early.
+- Still to check: too many places for the eye (combo needle at the bottom, small bulbs, a moving conveyor at the edges).
 
 ### References picked (four rounds of real screenshots)
 - Round 1: Tinykin, INSIDE, Slime Rancher, TUNIC.
@@ -221,7 +223,6 @@ A deliberately harsh review. Agreed with the designer:
 | Game over with cracked glass, lights out and a falling monitor | Too dark for the new tone; game over is to design on the panel |
 | Thick drawn outline and line boil on Minis | Minis are soft 3D with no outline, like the images |
 | Drool, burp bubble, sleep "z" | Not kept in the Minis round |
-| Gel in cool tones only | Warm pastels (yellow, peach) added; eggs must stay distinct |
 | 5 countdown bulbs | 3, as in the images |
 | Ghost piece (landing preview) | The player should judge the landing |
 | Floating signs and sticky notes | Clutter; they float in the frame |
@@ -240,11 +241,11 @@ A deliberately harsh review. Agreed with the designer:
 - **Board proportion:** the concept tanks are about 8 to 10 cells wide and 9 to 16 tall. The tank must not become tall and thin. Find a size that keeps cells big and still plays well (also in GAME_DESIGN.md).
 - **Showing cells inside a fused body:** inner light per cell, faint seams, or something else; it must make "close to poppable" easy to see.
 - **The darker layer:** how to make the cute look "dark but cute" later, once the game works.
-- **Escalation in a bright look:** what besides heavier rain makes high speed feel tense.
+- **Escalation in a bright look (to plan):** what besides heavier rain makes high speed feel tense (light, saturation, machine speed, Mini panic).
 - **Where the eye looks:** combo needle at the bottom, small countdown bulbs, a conveyor moving at the edges. Check that they don't pull focus or get ignored.
 - **The light ink touch:** test soft 3D with and without thin ink edges and a little shadow dither, then decide.
-- **Warm gels vs eggs:** can yellow and peach gel stay clearly different from amber eggs? Test in the prototype and the first real render.
-- **Panicked Mini signal:** the red-orange outline is gone; what shows danger now (a red-orange tint, sweat, a rim)?
+- **Warm gels vs eggs:** on hold. Test whether yellow and peach gel keep amber eggs clearly visible before adding them back.
+- **Panicked Mini signal:** a strong red-orange tint or flash; design its exact form and check it at game size.
 - **Closing intake colour** (soft orange or strong red-orange) and the **score digit style**: later.
 - **The flip panel:** its layout per side, the flip animation, and how records are shown on it.
 - **Game over:** the moment itself, now on the panel.

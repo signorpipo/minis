@@ -18,7 +18,7 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#11**
+Next number: **#12**
 
 ## Open
 
@@ -30,7 +30,7 @@ Next number: **#11**
 
 ### #3 · Refine shaders and scene composition
 - **Type:** art · **Status:** todo · **Opened:** 2026-12-11
-- **What:** Build the soft toy 3D look of the concept images, test it with and without a light ink touch, and tune the scene's framing, lights, props and colours (warm gels vs amber eggs).
+- **What:** Build the soft toy 3D look of the concept images, test it with and without a light ink touch (early: agreed after the critic review), and tune the scene's framing, lights, props and colours (warm gels vs amber eggs).
 - **Done when:** the decisions are in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) and [TECH.md](docs/design/TECH.md).
 - **Notes:** A session card was proposed on 2026-12-11.
   - 2026-12-14: The look changed to bright, pastel, soft 3D (VISUAL_STYLE.md). #1 (ink-and-dither variant) was dropped with it.
@@ -80,6 +80,12 @@ Next number: **#11**
 - **What:** Design the one menu screen: the tank pedestal's flip panel with its menu, play, pause and report sides, the flip animation, records and settings, all with keyboard routes.
 - **Done when:** the layout of each side and the flip are in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) (section 3, Menus).
 - **Notes:** Designer's idea: one screen done well instead of many. See `main menu 2.png` for the flip lid.
+
+### #11 · Board size and a mock frame at real cell size
+- **Type:** art · **Status:** todo · **Opened:** 2026-12-14
+- **What:** Pick a few candidate board sizes (not tall and thin), and for the best one make a mock frame of the tank at the real cell size on a 1080p screen, with fused bodies, eggs, Minis and intakes.
+- **Done when:** the frame shows whether cells inside bodies, eggs and Minis read at game size, and the chosen size is written into GAME_DESIGN.md.
+- **Notes:** First of the five steps agreed after the critic review (VISUAL_STYLE.md section 5). Prototype 1 (#4) can try the same sizes in play.
 
 ## Done
 
