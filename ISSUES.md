@@ -33,6 +33,7 @@ Next number: **#12**
 - **What:** Build the soft toy 3D look of the concept images, test it with and without a light ink touch (early: agreed after the critic review), and tune the scene's framing, lights, props and colours (warm gels vs amber eggs).
 - **Done when:** the decisions are in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) and [TECH.md](docs/design/TECH.md).
 - **Notes:** A session card was proposed on 2026-12-11.
+  - 2026-12-14: Next: rebuild the 10×14 mockup frame (docs/art/mockup) in real 3D with three.js, since the flat 2D version looked like a 2005 vector game.
   - 2026-12-14: The look changed to bright, pastel, soft 3D (VISUAL_STYLE.md). #1 (ink-and-dither variant) was dropped with it.
 
 ### #4 · Build prototype 1: merge, eggs and popping
@@ -81,15 +82,16 @@ Next number: **#12**
 - **Done when:** the layout of each side and the flip are in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) (section 3, Menus).
 - **Notes:** Designer's idea: one screen done well instead of many. See `main menu 2.png` for the flip lid.
 
+## Done
+
 ### #11 · Board size and a mock frame at real cell size
-- **Type:** art · **Status:** todo · **Opened:** 2026-12-14
+- **Type:** art · **Opened:** 2026-12-14 · **Closed:** 2026-12-14, in the commit "Record the flat mockup verdict"
 - **What:** Pick a few candidate board sizes (not tall and thin), and for the best one make a mock frame of the tank at the real cell size on a 1080p screen, with fused bodies, eggs, Minis and intakes.
 - **Done when:** the frame shows whether cells inside bodies, eggs and Minis read at game size, and the chosen size is written into GAME_DESIGN.md.
 - **Notes:** First of the five steps agreed after the critic review (VISUAL_STYLE.md section 5). Prototype 1 (#4) can try the same sizes in play.
   - 2026-12-14: A to-scale comparer ([docs/art/board-size/](docs/art/board-size/index.html)) settled **10×14** to start, with 10×12 and 10×16 as alternatives; written into GAME_DESIGN.md. Still to do: the real mock frame in the soft look at 51 px cells.
   - 2026-12-14: A flat 2D mockup at real size is in [docs/art/mockup/](docs/art/mockup/index.html): fused bodies with a light per cell, eggs, Minis in seven states, intakes, tubes, jars, pedestal. It reads at 1:1. Waiting on the designer's feedback before closing.
-
-## Done
+  - 2026-12-14: Designer: the mockup works for layout and sizes, but looks very flat (2005 vector style). Closed: size and readability are settled; the soft 3D look moves to #3.
 
 ### #1 · Pick the ink-and-dither variant
 - **Type:** art · **Opened:** 2026-12-11 · **Closed:** 2026-12-14, in the commit "Switch the look to a bright pastel toy lab"

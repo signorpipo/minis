@@ -183,6 +183,11 @@ Six images in `docs/art/concept/`. Reviewed together, then settled in a four-rou
 - **Round 4:** menus on the tank's pedestal as a flip panel (menu, play, pause, report sides); warm pastels added to the gel; 3 countdown bulbs. Closing intake colour and score digit style left for later.
 - Designer's reason for the change: the colourful look is better for the game and easier to do well.
 
+### Flat mockup on the 10×14 board (December 2026)
+- [docs/art/mockup/](../art/mockup/index.html): one flat 2D frame at 1920×1080.
+- Designer: **the layout and sizes work**, but the look is **very flat**, like a 2005 vector (Flash) game.
+- So: the size, cell lights, eggs and Mini states read at 1:1. What makes the target look good is real 3D light, soft shadows and jelly materials, which a flat drawing can't show. The next look test must be in real 3D (issue #3).
+
 ### Critic review of the new look (December 2026)
 A deliberately harsh review. Agreed with the designer:
 - **It risks looking generic.** Answer: start cute, then layer a darker side on top once the game works ("dark but cute").
