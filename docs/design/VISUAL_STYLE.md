@@ -246,7 +246,7 @@ Decision for now: **keep the look test as the technical base** and move on. Rais
 - Number of gel colors (7 vs 5); both can be compared in the look test.
 - The scientist's lightning glimpse.
 - The concept frames and the 3D look test still show the older Mini (smaller, thin outline, soft shading); update them when the Minis are next drawn.
-- Ink and dither in play: does hatching or dither crawl distractingly on moving pieces at speed? Is a piece's cell count and egg state readable at 2x pixels? Test in prototype 1 with the grey boxes.
+- Ink and dither in play: does hatching or dither crawl distractingly on moving pieces at speed? Is a piece's cell count and egg state readable at 2x pixels? Test in the first build with the real renderer (prototype 1 uses a flat playtest look, see TECH.md).
 - **Which ink-and-dither variant** (A to F on the [variants page](../art/shader-picker/ink-dither.html)): not picked yet. The direction is settled; the exact settings will be refined together with the shaders and the scene composition in a later session. Card A (the recipe in section 2b) stands until then.
 - The exact 6 to 8 colour palette, and how 7 gel colours map onto it.
 - The Minis' outline weight next to the thin ink edges.

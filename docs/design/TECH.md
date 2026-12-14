@@ -120,5 +120,13 @@ Agreed from research on how professional three.js work is made. Each point serve
 
 ## First step: prototype 1
 "Is merge + eggs + popping fun on its own?" (the build plan in [GAME_DESIGN.md](GAME_DESIGN.md)).
-- Built **inside the real project**: set up the stack above, write `core` with tests for pieces, merging, eggs and popping, and draw it with **grey boxes** in `render`.
-- The rules engine is meant to be kept; the grey-box rendering is meant to be replaced.
+- Built **inside the real project**: set up the stack above and write `core` with tests for pieces, merging, eggs and popping.
+- **Prototype look (decided 2026-12-14):** very simple and flat, modelled on the designer's earlier game *Breakout Orbit* (a single HTML file; the designer has it). It is a playtest tool, not the game's look:
+  - Warm paper palette: page `#e6e2d4`, board `#eeebdf`, ink `#3b392f`, soft text `#8d8976`, and six warm greys from `#6f6b5a` to `#d5cfb8` for the bodies. A dark variant follows the system setting.
+  - A board with large rounded corners and a soft shadow; rounded cells; small squash and particle feedback.
+  - Nunito, uppercase with wide letter spacing. Score and other readouts in a plain row above the board; start, pause and game-over as an overlay card with a pill button.
+  - A side debug panel with sliders for the config numbers, in sections that fold.
+  - Only the game's signal colours stand out (amber eggs; later cyan intakes and danger red), so the playtest already reads like the real game.
+- **Recommended drawing:** Canvas 2D in a prototype view (as *Breakout Orbit* did), not three.js: it matches the flat look and costs far less. The three.js renderer comes later with the real visuals.
+- For this prototype only, the "diegetic UI" and "ink and dither" rules are set aside: they apply to the real game's visuals.
+- The rules engine is meant to be kept; the prototype view is meant to be replaced.

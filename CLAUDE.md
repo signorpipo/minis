@@ -20,6 +20,7 @@ Target: the browser first (Steam maybe later), PC. TypeScript, plain three.js wi
 
 - **Diegetic UI only.** No interface drawn over the game. Every readout (score, gauges, next piece, menus, settings) is a physical object in the lab.
 - **Ink and dither over the whole frame; signals and Minis bypass it** at full colour ([VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) rule 8 and section 2b).
+- These two rules are for the real game's visuals. The playtest prototypes use a flat, minimal look instead (see [TECH.md](docs/design/TECH.md), "First step").
 
 ## Project layout
 

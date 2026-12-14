@@ -42,9 +42,10 @@ Next number: **#10**
 
 ### #4 · Build prototype 1: merge, eggs and popping
 - **Type:** tech · **Status:** todo · **Opened:** 2026-12-11
-- **What:** Set up the stack from [TECH.md](docs/design/TECH.md) at the project root, write `src/core` with tests for pieces, merging, eggs and popping, and draw it with grey boxes.
+- **What:** Set up the stack from [TECH.md](docs/design/TECH.md) at the project root, write `src/core` with tests for pieces, merging, eggs and popping, and draw it in the simple prototype look.
 - **Done when:** it answers "is merge + eggs + popping fun on its own?" in a playtest by someone who didn't design it (build plan in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md)).
 - **Notes:** Also check whether ink and dither stays readable at 2x pixels on moving pieces (VISUAL_STYLE.md section 7).
+  - 2026-12-14: Designer: not started yet, wait for the go. The prototype uses a flat, minimal look modelled on the designer's earlier game *Breakout Orbit*, drawn in Canvas 2D (details in [TECH.md](docs/design/TECH.md), "First step"). So the ink-and-dither readability check moves to the first build with the real renderer.
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
