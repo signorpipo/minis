@@ -64,15 +64,19 @@ Agreed from research on how professional three.js work is made. Each point serve
 
 **Color and light**
 - Linear color workflow, sRGB output, always a tone mapper: **AgX or Khronos Neutral** (not ACES, which shifts saturated colors). Tune exposure.
-- **At most three dynamic lights:** key lamp, teal backlight, plus warm emissive glows. Soft fill from an environment map.
+- **At most three dynamic lights:** window daylight, desk lamp, plus emissive glows (eggs, intakes, digits). Soft fill from an environment map.
 - **Baked lighting for the static lab and tank:** Blender scripts bake AO and light into textures on a second UV set. glTF can't carry lightmaps, so export the lightmap in the AO slot and move it to `lightMap` on load.
 - **Shadows only where they matter:** few casters, a shadow camera fitted tightly to the tank, static shadows not re-rendered every frame (`shadow.autoUpdate = false`). Soft blob shadows under small things.
-- **Fog and the teal backlight** push the room back and pull the tank forward.
+- **A deeper teal inside the tank** and slightly softer, paler room values pull the tank forward.
 
-**Post-processing: the ink-and-dither look** ([VISUAL_STYLE.md](VISUAL_STYLE.md) section 2b; RenderPipeline, in this order)
+**Post-processing**
+- December 2026: the look is now **soft toy 3D** with only a **light ink touch, to test** ([VISUAL_STYLE.md](VISUAL_STYLE.md) section 2b). Default chain: scene pass, GTAO, tone mapping (AgX/Neutral), a small bloom on the signal things only, SMAA.
+- The full ink-and-dither recipe below is **on hold**. Reuse its pieces (thin ink edges from depth and normals, a little shadow dither) for the ink-touch test.
+
+*On hold: the ink-and-dither chain* (RenderPipeline, in this order)
 - **Scene pass at half resolution** (the 2x art pixels), with MRT outputs: colour, normal + depth (for ink edges), and a **signal layer** (eggs, open intakes, danger, Minis: colour plus mask).
 - **GTAO** feeds contact darkness into the shading before it's quantized, so it shows up as hatching and darker dither.
-- **Tone mapping** (AgX/Neutral), then **palette quantize with an ordered Bayer dither** onto the 6 to 8 colour dusk palette. This replaces the LUT.
+- **Tone mapping** (AgX/Neutral), then **palette quantize with an ordered Bayer dither** onto a 6 to 8 colour palette. This replaces the LUT.
 - **Hatching** in all shadows, denser when darker. Screen-space hatching swims on moving pieces: try anchoring it to the object or the board grid if it distracts.
 - **Thin ink edges** from depth and normal discontinuities, 1 art pixel wide.
 - **Paper tone** in the lights, optional faint grain.
@@ -80,8 +84,8 @@ Agreed from research on how professional three.js work is made. Each point serve
 - No SMAA/FXAA: the pixel look replaces anti-aliasing.
 
 **Materials**
-- **Gel:** a fresnel rim plus a soft core, opaque. Under the filter these become lighter palette steps and lighter dither, so keep the shading values clear and well separated.
-- **Minis:** rendered into the signal layer so they bypass the filter: two-step toon ramp (white plus one grey) and a dark outline with a small wobble (inverted hull). Outline weight to tune against the thin ink edges.
+- **Gel (jelly):** opaque, with a fresnel rim, a soft inner core and a glossy highlight. Low glow.
+- **Minis:** soft 3D white with soft shading, no outline, no glow.
 - Anything inside gel is opaque. Keep transparent surfaces few and large.
 
 **Performance**

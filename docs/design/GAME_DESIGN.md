@@ -10,19 +10,19 @@ A fast-paced, stressful, endless falling-block game for PC. Merge to keep your b
 - "Minis" alone is hard to search (M&M's Minis), so the subtitle should always be used where people find the game (store page, title screen).
 
 ## Visual direction
-The full visual direction, its rules and the evidence behind it are in [VISUAL_STYLE.md](VISUAL_STYLE.md): a glass culture tank in a dusky mad-scientist lab, gel pieces with glowing eggs, white Minis, and an interface built into the lab. Decisions there that touch gameplay:
+The full visual direction, its rules and the evidence behind it are in [VISUAL_STYLE.md](VISUAL_STYLE.md): a glass culture tank in a bright, pastel, cozy lab, jelly pieces with glowing eggs, white Minis, and an interface built into the lab. Decisions there that touch gameplay:
 - **No ghost piece** (no landing preview).
 - The **next piece** waits in an injector bulb above the spawn point.
 - **Auto-pop warning:** the body trembles and its eggs crack shortly before. No alarm light.
 - **Combo** is shown as a draining timer needle with the multiplier.
-- **Calm mode** switch: softer lightning, less wobble and camera motion.
+- **Calm mode** switch: less wobble and camera motion, softer effects.
 - **Mini life** is shown by color (white fading to grey), not by bars.
 - Line clears **melt** (~1 s); chained melts get faster (1 s, 0.6 s, 0.4 s). Inputs still wait until a chain finishes.
 
 ## Controls (PC)
 ← → move · ↑ rotate · ↓ soft drop · Space hard drop · P pause · mouse click to pop a body
 (A touch screen version may suit the click-to-pop even better later.)
-- Menus live on the in-world terminal and settings are physical switches (see the visual direction); everything must also work with the keyboard (arrows, Enter, Esc).
+- Menus live on a flip panel on the tank's pedestal (menu, play, pause and report sides) and settings are physical switches (see the visual direction); everything must also work with the keyboard (arrows, Enter, Esc).
 
 ## Pieces
 - The normal 7 Tetris pieces (4 cells each), one color per piece type. Color is only for looks.

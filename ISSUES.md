@@ -18,33 +18,29 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#10**
+Next number: **#11**
 
 ## Open
 
-### #1 · Pick the ink-and-dither variant
-- **Type:** art · **Status:** waiting on designer · **Opened:** 2026-12-11
-- **What:** Choose one of variants A to F on the [variants page](docs/art/shader-picker/ink-dither.html) (or a mix), then settle the exact palette and how the 7 gel colours map onto it.
-- **Done when:** the choice is written into [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) section 2b and removed from its section 7.
-- **Notes:** Card A (the recipe in section 2b) stands until then. Planned for the "Refine shaders and scene composition" session.
-
 ### #2 · Refine the Minis' animation
 - **Type:** art · **Status:** todo · **Opened:** 2026-12-11
-- **What:** A design session on the Minis' states and moves, gel squish, hatching, intakes and camera moves, and how they read under ink and dither.
+- **What:** A design session on the Minis' states and moves (soft 3D, foot nubs, no outline), gel squish, intakes and the new danger signal for panicked Minis.
 - **Done when:** the decisions are in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) (and [TECH.md](docs/design/TECH.md) where technical).
 - **Notes:** A session card was proposed on 2026-12-11.
 
 ### #3 · Refine shaders and scene composition
 - **Type:** art · **Status:** todo · **Opened:** 2026-12-11
-- **What:** Tune the ink-and-dither settings, the Minis' outline weight next to the thin ink, and the scene's framing, lights, props and value plan.
+- **What:** Build the soft toy 3D look of the concept images, test it with and without a light ink touch, and tune the scene's framing, lights, props and colours (warm gels vs amber eggs).
 - **Done when:** the decisions are in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) and [TECH.md](docs/design/TECH.md).
-- **Notes:** Includes #1. A session card was proposed on 2026-12-11.
+- **Notes:** A session card was proposed on 2026-12-11.
+  - 2026-12-14: The look changed to bright, pastel, soft 3D (VISUAL_STYLE.md). #1 (ink-and-dither variant) was dropped with it.
 
 ### #4 · Build prototype 1: merge, eggs and popping
 - **Type:** tech · **Status:** todo · **Opened:** 2026-12-11
 - **What:** Set up the stack from [TECH.md](docs/design/TECH.md) at the project root, write `src/core` with tests for pieces, merging, eggs and popping, and draw it in the simple prototype look.
 - **Done when:** it answers "is merge + eggs + popping fun on its own?" in a playtest by someone who didn't design it (build plan in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md)).
 - **Notes:** Also check whether ink and dither stays readable at 2x pixels on moving pieces (VISUAL_STYLE.md section 7).
+  - 2026-12-14: The ink-and-dither check above is moot (look changed). Instead, check in the playtest whether yellow and peach pieces stay distinct from amber eggs.
   - 2026-12-14: Designer: not started yet, wait for the go. The prototype uses a flat, minimal look modelled on the designer's earlier game *Breakout Orbit*, drawn in Canvas 2D (details in [TECH.md](docs/design/TECH.md), "First step"). So the ink-and-dither readability check moves to the first build with the real renderer.
 
 ### #5 · Rename the project folder to `minis`
@@ -67,16 +63,26 @@ Next number: **#10**
 
 ### #8 · Update the concept frames and the look test to the current look
 - **Type:** art · **Status:** todo · **Opened:** 2026-12-11
-- **What:** The concept frames and `lookdev/` still show the old Minis, too much bloom, and no ink-and-dither filter.
+- **What:** The v1 to v7 concept frames and `lookdev/` still show the old dusk look and old Minis.
 - **Done when:** decided whether to update them or leave them as history (the game will copy code from `lookdev/`, not its look).
 - **Notes:** Listed in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) section 7.
+  - 2026-12-14: The designer's six concept images in `docs/art/concept/` are now the target, so the frames are history. `lookdev/` stays as the technical base.
 
 ### #9 · Set the sound direction
 - **Type:** art · **Status:** todo · **Opened:** 2026-12-11
-- **What:** A design session on the game's sound: squelchy organic hatching and merging, the lab (rain, thunder, fans, iris clank, injector, slurp, CRT hum), Mini squeaks and sighs, the scientist's laugh, and calm-mode softening. Every sound is generated in code (TECH.md).
+- **What:** A design session on the game's sound: squelchy organic hatching and merging, the lab (rain, fans, iris clank, injector, slurp, conveyor, panel flip), Mini squeaks and sighs, and calm-mode softening. Every sound is generated in code (TECH.md).
 - **Done when:** a sound section in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) replaces the current notes, and TECH.md's audio section is updated if needed.
 - **Notes:** The `audio-design` skill in `.claude/skills/` covers buses, ducking and variation.
 
+### #10 · Design the pedestal flip panel
+- **Type:** art · **Status:** todo · **Opened:** 2026-12-14
+- **What:** Design the one menu screen: the tank pedestal's flip panel with its menu, play, pause and report sides, the flip animation, records and settings, all with keyboard routes.
+- **Done when:** the layout of each side and the flip are in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) (section 3, Menus).
+- **Notes:** Designer's idea: one screen done well instead of many. See `main menu 2.png` for the flip lid.
+
 ## Done
 
-_Nothing yet._
+### #1 · Pick the ink-and-dither variant
+- **Type:** art · **Opened:** 2026-12-11 · **Closed:** 2026-12-14, in the commit "Switch the look to a bright pastel toy lab"
+- **What:** Choose one of variants A to F of the ink-and-dither look.
+- **Notes:** Dropped: the full ink-and-dither filter was replaced by a soft toy 3D look; only a light ink touch is kept, to test (#3).
