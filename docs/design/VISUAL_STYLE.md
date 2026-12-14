@@ -71,8 +71,9 @@ Decided after the real-time 3D render test was judged "terrible" (three 3D attem
   - **Big moments and the title placeholder** (title, combo "×3!", GAME OVER, comic signs): **Modak** (Google Fonts, open font licence), with a **comic outline and offset shadow**, every letter **slightly rotated and offset** (uneven, hand-drawn feel). The title uses **a different gel colour per letter**; other moments use one colour.
   - **Motion:** the letters **jiggle like jelly with a subtle squish** when they appear, then settle.
   - **A custom logo** for the title comes later (drawn); Modak stands in until then.
-  - **Labels on the machines are real objects: embossed label-maker tape**, a little crooked. **The font on the tape is still open**: Bungee, Dela Gothic One and a typewriter face all felt generic.
-  - Longer text (report, hints, settings): Nunito for now; upper case for labels and buttons, sentence case for longer text. To revisit with the tape font.
+  - **The few labels on the machines are part of the poster look, in the title style (Modak)**, not plain accessibility text: **die-cut stickers** (Modak on a coloured pill with a cream border, slightly rotated, hard shadow) and **lettering curved around the gauges** (like "Pressure" around its dial). Letters **just touch, never cover each other**, so they stay readable. (Label-maker tape, lab mono fonts and plain sans labels were tried and dropped: generic, or "a label for accessibility, not cool".)
+  - **Machines in a pop-poster style:** thick outlines, hard offset shadows, chunky arcade buttons and levers, gauges with tick marks (round 10 of the lettering session). Halftone shadows: to test in the full frame.
+  - **Longer text** (report, hints, settings) needs one plain, readable font, in **normal case** (not all capitals). Down to **Outfit, Lexend or Figtree**; final pick shown on the machine in round 12.
   - The score keeps its amber 7-segment digits.
   - Tried and not chosen: Lilita One, Baloo 2, Fredoka, Luckiest Guy, Bangers, Chewy, Patrick Hand, Righteous, Russo One, Titan One, Chango, Bowlby One, Gluten, Shrikhand, Rampart One, Bungee Shade, and fourteen Japanese-pop and candy fonts. The designer's read: most "friendly" fonts feel generic, like Comic Sans.
 - **First test verdict (comic-test):** the outlined pieces work. Open: the Minis need more character in this style and a thinner outline; the machines must match the pieces' style; maybe one outline weight for everything (see ISSUES.md #12).
@@ -298,7 +299,7 @@ A deliberately harsh review. Agreed with the designer:
 - **Where the eye looks:** combo needle at the bottom, small countdown bulbs, a conveyor moving at the edges. Check that they don't pull focus or get ignored.
 - **The light ink touch:** compared live in the render test (off, thin edges, edges plus shadow dither), then decide.
 - **Mint against aqua:** check in the render test that mint pieces don't fade into the tank.
-- **The font on the label-maker tape** (and maybe for longer text): every candidate so far felt generic. The personality wanted: **bouncy, Japanese pop, candy, a bit of rough ink**. The designer prefers **an existing font** over drawing our own; keep looking (Modak at a larger size is a fallback).
+- **Font for longer text:** Outfit, Lexend or Figtree (round 12). Labels are settled (Modak stickers and curved lettering).
 - **Warm gels vs eggs:** on hold. Test whether yellow and peach gel keep amber eggs clearly visible before adding them back.
 - **Panicked Mini signal:** a strong red-orange tint or flash; design its exact form and check it at game size.
 - **Closing intake colour** (soft orange or strong red-orange) and the **score digit style**: later.
