@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minis board size comparer</title>
+<meta name="claude:search" content="A to-scale comparer for the board size of a falling-block game set in a pastel glass tank. Pick columns and rows with sliders or presets and see the tank drawn on a 1080p screen, with cell size, character size and the row where the side intakes sit. A Copy button gives the chosen size as text.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e4eef4,#14262b);--card:light-dark(#ffffff,#1d3439);--ink:light-dark(#18303a,#e8f1f4);--soft:light-dark(#4d6670,#a9c0c8);--line:light-dark(#c9d9e2,#2e4a51);--acc:light-dark(#1f7f8c,#6fd0c8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 40px}
+h1{font:600 clamp(32px,5vw,48px)/1.05 Fredoka,Nunito,sans-serif;margin:0 0 6px}
+p.lead{color:var(--soft);margin:0 0 18px;max-width:70ch}
+svg{width:100%;display:block;border-radius:16px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+button{font:600 15px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0d2024)}
+.ctrl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:18px 0}
+label{font-size:15px;color:var(--soft)}label b{color:var(--ink);font-size:18px}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--card);border-radius:14px;padding:12px 16px}
+.stat span{display:block;font-size:14px;color:var(--soft)}.stat b{font:600 26px Fredoka,sans-serif}
+#note{color:var(--soft);margin:16px 0;max-width:80ch}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#copied{color:var(--acc);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Board size comparer</h1>
+<p class="lead">The Minis tank drawn to scale on a 1920×1080 screen. The tank keeps 75% of the screen height; the board fills it. Current choice: 10×14, with 10×12 and 10×16 to try in prototype 1.</p>
+<div class="presets" id="presets"></div>
+<svg id="scene" viewBox="0 0 1920 1080" role="img" aria-label="Tank mock at 1080p"></svg>
+<div class="ctrl">
+  <label for="cols">Columns <b id="cv"></b><input id="cols" type="range" min="7" max="12" step="1" value="10"></label>
+  <label for="rows">Rows <b id="rv"></b><input id="rows" type="range" min="9" max="22" step="1" value="14"></label>
+</div>
+<div class="stats" id="stats"></div>
+<p id="note"></p>
+<div class="row"><button id="copy" type="button">Copy this size</button><span id="copied" aria-live="polite"></span></div>
+</main>
+<script>
+{
+const P=[["Classic 10×20",10,20],["10×16",10,16],["10×14 (chosen)",10,14],["10×12",10,12],["9×12",9,12],["8×10 (render test)",8,10]];
+const $=id=>document.getElementById(id);
+const cols=$('cols'),rows=$('rows'),svg=$('scene');
+const G=['#8fe0b4','#6fd0c8','#7cc6f2','#7e9cf0','#b39af0','#d99ae0','#ee9cc8'];
+$('presets').innerHTML=P.map(([n,c,r],i)=>`<button type="button" data-i="${i}">${n}</button>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=P[b.dataset.i];cols.value=p[1];rows.value=p[2];draw()});
+const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const el=(t,a)=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}/>`;
+let txt='';
+function draw(){
+ const C=+cols.value,R=+rows.value;$('cv').textContent=C;$('rv').textContent=R;
+ document.querySelectorAll('#presets button').forEach(b=>{const p=P[b.dataset.i];b.classList.toggle('on',p[1]===C&&p[2]===R)});
+ const H=720,cell=H/R,bw=C*cell,pad=40,tw=bw+pad*2,tx=960-tw/2,ty=90,th=810,bx=tx+pad,by=ty+50;
+ let s=el('rect',{x:0,y:0,width:1920,height:1080,fill:'#cfe0ea'})+el('rect',{x:0,y:1000,width:1920,height:80,fill:'#e9dfd2'});
+ s+='<path d="M120 640 V300 a130 130 0 0 1 260 0 V640Z" fill="#e6f0f6" stroke="#9fb3c2" stroke-width="10"/>';
+ [380,560].forEach(y=>{s+=el('rect',{x:1560,y,width:300,height:14,fill:'#d8cdbb'})});
+ [1590,1680,1770].forEach(x=>{s+=el('rect',{x,y:300,width:60,height:80,rx:10,fill:'#eef3f6',stroke:'#9fb3c2','stroke-width':3})});
+ s+=el('rect',{x:tx-30,y:900,width:tw+60,height:100,rx:24,fill:'#a9bfce'});
+ s+=el('rect',{x:905,y:30,width:110,height:70,rx:14,fill:'#e8eef2',stroke:'#9fb3c2','stroke-width':4});
+ s+=el('rect',{x:tx,y:ty,width:tw,height:th,rx:40,fill:'#9fb3c2'})+el('rect',{x:bx,y:by,width:bw,height:H,rx:14,fill:'#2d6b73'});
+ for(let i=1;i<C;i++)s+=el('line',{x1:bx+i*cell,y1:by,x2:bx+i*cell,y2:by+H,stroke:'#ffffff',opacity:0.05,'stroke-width':1.5});
+ const r=rnd(C*31+R*7),h=[];
+ for(let c=0;c<C;c++)h.push(Math.max(1,Math.round(R*0.28+Math.sin(c*1.3)*R*0.1+r()*2)));
+ for(let c=0;c<C;c++)for(let k=0;k<h[c];k++)s+=el('rect',{x:bx+c*cell+1,y:by+H-(k+1)*cell+1,width:cell-2,height:cell-2,rx:cell*0.28,fill:G[Math.floor((c+(k>>1)*3)/3)%7]});
+ [[1,1],[4,0],[C-2,1]].forEach(([c,k])=>{if(c<C&&k<h[c])s+=el('ellipse',{cx:bx+(c+0.5)*cell,cy:by+H-(k+0.5)*cell,rx:cell*0.18,ry:cell*0.24,fill:'#ffc867'})});
+ [2,C-3,Math.floor(C/2)].forEach(c=>{const mx=bx+(c+0.5)*cell,my=by+H-h[c]*cell-cell*0.36,er=Math.max(1.5,cell*0.05);
+  s+=el('ellipse',{cx:mx,cy:my,rx:cell*0.4,ry:cell*0.36,fill:'#f7f7f5'})+el('circle',{cx:mx-cell*0.12,cy:my-cell*0.04,r:er,fill:'#222'})+el('circle',{cx:mx+cell*0.12,cy:my-cell*0.04,r:er,fill:'#222'})});
+ const ir=Math.ceil(R*0.75),iy=by+H-(ir-0.5)*cell,rad=Math.max(cell*0.75,34);
+ s+=el('circle',{cx:tx+8,cy:iy,r:rad,fill:'#f1e8d8'})+el('circle',{cx:tx+8,cy:iy,r:rad*0.72,fill:'#5fe0ff'});
+ s+=el('circle',{cx:tx+tw-8,cy:iy,r:rad,fill:'#f1e8d8'})+el('circle',{cx:tx+tw-8,cy:iy,r:rad*0.72,fill:'#ff5a3d'});
+ for(let i=0;i<3;i++)s+=el('circle',{cx:tx+tw-8,cy:iy+rad+22+i*26,r:9,fill:i<2?'#ffb347':'#8a8f93'});
+ s+=el('line',{x1:bx,y1:iy+cell*0.5,x2:bx+bw,y2:iy+cell*0.5,stroke:'#5fe0ff','stroke-width':3,'stroke-dasharray':'14 10',opacity:0.7});
+ svg.innerHTML=s;
+ const mini=Math.round(cell*0.8),base=Math.round(R*0.28),stairs=Math.max(ir-1-base,0);
+ $('stats').innerHTML=[["Cell size",Math.round(cell)+" px"],["Mini width",mini+" px"],["Intake at row",ir+" of "+R],["Width ÷ height",(C/R).toFixed(2)]].map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');
+ $('note').textContent=`At 1080p the board is ${Math.round(bw)} px wide inside a ${Math.round(tw)} px tank. From a stack about ${base} rows high, a Mini needs a stair about ${stairs} cells tall to reach an intake. `+(mini<36?'Minis this small show only as dots: nubs, sweat and tears will not read.':mini<46?'Minis read as characters, but small details (sweat, snot bubble) are borderline.':'Minis are big enough for their small details to read.');
+ txt=`Board size: ${C}×${R} (cell ${Math.round(cell)} px, Mini ${mini} px at 1080p, intake at row ${ir}).`;
+ $('copied').textContent='';
+}
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(txt);$('copied').textContent='Copied'}catch(e){$('copied').textContent=txt}});
+cols.addEventListener('input',draw);rows.addEventListener('input',draw);draw();
+}
+</script>
+</body>
+</html>

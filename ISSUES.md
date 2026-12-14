@@ -86,7 +86,7 @@ Next number: **#12**
 - **What:** Pick a few candidate board sizes (not tall and thin), and for the best one make a mock frame of the tank at the real cell size on a 1080p screen, with fused bodies, eggs, Minis and intakes.
 - **Done when:** the frame shows whether cells inside bodies, eggs and Minis read at game size, and the chosen size is written into GAME_DESIGN.md.
 - **Notes:** First of the five steps agreed after the critic review (VISUAL_STYLE.md section 5). Prototype 1 (#4) can try the same sizes in play.
-  - 2026-12-14: A to-scale comparer (in chat) settled **10×14** to start, with 10×12 and 10×16 as alternatives; written into GAME_DESIGN.md. Still to do: the real mock frame in the soft look at 51 px cells.
+  - 2026-12-14: A to-scale comparer ([docs/art/board-size/](docs/art/board-size/index.html)) settled **10×14** to start, with 10×12 and 10×16 as alternatives; written into GAME_DESIGN.md. Still to do: the real mock frame in the soft look at 51 px cells.
 
 ## Done
 
