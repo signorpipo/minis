@@ -59,7 +59,7 @@ Next number: **#17**
 
 ### #9 · Set the sound direction
 - **Type:** art · **Status:** todo · **Opened:** 2026-12-11
-- **What:** A design session on the game's sound: squelchy organic hatching and merging, the lab (rain, fans, iris clank, injector, slurp, conveyor, panel flip), Mini squeaks and sighs, and calm-mode softening. Every sound is generated in code (TECH.md).
+- **What:** A design session on the game's sound for the paper and sticker world: sticker slaps, peels, rips and stamps, paper rustle, squelchy egg pops, the lab (rain, fan, iris clank, injector, slurp, conveyor, panel flip), Mini squeaks and sighs, and calm-mode softening. Every sound is generated in code (TECH.md).
 - **Done when:** a sound section in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) replaces the current notes, and TECH.md's audio section is updated if needed.
 - **Notes:** The `audio-design` skill in `.claude/skills/` covers buses, ducking and variation.
 

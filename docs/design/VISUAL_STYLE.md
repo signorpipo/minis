@@ -87,7 +87,7 @@ A **glass culture tank in a bright, pastel lab**, built as a **layered-paper sha
 - **Glass:** barely there, a couple of soft streaks.
 
 ### Pieces and bodies
-- **Seven cool pastels for the seven piece types** (to tune): mint `#8fe0b4`, periwinkle `#8f9cf5` (replaced teal, too close to the aqua tank), sky `#7cc6f2`, blue `#7e9cf0`, lilac `#b39af0`, orchid `#d99ae0`, pink `#ee9cc8`. Colour is only for looks. Warm pastels (yellow, peach) stay on hold: they would fight the amber eggs.
+- **Seven cool pastels for the seven piece types** (to tune): mint `#8fe0b4`, periwinkle `#8f9cf5` (replaced teal, which sat too close to the aqua tank; used in the tests, **to confirm** against deep sky `#5aa3e8`), sky `#7cc6f2`, blue `#7e9cf0`, lilac `#b39af0`, orchid `#d99ae0`, pink `#ee9cc8`. Colour is only for looks. Warm pastels (yellow, peach) stay on hold: they would fight the amber eggs.
 - A landed body is **one sticker** in its piece's colour. **Thin, faint seams** between its cells let the player count them. No numbers.
 - **Poppable:** sparkles around the body (exact treatment still open, section 7).
 - **Debris:** a grey vinyl sticker with cracks.
@@ -220,6 +220,7 @@ The Minis don't escape: the lab collects them as specimens.
 - **Egg design:** the puffy egg sticker reads as a coin. Options explored: a pointier egg with a visible embryo, a growing crack, a blister capsule, a stamped specimen number, eyes peeking before hatching.
 - **Stone Mini design:** the grey cutout is temporary. Options explored: a faded, peeling sticker; a carved pebble; a plaster cast; an ink stamp.
 - **Frame colour:** navy or dusty rose.
+- **Seventh piece colour:** periwinkle (used in the tests) or deep sky.
 - **Halftone dots:** on the background, or not at all.
 - **The room in paper:** the window, weather light, props, jars and conveyor, all as layered paper. The wall colour (peach in the tests, powder blue in the concept images).
 - **Poppable body treatment** beyond sparkles.

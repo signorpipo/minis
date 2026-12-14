@@ -20,11 +20,11 @@ Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, W
 
 - **Diegetic UI only.** No interface drawn over the game. Every readout (score, gauges, next piece, menus, settings) is a physical object in the lab.
 - **Reserved colours:** white for Minis only, amber for eggs, cyan for open intakes, red-orange for danger ([VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) rule 4).
-- These two rules are for the real game's visuals. The playtest prototypes use a simple version of the comic style and may show readouts plainly (see [TECH.md](docs/design/TECH.md), "First step").
+- These two rules are for the real game's visuals. The playtest prototypes use a simple version of the sticker look and may show readouts plainly (see [TECH.md](docs/design/TECH.md), "First step").
 
 ## Project layout
 
-- `src/`, `package.json`, `index.html` at the root: the real game (not created yet). Folders inside `src/`, `assets/` and `tools/blender/` are described in TECH.md.
+- `src/`, `package.json`, `index.html` at the root: the real game (not created yet). Folders inside `src/` and `assets/` are described in TECH.md.
 - `lookdev-bright/`: the failed real-time 3D render of the bright look (three.js 0.187, WebGPU, TSL). History only. Run with `npm --prefix lookdev-bright run dev` (port 5175).
 - `lookdev/`: the old 3D look test (TypeScript + Vite + three.js 0.170, WebGL, dusk look). History only (the game is 2D now). Run with `npm --prefix lookdev run dev`.
 - `docs/design/`: the living design docs.
@@ -39,7 +39,7 @@ Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, W
 - Strict TypeScript. Formatting and linting are done by Biome (standard settings), not by hand.
 - **The rules engine is separate from rendering (PixiJS).** Game logic (board, merging, eggs, Minis, intakes, score) lives in `src/core`, plain TypeScript that imports only `src/config`: no PixiJS, no browser APIs. Rendering only reads the game state. Import directions are in TECH.md and enforced by lint.
 - **Fixed step, ticks, whole numbers.** `core` runs at 60 ticks per second and counts time in ticks with whole numbers. No system clock, no `Math.random` in `core`.
-- **All tunable numbers live in one config file** (egg time, Mini life, intake timers, combo window, fall speed, melt times). No magic numbers in the logic.
+- **All tunable numbers live in one config file** (egg time, Mini life, intake timers, combo window, fall speed, line-peel times). No magic numbers in the logic.
 - **Randomness is seeded.** The same seed and the same inputs give the same game, so bugs and runs can be replayed (replay tests check this).
 - **Check every PixiJS API against the pinned version's docs** before using it; v8 changed a lot from v7 (for example the `Graphics` API and async `app.init()`), so don't rely on memory. Read the release notes before any upgrade. (The same rule applied to three.js in the look tests.)
 - Small libraries may be added freely (say so). Ask before adding a big one (physics engine, UI framework, state library).
@@ -50,7 +50,7 @@ Before saying something is done:
 - Run the typecheck.
 - Run the unit and replay tests (Vitest) when game rules change; new rules get tests.
 - For visual changes, open the preview in the browser and take a screenshot.
-- The browser preview pane has **no internet**: pages that load three.js from a CDN (the pickers in `docs/art/`) stay blank there. Test them with the `static` config in `.claude/launch.json` and a temporary copy whose import map points to `/lookdev/node_modules/three/` (same version, 0.170), then delete the copy.
+- The browser preview pane **may have no internet** (Google Fonts did load there in December 2026, so check). If pages that load three.js from a CDN (the pickers in `docs/art/`) stay blank there, test them with the `static` config in `.claude/launch.json` and a temporary copy whose import map points to `/lookdev/node_modules/three/` (same version, 0.170), then delete the copy.
 - For rendering changes, check fps and draw calls.
 Say plainly what was checked and what was not.
 
