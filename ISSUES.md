@@ -41,7 +41,7 @@ Next number: **#12**
 - **Done when:** it answers "is merge + eggs + popping fun on its own?" in a playtest by someone who didn't design it (build plan in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md)).
 - **Notes:** Also check whether ink and dither stays readable at 2x pixels on moving pieces (VISUAL_STYLE.md section 7).
   - 2026-12-14: The ink-and-dither check above is moot (look changed). Instead, check in the playtest whether yellow and peach pieces stay distinct from amber eggs.
-  - 2026-12-14: Also try a few board sizes (the tank must not be tall and thin), and check that players can count cells inside merged bodies with no numbers (GAME_DESIGN.md open questions).
+  - 2026-12-14: Also try board sizes 10×14 (default), 10×12 and 10×16, and check that players can count cells inside merged bodies with no numbers (GAME_DESIGN.md open questions).
   - 2026-12-14: Designer: not started yet, wait for the go. The prototype uses a flat, minimal look modelled on the designer's earlier game *Breakout Orbit*, drawn in Canvas 2D (details in [TECH.md](docs/design/TECH.md), "First step"). So the ink-and-dither readability check moves to the first build with the real renderer.
 
 ### #5 · Rename the project folder to `minis`
@@ -86,6 +86,7 @@ Next number: **#12**
 - **What:** Pick a few candidate board sizes (not tall and thin), and for the best one make a mock frame of the tank at the real cell size on a 1080p screen, with fused bodies, eggs, Minis and intakes.
 - **Done when:** the frame shows whether cells inside bodies, eggs and Minis read at game size, and the chosen size is written into GAME_DESIGN.md.
 - **Notes:** First of the five steps agreed after the critic review (VISUAL_STYLE.md section 5). Prototype 1 (#4) can try the same sizes in play.
+  - 2026-12-14: A to-scale comparer (in chat) settled **10×14** to start, with 10×12 and 10×16 as alternatives; written into GAME_DESIGN.md. Still to do: the real mock frame in the soft look at 51 px cells.
 
 ## Done
 

@@ -24,6 +24,11 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 (A touch screen version may suit the click-to-pop even better later.)
 - Menus live on a flip panel on the tank's pedestal (menu, play, pause and report sides) and settings are physical switches (see the visual direction); everything must also work with the keyboard (arrows, Enter, Esc).
 
+## Board
+- **10 columns × 14 rows** to start (decided 2026-12-14). Not the classic tall, thin 10×20 well: the tank should look like an incubator, close to the concept images.
+- At 1080p this gives cells of about 51 px and Minis of about 41 px. The intakes sit at **row 11** (3/4 height).
+- Prototype 1 also tries **10×12** (bigger Minis, shorter stairs, tops out faster) and **10×16** (more room, smaller Minis). The playtest decides.
+
 ## Pieces
 - The normal 7 Tetris pieces (4 cells each), one color per piece type. Color is only for looks.
 - Once a piece lands it becomes a **body**. No number is shown: its cells stay visible inside the fused shape, so the player can count them (see VISUAL_STYLE.md).
@@ -120,7 +125,7 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - **Can Minis still reach the intakes?** Intakes sit at 3/4 height and Minis now only hop 1 cell, so every collection needs a built stair or a living staircase. Watch in the first Mini prototype whether collections are too rare (fallbacks: lower intakes early in a run, or let the teaching phase start with a low intake).
 - **Do walking Minis block each other?** Minis are about 0.8 of a cell wide. Proposal: walking Minis can pass through each other; only stopped Minis (platforms) are solid. To confirm.
 - **Line-clear melt timing:** the ~1 s melt pauses play (inputs wait for the chain). It may feel slow at high fall speed; consider shortening it as speed rises.
-- **Board size and proportion:** not the classic tall, thin 10×20 well. The tank should be closer to the concept images (about 8 to 10 wide, shorter than 20). Find a size that keeps cells big, leaves room for stairs to the intakes, and still plays well. Try a few sizes in prototype 1.
+- **Board size:** 10×14 to start; confirm against 10×12 and 10×16 in prototype 1 (see Board).
 - **Soft pieces and no ghost piece:** do stretching, wobbly pieces make players misjudge drops at speed? Check while playing.
 - Piece order: random, or a "bag" (each of the 7 pieces once per 7) with a seed? To discuss again.
 - Readability: mostly answered in [VISUAL_STYLE.md](VISUAL_STYLE.md) (debris, stone, poppable, panicked Minis, intake countdowns, Mini life by color). Still to check in play: minimum sizes and how readable it all is at speed.

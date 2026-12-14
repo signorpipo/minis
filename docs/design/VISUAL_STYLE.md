@@ -238,7 +238,7 @@ A deliberately harsh review. Agreed with the designer:
 | Separate cubes for landed bodies | One fused shape per body reads better |
 
 ## 7. Still open
-- **Board proportion:** the concept tanks are about 8 to 10 cells wide and 9 to 16 tall. The tank must not become tall and thin. Find a size that keeps cells big and still plays well (also in GAME_DESIGN.md).
+- **Board proportion:** 10×14 to start (GAME_DESIGN.md, Board): cells about 51 px and Minis about 41 px at 1080p. At that size the Minis' small details (sweat, snot bubble) are borderline: make them bold enough to read.
 - **Showing cells inside a fused body:** inner light per cell, faint seams, or something else; it must make "close to poppable" easy to see.
 - **The darker layer:** how to make the cute look "dark but cute" later, once the game works.
 - **Escalation in a bright look (to plan):** what besides heavier rain makes high speed feel tense (light, saturation, machine speed, Mini panic).
