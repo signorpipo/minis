@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minis long-text font check</title>
+<meta name="claude:search" content="A full-size comparison of three plain fonts for a game's longer text, shown on a poster-style machine: a printed experiment report, a settings panel with toggles and sliders, and a hint bubble, with chunky sticker headings. Buttons switch the font in place and a Copy button gives the choice as text.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Modak&family=Outfit:wght@500;700&family=Lexend:wght@400;600&family=Figtree:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbe7cf,#2a1f17);--card:light-dark(#fff,#3a2c21);--ink:light-dark(#24414f,#f3e6d6);--soft:light-dark(#5d6f79,#c9b8a4);--line:light-dark(#e2c7a5,#5a4634);--acc:light-dark(#24414f,#f6d2a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1320px;margin:0 auto;padding:20px 16px 40px}
+h1{font:44px/1.05 Modak,system-ui,sans-serif;margin:0 0 4px;color:#ee9cc8;-webkit-text-stroke:2px #1d1d1d;paint-order:stroke;text-shadow:3px 3px 0 #1d1d1d}
+.lead{color:var(--soft);margin:0 0 14px;max-width:75ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+button{font:700 16px Outfit,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#2a1f17)}
+button:focus-visible{outline:3px solid #7cc6f2;outline-offset:2px}
+#out{color:var(--soft);font-size:14px}
+svg{display:block;width:100%;height:auto;border-radius:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>Long text</h1>
+<p class="lead">Where longer text lives on the machine: the report printout, the settings side of the flip panel and a first-run hint. Headings are Modak stickers. Switch the body font and compare.</p>
+<div class="bar" id="fonts"><button type="button" class="on" data-f="Outfit" data-b="500" data-h="700">Outfit</button><button type="button" data-f="Lexend" data-b="400" data-h="600">Lexend</button><button type="button" data-f="Figtree" data-b="500" data-h="700">Figtree</button><button type="button" id="copy">Copy my choice</button><span id="out" aria-live="polite"></span></div>
+<svg id="s" viewBox="0 0 640 260" role="img" aria-label="Report, settings and hint on the machine"></svg>
+</main>
+<script>
+{
+const INK='#24414f';
+const cv=document.createElement('canvas').getContext('2d');
+const s=document.getElementById('s');
+let cur={f:'Outfit',b:'500',h:'700'};
+function wob(txt,cx,cy,fs){cv.font=`${fs}px Modak`;const ws=[...txt].map(ch=>cv.measureText(ch).width*1.12);const tot=ws.reduce((a,b)=>a+b,0);let x=cx-tot/2,out='';const rs=[-6,5,-3,6,-5,4,-6,3];
+ [...txt].forEach((ch,i)=>{out+=`<text x="${x}" y="${cy}" font-family="Modak" font-size="${fs}" fill="#fff4d6" stroke="#1d1d1d" stroke-width="${fs*.12}" paint-order="stroke" stroke-linejoin="round" transform="rotate(${rs[i%rs.length]} ${x+ws[i]/2} ${cy-fs*.3})" style="filter:drop-shadow(${fs*.06}px ${fs*.06}px 0 #1d1d1d)">${ch}</text>`;x+=ws[i]});return out}
+const sticker=(cx,cy,w,r,c,t,fs)=>`<g transform="rotate(${r} ${cx} ${cy})"><rect x="${cx-w/2-6}" y="${cy-22}" width="${w+12}" height="42" rx="21" fill="#fffaf0" stroke="#1d1d1d" stroke-width="3" style="filter:drop-shadow(3px 3px 0 #1d1d1d)"/><rect x="${cx-w/2}" y="${cy-16}" width="${w}" height="30" rx="15" fill="${c}"/>${wob(t,cx,cy+8,fs)}</g>`;
+function draw(){
+ const {f,b,h}=cur;
+ const T=(x,y,t,fs,wt=b,fill=INK,anchor='start')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="'${f}',system-ui,sans-serif" font-weight="${wt}" font-size="${fs}" fill="${fill}">${t}</text>`;
+ const tog=(x,y,on)=>`<rect x="${x}" y="${y-11}" width="40" height="22" rx="11" fill="${on?'#8fe0b4':'#c9d4da'}" stroke="${INK}" stroke-width="2.5"/><circle cx="${on?x+29:x+11}" cy="${y}" r="8" fill="#fffaf0" stroke="${INK}" stroke-width="2.5"/>`;
+ const slider=(x,y,v)=>`<rect x="${x}" y="${y-4}" width="110" height="8" rx="4" fill="#c9d4da" stroke="${INK}" stroke-width="2"/><rect x="${x}" y="${y-4}" width="${110*v}" height="8" rx="4" fill="#7cc6f2"/><circle cx="${x+110*v}" cy="${y}" r="9" fill="#fffaf0" stroke="${INK}" stroke-width="2.5"/>`;
+ let o=`<rect width="640" height="260" fill="#f6d2a8"/>`;
+ o+=`<rect x="16" y="22" width="250" height="18" rx="9" fill="${INK}"/><g transform="rotate(-2 140 140)"><path d="M26 32 H256 V236 l-12 -6 -12 6 -12 -6 -12 6 -12 -6 -12 6 -12 -6 -12 6 -12 -6 -12 6 -12 -6 -12 6 -12 -6 -12 6 -12 -6 -12 6 -12 -6 -12 6 -12 -6Z" fill="#fffaf0" stroke="${INK}" stroke-width="3"/>`;
+ o+=sticker(140,70,150,-3,'#ee9cc8','Report',26);
+ o+=T(44,116,'Specimens collected',15)+T(238,116,'39',15,h,INK,'end')+T(44,140,'Longest stair',15)+T(238,140,'7 steps',15,h,INK,'end')+T(44,164,'Turned to stone',15)+T(238,164,'3',15,h,INK,'end')+T(44,188,'Best combo',15)+T(238,188,'×4',15,h,INK,'end')+T(44,214,'"Specimen 112 is a rock now."',13,b,'#6b7c86')+`</g>`;
+ o+=`<rect x="292" y="28" width="332" height="150" rx="22" fill="${INK}"/><rect x="284" y="20" width="332" height="150" rx="22" fill="#9ec6d6" stroke="${INK}" stroke-width="4"/>`;
+ o+=sticker(372,30,118,-4,'#8fe0b4','Settings',22);
+ o+=T(306,78,'Calm mode',15,h)+tog(552,73,true)+T(306,106,'Screen shake',15,h)+tog(552,101,false)+T(306,134,'Music',15,h)+slider(482,129,.6)+T(306,160,'Sound effects',15,h)+slider(482,155,.8);
+ o+=`<g transform="rotate(2 460 215)"><path d="M300 192 H612 a10 10 0 0 1 10 10 V238 a10 10 0 0 1 -10 10 H340 l-18 12 4 -12 H300 a10 10 0 0 1 -10 -10 V202 a10 10 0 0 1 10 -10Z" fill="#fffaf0" stroke="#1d1d1d" stroke-width="3" style="filter:drop-shadow(3px 3px 0 #1d1d1d)"/>`+T(306,216,'Pop a body when it is half full of eggs:',14,h)+T(306,236,'click it before it pops by itself.',14,b)+`</g>`;
+ s.innerHTML=o;
+}
+document.getElementById('fonts').addEventListener('click',e=>{
+ const btn=e.target.closest('button[data-f]');if(!btn)return;
+ document.querySelectorAll('button[data-f]').forEach(x=>x.classList.toggle('on',x===btn));
+ cur={f:btn.dataset.f,b:btn.dataset.b,h:btn.dataset.h};draw();
+});
+document.getElementById('copy').addEventListener('click',async()=>{
+ const t=`Long-text font: ${cur.f}`,out=document.getElementById('out');
+ try{await navigator.clipboard.writeText(t);out.textContent='Copied: '+t}catch(err){out.textContent=t}
+});
+document.fonts.load('40px Modak').finally(draw);
+draw();
+}
+</script>
+</body>
+</html>

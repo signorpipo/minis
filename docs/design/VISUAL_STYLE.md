@@ -9,6 +9,7 @@ Gameplay rules live in [GAME_DESIGN.md](GAME_DESIGN.md).
 | What | Local files (open in a browser) | Artifact |
 |---|---|---|
 | **Designer concept images (current target)** | [docs/art/concept/](../art/concept/): `layout better.png`, `render test.png`, `main menu 1.png`, `main menu 2.png`, `layout.png`, `render look.png` | none |
+| Long-text font check (Outfit, Lexend, Figtree on the machine) | [docs/art/long-text/index.html](../art/long-text/index.html) | [link](https://claude.ai/artifact/6qu28xgWMKiCUSUDiQ2CKE) |
 | **Comic look test: tank and board (current direction)** | [docs/art/comic-test/index.html](../art/comic-test/index.html) (works offline) | [link](https://claude.ai/artifact/EqL2PfP3jkE5Jh6ZpaVQXL) |
 | Mockup of the bright look on the 10×14 board (flat 2D, to scale at 1080p, fit or actual size) | [docs/art/mockup/index.html](../art/mockup/index.html) (works offline) | [link](https://claude.ai/artifact/9vXdJt6G1jWTAusUYKJDG6) |
 | Board size comparer (to scale at 1080p; chose 10×14) | [docs/art/board-size/index.html](../art/board-size/index.html) (works offline) | [link](https://claude.ai/artifact/AmwHmCEtZckkfEtrjXRWaU) |
@@ -71,7 +72,7 @@ Decided after the real-time 3D render test was judged "terrible" (three 3D attem
   - **Big moments and the title placeholder** (title, combo "×3!", GAME OVER, comic signs): **Modak** (Google Fonts, open font licence), with a **comic outline and offset shadow**, every letter **slightly rotated and offset** (uneven, hand-drawn feel). The title uses **a different gel colour per letter**; other moments use one colour.
   - **Motion:** the letters **jiggle like jelly with a subtle squish** when they appear, then settle.
   - **A custom logo** for the title comes later (drawn); Modak stands in until then.
-  - **The few labels on the machines are part of the poster look, in the title style (Modak)**, not plain accessibility text: **die-cut stickers** (Modak on a coloured pill with a cream border, slightly rotated, hard shadow) and **lettering curved around the gauges** (like "Pressure" around its dial). Letters **just touch, never cover each other**, so they stay readable. (Label-maker tape, lab mono fonts and plain sans labels were tried and dropped: generic, or "a label for accessibility, not cool".)
+  - **The few labels on the machines are part of the poster look, in the title style (Modak)**, not plain accessibility text: **die-cut stickers** (Modak on a coloured pill with a cream border, slightly rotated, hard shadow) and **lettering curved around the gauges** (like "Pressure" around its dial). Letters are **clearly separated** (still rotated and offset), so they stay readable. (Label-maker tape, lab mono fonts and plain sans labels were tried and dropped: generic, or "a label for accessibility, not cool".)
   - **Machines in a pop-poster style:** thick outlines, hard offset shadows, chunky arcade buttons and levers, gauges with tick marks (round 10 of the lettering session). Halftone shadows: to test in the full frame.
   - **Longer text** (report, hints, settings) needs one plain, readable font, in **normal case** (not all capitals). Down to **Outfit, Lexend or Figtree**; final pick shown on the machine in round 12.
   - The score keeps its amber 7-segment digits.
