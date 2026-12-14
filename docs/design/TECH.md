@@ -16,10 +16,10 @@ Decided with the designer in a three-round question session. Nothing is set up y
 | Package manager | npm |
 | Format and lint | Biome (one tool, standard settings) |
 | Tests | Vitest |
-| 3D | three.js (latest, 0.187 when decided), plain, no React, **WebGPURenderer** (`three/webgpu`) with automatic WebGL 2 fallback. Version pinned. |
-| Shaders | **TSL** (`three/tsl`) node materials only. No `ShaderMaterial` or `onBeforeCompile` (they don't run on WebGPURenderer). |
-| Text in the lab (terminal, labels) | troika-three-text |
-| Post-processing | three.js built-in **RenderPipeline** (`three/addons/tsl/display/`) plus our own **ink-and-dither** pass in TSL. Not pmndrs `postprocessing` (WebGL only). |
+| Drawing | **PixiJS** (8.23 when decided, MIT), a 2D engine on WebGPU or WebGL. Version pinned. Chosen by the designer in December 2026 (a big library, so this pick is the approval). Replaces three.js: the game is now 2D (VISUAL_STYLE.md 2b). |
+| Text in the lab (labels) | PixiJS text with the chosen lettering font (to decide) |
+| Effects | PixiJS filters only where needed; textures (print grain, hatching, halftone) drawn once and reused |
+| *Old 3D stack (history)* | three.js 0.187, WebGPURenderer, TSL, RenderPipeline. Used only in `lookdev-bright/`. The rendering playbook below is kept for history. |
 | Animation (squish, wobble, tweens) | Our own springs and tweens, plus `maath` (pmndrs, small) for smooth damping. GSAP or Theatre.js only later, for cutscenes. |
 | Effect physics (drips, debris) | Our own simple particles; Rapier only if really needed (ask first: it's big) |
 | Audio | Our own small Web Audio wrapper |
@@ -59,7 +59,9 @@ tools/
 - Inputs reach `core` as commands stamped with a tick number. A run can be saved as seed + command list and replayed exactly.
 - `config` may state values in seconds for readability, but they are turned into ticks once, at load.
 
-## Rendering playbook
+## Rendering playbook (3D, superseded December 2026)
+The game is 2D now (PixiJS). This section is kept as history and for `lookdev/` and `lookdev-bright/`.
+
 Agreed from research on how professional three.js work is made. Each point serves [VISUAL_STYLE.md](VISUAL_STYLE.md).
 
 **Color and light**
@@ -135,12 +137,10 @@ Agreed from research on how professional three.js work is made. Each point serve
 ## First step: prototype 1
 "Is merge + eggs + popping fun on its own?" (the build plan in [GAME_DESIGN.md](GAME_DESIGN.md)).
 - Built **inside the real project**: set up the stack above and write `core` with tests for pieces, merging, eggs and popping.
-- **Prototype look (decided 2026-12-14):** very simple and flat, modelled on the designer's earlier game *Breakout Orbit* (a single HTML file; the designer has it). It is a playtest tool, not the game's look:
-  - Warm paper palette: page `#e6e2d4`, board `#eeebdf`, ink `#3b392f`, soft text `#8d8976`, and six warm greys from `#6f6b5a` to `#d5cfb8` for the bodies. A dark variant follows the system setting.
-  - A board with large rounded corners and a soft shadow; rounded cells; small squash and particle feedback.
-  - Nunito, uppercase with wide letter spacing. Score and other readouts in a plain row above the board; start, pause and game-over as an overlay card with a pill button.
+- **Prototype look (updated 2026-12-14):** built on **PixiJS** with a **simple version of the comic style** (VISUAL_STYLE.md 2b: own-colour outlines, flat tones, dark-outlined Minis), so the drawing code can grow into the game instead of being thrown away.
+  - Plain background, no room; readouts may sit in a simple row and menus in an overlay card for the playtest only.
   - A side debug panel with sliders for the config numbers, in sections that fold.
-  - Only the game's signal colours stand out (amber eggs; later cyan intakes and danger red), so the playtest already reads like the real game.
-- **Recommended drawing:** Canvas 2D in a prototype view (as *Breakout Orbit* did), not three.js: it matches the flat look and costs far less. The three.js renderer comes later with the real visuals.
-- For this prototype only, the "diegetic UI" and "ink and dither" rules are set aside: they apply to the real game's visuals.
-- The rules engine is meant to be kept; the prototype view is meant to be replaced.
+  - Only the game's signal colours stand out (amber eggs; later cyan intakes and danger red).
+  - Earlier plan, replaced: a flat warm-paper look in Canvas 2D modelled on the designer's game *Breakout Orbit*.
+- For this prototype only, the "diegetic UI" rule is set aside: it applies to the real game's visuals.
+- The rules engine is meant to be kept; the prototype view grows into the game's 2D view.

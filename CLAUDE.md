@@ -1,12 +1,12 @@
 # Minis: A Tetromino Experiment
 
 A fast, stressful, endless falling-block game for PC. Landed pieces merge when their cell counts match, slowly fill with eggs, and hatch into Minis. The player pops bodies at the right moment and builds stairs so the Minis can reach an open intake, where the lab collects them as specimens (they don't escape). Points come only from collected Minis.
-The look: a glass culture tank in a **bright, pastel, cozy toy lab** on a rainy day, in soft rounded 3D (a light ink touch is still to test). Colourful jelly pieces, amber eggs, cyan intakes, danger red and white Minis. The lab runs itself; menus live on a flip panel on the tank's pedestal. The target is the designer's concept images in `docs/art/concept/` (December 2026).
+The look: a glass culture tank in a **bright, pastel, cozy toy lab**, drawn in **2D in a colourful comic-book style** (bold outlines, flat tones with gloss, light hatching, old-comic print). Colourful jelly pieces, amber eggs, cyan intakes, danger red and white Minis. The lab runs itself; menus live on a flip panel on the tank's pedestal. The target is the designer's concept images in `docs/art/concept/` (December 2026).
 
 **Name:** the full title is **Minis: A Tetromino Experiment** (title screen, store page). Everywhere a short name or ID is needed (project, package, code, folders, file names), use **Minis** / `minis`. Never use "Tetris" or a "-tris" name as a name, or in anything players will see (title, store page, menus, code identifiers): it is a trademark. Internal design notes may compare the game to it. "Tetromino" is a free maths word. The reasoning is in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md#name).
 
 Phase: design, look tests, naming and technical planning are done; the real game is not built yet. What comes next is in ISSUES.md (#2 to #4, #9, #10).
-Target: the browser first (Steam maybe later), PC. TypeScript, plain three.js with WebGPURenderer and TSL, Vite.
+Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, WebGPU or WebGL), Vite. (three.js was the plan until December 2026; it remains only in the look tests.)
 
 ## Sources of truth
 
@@ -20,16 +20,16 @@ Target: the browser first (Steam maybe later), PC. TypeScript, plain three.js wi
 
 - **Diegetic UI only.** No interface drawn over the game. Every readout (score, gauges, next piece, menus, settings) is a physical object in the lab.
 - **Reserved colours:** white for Minis only, amber for eggs, cyan for open intakes, red-orange for danger ([VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) rule 4).
-- These two rules are for the real game's visuals. The playtest prototypes use a flat, minimal look instead (see [TECH.md](docs/design/TECH.md), "First step").
+- These two rules are for the real game's visuals. The playtest prototypes use a simple version of the comic style and may show readouts plainly (see [TECH.md](docs/design/TECH.md), "First step").
 
 ## Project layout
 
 - `src/`, `package.json`, `index.html` at the root: the real game (not created yet). Folders inside `src/`, `assets/` and `tools/blender/` are described in TECH.md.
-- `lookdev-bright/`: the render test of the bright look, on the game's stack (three.js 0.187, WebGPU, TSL, Vite 8, TypeScript 7). Run with `npm --prefix lookdev-bright run dev` (port 5175). Milestones in ISSUES.md #3.
-- `lookdev/`: the old 3D look test (TypeScript + Vite + three.js 0.170, WebGL, dusk look). Kept as a separate reference; the game copies rendering code from it, it does not grow into the game. Run with `npm --prefix lookdev run dev`.
+- `lookdev-bright/`: the failed real-time 3D render of the bright look (three.js 0.187, WebGPU, TSL). History only. Run with `npm --prefix lookdev-bright run dev` (port 5175).
+- `lookdev/`: the old 3D look test (TypeScript + Vite + three.js 0.170, WebGL, dusk look). History only (the game is 2D now). Run with `npm --prefix lookdev run dev`.
 - `docs/design/`: the living design docs.
 - `docs/presentations/`: the PDFs and slideshow made to discuss the game, with the scripts that build them. They predate the name, the collecting story and the current bright look: history, not sources of truth.
-- `docs/art/`: concept art (`concept/`: the designer's PNG images are the current target; `v1`-`v7` and `gen*.py` are the old dusk frames), reference game pickers (`visual-inspiration/`), the shader pickers (`shader-picker/`), the board size comparer (`board-size/`), the 10×14 mockup of the bright look (`mockup/`) and the first 3D mood test (`mood-test/`).
+- `docs/art/`: concept art (`concept/`: the designer's PNG images are the current target; `v1`-`v7` and `gen*.py` are the old dusk frames), reference game pickers (`visual-inspiration/`), the shader pickers (`shader-picker/`), the board size comparer (`board-size/`), the 10×14 mockup of the bright look (`mockup/`), the comic look test (`comic-test/`) and the first 3D mood test (`mood-test/`).
 - `ISSUES.md` at the root: the issue list.
 - `.claude/skills/`: copied skills (see Skills below). `worktime.sh` estimates work time from `.claude/timelog.csv`.
 
@@ -37,11 +37,11 @@ Target: the browser first (Steam maybe later), PC. TypeScript, plain three.js wi
 
 - English for code, comments and docs. Use the game's words in names (`Mini`, `Body`, `Egg`, `Intake`).
 - Strict TypeScript. Formatting and linting are done by Biome (standard settings), not by hand.
-- **The rules engine is separate from three.js.** Game logic (board, merging, eggs, Minis, intakes, score) lives in `src/core`, plain TypeScript that imports only `src/config`: no three.js, no browser APIs. Rendering only reads the game state. Import directions are in TECH.md and enforced by lint.
+- **The rules engine is separate from rendering (PixiJS).** Game logic (board, merging, eggs, Minis, intakes, score) lives in `src/core`, plain TypeScript that imports only `src/config`: no PixiJS, no browser APIs. Rendering only reads the game state. Import directions are in TECH.md and enforced by lint.
 - **Fixed step, ticks, whole numbers.** `core` runs at 60 ticks per second and counts time in ticks with whole numbers. No system clock, no `Math.random` in `core`.
 - **All tunable numbers live in one config file** (egg time, Mini life, intake timers, combo window, fall speed, melt times). No magic numbers in the logic.
 - **Randomness is seeded.** The same seed and the same inputs give the same game, so bugs and runs can be replayed (replay tests check this).
-- **three.js APIs change fast** (WebGPU and TSL change almost every release). Check every three.js API against the pinned version's docs before using it; don't rely on memory (old names like `Clock`, `renderAsync`, `PostProcessing`, `ShaderMaterial` with WebGPU are common mistakes). Read the release notes before any upgrade.
+- **Check every PixiJS API against the pinned version's docs** before using it; v8 changed a lot from v7 (for example the `Graphics` API and async `app.init()`), so don't rely on memory. Read the release notes before any upgrade. (The same rule applied to three.js in the look tests.)
 - Small libraries may be added freely (say so). Ask before adding a big one (physics engine, UI framework, state library).
 
 ## Checking work

@@ -1,7 +1,7 @@
 # Minis — visual direction
 
 The agreed visual direction for Minis, the evidence behind it, and what is still open.
-**December 2026: the look changed.** The dusky mad-scientist lab and the ink-and-dither filter were replaced by a **bright, colourful, cozy toy lab** in soft 3D, after the designer made six new concept images. The old direction is kept as history in sections 5 and 6.
+**December 2026: the look changed twice.** First the dusky mad-scientist lab and the ink-and-dither filter were replaced by a **bright, colourful, cozy toy lab** in soft 3D, after the designer made six new concept images. Then, after the real-time 3D test failed, the game became **2D with a colourful comic-book style** (section 2b). The concept images still set the world, layout and colours, not the rendering. Older directions are kept as history in sections 5 and 6.
 Gameplay rules live in [GAME_DESIGN.md](GAME_DESIGN.md).
 
 **Evidence at a glance.** Everything is saved in this project; the artifacts are private copies you can open from claude.ai.
@@ -9,6 +9,7 @@ Gameplay rules live in [GAME_DESIGN.md](GAME_DESIGN.md).
 | What | Local files (open in a browser) | Artifact |
 |---|---|---|
 | **Designer concept images (current target)** | [docs/art/concept/](../art/concept/): `layout better.png`, `render test.png`, `main menu 1.png`, `main menu 2.png`, `layout.png`, `render look.png` | none |
+| **Comic look test: tank and board (current direction)** | [docs/art/comic-test/index.html](../art/comic-test/index.html) (works offline) | [link](https://claude.ai/artifact/EqL2PfP3jkE5Jh6ZpaVQXL) |
 | Mockup of the bright look on the 10×14 board (flat 2D, to scale at 1080p, fit or actual size) | [docs/art/mockup/index.html](../art/mockup/index.html) (works offline) | [link](https://claude.ai/artifact/9vXdJt6G1jWTAusUYKJDG6) |
 | Board size comparer (to scale at 1080p; chose 10×14) | [docs/art/board-size/index.html](../art/board-size/index.html) (works offline) | [link](https://claude.ai/artifact/AmwHmCEtZckkfEtrjXRWaU) |
 | Concept frames v1 to v7 (old dusk look), with the reviews | [docs/art/concept/review.html](../art/concept/review.html) · drawings [v1.svg](../art/concept/v1.svg) to [v7.svg](../art/concept/v7.svg) · generators `gen.py` to `gen7.py` | [link](https://claude.ai/artifact/FeWAT86JrVTE13o5Bc5SNC) |
@@ -28,7 +29,7 @@ Gameplay rules live in [GAME_DESIGN.md](GAME_DESIGN.md).
 
 ## 1. The direction in one paragraph
 
-A **glass culture tank in a bright, pastel toy lab** on a sunny day that clouds over as the run speeds up, seen from one fixed camera like a small diorama. The whole world is **soft, rounded 3D**: pale powder-blue walls, sage cabinets, cream trim, brass handles, a warm beige floor. The pieces are **colourful jelly**: soft, glossy and squishy, fused into one shape per body, with **amber eggs** glowing inside. **White Minis** with dot eyes and a hair tuft hop on top and get **sucked out by round intakes**, then ride glass tubes into jars on a conveyor. **Everything is part of the lab**: score, gauges, next piece and menus are physical objects. The feeling is **cozy, cute, playful and satisfying**, with a small wink (Minis can still turn to stone). Nobody runs the lab: **the lab runs itself**.
+A **glass culture tank in a bright, pastel toy lab** on a sunny day that clouds over as the run speeds up, seen from one fixed camera like a small diorama. The world is **drawn in 2D in a colourful comic-book style** (section 2b), with rounded, toy-like shapes: pale powder-blue walls, sage cabinets, cream trim, brass handles, a warm beige floor. The pieces are **colourful jelly**: soft, glossy and squishy, fused into one shape per body, with **amber eggs** glowing inside. **White Minis** with dot eyes and a hair tuft hop on top and get **sucked out by round intakes**, then ride glass tubes into jars on a conveyor. **Everything is part of the lab**: score, gauges, next piece and menus are physical objects. The feeling is **cozy, cute, playful and satisfying**, with a small wink (Minis can still turn to stone). Nobody runs the lab: **the lab runs itself**.
 
 **Cute first, darker later.** We start with the plain cute look because it is easier to make work. Once the game works, we rework it into a **dark but cute** look that is more our own: the darkness is layered over the cute base, not a restart.
 
@@ -54,7 +55,21 @@ A **glass culture tank in a bright, pastel toy lab** on a sunny day that clouds 
 6. **Glow is earned, not default:** only things that matter may glow (eggs, intakes, poppable bodies, score digits). **Minis must not glow.** Gel has a soft inner light and a glossy highlight but **low glow** (2 on a 1 to 5 scale, like `render test.png`).
 7. **Soft daylight, not noise:** sun through the window, a desk lamp later in a run, and soft shadows. Props are welcome (section 3) but stay on the shelves and counters, never in front of the tank.
 
-## 2b. The render
+## 2b. The 2D comic look (current, December 2026)
+Decided after the real-time 3D render test was judged "terrible" (three 3D attempts in a row looked basic). The camera never moves, so the game is **drawn in 2D**: colourful, with bold comic lines.
+- **Style: comic book.** Bold ink outlines, **two or three flat tones plus a crisp glossy highlight** (no soft gradients: they gave the flat mockup its 2005 Flash look), **light hatching only in the deepest shadows**, and a **visible old-comic print texture**.
+- **Outlines** are a **darker shade of each object's own colour**; **dark ink only on the Minis**. Widths at 1080p (cells are 51 px): **pieces 4 px, Minis 5 px, background 2 px**.
+- **Halftone dots:** where they go (background only, everywhere, or nowhere) is **to test** with a switch.
+- **Print texture:** visible on the background, lighter on the board so cells and eggs stay crisp.
+- **Background** (room, tank frame, pedestal, props): **same style but quieter**: thinner, lighter lines and softer colours, so the board wins. Drawn by Claude as **vector art in code**, editable; an artist can redo it later.
+- **Cells inside a fused body:** **thin seam lines** in the body's darker colour.
+- **Minis:** white with a **dark outline a bit thicker than the rest** (5 px), flat two-tone shading, drawn as **vector shapes in code** and animated by squash, stretch and small part moves. (This brings the outline back; the "soft 3D, no outline" Minis are dropped.)
+- **Comic signs:** **!** over a panicked Mini, **?** over a Mini that can't find a way, **z** over a sleeping platform Mini (back again), **sparkles** when a Mini is collected and on a poppable body.
+- **Motion marks:** a few short ones on key moments (hops, pops, landings).
+- **Lettering** for the lab's labels: to settle in its own question round.
+- Everything in section 3 that is not about 3D rendering still stands (layout, colours, weather escalation, intakes, pedestal, Mini states).
+
+### The soft 3D render (superseded)
 
 - **Soft toy 3D** (like the concept images): rounded, bevelled shapes; matte soft plastic and painted metal for machines; glossy jelly for the gel; baked soft light and ambient occlusion.
 - **A light ink touch, to test:** thin ink edges, maybe a little dither or hatching only in shadows, mixed with the soft look. Decided by testing, not now. The full ink-and-dither filter is dropped.
@@ -190,6 +205,11 @@ Six images in `docs/art/concept/`. Reviewed together, then settled in a four-rou
 - **Round 4:** menus on the tank's pedestal as a flip panel (menu, play, pause, report sides); warm pastels added to the gel; 3 countdown bulbs. Closing intake colour and score digit style left for later.
 - Designer's reason for the change: the colourful look is better for the game and easier to do well.
 
+### 2D comic look: three question rounds (December 2026)
+- The real-time 3D render (`lookdev-bright/`, milestone 1) was judged "terrible" by the designer. Claude's read: three 3D attempts in a row looked basic; offline-quality light can't be matched in real time by a small team, and the fixed camera makes 3D unnecessary.
+- Three rounds settled section 2b: comic book style, thick lines (4/5/2 px), own-colour outlines with dark ink on Minis, flat tones plus gloss, hatching in the deepest shadows, old-comic print, comic signs, a few motion marks, seams for cells, vector background drawn in code, PixiJS.
+- Next: a quick still test of the tank and board only, with switches for halftone and print texture.
+
 ### Render plan: three question rounds and a review (December 2026)
 - Settled before the first real 3D render: everything in sections 2, 3 and 4 marked December 2026 (weather escalation, aqua tank, ladder of colour, materials, camera, shallow diorama).
 - The review found: `lookdev/` is three.js 0.170 with WebGL, so the render test gets its own folder on the game's stack; real-time light alone loses the softness, so the soft light is baked twice; teal clashes with aqua; the concept image is an offline render, so the comparison rates "same world?", not prettiness; the draw-call budget needs instancing from day one; the scope is split into milestones. The plan is in issue #3.
@@ -239,6 +259,9 @@ A deliberately harsh review. Agreed with the designer:
 | Rain from the start, growing heavier | Clear sun first; rain only at high speed |
 | Deep teal tank inside | Lighter aqua, deepening toward the bottom |
 | Teal gel colour | Too close to the aqua tank |
+| Real-time 3D (three.js, soft toy render) | Three attempts looked basic; the fixed camera makes 3D unnecessary. Replaced by 2D comic (2b) |
+| Soft 3D Minis with no outline | Dark 5 px outline again, in the comic style |
+| Soft gradients in 2D | They made the flat mockup look like a 2005 Flash game |
 | Amber phosphor terminal for menus and score | Menus are on the pedestal's flip panel; the score is amber digits |
 | Lab flythrough at start, camera glide to a shelf of record jars | One screen: everything happens on the pedestal panel |
 | Game over with cracked glass, lights out and a falling monitor | Too dark for the new tone; game over is to design on the panel |

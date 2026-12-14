@@ -18,7 +18,7 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#12**
+Next number: **#13**
 
 ## Open
 
@@ -28,20 +28,6 @@ Next number: **#12**
 - **Done when:** the decisions are in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) (and [TECH.md](docs/design/TECH.md) where technical).
 - **Notes:** A session card was proposed on 2026-12-11.
 
-### #3 · Refine shaders and scene composition
-- **Type:** art · **Status:** todo · **Opened:** 2026-12-11
-- **What:** Build the soft toy 3D look of the concept images, test it with and without a light ink touch (early: agreed after the critic review), and tune the scene's framing, lights, props and colours (warm gels vs amber eggs).
-- **Done when:** the decisions are in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) and [TECH.md](docs/design/TECH.md).
-- **Notes:** A session card was proposed on 2026-12-11.
-  - 2026-12-14: Next: rebuild the 10×14 mockup frame (docs/art/mockup) in real 3D with three.js, since the flat 2D version looked like a 2005 vector game.
-  - 2026-12-14: Plan settled (three question rounds and a review; VISUAL_STYLE.md and TECH.md). New folder `lookdev-bright/` on three.js 0.187 + WebGPU + TSL. A still scene of the mockup's content with idle life, no gameplay. Built in **milestones**, with a check-in after each:
-    1. Tank, jelly, Minis and light, with a slider for the tank colour (aqua vs teal) and for the seventh gel colour. The look is decided here.
-    2. The room and props (shallow diorama, garden window).
-    3. The weather slider: sun, clouds (light cools and dims, lamp on), rain; two baked lightmaps blended.
-    4. The ink switch (off, thin edges, edges plus shadow dither) and the page: render next to `layout better.png`, fps and draw calls, ratings (overall, jelly, Minis, machines, light and weather, best ink setting) with Copy. The image comparison rates "same world?", not prettiness.
-  - 2026-12-14: **Milestone 1 built** in `lookdev-bright/`: fused jelly bodies traced from the board (rounded, bevelled, a light per cell, poppable rim), eggs, falling T, seven Mini states with idle life, a stone, intakes with fan and iris, injector, pedestal with lit digits. Sliders: tank aqua↔teal, light per cell, seventh colour (periwinkle / deep sky), AO and bloom switches. 120 fps, 115 draw calls at 1080p. Placeholder sun and environment light (the two baked lightmaps come in milestone 3). Waiting on the designer's check-in.
-  - 2026-12-14: The look changed to bright, pastel, soft 3D (VISUAL_STYLE.md). #1 (ink-and-dither variant) was dropped with it.
-
 ### #4 · Build prototype 1: merge, eggs and popping
 - **Type:** tech · **Status:** todo · **Opened:** 2026-12-11
 - **What:** Set up the stack from [TECH.md](docs/design/TECH.md) at the project root, write `src/core` with tests for pieces, merging, eggs and popping, and draw it in the simple prototype look.
@@ -49,6 +35,7 @@ Next number: **#12**
 - **Notes:** Also check whether ink and dither stays readable at 2x pixels on moving pieces (VISUAL_STYLE.md section 7).
   - 2026-12-14: The ink-and-dither check above is moot (look changed). Instead, check in the playtest whether yellow and peach pieces stay distinct from amber eggs.
   - 2026-12-14: Also try board sizes 10×14 (default), 10×12 and 10×16, and check that players can count cells inside merged bodies with no numbers (GAME_DESIGN.md open questions).
+  - 2026-12-14: Prototype 1 is now built on **PixiJS** with a simple version of the comic style, so its drawing code can grow into the game (replaces the Canvas 2D paper look).
   - 2026-12-14: Designer: not started yet, wait for the go. The prototype uses a flat, minimal look modelled on the designer's earlier game *Breakout Orbit*, drawn in Canvas 2D (details in [TECH.md](docs/design/TECH.md), "First step"). So the ink-and-dither readability check moves to the first build with the real renderer.
 
 ### #5 · Rename the project folder to `minis`
@@ -88,7 +75,29 @@ Next number: **#12**
 - **Done when:** the layout of each side and the flip are in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) (section 3, Menus).
 - **Notes:** Designer's idea: one screen done well instead of many. See `main menu 2.png` for the flip lid.
 
+### #12 · Quick still test of the 2D comic look
+- **Type:** art · **Status:** doing · **Opened:** 2026-12-14
+- **What:** A still vector image of the tank and board only (no room), in the comic style of VISUAL_STYLE.md 2b: fused bodies with own-colour outlines, seams, flat tones and gloss, eggs, Minis with dark outlines, comic signs, intakes. Switches for halftone placement and print texture strength.
+- **Done when:** the designer has judged it and picked the halftone placement; findings go into VISUAL_STYLE.md 2b.
+- **Notes:** In `docs/art/comic-test/`. Not playable, just an image.
+  - 2026-12-14: Built and published ([artifact](https://claude.ai/artifact/EqL2PfP3jkE5Jh6ZpaVQXL)). Checked at real size in the browser: halftone (none / background / everywhere) and print (off / light / strong) switches work, no console errors. Waiting on the designer's verdict and the halftone pick. The lettering round comes next.
+
 ## Done
+
+### #3 · Refine shaders and scene composition
+- **Type:** art · **Opened:** 2026-12-11 · **Closed:** 2026-12-14, in the commit "Switch to a 2D comic look"
+- **What:** Build the soft toy 3D look of the concept images, test it with and without a light ink touch (early: agreed after the critic review), and tune the scene's framing, lights, props and colours (warm gels vs amber eggs).
+- **Done when:** the decisions are in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) and [TECH.md](docs/design/TECH.md).
+- **Notes:** A session card was proposed on 2026-12-11.
+  - 2026-12-14: Next: rebuild the 10×14 mockup frame (docs/art/mockup) in real 3D with three.js, since the flat 2D version looked like a 2005 vector game.
+  - 2026-12-14: Plan settled (three question rounds and a review; VISUAL_STYLE.md and TECH.md). New folder `lookdev-bright/` on three.js 0.187 + WebGPU + TSL. A still scene of the mockup's content with idle life, no gameplay. Built in **milestones**, with a check-in after each:
+    1. Tank, jelly, Minis and light, with a slider for the tank colour (aqua vs teal) and for the seventh gel colour. The look is decided here.
+    2. The room and props (shallow diorama, garden window).
+    3. The weather slider: sun, clouds (light cools and dims, lamp on), rain; two baked lightmaps blended.
+    4. The ink switch (off, thin edges, edges plus shadow dither) and the page: render next to `layout better.png`, fps and draw calls, ratings (overall, jelly, Minis, machines, light and weather, best ink setting) with Copy. The image comparison rates "same world?", not prettiness.
+  - 2026-12-14: **Milestone 1 built** in `lookdev-bright/`: fused jelly bodies traced from the board (rounded, bevelled, a light per cell, poppable rim), eggs, falling T, seven Mini states with idle life, a stone, intakes with fan and iris, injector, pedestal with lit digits. Sliders: tank aqua↔teal, light per cell, seventh colour (periwinkle / deep sky), AO and bloom switches. 120 fps, 115 draw calls at 1080p. Placeholder sun and environment light (the two baked lightmaps come in milestone 3). Waiting on the designer's check-in.
+  - 2026-12-14: The look changed to bright, pastel, soft 3D (VISUAL_STYLE.md). #1 (ink-and-dither variant) was dropped with it.
+  - 2026-12-14: Closed: the designer judged milestone 1 terrible; the game moves to a 2D comic look with PixiJS (#12). `lookdev-bright/` stays as history.
 
 ### #11 · Board size and a mock frame at real cell size
 - **Type:** art · **Opened:** 2026-12-14 · **Closed:** 2026-12-14, in the commit "Record the flat mockup verdict"
