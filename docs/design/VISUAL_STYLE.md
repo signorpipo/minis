@@ -28,7 +28,7 @@ Gameplay rules live in [GAME_DESIGN.md](GAME_DESIGN.md).
 
 ## 1. The direction in one paragraph
 
-A **glass culture tank in a bright, pastel toy lab** on a rainy day, seen from one fixed camera like a small diorama. The whole world is **soft, rounded 3D**: pale powder-blue walls, sage cabinets, cream trim, brass handles, a warm beige floor. The pieces are **colourful jelly**: soft, glossy and squishy, fused into one shape per body, with **amber eggs** glowing inside. **White Minis** with dot eyes and a hair tuft hop on top and get **sucked out by round intakes**, then ride glass tubes into jars on a conveyor. **Everything is part of the lab**: score, gauges, next piece and menus are physical objects. The feeling is **cozy, cute, playful and satisfying**, with a small wink (Minis can still turn to stone). Nobody runs the lab: **the lab runs itself**.
+A **glass culture tank in a bright, pastel toy lab** on a sunny day that clouds over as the run speeds up, seen from one fixed camera like a small diorama. The whole world is **soft, rounded 3D**: pale powder-blue walls, sage cabinets, cream trim, brass handles, a warm beige floor. The pieces are **colourful jelly**: soft, glossy and squishy, fused into one shape per body, with **amber eggs** glowing inside. **White Minis** with dot eyes and a hair tuft hop on top and get **sucked out by round intakes**, then ride glass tubes into jars on a conveyor. **Everything is part of the lab**: score, gauges, next piece and menus are physical objects. The feeling is **cozy, cute, playful and satisfying**, with a small wink (Minis can still turn to stone). Nobody runs the lab: **the lab runs itself**.
 
 **Cute first, darker later.** We start with the plain cute look because it is easier to make work. Once the game works, we rework it into a **dark but cute** look that is more our own: the darkness is layered over the cute base, not a restart.
 
@@ -49,9 +49,10 @@ A **glass culture tank in a bright, pastel toy lab** on a rainy day, seen from o
    - A poppable body must be obvious from anywhere.
    - A closing intake must be noticed from the corner of the eye.
    - The cells inside a fused body must be countable at a glance (see Pieces). No numbers on bodies.
-   - The tank's inside stays a deeper teal than the room, so white Minis and pastel gel read against it.
+   - The tank's inside is a **lighter aqua that deepens toward the bottom** where the stack is, and every Mini has a soft shadow under it, so white Minis and pastel gel read against it.
+   - **The tank has its own inner light**, so when the room dims it becomes the brightest thing on screen. The pedestal's readouts (digits, gauges, bulbs) also keep their own light.
 6. **Glow is earned, not default:** only things that matter may glow (eggs, intakes, poppable bodies, score digits). **Minis must not glow.** Gel has a soft inner light and a glossy highlight but **low glow** (2 on a 1 to 5 scale, like `render test.png`).
-7. **Soft daylight, not noise:** window light, a desk lamp and soft shadows (ambient occlusion). Props are welcome (section 3) but stay on the shelves and counters, never in front of the tank.
+7. **Soft daylight, not noise:** sun through the window, a desk lamp later in a run, and soft shadows. Props are welcome (section 3) but stay on the shelves and counters, never in front of the tank.
 
 ## 2b. The render
 
@@ -64,18 +65,22 @@ A **glass culture tank in a bright, pastel toy lab** on a rainy day, seen from o
 
 ### World and mood
 - A **clean, bright lab in daylight**, pastel and cozy. Not dusk, not eerie, not mad science.
-- **Big arched window** on the left with **rain** outside. **The rain grows heavier as the run gets faster.**
+- **Big arched window** on the left, looking onto a **soft, blurred garden** (trees and sky that change with the weather).
+- **Weather is the escalation** (decided December 2026, replacing "rain that grows"): a run starts in **clear sun**, from the upper left through the window, with **soft-edged beams** on the back wall and soft shadows. As speed rises, **clouds roll in**: the light cools and dims and the **desk lamp switches on**. At high speed, **rain** comes. **No lightning** (maybe distant thunder in the sound later).
+- The room is a **shallow diorama**: the wall close behind the tank, props in one layer.
+- **Colour strength is a ladder:** pastel room, then stronger jelly, then the strongest colours for the signals.
 - Room colours (from the images, to tune): powder-blue walls, sage-green cabinets, cream trim, brass handles, warm beige floor, soft light beams on the wall.
 - **Full room** is shown around the tank during play (like `layout better.png`).
 - **Props kept:** the plant with tetromino-shaped leaves, the clipboard with piece sketches, shelf jars holding pieces, a jar of eggs (dull, not glowing, so it never reads as live eggs), the small retro TV showing a piece, the desk lamp, books and a coiled tube, little drawers with pieces.
 
 ### The tank
 - A big rounded glass incubator, **retro 1950s-60s design made soft and toy-like**: blue-grey frame, cream trim, chunky rounded posts, little feet.
-- Tank back: deep teal, no grid.
+- Tank inside: **lighter aqua**, deepening toward the bottom, no grid. Exact shade to pick live in the render test (aqua vs teal slider).
+- **Machines:** satin painted, like a toy or an old appliance, small brass accents. **Glass:** barely there, a couple of soft streaks and a faint edge reflection.
 
 ### Pieces, bodies and eggs
 - **Jelly gel:** soft, glossy, squishy and wobbly, with a soft inner light and a highlight. Each piece type has its own colour.
-- **Gel palette, 7 cool pastels for the 7 piece types** (to tune): mint `#8fe0b4`, teal `#6fd0c8`, sky `#7cc6f2`, blue `#7e9cf0`, lilac `#b39af0`, orchid `#d99ae0`, pink `#ee9cc8`. Colour is only for looks, so close shades are acceptable; edges between bodies must still read.
+- **Gel palette, 7 cool pastels for the 7 piece types** (to tune): mint `#8fe0b4`, *a seventh colour replacing teal* (teal sat too close to the aqua tank; candidates periwinkle `#8f9cf5` or deep sky `#5aa3e8`, picked in the render test), sky `#7cc6f2`, blue `#7e9cf0`, lilac `#b39af0`, orchid `#d99ae0`, pink `#ee9cc8`. Colour is only for looks, so close shades are acceptable; edges between bodies must still read.
 - **Warm pastels on hold:** yellow `#ffe08a` and peach `#ffb999` were picked in round 4, then put on hold after the critic review. They come back only if a test shows amber eggs stay clearly visible inside them. Signals: egg `#ffc867`, open intake `#5fe0ff`, danger `#ff5a3d`, score digits `#ffb347`.
 - A landed body is **one fused soft shape** (like `render test.png`). **No number is shown.** The cells stay readable inside it, for example a **subtle inner light per cell** or faint seams, so the player can count them and see when a body is close to poppable.
 - **Poppable:** the gel glows brighter in its own colour, with a strong rim in its own colour.
@@ -154,14 +159,16 @@ The Minis don't escape: the lab collects them as specimens.
 
 ### Sound (notes so far, to design properly later)
 - **Squelchy, wet, cute** sounds: pops when eggs hatch and gels merge, a juicy melt for line clears.
-- **The lab:** rain that grows with speed, the intake fans' whirr, the iris clank when an intake closes, the injector's "bloop", the slurp when a Mini is collected, the conveyor and jar clinks, the panel flip.
+- **The lab:** rain at high speed (maybe distant thunder), the intake fans' whirr, the iris clank when an intake closes, the injector's "bloop", the slurp when a Mini is collected, the conveyor and jar clinks, the panel flip.
 - **Minis:** tiny squeaks; the platform squash; a sad little sigh before turning to stone. Panicked Minis are audibly frantic.
 - The calm mode should also soften alarm-like sounds.
 
 ### Tech
 - How each of these is built (WebGPU, TSL, baking, performance targets) is in [TECH.md](TECH.md#rendering-playbook).
 - **TypeScript + three.js** for the web, fixed camera, 2.5D.
-- **Gel material:** looks like jelly but stays opaque (fresnel rim, soft core, glossy highlight). Real see-through gel nearly doubles draw calls.
+- **Gel material:** looks like jelly but stays opaque (inner glow, light rim, glossy highlight, a medium-strength light in each cell). Real see-through gel nearly doubles draw calls.
+- **Minis:** smooth, soft, matte lighting with warm soft shadows.
+- **Camera:** straight-on perspective with a narrow lens (20 to 25°), so the grid stays square.
 - Anything inside gel must be opaque, or it disappears.
 
 ## 4. The rendering quality bar
@@ -169,7 +176,7 @@ The Minis don't escape: the lab collects them as specimens.
 The 3D look test proved the direction can run in a browser, but **it looks basic**. The concept images set the **direction, not an exact target**: they show what we like, and a simpler real-time version of it is fine. What it needs (none of this is a three.js limit):
 1. **Restraint:** low glow, only on what matters. Minis never glow.
 2. **Real modelled assets** (Blender): rounded, bevelled, toy-like machines instead of primitive boxes.
-3. **Baked lighting and ambient occlusion** for the static lab and tank: the soft contact shadows of the images come from this.
+3. **Baked soft light, twice:** one bake for the sunny room and one for the cloudy room, blended as the weather changes, plus one small real-time light for the jelly's shine and the Minis' shadows. Real-time sun and lamp light alone would look hard and computer-generated.
 4. **Art-directed materials:** soft painted metal and plastic, glass with real reflections, a custom jelly shader.
 5. A **light ink touch** (section 2b). Test it early: it is the most likely way to give the look a fingerprint and to keep simple assets from looking cheap.
 
@@ -182,6 +189,10 @@ Six images in `docs/art/concept/`. Reviewed together, then settled in a four-rou
 - **Round 3:** the scientist's monitor dropped; all props kept. Defaults taken: tubes, jars and conveyor; rain that grows; full room; labelled pedestal.
 - **Round 4:** menus on the tank's pedestal as a flip panel (menu, play, pause, report sides); warm pastels added to the gel; 3 countdown bulbs. Closing intake colour and score digit style left for later.
 - Designer's reason for the change: the colourful look is better for the game and easier to do well.
+
+### Render plan: three question rounds and a review (December 2026)
+- Settled before the first real 3D render: everything in sections 2, 3 and 4 marked December 2026 (weather escalation, aqua tank, ladder of colour, materials, camera, shallow diorama).
+- The review found: `lookdev/` is three.js 0.170 with WebGL, so the render test gets its own folder on the game's stack; real-time light alone loses the softness, so the soft light is baked twice; teal clashes with aqua; the concept image is an offline render, so the comparison rates "same world?", not prettiness; the draw-call budget needs instancing from day one; the scope is split into milestones. The plan is in issue #3.
 
 ### Flat mockup on the 10×14 board (December 2026)
 - [docs/art/mockup/](../art/mockup/index.html): one flat 2D frame at 1920×1080.
@@ -224,7 +235,10 @@ A deliberately harsh review. Agreed with the designer:
 | **Dusky mad-scientist lab** | December 2026: replaced by a bright, colourful, cozy lab; better for the game and easier to do well |
 | **Ink-and-dither filter over the whole frame** (6 to 8 colour dusk palette, Bayer dither, hatching, cream paper, 2x pixels; Minis and signals bypassing it) | Went with the dusk look; only a light ink touch is kept, to test |
 | **The scientist** (lightning glimpse, laugh, live log monitor above the tank) | The lab runs itself now |
-| Storm and lightning growing with speed | Replaced by daytime rain that grows heavier |
+| Storm and lightning growing with speed | Replaced by the weather escalation: sun, clouds, rain; no lightning |
+| Rain from the start, growing heavier | Clear sun first; rain only at high speed |
+| Deep teal tank inside | Lighter aqua, deepening toward the bottom |
+| Teal gel colour | Too close to the aqua tank |
 | Amber phosphor terminal for menus and score | Menus are on the pedestal's flip panel; the score is amber digits |
 | Lab flythrough at start, camera glide to a shelf of record jars | One screen: everything happens on the pedestal panel |
 | Game over with cracked glass, lights out and a falling monitor | Too dark for the new tone; game over is to design on the panel |
@@ -248,9 +262,10 @@ A deliberately harsh review. Agreed with the designer:
 - **Board proportion:** 10×14 to start (GAME_DESIGN.md, Board): cells about 51 px and Minis about 41 px at 1080p. At that size the Minis' small details (sweat, snot bubble) are borderline: make them bold enough to read.
 - **Showing cells inside a fused body:** inner light per cell, faint seams, or something else; it must make "close to poppable" easy to see.
 - **The darker layer:** how to make the cute look "dark but cute" later, once the game works.
-- **Escalation in a bright look (to plan):** what besides heavier rain makes high speed feel tense (light, saturation, machine speed, Mini panic).
+- **Escalation:** first answer decided (sun, clouds, rain; the tank stays lit). Check in play that it feels tense enough; machine speed and Mini panic can add to it.
 - **Where the eye looks:** combo needle at the bottom, small countdown bulbs, a conveyor moving at the edges. Check that they don't pull focus or get ignored.
-- **The light ink touch:** test soft 3D with and without thin ink edges and a little shadow dither, then decide.
+- **The light ink touch:** compared live in the render test (off, thin edges, edges plus shadow dither), then decide.
+- **Mint against aqua:** check in the render test that mint pieces don't fade into the tank.
 - **Warm gels vs eggs:** on hold. Test whether yellow and peach gel keep amber eggs clearly visible before adding them back.
 - **Panicked Mini signal:** a strong red-orange tint or flash; design its exact form and check it at game size.
 - **Closing intake colour** (soft orange or strong red-orange) and the **score digit style**: later.

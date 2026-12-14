@@ -25,7 +25,8 @@ Target: the browser first (Steam maybe later), PC. TypeScript, plain three.js wi
 ## Project layout
 
 - `src/`, `package.json`, `index.html` at the root: the real game (not created yet). Folders inside `src/`, `assets/` and `tools/blender/` are described in TECH.md.
-- `lookdev/`: the 3D look test (TypeScript + Vite + three.js). Kept as a separate reference; the game copies rendering code from it, it does not grow into the game. Run with `npm --prefix lookdev run dev`.
+- `lookdev-bright/`: the render test of the bright look, on the game's stack (three.js 0.187, WebGPU, TSL). Not created yet; see ISSUES.md #3.
+- `lookdev/`: the old 3D look test (TypeScript + Vite + three.js 0.170, WebGL, dusk look). Kept as a separate reference; the game copies rendering code from it, it does not grow into the game. Run with `npm --prefix lookdev run dev`.
 - `docs/design/`: the living design docs.
 - `docs/presentations/`: the PDFs and slideshow made to discuss the game, with the scripts that build them. They predate the name, the collecting story and the current bright look: history, not sources of truth.
 - `docs/art/`: concept art (`concept/`: the designer's PNG images are the current target; `v1`-`v7` and `gen*.py` are the old dusk frames), reference game pickers (`visual-inspiration/`), the shader pickers (`shader-picker/`), the board size comparer (`board-size/`), the 10×14 mockup of the bright look (`mockup/`) and the first 3D mood test (`mood-test/`).

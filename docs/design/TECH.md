@@ -64,7 +64,8 @@ Agreed from research on how professional three.js work is made. Each point serve
 
 **Color and light**
 - Linear color workflow, sRGB output, always a tone mapper: **AgX or Khronos Neutral** (not ACES, which shifts saturated colors). Tune exposure.
-- **At most three dynamic lights:** window daylight, desk lamp, plus emissive glows (eggs, intakes, digits). Soft fill from an environment map.
+- **Light changes during a run** (sun, clouds, rain; VISUAL_STYLE.md). So the soft light is **baked twice**, sunny and cloudy, and the two lightmaps are **blended** in the shader as the weather changes. One small real-time key light remains for the jelly's shine and the Minis' shadows; the desk lamp fades in as an emissive plus a baked or cheap light. Emissive glows for eggs, intakes, digits, gauges and bulbs.
+- **The tank's inner light** stays constant while the room dims.
 - **Baked lighting for the static lab and tank:** Blender scripts bake AO and light into textures on a second UV set. glTF can't carry lightmaps, so export the lightmap in the AO slot and move it to `lightMap` on load.
 - **Shadows only where they matter:** few casters, a shadow camera fitted tightly to the tank, static shadows not re-rendered every frame (`shadow.autoUpdate = false`). Soft blob shadows under small things.
 - **A deeper teal inside the tank** and slightly softer, paler room values pull the tank forward.
@@ -94,6 +95,13 @@ Agreed from research on how professional three.js work is made. Each point serve
 - **No stutters:** `compileAsync` behind the loading screen, pixel ratio capped at 2, object pools instead of creating and disposing during play.
 - Use `Timer` (not the deprecated `Clock`) and `setAnimationLoop`.
 - Measure GPU time with stats-gl on every rendering change; test on a weak laptop.
+
+## Render look test (December 2026)
+- Lives in a **new folder, `lookdev-bright/`**, on the game's stack: three.js **0.187** pinned, `WebGPURenderer` and TSL, Vite, TypeScript. Not inside `lookdev/`, which is frozen on three.js 0.170 with WebGLRenderer and EffectComposer, so its code would not carry into the game.
+- Models are built in code (rounded boxes, capsules, pipes) for now; Blender later.
+- **Draw calls from day one:** instance repeated things (jars, books, bulbs, rivets, Mini parts) and merge the static room. Target 60 fps at 1080p on the dev machine, about 150 draw calls.
+- Check every API against the 0.187 docs before use (CLAUDE.md).
+- The milestones and the page's controls are in ISSUES.md #3.
 
 ## Models
 - **Gameplay things in three.js code:** gel bodies, eggs, Minis, stone, debris. They change shape and wobble every frame, so they're built and animated in code (as in the look test).

@@ -34,6 +34,11 @@ Next number: **#12**
 - **Done when:** the decisions are in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) and [TECH.md](docs/design/TECH.md).
 - **Notes:** A session card was proposed on 2026-12-11.
   - 2026-12-14: Next: rebuild the 10×14 mockup frame (docs/art/mockup) in real 3D with three.js, since the flat 2D version looked like a 2005 vector game.
+  - 2026-12-14: Plan settled (three question rounds and a review; VISUAL_STYLE.md and TECH.md). New folder `lookdev-bright/` on three.js 0.187 + WebGPU + TSL. A still scene of the mockup's content with idle life, no gameplay. Built in **milestones**, with a check-in after each:
+    1. Tank, jelly, Minis and light, with a slider for the tank colour (aqua vs teal) and for the seventh gel colour. The look is decided here.
+    2. The room and props (shallow diorama, garden window).
+    3. The weather slider: sun, clouds (light cools and dims, lamp on), rain; two baked lightmaps blended.
+    4. The ink switch (off, thin edges, edges plus shadow dither) and the page: render next to `layout better.png`, fps and draw calls, ratings (overall, jelly, Minis, machines, light and weather, best ink setting) with Copy. The image comparison rates "same world?", not prettiness.
   - 2026-12-14: The look changed to bright, pastel, soft 3D (VISUAL_STYLE.md). #1 (ink-and-dither variant) was dropped with it.
 
 ### #4 · Build prototype 1: merge, eggs and popping
