@@ -83,7 +83,7 @@ Decided after the real-time 3D render test was judged "terrible" (three 3D attem
 
 ### Sticker diorama (December 2026, builds on the comic look)
 The game becomes a **handmade sticker diorama**, with a different material for each kind of thing, so material itself tells you what something is. (A papercraft and sticker-book look in general; we never copy a specific game's look, characters or moves.)
-- **The world (room, tank, machines, props): cardboard and paper**, a handmade diorama box that feels a little 3D: layered cutouts with **deep shadows between layers** (depth 4 of 5).
+- **The world (room, tank, machines, props): layered paper cutouts like a shadow-box** (revised below; the first cardboard version with brown edges and hard shadows was dropped).
 - **The pieces: flat glossy vinyl stickers.** Not puffy: flat, with a shiny streak.
 - **The Minis: paper sticker cutouts** with a border, the "living" stickers among the cardboard.
 - **Borders:** every sticker has a **thick border (8 px at 1080p)** in a **pale tint of its own colour**; edges are **clean cuts** (decided after the sticker test: more readable than the hand-cut look). (A fused body has one border around its whole shape, not one per cell.)
@@ -98,6 +98,9 @@ The game becomes a **handmade sticker diorama**, with a different material for e
   - **Keep as is:** the busy, fully stickered look (borders, shadows and shine on everything); the 8 px tinted borders; **stickers that stretch and squish** (it's part of the charm).
   - **Fix:** egg stickers read as coins (new egg design); the tank frame must contrast with the aqua board (different value or temperature); the tank's back becomes **painted card**, not a flat digital gradient; try a **varied shine** placed by the light (keep the current light feel); give the **Minis' paper border a light tint** and keep every other border visibly tinted, never near-white, so white stays the Minis'; push the **lab-specimen identity into the stickers** (specimen numbers, inventory stamps, jar labels, warning stickers) rather than generic craft props.
   - **Later, for "dark but cute":** stickers can **age**: fade, peel, stain, tear and get taped back together.
+- **The world, revised (December 2026):** not brown cardboard. The room, tank, machines and props are **layered paper cutouts, like a shadow-box**: several thin paper layers stacked, each casting a **soft, short, blurred shadow** like paper in daylight. No brown board edges, no hard offset shadows on the world (the UI stickers keep theirs).
+- **Lab-specimen stickers to use:** specimen numbers on jars, an inventory stamp on the report, a tiny number tag on each Mini, the batch label on the tank ("Culture 07"), hazard and handling stickers on the machines, and "passed" and "rejected" stamps.
+- **Parked:** the egg design and the stone Mini (the current ones are temporary).
 
 - **First test verdict (comic-test):** the outlined pieces work. Open: the Minis need more character in this style and a thinner outline; the machines must match the pieces' style; maybe one outline weight for everything (see ISSUES.md #12).
 - Everything in section 3 that is not about 3D rendering still stands (layout, colours, weather escalation, intakes, pedestal, Mini states).
