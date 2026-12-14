@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minis comic look test 2</title>
+<meta name="claude:search" content="A second still test of a falling-block game's glass tank in a colourful comic and pop-poster style: fused jelly pieces with outlines, amber eggs, small white blob characters with blush and signs, a chunky poster-style machine with hard shadows, gauges with curved bubbly lettering and sticker labels. Switches change outline weight, halftone dots and print texture.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Modak&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbe7cf,#2a1f17);--card:light-dark(#fff,#3a2c21);--ink:light-dark(#24414f,#f3e6d6);--soft:light-dark(#5d6f79,#c9b8a4);--line:light-dark(#e2c7a5,#5a4634);--acc:light-dark(#24414f,#f6d2a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
+h1{font:46px/1.05 Modak,system-ui,sans-serif;margin:0 0 4px;color:#8fe0b4;-webkit-text-stroke:2px #1d1d1d;paint-order:stroke;text-shadow:3px 3px 0 #1d1d1d}
+.lead{color:var(--soft);margin:0 0 14px;max-width:75ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+#wrap{border-radius:16px;overflow:hidden}
+#wrap.actual{overflow:auto;max-height:88vh}
+#wrap.actual svg{width:800px;max-width:none}
+svg{display:block;width:100%;max-width:600px;margin:0 auto}
+fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:700;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+button{font:700 15px Outfit,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#2a1f17)}
+button:focus-visible{outline:3px solid #7cc6f2;outline-offset:2px}
+ul{padding-left:1.1em;margin:0;color:var(--soft);font-size:15px}li{margin:3px 0}
+#s .ht-bg,#s .ht-all{display:none}
+#s.htbg .ht-bg,#s.htall .ht-bg,#s.htall .ht-all{display:inline}
+</style>
+</head>
+<body>
+<main>
+<h1>Comic test 2</h1>
+<p class="lead">Everything decided so far in one frame: poster-style machines with hard shadows, Modak stickers and curved labels, livelier Minis, outlined jelly pieces. At 1080p scale (cells 51 px). No room yet.</p>
+<div class="grid">
+<div id="wrap"><svg id="s" class="htbg" viewBox="560 0 800 1080" role="img" aria-label="Poster-style tank with jelly pieces, eggs, Minis and a pedestal with gauges"></svg></div>
+<div>
+<fieldset><legend>Outlines</legend><div class="opts" data-group="ow"><button type="button" data-v="one" class="on">One weight, 3 px</button><button type="button" data-v="mixed">Mixed 4 / 5 / 2 px</button></div></fieldset>
+<fieldset><legend>Halftone dots</legend><div class="opts" data-group="ht"><button type="button" data-v="none">None</button><button type="button" data-v="htbg" class="on">Background</button><button type="button" data-v="htall">Everywhere</button></div></fieldset>
+<fieldset><legend>Print texture</legend><div class="opts" data-group="pr"><button type="button" data-v="0">Off</button><button type="button" data-v="1" class="on">Light</button><button type="button" data-v="2">Strong</button></div></fieldset>
+<fieldset><legend>View</legend><div class="opts" data-group="vw"><button type="button" data-v="fit" class="on">Fit</button><button type="button" data-v="actual">Actual size</button></div></fieldset>
+<ul>
+<li>Machines: chunky poster panels, hard offset shadows, bolts, a striped band, gauges with ticks.</li>
+<li>Labels: "Pressure" and "Combo" curved round their gauges, "Score" and "×3" as stickers, all in Modak with clear gaps.</li>
+<li>Minis: pear-shaped, leaning into their moves, shiny dot eyes, a little blush, lavender shading; a Mini standing on a squashed platform Mini, a stuck one with "?" below a two-cell step.</li>
+<li>Wall: warm peach, like the poster tests.</li>
+</ul>
+</div>
+</div>
+</main>
+<script>
+{
+const R=14,C=10,H=720,cell=H/R,bw=C*cell,bx=960-bw/2,by=140,tx=bx-40,tw=bw+80,ty=90,th=810;
+const GX=c=>bx+c*cell, GY=r=>by+H-r*cell, X=c=>GX(c)+cell/2, Y=r=>GY(r)-cell/2;
+const at=o=>Object.entries(o).map(([k,v])=>`${k}="${v}"`).join(' ');
+const E=(t,o,inner)=>inner==null?`<${t} ${at(o)}/>`:`<${t} ${at(o)}>${inner}</${t}>`;
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>'#'+hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+const COL={mint:'#8fe0b4',sky:'#7cc6f2',blue:'#7e9cf0',lilac:'#b39af0',orchid:'#d99ae0',pink:'#ee9cc8',peri:'#8f9cf5',debris:'#b9c8d3'};
+const INK='#24414f',BLK='#1d1d1d';
+const cv=document.createElement('canvas').getContext('2d');
+const s=document.getElementById('s');
+let mode='one';
+
+function traceLoops(cells){
+ const key=(a,b)=>`${a}>${b}`,edges=new Map();
+ for(const [x,y] of cells){const q=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]];for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4];const bk=key(b,a);if(edges.has(bk))edges.delete(bk);else edges.set(key(a,b),[a,b])}}
+ const byStart=new Map();for(const e of edges.values()){const k=String(e[0]);(byStart.get(k)||byStart.set(k,[]).get(k)).push(e)}
+ const used=new Set(),loops=[];
+ for(const st of edges.values()){if(used.has(st))continue;const loop=[];let e=st;while(!used.has(e)){used.add(e);loop.push(e[0]);const nx=(byStart.get(String(e[1]))||[]).filter(n=>!used.has(n));if(!nx.length)break;e=nx[0]}loops.push(loop)}
+ return loops.map(l=>l.filter((p,i)=>{const a=l[(i-1+l.length)%l.length],b=l[(i+1)%l.length];return (p[0]-a[0])*(b[1]-p[1])-(p[1]-a[1])*(b[0]-p[0])!==0}));
+}
+function inset(loop,d){const n=loop.length;return loop.map((p,i)=>{const a=loop[(i-1+n)%n],b=loop[(i+1)%n];const di=[Math.sign(p[0]-a[0]),Math.sign(p[1]-a[1])],dout=[Math.sign(b[0]-p[0]),Math.sign(b[1]-p[1])];return [p[0]+d*(-di[1]-dout[1]),p[1]+d*(di[0]+dout[0])]})}
+function bodyD(cells,ins=.06,rad=.26){let d='';for(const loop of traceLoops(cells).map(l=>inset(l,ins))){const pts=loop.map(([x,y])=>[GX(x),GY(y)]),n=pts.length,r=rad*cell;const tw=(p,q)=>{const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy),t=Math.min(r,L/2)/L;return [p[0]+dx*t,p[1]+dy*t]};pts.forEach((p,i)=>{const a=pts[(i-1+n)%n],b=pts[(i+1)%n],s0=tw(p,a),e=tw(p,b);d+=(i?'L':'M')+s0.map(v=>v.toFixed(1)).join(' ')+'Q'+p.map(v=>v.toFixed(1)).join(' ')+' '+e.map(v=>v.toFixed(1)).join(' ')});d+='Z'}return d}
+
+/* Modak lettering: clearly separated, rotated, outlined, hard shadow */
+function wob(txt,cx,cy,fs,o={}){cv.font=`${fs}px Modak`;const ws=[...txt].map(ch=>cv.measureText(ch).width*1.12);const tot=ws.reduce((a,b)=>a+b,0);let x=cx-tot/2,out='';const rs=[-6,5,-3,6,-5,4,-6,3];
+ [...txt].forEach((ch,i)=>{if(ch!==' ')out+=`<text x="${x}" y="${cy}" font-family="Modak" font-size="${fs}" fill="${o.fill||'#fff4d6'}" stroke="${BLK}" stroke-width="${fs*.12}" paint-order="stroke" stroke-linejoin="round" transform="rotate(${rs[i%rs.length]} ${x+ws[i]/2} ${cy-fs*.3})" style="filter:drop-shadow(${fs*.06}px ${fs*.06}px 0 ${BLK})">${ch}</text>`;x+=ws[i]});return out}
+function curved(txt,cx,cy,r,fs,startDeg){cv.font=`${fs}px Modak`;const ws=[...txt].map(ch=>cv.measureText(ch).width*1.15);const tot=ws.reduce((a,b)=>a+b,0);let ang=startDeg-(tot/r)*90/Math.PI,out='';
+ [...txt].forEach((ch,i)=>{const a=ang+(ws[i]/2/r)*180/Math.PI,rad=a*Math.PI/180,x=cx+Math.cos(rad)*r,y=cy+Math.sin(rad)*r;out+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-family="Modak" font-size="${fs}" fill="#fff4d6" stroke="${BLK}" stroke-width="${fs*.12}" paint-order="stroke" transform="rotate(${a+90+(i%2?3:-3)} ${x} ${y})" style="filter:drop-shadow(1.5px 1.5px 0 ${BLK})">${ch}</text>`;ang+=ws[i]/r*180/Math.PI});return out}
+const sticker=(cx,cy,w,r,c,t,fs)=>`<g transform="rotate(${r} ${cx} ${cy})"><rect x="${cx-w/2-6}" y="${cy-fs*.82}" width="${w+12}" height="${fs*1.55}" rx="${fs*.78}" fill="#fffaf0" stroke="${BLK}" stroke-width="3" style="filter:drop-shadow(3px 3px 0 ${BLK})"/><rect x="${cx-w/2}" y="${cy-fs*.6}" width="${w}" height="${fs*1.12}" rx="${fs*.56}" fill="${c}"/>${wob(t,cx,cy+fs*.3,fs)}</g>`;
+
+function render(){
+ const W=mode==='one'?{p:3,m:3,b:3}:{p:4,m:5,b:2};
+ let defs='',out='',uid=0;
+ defs+=`<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#000" stroke-width="1.6"/></pattern>
+<pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><circle cx="4" cy="4" r="1.7" fill="#000"/></pattern>
+<pattern id="dotsBig" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><circle cx="5.5" cy="5.5" r="2.4" fill="${INK}"/></pattern>
+<pattern id="stripes" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="13" height="26" fill="#8fe0b4"/><rect x="13" width="13" height="26" fill="${INK}"/></pattern>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .25  0 0 0 -1.6 1.15"/></filter>
+<filter id="blotch" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 .9  0 0 0 0 .82  0 0 0 0 .62  0 0 0 -2.2 1.2"/></filter>`;
+
+ function body(cells,col,o={}){
+  const id='b'+(uid++),d=bodyD(cells),base=COL[col];
+  const dark=mix(base,'#1d2a40',.26),line=mix(base,'#1d2a40',.62),light=mix(base,'#ffffff',.42);
+  defs+=`<clipPath id="${id}c"><path d="${d}"/></clipPath><clipPath id="${id}u"><path d="${d}" transform="translate(0 -9)"/></clipPath><mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080"><path d="${d}" fill="#fff"/><path d="${d}" fill="#000" transform="translate(0 -9)"/></mask>`;
+  let g=`<path d="${d}" fill="${dark}"/><g clip-path="url(#${id}c)"><path d="${d}" fill="${light}" transform="translate(0 -9)"/><g clip-path="url(#${id}u)"><path d="${d}" fill="${base}" transform="translate(0 7)"/></g></g>`;
+  g+=`<g mask="url(#${id}m)" opacity=".25"><rect x="${bx-20}" y="${by-200}" width="${bw+40}" height="${H+220}" fill="url(#hatch)"/></g>`;
+  g+=`<g class="ht-all" mask="url(#${id}m)" opacity=".35"><rect x="${bx-20}" y="${by-200}" width="${bw+40}" height="${H+220}" fill="url(#dots)"/></g>`;
+  const has=(c,r)=>cells.some(p=>p[0]===c&&p[1]===r);let seams='';
+  cells.forEach(([c,r])=>{if(has(c+1,r))seams+=E('line',{x1:GX(c+1),y1:GY(r+1)+9,x2:GX(c+1),y2:GY(r)-9});if(has(c,r+1))seams+=E('line',{x1:GX(c)+9,y1:GY(r+1),x2:GX(c+1)-9,y2:GY(r+1)})});
+  g+=`<g clip-path="url(#${id}c)" stroke="${line}" stroke-width="1.5" opacity=".45" stroke-linecap="round">${seams}</g>`;
+  const tl=cells.reduce((a,p)=>p[1]>a[1]||(p[1]===a[1]&&p[0]<a[0])?p:a);
+  g+=`<path d="M${GX(tl[0])+11} ${GY(tl[1]+1)+16} q2 -6 9 -8 M${GX(tl[0])+26} ${GY(tl[1]+1)+8} h7" stroke="${mix(base,'#ffffff',.8)}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+  g+=`<path d="${d}" fill="none" stroke="${line}" stroke-width="${W.p}" stroke-linejoin="round"/>`;
+  if(o.crack)cells.forEach(([c,r])=>{g+=`<path d="M${X(c)-12} ${Y(r)-12} l7 9 l-4 8 l11 6" stroke="${line}" stroke-width="2" fill="none" stroke-linecap="round"/>`});
+  return o.stretch?`<g transform="translate(0 ${-(o.cy||0)*(o.stretch-1)}) scale(1 ${o.stretch})">${g}</g>`:g;
+ }
+
+ /* Minis v2: pear-shaped, leaning, shiny eyes, blush, lavender shading */
+ function mini(cx,floorY,o={}){
+  const id='m'+(uid++),w=cell*.82*(o.wide||1),h=cell*.74*(o.flat||1),rx=w/2,ry=h/2,cy=floorY-ry-6;
+  const lean=o.lean||0,fill=o.old?'#dfe2e6':'#ffffff',shade=o.panic?'#ffab8f':o.old?'#b9bec8':'#d8d2f0';
+  const bodyP=`M${cx-rx} ${cy+ry*.25} C${cx-rx} ${cy-ry*1.05} ${cx+rx} ${cy-ry*1.05} ${cx+rx} ${cy+ry*.25} C${cx+rx} ${cy+ry*.95} ${cx-rx} ${cy+ry*.95} ${cx-rx} ${cy+ry*.25}Z`;
+  let g=E('ellipse',{cx,cy:floorY-1,rx:rx*.95,ry:4.5,fill:'#000',opacity:.18});
+  [-1,1].forEach(sd=>g+=E('ellipse',{cx:cx+sd*rx*.48,cy:floorY-4,rx:rx*.32,ry:5.5,fill,stroke:BLK,'stroke-width':Math.min(W.m,3)}));
+  let inner='';
+  const top=cy-ry*.82;
+  const tuft=o.panic?`M${cx} ${top+2} l-6 -16 M${cx} ${top+2} l0 -19 M${cx} ${top+2} l6 -16`:o.flat&&o.flat<.8?`M${cx} ${top+3} q-12 -3 -17 2 M${cx} ${top+3} q1 -6 3 -8 M${cx} ${top+3} q12 -3 17 2`:o.old?`M${cx} ${top+3} q-8 -4 -12 4 M${cx} ${top+3} q2 -8 -2 -10 M${cx} ${top+3} q8 -4 12 3`:`M${cx} ${top+3} q-7 -10 -13 -10 q-2 3 1 4 M${cx} ${top+3} q0 -12 3 -16 M${cx} ${top+3} q6 -10 13 -10 q1 3 -2 4`;
+  inner+=`<path d="${tuft}" stroke="${BLK}" stroke-width="${W.m+4}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${tuft}" stroke="${fill}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  defs+=`<clipPath id="${id}"><path d="${bodyP}"/></clipPath>`;
+  inner+=`<path d="${bodyP}" fill="${shade}"/><g clip-path="url(#${id})"><path d="${bodyP}" fill="${fill}" transform="translate(-5 -7)"/></g>`;
+  inner+=`<path d="${bodyP}" fill="none" stroke="${BLK}" stroke-width="${W.m}" stroke-linejoin="round"/>`;
+  inner+=`<path d="M${cx-rx*.55} ${cy-ry*.35} q4 -7 11 -9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>`;
+  const look=o.look||0,ey=cy-(o.lookUp?ry*.25:ry*.02),ex=rx*.3;
+  if(o.sleep){inner+=`<path d="M${cx-ex-5} ${ey} q5 4 10 0 M${cx+ex-5} ${ey} q5 4 10 0" stroke="${BLK}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`+E('circle',{cx:cx+rx*.45,cy:cy+ry*.42,r:7.5,fill:'#dff3ff',stroke:'#3b6f8f','stroke-width':2})+`<path d="M${cx+rx*.38} ${cy+ry*.32} q2 -2 4 -1" stroke="#fff" stroke-width="1.6" fill="none"/>`}
+  else{[-1,1].forEach(sd=>{inner+=E('ellipse',{cx:cx+sd*ex+look,cy:ey,rx:3.6,ry:o.panic?5:4.6,fill:BLK})+E('circle',{cx:cx+sd*ex+look-1.2,cy:ey-1.8,r:1.3,fill:'#fff'})})}
+  if(!o.old)[-1,1].forEach(sd=>inner+=E('ellipse',{cx:cx+sd*ex*1.55+look*.6,cy:ey+8,rx:5,ry:2.6,fill:o.panic?'#ff7a5a':'#f7a8c8',opacity:.75}));
+  if(o.panic)inner+=`<path d="M${cx+rx+3} ${cy-ry*.6} q6 9 0 12 q-6 -3 0 -12z" fill="#bfe8ff" stroke="#3b6f8f" stroke-width="1.8"/><path d="M${cx-rx-6} ${cy-3} q6 9 0 12 q-6 -3 0 -12z" fill="#bfe8ff" stroke="#3b6f8f" stroke-width="1.8"/>`;
+  g+=lean?`<g transform="translate(${cx} ${floorY}) skewX(${lean}) translate(${-cx} ${-floorY})">${inner}</g>`:inner;
+  const sgn=(t,col,dx,fs=30)=>`<text x="${cx+dx}" y="${cy-ry-18}" font-family="Modak" font-size="${fs}" fill="${col}" stroke="${BLK}" stroke-width="3.5" paint-order="stroke" style="filter:drop-shadow(2px 2px 0 ${BLK})">${t}</text>`;
+  if(o.sign==='!')g+=sgn('!','#ff5a3d',rx*.35);
+  if(o.sign==='?')g+=sgn('?','#fff4d6',rx*.25);
+  if(o.sign==='z')g+=sgn('z','#dff3ff',rx*.45,24)+`<text x="${cx+rx*.45+16}" y="${cy-ry-34}" font-family="Modak" font-size="17" fill="#dff3ff" stroke="${BLK}" stroke-width="3" paint-order="stroke">z</text>`;
+  if(o.hop)g+=`<path d="M${cx-rx-12} ${floorY+18} q-10 -18 -2 -36 M${cx-rx-24} ${floorY+22} q-8 -14 -4 -28" stroke="${BLK}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+  return o.rot?`<g transform="rotate(${o.rot} ${cx} ${floorY})">${g}</g>`:g;
+ }
+ const spark=(x,y,sz,f,st)=>`<path d="M${x} ${y-sz} Q${x+sz*.18} ${y-sz*.18} ${x+sz} ${y} Q${x+sz*.18} ${y+sz*.18} ${x} ${y+sz} Q${x-sz*.18} ${y+sz*.18} ${x-sz} ${y} Q${x-sz*.18} ${y-sz*.18} ${x} ${y-sz}Z" fill="${f}" stroke="${st}" stroke-width="2.2" stroke-linejoin="round"/>`;
+ const bolt=(x,y)=>E('circle',{cx:x,cy:y,r:6.5,fill:'#e8eff3',stroke:INK,'stroke-width':W.b})+`<line x1="${x-3.5}" y1="${y-3.5}" x2="${x+3.5}" y2="${y+3.5}" stroke="${INK}" stroke-width="2"/>`;
+ const panel=(x,y,w,h,r,fill)=>E('rect',{x:x+9,y:y+10,width:w,height:h,rx:r,fill:INK})+E('rect',{x,y,width:w,height:h,rx:r,fill,stroke:INK,'stroke-width':W.b+1})+E('rect',{x:x+10,y:y+6,width:w-20,height:10,rx:5,fill:'#ffffff',opacity:.35});
+
+ /* wall and floor */
+ out+=E('rect',{x:0,y:0,width:1920,height:1080,fill:'#f6d2a8'});
+ out+=`<g class="ht-bg" opacity=".18"><rect x="0" y="700" width="1920" height="300" fill="url(#dotsBig)"/></g>`;
+ out+=E('rect',{x:0,y:1000,width:1920,height:80,fill:'#e8c9a2'})+E('line',{x1:0,y1:1000,x2:1920,y2:1000,stroke:INK,'stroke-width':W.b});
+ /* tank frame */
+ out+=panel(tx,ty,tw,th,46,'#8fbfd1');
+ out+=`<g class="ht-bg" opacity=".22"><rect x="${tx}" y="${ty+th-150}" width="${tw}" height="150" rx="46" fill="url(#dots)"/></g>`;
+ out+=E('rect',{x:bx-14,y:by-14,width:bw+28,height:H+28,rx:22,fill:'#fff4e0',stroke:INK,'stroke-width':W.b});
+ for(let i=0;i<7;i++){out+=bolt(tx+20,ty+70+i*112)+bolt(tx+tw-20,ty+70+i*112)}
+ /* board */
+ defs+=`<clipPath id="board"><rect x="${bx}" y="${by}" width="${bw}" height="${H}" rx="12"/></clipPath>`;
+ let ins=E('rect',{x:bx,y:by,width:bw,height:H,fill:'#a6dfe0'})+E('rect',{x:bx,y:by+H*.36,width:bw,height:H*.64,fill:'#88cfd2'})+E('rect',{x:bx,y:by+H*.68,width:bw,height:H*.32,fill:'#6dbcc2'});
+ ins+=`<g class="ht-bg" opacity=".14"><rect x="${bx}" y="${by+H*.68}" width="${bw}" height="${H*.32}" fill="url(#dots)"/></g>`;
+ const G=['A.........','AA........','BA........','BBC.......','BCCC.....K','DDDDXX..KK','DEEFQQ.RRK','DEEFMQQRRR','DDFFMMMRRR'];
+ const cellsOf={};G.forEach((line,i)=>{const r=8-i;[...line].forEach((ch,c)=>{if(ch!=='.')(cellsOf[ch]=cellsOf[ch]||[]).push([c,r])})});
+ const BC={A:'pink',B:'sky',C:'lilac',D:'mint',E:'blue',F:'peri',Q:'orchid',M:'sky',R:'blue',K:'peri',X:'debris'};
+ for(const [k,cells] of Object.entries(cellsOf))ins+=body(cells,BC[k],{crack:k==='X'});
+ ins+=`<g stroke="#effdfd" stroke-width="4" stroke-linecap="round" opacity=".9">${[0,1,2].map(i=>E('line',{x1:X(4+i),y1:GY(13)-26-(i%2)*14,x2:X(4+i),y2:GY(13)-4-(i%2)*14})).join('')}</g>`;
+ ins+=body([[4,12],[5,12],[6,12],[5,11]],'lilac',{stretch:1.04,cy:GY(11)});
+ const egg=(c,r)=>{const x=X(c),y=Y(r)+2;return E('ellipse',{cx:x,cy:y,rx:cell*.2,ry:cell*.27,fill:'#ffc867',stroke:'#b06a10','stroke-width':3})+`<path d="M${x-cell*.2+3} ${y+5} q${cell*.2} ${cell*.18} ${cell*.4-6} 0 v3 q-${cell*.2-3} ${cell*.16} -${cell*.4-6} 0z" fill="#f2a43a"/>`+E('ellipse',{cx:x+1,cy:y+1,rx:5,ry:6.5,fill:'#e7962a',opacity:.7})+E('circle',{cx:x+2,cy:y-1,r:1.7,fill:'#5a3300'})+`<path d="M${x-5} ${y-9} q2 -4 6 -5" stroke="#fff3d0" stroke-width="2.5" fill="none" stroke-linecap="round"/>`};
+ [[3,3],[2,3],[1,3],[0,3],[7,2],[8,2],[2,2]].forEach(p=>ins+=egg(...p));
+ [[1,2],[7,1]].forEach(([c,r])=>ins+=E('circle',{cx:X(c),cy:Y(r),r:4.5,fill:'#ffc867',stroke:'#b06a10','stroke-width':1.5,opacity:.75}));
+ ins+=spark(GX(4)-6,GY(4)+4,12,'#d6fbe6','#2f7a55')+spark(GX(0)+12,GY(4)-6,9,'#d6fbe6','#2f7a55')+spark(GX(1)+2,GY(0)-30,7,'#d6fbe6','#2f7a55');
+ /* Minis */
+ ins+=mini(X(1),GY(8),{wide:1.25,flat:.62,lookUp:true});
+ ins+=mini(X(1)+2,GY(8)-27,{lean:-12,look:-4,flat:.92});
+ ins+=mini(X(2)+6,GY(6)-20,{hop:true,flat:1.08,look:-3});
+ ins+=mini(X(3),GY(5),{look:-3,sign:'?'});
+ ins+=mini(X(4),GY(4),{old:true,flat:.9});
+ ins+=mini(X(5),GY(4),{flat:.86,sleep:true,sign:'z'});
+ ins+=mini(X(9),GY(5),{panic:true,sign:'!',flat:1.08});
+ ins+=E('ellipse',{cx:X(6),cy:Y(2)+5,rx:cell*.38,ry:cell*.31,fill:'#a3a8ab',stroke:'#5f666b','stroke-width':W.p})+`<path d="M${X(6)-14} ${Y(2)+12} q14 8 28 0" stroke="#868c90" stroke-width="5" fill="none"/>`+E('circle',{cx:X(6)-7,cy:Y(2)+1,r:2.6,fill:'#5f666b'})+E('circle',{cx:X(6)+7,cy:Y(2)+1,r:2.6,fill:'#5f666b'});
+ ins+=`<g opacity=".3" fill="#effdfd"><polygon points="${bx+60},${by} ${bx+110},${by} ${bx-20},${by+H} ${bx-70},${by+H}"/><polygon points="${bx+140},${by} ${bx+152},${by} ${bx+22},${by+H} ${bx+10},${by+H}"/></g>`;
+ out+=`<g clip-path="url(#board)">${ins}</g>`;
+ out+=E('rect',{x:bx,y:by,width:bw,height:H,rx:12,fill:'none',stroke:INK,'stroke-width':W.b});
+ out+=sticker(tx+120,ty+28,120,-4,'#ee9cc8','Culture 07',22);
+ /* intakes */
+ const iy=Y(10);
+ const ring=(x)=>E('circle',{cx:x+6,cy:iy+7,r:54,fill:INK})+E('circle',{cx:x,cy:iy,r:54,fill:'#fff4e0',stroke:INK,'stroke-width':W.b+1})+E('circle',{cx:x,cy:iy,r:42,fill:'#c6d3dc',stroke:INK,'stroke-width':W.b})+[0,90,180,270].map(a=>{const r2=48,ra=(a+45)*Math.PI/180;return E('circle',{cx:x+Math.cos(ra)*r2,cy:iy+Math.sin(ra)*r2,r:3.5,fill:INK})}).join('');
+ out+=ring(tx+4)+E('circle',{cx:tx+4,cy:iy,r:33,fill:'#5fe0ff',stroke:INK,'stroke-width':W.b});
+ out+=[0,72,144,216,288].map(a=>E('ellipse',{cx:tx+4,cy:iy-15,rx:7,ry:14,fill:'#e7fbff',stroke:INK,'stroke-width':2,transform:`rotate(${a} ${tx+4} ${iy})`})).join('')+E('circle',{cx:tx+4,cy:iy,r:6,fill:INK});
+ out+=`<g stroke="#1e8fb0" stroke-width="3" stroke-linecap="round" fill="none"><path d="M${tx+58} ${iy-32} q16 4 26 16"/><path d="M${tx+58} ${iy+32} q16 -4 26 -16"/></g>`;
+ const rx2=tx+tw-4;
+ out+=ring(rx2)+E('circle',{cx:rx2,cy:iy,r:33,fill:'#ff5a3d',stroke:INK,'stroke-width':W.b});
+ out+=[0,60,120,180,240,300].map(a=>`<path d="M${rx2} ${iy-33} A33 33 0 0 1 ${rx2+28.6} ${iy-16.5} L${rx2+5} ${iy-9} Z" fill="#a7b6c1" stroke="${INK}" stroke-width="2" stroke-linejoin="round" transform="rotate(${a} ${rx2} ${iy})"/>`).join('');
+ [0,1,2].forEach(i=>{const y=iy+82+i*32;out+=E('circle',{cx:rx2,cy:y,r:11,fill:'#fff4e0',stroke:INK,'stroke-width':W.b})+E('circle',{cx:rx2,cy:y,r:6.5,fill:i===0?'#ff5a3d':'#7d878d'});out+=E('circle',{cx:tx+4,cy:y,r:11,fill:'#fff4e0',stroke:INK,'stroke-width':W.b})+E('circle',{cx:tx+4,cy:y,r:6.5,fill:'#5fe0ff'})});
+ /* injector */
+ out+=E('rect',{x:905,y:20,width:120,height:16,rx:7,fill:INK})+E('rect',{x:900,y:14,width:120,height:16,rx:7,fill:'#fff4e0',stroke:INK,'stroke-width':W.b});
+ out+=E('rect',{x:910,y:28,width:100,height:56,rx:12,fill:'#e4f3f6',stroke:INK,'stroke-width':W.b})+E('rect',{x:900,y:80,width:120,height:16,rx:7,fill:'#fff4e0',stroke:INK,'stroke-width':W.b});
+ [[0,0],[0,1],[0,2],[1,2]].forEach(([c,r])=>out+=E('rect',{x:944+c*17,y:34+r*15,width:16,height:14,rx:4,fill:'#ee9cc8',stroke:'#8e3a68','stroke-width':2.2}));
+ out+=E('rect',{x:917,y:34,width:5,height:40,rx:2.5,fill:'#fff',opacity:.8});
+ /* pedestal: poster panel */
+ out+=panel(620,898,680,100,30,'#8fbfd1');
+ out+=E('rect',{x:640,y:972,width:640,height:16,rx:6,fill:'url(#stripes)',stroke:INK,'stroke-width':W.b});
+ const gauge=(x,y,r,v,zone,label)=>{let g=E('circle',{cx:x+5,cy:y+6,r:r+5,fill:INK})+E('circle',{cx:x,cy:y,r:r+5,fill:'#e8eff3',stroke:INK,'stroke-width':W.b+1})+E('circle',{cx:x,cy:y,r,fill:'#fffaf0',stroke:INK,'stroke-width':2});
+  for(let i=0;i<=8;i++){const a=(-210+i*30)*Math.PI/180;g+=E('line',{x1:x+Math.cos(a)*(r-3),y1:y+Math.sin(a)*(r-3),x2:x+Math.cos(a)*(r-(i%4?8:12)),y2:y+Math.sin(a)*(r-(i%4?8:12)),stroke:INK,'stroke-width':i%4?2:3})}
+  const a0=(-210+6*30)*Math.PI/180,a1=30*Math.PI/180;g+=`<path d="M${x+Math.cos(a0)*(r-5)} ${y+Math.sin(a0)*(r-5)} A${r-5} ${r-5} 0 0 1 ${x+Math.cos(a1)*(r-5)} ${y+Math.sin(a1)*(r-5)}" stroke="${zone}" stroke-width="6" fill="none"/>`;
+  const a=(-210+v*240)*Math.PI/180;g+=E('line',{x1:x,y1:y,x2:x+Math.cos(a)*(r-10),y2:y+Math.sin(a)*(r-10),stroke:'#e0533a','stroke-width':4,'stroke-linecap':'round'})+E('circle',{cx:x,cy:y,r:5,fill:INK});
+  return g+curved(label,x,y,r+19,19,-90)};
+ out+=gauge(720,940,30,.45,'#f2a37a','Pressure');
+ out+=E('rect',{x:893,y:915,width:144,height:50,rx:10,fill:INK})+E('rect',{x:888,y:910,width:144,height:50,rx:10,fill:'#e8eff3',stroke:INK,'stroke-width':W.b+1})+E('rect',{x:898,y:917,width:124,height:36,rx:6,fill:'#3a2a1a'});
+ const SEG={0:'abcdef',3:'abgcd',9:'abcfgd'};const seg7=(d,x,y)=>{const w=18,h=28,t=4,P={a:[x+t,y,w-2*t,t],g:[x+t,y+h/2-t/2,w-2*t,t],d:[x+t,y+h-t,w-2*t,t],f:[x,y+t,t,h/2-t],b:[x+w-t,y+t,t,h/2-t],e:[x,y+h/2+t/2,t,h/2-t*1.5],c:[x+w-t,y+h/2+t/2,t,h/2-t*1.5]};return Object.entries(P).map(([k,[a,b,c2,e]])=>E('rect',{x:a,y:b,width:c2,height:e,rx:1.5,fill:SEG[d].includes(k)?'#ffb347':'#4d3a26'})).join('')};
+ out+='0039'.split('').map((d,i)=>seg7(d,914+i*25,921)).join('');
+ out+=sticker(960,902,74,-4,'#8fe0b4','Score',19);
+ out+=gauge(1150,940,30,.66,'#7fd6c0','Combo');
+ out+=sticker(1228,920,40,10,'#ffc867','×3',24);
+ out+=E('rect',{x:812,y:918,width:40,height:44,rx:10,fill:'#e8eff3',stroke:INK,'stroke-width':W.b})+`<line x1="832" y1="950" x2="846" y2="924" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><line x1="832" y1="950" x2="846" y2="924" stroke="#c9a45c" stroke-width="3" stroke-linecap="round"/>`+E('circle',{cx:847,cy:922,r:7,fill:'#e0533a',stroke:INK,'stroke-width':2.5});
+ out+=sticker(832,977,52,6,'#b39af0','Calm',15);
+ /* print */
+ defs+=`<mask id="notBoard" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080"><rect width="1920" height="1080" fill="#fff"/><rect x="${bx}" y="${by}" width="${bw}" height="${H}" rx="12" fill="#000"/></mask>`;
+ out+=`<g id="printBg" style="mix-blend-mode:multiply" mask="url(#notBoard)"><rect width="1920" height="1080" filter="url(#grain)"/><rect width="1920" height="1080" filter="url(#blotch)" opacity=".7"/></g><g id="printBoard" style="mix-blend-mode:multiply" clip-path="url(#board)"><rect width="1920" height="1080" filter="url(#grain)"/></g>`;
+ s.innerHTML=`<defs>${defs}</defs>${out}`;
+ setPrint(printLevel);
+}
+let printLevel=1;
+function setPrint(v){printLevel=v;const pb=document.getElementById('printBg'),pd=document.getElementById('printBoard');if(pb){pb.setAttribute('opacity',[0,.4,.85][v]);pd.setAttribute('opacity',[0,.16,.38][v])}}
+document.querySelectorAll('[data-group]').forEach(grp=>grp.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ grp.querySelectorAll('button').forEach(o=>o.classList.toggle('on',o===b));
+ const v=b.dataset.v,g=grp.dataset.group;
+ if(g==='ht'){s.classList.remove('htbg','htall');if(v!=='none')s.classList.add(v)}
+ if(g==='pr')setPrint(+v);
+ if(g==='ow'){mode=v;render()}
+ if(g==='vw')document.getElementById('wrap').classList.toggle('actual',v==='actual');
+}));
+render();
+document.fonts.load('40px Modak').then(render);
+}
+</script>
+</body>
+</html>

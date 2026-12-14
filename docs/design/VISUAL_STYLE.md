@@ -10,7 +10,8 @@ Gameplay rules live in [GAME_DESIGN.md](GAME_DESIGN.md).
 |---|---|---|
 | **Designer concept images (current target)** | [docs/art/concept/](../art/concept/): `layout better.png`, `render test.png`, `main menu 1.png`, `main menu 2.png`, `layout.png`, `render look.png` | none |
 | Long-text font check (Outfit, Lexend, Figtree on the machine) | [docs/art/long-text/index.html](../art/long-text/index.html) | [link](https://claude.ai/artifact/6qu28xgWMKiCUSUDiQ2CKE) |
-| **Comic look test: tank and board (current direction)** | [docs/art/comic-test/index.html](../art/comic-test/index.html) (works offline) | [link](https://claude.ai/artifact/EqL2PfP3jkE5Jh6ZpaVQXL) |
+| **Comic look test 2: everything decided so far (current)** | [docs/art/comic-test-2/index.html](../art/comic-test-2/index.html) | [link](https://claude.ai/artifact/1sfBB4txXJt2JhL3mQCTfk) |
+| Comic look test 1: tank and board | [docs/art/comic-test/index.html](../art/comic-test/index.html) (works offline) | [link](https://claude.ai/artifact/EqL2PfP3jkE5Jh6ZpaVQXL) |
 | Mockup of the bright look on the 10×14 board (flat 2D, to scale at 1080p, fit or actual size) | [docs/art/mockup/index.html](../art/mockup/index.html) (works offline) | [link](https://claude.ai/artifact/9vXdJt6G1jWTAusUYKJDG6) |
 | Board size comparer (to scale at 1080p; chose 10×14) | [docs/art/board-size/index.html](../art/board-size/index.html) (works offline) | [link](https://claude.ai/artifact/AmwHmCEtZckkfEtrjXRWaU) |
 | Concept frames v1 to v7 (old dusk look), with the reviews | [docs/art/concept/review.html](../art/concept/review.html) · drawings [v1.svg](../art/concept/v1.svg) to [v7.svg](../art/concept/v7.svg) · generators `gen.py` to `gen7.py` | [link](https://claude.ai/artifact/FeWAT86JrVTE13o5Bc5SNC) |

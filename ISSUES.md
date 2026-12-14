@@ -82,6 +82,7 @@ Next number: **#13**
 - **Notes:** In `docs/art/comic-test/`. Not playable, just an image.
   - 2026-12-14: Built and published ([artifact](https://claude.ai/artifact/EqL2PfP3jkE5Jh6ZpaVQXL)). Checked at real size in the browser: halftone (none / background / everywhere) and print (off / light / strong) switches work, no console errors. Waiting on the designer's verdict and the halftone pick. The lettering round comes next.
   - 2026-12-14: Designer's first verdict: **the outlined pieces work**. **The Minis are not interesting this way** and **their outline feels too thick**. **The machines (tank frame, intakes, pedestal) are not in sync** with the rest of the look. To keep in mind, not decided: **maybe one outline weight for everything**. Halftone pick still open.
+  - 2026-12-14: **Comic test 2** built ([docs/art/comic-test-2/](docs/art/comic-test-2/index.html), [artifact](https://claude.ai/artifact/1sfBB4txXJt2JhL3mQCTfk)): poster-style machines with hard shadows, bolts and a striped band; Modak stickers and labels curved round the gauges; livelier Minis (pear shape, lean, shiny eyes, blush, lavender shading, a Mini standing on a platform Mini); peach wall. Switches: outline weight (one 3 px / mixed 4-5-2), halftone, print. Checked in the browser at real size, no errors. Waiting on the designer.
 
 ## Done
 
