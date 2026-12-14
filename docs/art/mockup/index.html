@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minis mockup, bright look 10×14</title>
+<meta name="claude:search" content="A to-scale 1920×1080 mockup of a falling-block game in a bright pastel toy lab: a glass tank on a 10 by 14 board with fused jelly pieces, glowing amber eggs, small white blob characters in different states, side intakes with glass tubes into jars on conveyors, and a labelled pedestal with gauges and score digits. Switch between fit and actual size to judge readability.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e4eef4,#14262b);--card:light-dark(#fff,#1d3439);--ink:light-dark(#18303a,#e8f1f4);--soft:light-dark(#4d6670,#a9c0c8);--line:light-dark(#c9d9e2,#2e4a51);--acc:light-dark(#1f7f8c,#6fd0c8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
+h1{font:600 clamp(30px,4.5vw,44px)/1.05 Fredoka,Nunito,sans-serif;margin:0 0 6px}
+p{max-width:75ch}.lead{color:var(--soft);margin:0 0 14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+button{font:600 15px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0d2024)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#wrap{border-radius:16px;overflow:hidden}
+#wrap.actual{overflow:auto;max-height:80vh}
+#wrap.actual svg{width:1920px;max-width:none}
+svg{width:100%;display:block}
+ul{padding-left:1.2em;max-width:80ch}li{margin:4px 0}
+.rain{animation:fall .7s linear infinite}
+@keyframes fall{from{transform:translateY(-40px)}to{transform:translateY(40px)}}
+.bob{animation:bob 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes bob{50%{transform:scale(1.04,.95)}}
+.blink{animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.rain,.bob,.blink{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Mockup: the bright look on a 10×14 board</h1>
+<p class="lead">One frame drawn at 1920×1080. The tank holds 75% of the height; cells are about 51 px and Minis about 41 px. A flat 2D drawing of the soft 3D target: it shows layout, sizes and readability, not the final render.</p>
+<div class="bar"><button id="fit" class="on" type="button">Fit to page</button><button id="act" type="button">Actual size (1920×1080)</button></div>
+<div id="wrap"><svg id="s" viewBox="0 0 1920 1080" role="img" aria-label="Mockup of the Minis tank in a pastel lab"></svg></div>
+<h2 style="font:600 22px Fredoka,Nunito,sans-serif;margin:22px 0 6px">What to look at</h2>
+<ul>
+<li><b>Fused jelly bodies</b> with no numbers: a soft light in each cell lets you count them. The big mint body (bottom left, 8 cells, 4 eggs) is poppable: brighter, with a rim in its own colour.</li>
+<li><b>Eggs</b> are amber with a curled embryo; small dim dots are eggs still forming.</li>
+<li><b>Minis</b>, left to right: one being slurped into the open cyan intake, a braced platform Mini under it, a walker on the stair, an old greying Mini and a sleeping one (snot bubble) on frosted debris, a stone that was a Mini, and a panicked one (red-orange tint, sweat) by the closing intake.</li>
+<li><b>Intakes:</b> left open (cyan, spinning fan), right closing (iris, red-orange gap, 1 of 3 bulbs left). Tubes run down into jars on conveyors that drop into floor hatches.</li>
+<li><b>Pedestal:</b> PRESSURE gauge, CALM switch, SCORE digits, COMBO needle with ×3. The next piece waits in the injector on top.</li>
+</ul>
+</main>
+<script>
+{
+const s=document.getElementById('s');
+const R=14,C=10,H=720,cell=H/R,bw=C*cell,bx=960-bw/2,by=140,tx=bx-40,tw=bw+80,ty=90,th=810;
+const X=c=>bx+(c+.5)*cell, Y=r=>by+H-(r+.5)*cell, FL=r=>by+H-r*cell;
+const at=(o)=>Object.entries(o).map(([k,v])=>`${k}="${v}"`).join(' ');
+const E=(t,o,inner)=>inner==null?`<${t} ${at(o)}/>`:`<${t} ${at(o)}>${inner}</${t}>`;
+const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+let defs='',out='';
+const COL={mint:'#8fe0b4',teal:'#6fd0c8',sky:'#7cc6f2',blue:'#7e9cf0',lilac:'#b39af0',orchid:'#d99ae0',pink:'#ee9cc8',debris:'#b9c8d3'};
+defs+=`<filter id="goo" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080"><feGaussianBlur stdDeviation="6"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 26 -12"/></filter>
+<filter id="blur4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+<filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+<filter id="blur24" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="24"/></filter>
+<filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="rim" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080"><feGaussianBlur in="SourceGraphic" stdDeviation="6"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 26 -12" result="g"/><feMorphology in="g" operator="erode" radius="5" result="e"/><feComposite in="g" in2="e" operator="out" result="ring"/><feFlood flood-color="#3fcf8a"/><feComposite in2="ring" operator="in" result="c"/><feGaussianBlur in="c" stdDeviation="1.2" result="cb"/><feMerge><feMergeNode in="cb"/><feMergeNode in="c"/></feMerge></filter>
+<radialGradient id="cellLight" cx=".4" cy=".35" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".55" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<radialGradient id="egg" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff1c8"/><stop offset=".45" stop-color="#ffc867"/><stop offset="1" stop-color="#f29a1e"/></radialGradient>
+<radialGradient id="miniG" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f6f6f4"/><stop offset="1" stop-color="#d4d9dd"/></radialGradient>
+<radialGradient id="oldG" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#e9ebec"/><stop offset="1" stop-color="#b6bcc1"/></radialGradient>
+<radialGradient id="panicG" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#ffe2d8"/><stop offset="1" stop-color="#ff8a6a"/></radialGradient>
+<radialGradient id="stoneG" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#b9bcbd"/><stop offset="1" stop-color="#7f8487"/></radialGradient>
+<linearGradient id="tankG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bccddA"/><stop offset="1" stop-color="#8ea5b5"/></linearGradient>
+<linearGradient id="inside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f727b"/><stop offset="1" stop-color="#215a62"/></linearGradient>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6e6ef"/><stop offset="1" stop-color="#c3d7e3"/></linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6eef3"/><stop offset="1" stop-color="#c8d8e2"/></linearGradient>
+<linearGradient id="ped" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4c6d3"/><stop offset="1" stop-color="#8fa6b6"/></linearGradient>
+<radialGradient id="cyanSpill" cx="0" cy=".5" r="1"><stop offset="0" stop-color="#5fe0ff" stop-opacity=".45"/><stop offset="1" stop-color="#5fe0ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="redSpill" cx="1" cy=".5" r="1"><stop offset="0" stop-color="#ff5a3d" stop-opacity=".28"/><stop offset="1" stop-color="#ff5a3d" stop-opacity="0"/></radialGradient>
+<radialGradient id="lampG" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffe7b0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe7b0" stop-opacity="0"/></radialGradient>
+<clipPath id="boardClip"><rect x="${bx}" y="${by}" width="${bw}" height="${H}" rx="14"/></clipPath>`;
+
+/* ---------- room ---------- */
+out+=E('rect',{x:0,y:0,width:1920,height:1080,fill:'url(#wall)'});
+out+=`<g opacity=".35" filter="url(#blur24)"><polygon points="420,0 560,0 900,520 760,520" fill="#fff"/><polygon points="600,0 680,0 1020,520 940,520" fill="#fff"/></g>`;
+out+=E('rect',{x:0,y:1000,width:1920,height:80,fill:'#eadfd1'});
+out+=E('rect',{x:0,y:996,width:1920,height:6,fill:'#d9ccbc'});
+/* window */
+out+=`<path d="M110 660 V330 a140 140 0 0 1 280 0 V660Z" fill="url(#sky)"/>`;
+out+=`<g filter="url(#blur10)" opacity=".8"><ellipse cx="170" cy="560" rx="80" ry="60" fill="#a9c9b0"/><ellipse cx="320" cy="540" rx="90" ry="70" fill="#b7d3bc"/><ellipse cx="250" cy="610" rx="120" ry="50" fill="#9fc0a6"/></g>`;
+let rain='';for(let i=0;i<46;i++){const x=120+((i*61)%262),y=200+((i*97)%440);rain+=E('line',{x1:x,y1:y,x2:x-3,y2:y+18,stroke:'#8fb0c6','stroke-width':2,'stroke-linecap':'round',opacity:.7})}
+out+=`<clipPath id="win"><path d="M110 660 V330 a140 140 0 0 1 280 0 V660Z"/></clipPath><g clip-path="url(#win)"><g class="rain">${rain}</g></g>`;
+out+=`<path d="M110 660 V330 a140 140 0 0 1 280 0 V660Z" fill="none" stroke="#f1e8d8" stroke-width="14"/>`;
+out+=E('line',{x1:250,y1:190,x2:250,y2:660,stroke:'#f1e8d8','stroke-width':9})+E('line',{x1:110,y1:440,x2:390,y2:440,stroke:'#f1e8d8','stroke-width':9});
+out+=E('rect',{x:90,y:656,width:320,height:18,rx:6,fill:'#f1e8d8'});
+/* plant with tetromino leaves */
+out+=`<path d="M170 600 C165 560 150 530 140 500 M170 600 C176 555 195 525 215 505 M170 590 C168 560 175 520 172 480" stroke="#a58a63" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+[[128,480],[140,466],[152,480],[200,488],[214,488],[214,474],[160,460],[172,460],[172,446],[184,446]].forEach(([x,y])=>out+=E('rect',{x,y,width:13,height:13,rx:4,fill:'#9ed98a',stroke:'#78b865','stroke-width':1.5}));
+out+=`<path d="M140 600 h62 l-8 52 h-46z" fill="#f3eee6" stroke="#d5cbbb" stroke-width="2"/>`;
+/* clipboard */
+out+=`<g transform="rotate(-6 320 600)"><rect x="285" y="560" width="72" height="94" rx="6" fill="#d9b98d"/><rect x="292" y="570" width="58" height="78" rx="3" fill="#fbf7ef"/><rect x="310" y="554" width="22" height="12" rx="3" fill="#b9bcbd"/><g fill="none" stroke="#7d8a92" stroke-width="2"><path d="M300 585 h12 v12 h12 v-12 M330 620 h24 M300 615 h12 v12 h12"/></g></g>`;
+/* left cabinets */
+out+=E('rect',{x:0,y:690,width:500,height:310,fill:'#c3d5c6'})+E('rect',{x:0,y:680,width:510,height:18,rx:5,fill:'#f1e8d8'});
+[[20,720],[260,720]].forEach(([x,y])=>{out+=E('rect',{x,y,width:220,height:250,rx:10,fill:'#cddccf',stroke:'#b2c6b5','stroke-width':3})+E('rect',{x:x+90,y:y+30,width:40,height:10,rx:5,fill:'#c9a45c'})});
+/* right shelves and props */
+out+=E('rect',{x:1470,y:330,width:420,height:16,rx:5,fill:'#f1e8d8'})+E('rect',{x:1470,y:520,width:420,height:16,rx:5,fill:'#f1e8d8'});
+const jar=(x,y,w,h,inner,lid='#f1e8d8')=>`<g>${E('rect',{x:x+4,y:y-8,width:w-8,height:12,rx:4,fill:lid})}${E('rect',{x,y,width:w,height:h,rx:12,fill:'#eef5f8','fill-opacity':.55,stroke:'#a9bccb','stroke-width':2.5})}${inner}${E('rect',{x:x+8,y:y+8,width:6,height:h-22,rx:3,fill:'#fff',opacity:.7})}</g>`;
+const mini3=(x,y,c)=>[0,1,2,3].map(i=>E('rect',{x:x+(i%2)*15,y:y+Math.floor(i/2)*15,width:14,height:14,rx:4,fill:c})).join('');
+out+=jar(1500,248,70,82,mini3(1520,285,'#8fe0b4'));
+out+=jar(1600,240,76,90,E('rect',{x:1622,y:270,width:14,height:14,rx:4,fill:'#b39af0'})+E('rect',{x:1622,y:285,width:14,height:14,rx:4,fill:'#b39af0'})+E('rect',{x:1622,y:300,width:14,height:14,rx:4,fill:'#b39af0'})+E('rect',{x:1637,y:300,width:14,height:14,rx:4,fill:'#b39af0'}));
+out+=jar(1706,252,66,78,mini3(1724,287,'#ee9cc8'));
+/* lower shelf: books, coil, egg jar (dull) */
+[['#9fb6a3',1490,40],['#d8c7a8',1518,44],['#c7a3a3',1548,38],['#a8b9d0',1574,46]].forEach(([c,x,w],i)=>out+=E('rect',{x,y:520-(110+i*6),width:24,height:110+i*6,rx:3,fill:c}));
+out+=`<g fill="none" stroke="#c0ced8" stroke-width="5"><ellipse cx="1660" cy="490" rx="34" ry="26"/><ellipse cx="1668" cy="490" rx="34" ry="26"/></g>`;
+out+=jar(1740,440,72,80,[0,1,2].map(i=>E('ellipse',{cx:1760+i*16,cy:500-(i%2)*14,rx:9,ry:12,fill:'#d6c39d'})).join(''));
+/* right counter */
+out+=E('rect',{x:1420,y:690,width:500,height:310,fill:'#c3d5c6'})+E('rect',{x:1410,y:680,width:510,height:18,rx:5,fill:'#f1e8d8'});
+[[1440,720],[1680,720]].forEach(([x,y])=>{out+=E('rect',{x,y,width:220,height:250,rx:10,fill:'#cddccf',stroke:'#b2c6b5','stroke-width':3})+E('rect',{x:x+90,y:y+30,width:40,height:10,rx:5,fill:'#c9a45c'})});
+/* drawers with piece icons */
+[[1440,'#6fd0c8'],[1500,'#b39af0'],[1560,'#7cc6f2']].forEach(([x,c])=>{out+=E('rect',{x,y:628,width:54,height:52,rx:6,fill:'#e3d6c2',stroke:'#cbbca5','stroke-width':2})+E('rect',{x:x+15,y:642,width:10,height:10,rx:3,fill:c})+E('rect',{x:x+26,y:642,width:10,height:10,rx:3,fill:c})+E('rect',{x:x+26,y:653,width:10,height:10,rx:3,fill:c})});
+/* retro TV */
+out+=E('rect',{x:1640,y:592,width:130,height:90,rx:16,fill:'#efe4d0',stroke:'#cdbfa8','stroke-width':3})+E('rect',{x:1654,y:606,width:84,height:62,rx:10,fill:'#3a2a1a'})+`<path d="M1676 650 h14 v-14 h14 v-14 h14" stroke="#ffb347" stroke-width="3" fill="none"/>`+E('circle',{cx:1754,cy:624,r:6,fill:'#b7a88f'})+E('circle',{cx:1754,cy:648,r:6,fill:'#b7a88f'});
+/* desk lamp */
+out+=`<polygon points="1790,250 1900,250 1960,690 1730,690" fill="url(#lampG)"/>`;
+out+=`<path d="M1860 680 L1860 600 L1820 470 L1850 300" stroke="#9aa6ad" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="1860" cy="682" rx="34" ry="8" fill="#9aa6ad"/><path d="M1800 270 q50 -50 100 0 l-12 22 h-76z" fill="#aeb9bf"/><ellipse cx="1850" cy="292" rx="34" ry="8" fill="#fff3d0"/>`;
+
+/* ---------- conveyors, jars, tubes (behind tank) ---------- */
+const conveyor=(x1,x2,y)=>`${E('rect',{x:Math.min(x1,x2),y,width:Math.abs(x2-x1),height:22,rx:11,fill:'#9fb3c2'})}${E('rect',{x:Math.min(x1,x2)+10,y:y+5,width:Math.abs(x2-x1)-20,height:12,rx:6,fill:'#7f95a5'})}${[0,1,2,3,4].map(i=>E('rect',{x:Math.min(x1,x2)+20+i*(Math.abs(x2-x1)-40)/4-6,y:y+20,width:12,height:996-y-20,fill:'#9fb3c2'})).join('')}`;
+const minJar=(x,y,n,lid)=>{let inner='';for(let i=0;i<n;i++)inner+=E('ellipse',{cx:x+16+(i%3)*14,cy:y+62-Math.floor(i/3)*13,rx:7,ry:6,fill:'#fbfbfa',stroke:'#c9cfd3','stroke-width':1});return jar(x,y,58,74,inner,lid?'#f1e8d8':'none')};
+out+=conveyor(250,640,900);
+out+=E('rect',{x:150,y:972,width:110,height:30,rx:6,fill:'#6b7378'})+E('rect',{x:160,y:976,width:90,height:10,rx:4,fill:'#4e5559'});
+out+=minJar(560,826,4,false)+minJar(440,826,10,true)+`<g transform="rotate(-18 300 880)">${minJar(272,840,10,true)}</g>`;
+out+=conveyor(1280,1640,900);
+out+=E('rect',{x:1660,y:972,width:110,height:30,rx:6,fill:'#6b7378'})+E('rect',{x:1670,y:976,width:90,height:10,rx:4,fill:'#4e5559'});
+out+=minJar(1302,826,2,false)+minJar(1440,826,10,true);
+const iy=Y(10);
+const tube=(d)=>`<path d="${d}" stroke="#a9bccb" stroke-width="40" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="#e9f3f7" stroke-width="32" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><path d="${d}" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".8" transform="translate(-8 -4)"/>`;
+out+=tube(`M${tx} ${iy} H620 Q589 ${iy} 589 ${iy+40} V800`)+tube(`M${tx+tw} ${iy} H1300 Q1331 ${iy} 1331 ${iy+40} V800`);
+out+=E('rect',{x:575,y:798,width:28,height:22,rx:4,fill:'#c9d6df'})+E('rect',{x:1317,y:798,width:28,height:22,rx:4,fill:'#c9d6df'});
+/* a Mini tumbling down the left tube */
+out+=E('ellipse',{cx:589,cy:620,rx:13,ry:11,fill:'url(#miniG)',transform:'rotate(30 589 620)'})+E('circle',{cx:585,cy:617,r:1.8,fill:'#222'})+E('circle',{cx:593,cy:619,r:1.8,fill:'#222'});
+
+/* ---------- tank ---------- */
+out+=`<ellipse cx="960" cy="1000" rx="${tw/2+60}" ry="18" fill="#a8998a" opacity=".45" filter="url(#blur10)"/>`;
+out+=E('rect',{x:tx,y:ty,width:tw,height:th,rx:44,fill:'url(#tankG)'});
+out+=E('rect',{x:bx-12,y:by-12,width:bw+24,height:H+24,rx:22,fill:'#f1e8d8'});
+for(let i=0;i<7;i++){out+=E('circle',{cx:tx+18,cy:ty+70+i*112,r:5,fill:'#dfe7ec'})+E('circle',{cx:tx+tw-18,cy:ty+70+i*112,r:5,fill:'#dfe7ec'})}
+out+=E('rect',{x:bx,y:by,width:bw,height:H,rx:14,fill:'url(#inside)'});
+
+/* board contents, clipped */
+let board='';
+board+=E('ellipse',{cx:bx,cy:iy,rx:220,ry:150,fill:'url(#cyanSpill)'})+E('ellipse',{cx:bx+bw,cy:iy,rx:200,ry:140,fill:'url(#redSpill)'});
+for(let i=1;i<C;i++)board+=E('line',{x1:bx+i*cell,y1:by,x2:bx+i*cell,y2:by+H,stroke:'#fff','stroke-opacity':.035,'stroke-width':1.5});
+
+const G=['A........','AA........','BA........','BBC.......','BCCC.....K','DDDDXX..KK','DEEFQQ.RRK','DEEFMQQRRR','DDFFMMMRRR'];
+const rowsTop=8, cellsOf={};
+G.forEach((line,i)=>{const r=rowsTop-i;[...line.padEnd(10,'.')].forEach((ch,c)=>{if(ch!=='.')(cellsOf[ch]=cellsOf[ch]||[]).push([c,r])})});
+const BODY={A:'pink',B:'sky',C:'lilac',D:'mint',E:'blue',F:'teal',Q:'orchid',M:'sky',R:'blue',K:'teal',X:'debris'};
+let mid=0;
+function jelly(cells,color,o={}){
+ const id='m'+(mid++),has=(c,r)=>cells.some(p=>p[0]===c&&p[1]===r),ins=3.5;
+ let rects='';
+ cells.forEach(([c,r])=>{const x0=bx+c*cell+(has(c-1,r)?0:ins),x1=bx+(c+1)*cell-(has(c+1,r)?0:ins),y0=FL(r+1)+(has(c,r+1)?0:ins),y1=FL(r)-(has(c,r-1)?0:ins);rects+=E('rect',{x:x0,y:y0,width:x1-x0,height:y1-y0,fill:'#fff'})});
+ const sy=o.stretch||1, cy=o.cy||0, tf=sy!==1?`transform="translate(0 ${cy*(1-sy)}) scale(1 ${sy})"`:'';
+ defs+=`<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080"><g filter="url(#goo)" ${tf}>${rects}</g></mask>`;
+ const base=o.pop?mix(COL[color],'#ffffff',.18):COL[color], top=mix(base,'#ffffff',.38), bot=mix(base,'#1d4a52',.22);
+ const gid=id+'g';defs+=`<linearGradient id="${gid}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${top}"/><stop offset=".55" stop-color="${base}"/><stop offset="1" stop-color="${bot}"/></linearGradient>`;
+ let g='';
+ g+=`<g transform="translate(0 6)" opacity=".35" filter="url(#blur4)"><rect x="0" y="0" width="1920" height="1080" fill="#0c2e33" mask="url(#${id})"/></g>`;
+ if(o.pop)g+=`<g filter="url(#blur10)" opacity=".75"><rect x="0" y="0" width="1920" height="1080" fill="${COL[color]}" mask="url(#${id})"/></g>`;
+ g+=`<rect x="0" y="0" width="1920" height="1080" fill="url(#${gid})" mask="url(#${id})"/>`;
+ let lights='';
+ cells.forEach(([c,r])=>{lights+=E('circle',{cx:X(c),cy:Y(r),r:cell*.42,fill:'url(#cellLight)'})});
+ if(color==='debris'){cells.forEach(([c,r])=>{lights+=`<path d="M${X(c)-12} ${Y(r)-10} l8 9 l-3 8 l10 6" stroke="#8a9aa6" stroke-width="2" fill="none"/>`})}
+ const tl=cells.reduce((a,p)=>p[1]>a[1]||(p[1]===a[1]&&p[0]<a[0])?p:a);
+ lights+=E('ellipse',{cx:X(tl[0])-cell*.18,cy:Y(tl[1])-cell*.26,rx:cell*.16,ry:cell*.07,fill:'#fff',opacity:.75,transform:`rotate(-20 ${X(tl[0])-cell*.18} ${Y(tl[1])-cell*.26})`});
+ g+=`<g mask="url(#${id})" ${tf}>${lights}</g>`;
+ if(o.pop)g+=`<g filter="url(#rim)">${rects}</g>`;
+ return g;
+}
+Object.entries(cellsOf).forEach(([k,cells])=>{board+=jelly(cells,BODY[k],{pop:k==='D'})});
+/* falling T, a little stretched */
+const T=[[4,12],[5,12],[6,12],[5,11]];
+board+=`<g opacity=".25">${[0,1,2].map(i=>E('rect',{x:X(4+i)-3,y:FL(13)-30-i*8,width:6,height:22,rx:3,fill:'#fff'})).join('')}</g>`;
+board+=jelly(T,'lilac',{stretch:1.06,cy:FL(11)});
+
+/* eggs */
+const egg=(c,r)=>{const x=X(c),y=Y(r)+2;return `<g filter="url(#glow)">${E('ellipse',{cx:x,cy:y,rx:cell*.19,ry:cell*.27,fill:'url(#egg)'})}</g><path d="M${x-1} ${y-3} a5 5 0 1 1 4 7 q-4 1 -5 4 q-3 -5 1 -11z" fill="#e7962a" opacity=".75"/>${E('circle',{cx:x+1,cy:y-2,r:1.5,fill:'#5a3300'})}`};
+const dot=(c,r)=>E('circle',{cx:X(c),cy:Y(r),r:4,fill:'#ffc867',opacity:.6});
+[[3,3],[2,3],[1,3],[0,3],[7,2],[8,2],[2,2]].forEach(p=>board+=egg(...p));
+[[1,2],[7,1]].forEach(p=>board+=dot(...p));
+
+/* Minis */
+function mini(cx,floor,o={}){
+ const w=cell*.8*(o.wide||1),h=cell*.72*(o.flat||1),rx=w/2,ry=h/2,cy=floor-ry-5;
+ const fill=o.old?'url(#oldG)':o.panic?'url(#panicG)':'url(#miniG)';
+ let g='';
+ g+=E('ellipse',{cx,cy:floor-1,rx:rx*.9,ry:4,fill:'#0c2e33',opacity:.35});
+ if(o.panic)g+=`<g filter="url(#blur4)">${E('ellipse',{cx,cy,rx:rx+5,ry:ry+5,fill:'#ff5a3d',opacity:.55})}</g>`;
+ g+=E('ellipse',{cx:cx-rx*.45,cy:floor-3,rx:rx*.3,ry:4.5,fill:o.old?'#c3c8cc':'#eceeee'})+E('ellipse',{cx:cx+rx*.45,cy:floor-3,rx:rx*.3,ry:4.5,fill:o.old?'#c3c8cc':'#eceeee'});
+ const tuft=o.panic?`M${cx} ${cy-ry+2} l-4 -14 M${cx} ${cy-ry+2} l0 -16 M${cx} ${cy-ry+2} l4 -14`:o.flat?`M${cx} ${cy-ry+2} q-10 -2 -14 2 M${cx} ${cy-ry+2} q0 -5 2 -7 M${cx} ${cy-ry+2} q10 -2 14 2`:`M${cx} ${cy-ry+3} q-6 -8 -10 -10 M${cx} ${cy-ry+3} q0 -10 2 -13 M${cx} ${cy-ry+3} q5 -8 10 -9`;
+ g+=`<path d="${tuft}" stroke="${o.old?'#c9ced2':'#f4f4f2'}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
+ g+=E('ellipse',{cx,cy,rx,ry,fill});
+ const ey=cy-(o.lookUp?ry*.32:ry*.08),ex=rx*.32;
+ if(o.sleep)g+=`<path d="M${cx-ex-4} ${ey} q4 3 8 0 M${cx+ex-4} ${ey} q4 3 8 0" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/>`+E('circle',{cx:cx+rx*.35,cy:cy+ry*.45,r:7,fill:'#e7f6ff',opacity:.85,stroke:'#bfe3f5','stroke-width':1.2});
+ else g+=E('circle',{cx:cx-ex,cy:ey,r:2.6,fill:'#1d1d1d'})+E('circle',{cx:cx+ex,cy:ey,r:2.6,fill:'#1d1d1d'});
+ if(o.panic)g+=`<path d="M${cx+rx+2} ${cy-ry+2} q5 8 0 11 q-5 -3 0 -11z" fill="#bfe8ff"/><path d="M${cx-rx-4} ${cy-4} q5 8 0 11 q-5 -3 0 -11z" fill="#bfe8ff"/>`;
+ return o.bob?`<g class="bob">${g}</g>`:g;
+}
+/* living stair at the left intake */
+board+=mini(X(0),FL(9),{wide:1.18,flat:.72,lookUp:true});
+board+=`<g transform="rotate(-14 ${X(0)} ${FL(10)})">${mini(X(0)-6,FL(9)+cell*.02-cell*.20,{wide:.78,flat:1.25})}</g>`;
+board+=mini(X(1),FL(8),{bob:true});
+board+=mini(X(2),FL(6),{bob:true});
+board+=mini(X(4),FL(4),{old:true});
+board+=mini(X(5),FL(4),{sleep:true,flat:.85});
+board+=mini(X(9),FL(5),{panic:true});
+/* stone in the hole */
+board+=E('ellipse',{cx:X(6),cy:Y(2)+4,rx:cell*.38,ry:cell*.32,fill:'url(#stoneG)'})+E('circle',{cx:X(6)-7,cy:Y(2),r:2.6,fill:'#5d6266'})+E('circle',{cx:X(6)+7,cy:Y(2),r:2.6,fill:'#5d6266'});
+out+=`<g clip-path="url(#boardClip)">${board}</g>`;
+/* glass */
+out+=`<g clip-path="url(#boardClip)" opacity=".10"><polygon points="${bx+40},${by} ${bx+150},${by} ${bx-40},${by+H} ${bx-150},${by+H}" fill="#fff"/><polygon points="${bx+190},${by} ${bx+215},${by} ${bx+25},${by+H} ${bx},${by+H}" fill="#fff"/></g>`;
+out+=E('rect',{x:bx,y:by,width:bw,height:H,rx:14,fill:'none',stroke:'#0f3a40','stroke-opacity':.35,'stroke-width':4});
+
+/* intakes */
+const ring=(x,y)=>E('circle',{cx:x,cy:y,r:50,fill:'#f1e8d8'})+E('circle',{cx:x,cy:y,r:41,fill:'#c3d1db'});
+out+=ring(tx+4,iy)+`<g filter="url(#glow)">${E('circle',{cx:tx+4,cy:iy,r:33,fill:'#5fe0ff'})}</g>`;
+out+=`<g><animateTransform attributeName="transform" type="rotate" from="0 ${tx+4} ${iy}" to="360 ${tx+4} ${iy}" dur="1.2s" repeatCount="indefinite"/>${[0,72,144,216,288].map(a=>E('ellipse',{cx:tx+4,cy:iy-15,rx:7,ry:15,fill:'#e8fbff',opacity:.85,transform:`rotate(${a} ${tx+4} ${iy})`})).join('')}</g>`+E('circle',{cx:tx+4,cy:iy,r:6,fill:'#2aa9c9'});
+const rx2=tx+tw-4;
+out+=ring(rx2,iy)+`<g filter="url(#glow)">${E('circle',{cx:rx2,cy:iy,r:33,fill:'#ff5a3d'})}</g>`;
+out+=[0,60,120,180,240,300].map(a=>`<path d="M${rx2} ${iy-33} A33 33 0 0 1 ${rx2+28.6} ${iy-16.5} L${rx2+6} ${iy-10} Z" fill="#9fb0bc" stroke="#87999f" stroke-width="1.5" transform="rotate(${a} ${rx2} ${iy})"/>`).join('');
+[0,1,2].forEach(i=>{const lit=i===0;out+=E('circle',{cx:rx2,cy:iy+76+i*30,r:10,fill:'#e6dccb'})+(lit?`<g class="blink" filter="url(#glow)">${E('circle',{cx:rx2,cy:iy+76+i*30,r:7,fill:'#ff5a3d'})}</g>`:E('circle',{cx:rx2,cy:iy+76+i*30,r:7,fill:'#7d878d'}))});
+[0,1,2].forEach(i=>{out+=E('circle',{cx:tx+4,cy:iy+76+i*30,r:10,fill:'#e6dccb'})+`<g filter="url(#glow)">${E('circle',{cx:tx+4,cy:iy+76+i*30,r:7,fill:'#5fe0ff'})}</g>`});
+
+/* injector with next piece */
+out+=E('rect',{x:900,y:14,width:120,height:16,rx:7,fill:'#f1e8d8'})+E('rect',{x:910,y:28,width:100,height:56,rx:12,fill:'#e9f3f7','fill-opacity':.7,stroke:'#a9bccb','stroke-width':3})+E('rect',{x:900,y:82,width:120,height:14,rx:6,fill:'#f1e8d8'});
+[[0,0],[0,1],[0,2],[1,2]].forEach(([c,r])=>out+=E('rect',{x:944+c*17,y:34+r*15,width:16,height:14,rx:5,fill:'#ee9cc8'}));
+out+=E('rect',{x:918,y:34,width:5,height:42,rx:2.5,fill:'#fff',opacity:.8});
+
+/* pedestal */
+out+=E('rect',{x:640,y:902,width:640,height:92,rx:26,fill:'url(#ped)'})+E('rect',{x:640,y:902,width:640,height:10,rx:5,fill:'#f1e8d8'});
+out+=E('rect',{x:668,y:988,width:56,height:12,rx:5,fill:'#8396a4'})+E('rect',{x:1196,y:988,width:56,height:12,rx:5,fill:'#8396a4'});
+const plate=(x,txt,w=110)=>E('rect',{x:x-w/2,y:964,width:w,height:22,rx:8,fill:'#f1e8d8'})+`<text x="${x}" y="980" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-size="14" font-weight="600" letter-spacing="1" fill="#5d6f7a">${txt}</text>`;
+const gauge=(x,v,zone)=>{let g=E('circle',{cx:x,cy:936,r:27,fill:'#f7f1e6',stroke:'#e0d3bd','stroke-width':3});if(zone)g+=`<path d="M${x+19} ${936-19} A27 27 0 0 1 ${x+27} 936" stroke="${zone}" stroke-width="5" fill="none"/>`;const a=(-210+v*240)*Math.PI/180;g+=E('line',{x1:x,y1:936,x2:x+Math.cos(a)*20,y2:936+Math.sin(a)*20,stroke:'#3b4a52','stroke-width':3,'stroke-linecap':'round'})+E('circle',{cx:x,cy:936,r:3.5,fill:'#3b4a52'});return g};
+out+=gauge(720,.45,'#f2a37a')+plate(720,'PRESSURE');
+out+=E('rect',{x:810,y:922,width:34,height:30,rx:8,fill:'#dfe6ea'})+`<path d="M827 940 l9 -18" stroke="#8a989f" stroke-width="5" stroke-linecap="round"/>`+E('circle',{cx:836,cy:921,r:6,fill:'#f1e8d8'})+plate(827,'CALM',70);
+/* 7-segment score */
+out+=E('rect',{x:890,y:914,width:140,height:46,rx:8,fill:'#3a2a1a'});
+const SEG={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcfgd'};
+const seg7=(d,x,y)=>{const w=20,h=34,t=4;const P={a:[x+t,y,w-2*t,t],g:[x+t,y+h/2-t/2,w-2*t,t],d:[x+t,y+h-t,w-2*t,t],f:[x,y+t,t,h/2-t],b:[x+w-t,y+t,t,h/2-t],e:[x,y+h/2+t/2,t,h/2-t*1.5],c:[x+w-t,y+h/2+t/2,t,h/2-t*1.5]};return Object.entries(P).map(([k,[a,b,c2,e]])=>E('rect',{x:a,y:b,width:c2,height:e,rx:1.5,fill:SEG[d].includes(k)?'#ffb347':'#4d3a26'})).join('')};
+out+=`<g filter="url(#glow)">${'0039'.split('').map((d,i)=>seg7(d,904+i*30,920)).join('')}</g>`+plate(960,'SCORE');
+out+=gauge(1110,.62,'#7fd6c0')+plate(1110,'COMBO');
+out+=E('rect',{x:1160,y:918,width:54,height:34,rx:8,fill:'#3a2a1a'})+`<text x="1187" y="943" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-size="22" font-weight="600" fill="#ffb347">×3</text>`;
+
+s.innerHTML=`<defs>${defs}</defs>${out}`;
+const wrap=document.getElementById('wrap'),fit=document.getElementById('fit'),act=document.getElementById('act');
+fit.addEventListener('click',()=>{wrap.classList.remove('actual');fit.classList.add('on');act.classList.remove('on')});
+act.addEventListener('click',()=>{wrap.classList.add('actual');act.classList.add('on');fit.classList.remove('on');wrap.scrollLeft=360;wrap.scrollTop=200});
+}
+</script>
+</body>
+</html>

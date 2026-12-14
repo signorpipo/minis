@@ -9,6 +9,7 @@ Gameplay rules live in [GAME_DESIGN.md](GAME_DESIGN.md).
 | What | Local files (open in a browser) | Artifact |
 |---|---|---|
 | **Designer concept images (current target)** | [docs/art/concept/](../art/concept/): `layout better.png`, `render test.png`, `main menu 1.png`, `main menu 2.png`, `layout.png`, `render look.png` | none |
+| Mockup of the bright look on the 10×14 board (flat 2D, to scale at 1080p, fit or actual size) | [docs/art/mockup/index.html](../art/mockup/index.html) (works offline) | [link](https://claude.ai/artifact/9vXdJt6G1jWTAusUYKJDG6) |
 | Board size comparer (to scale at 1080p; chose 10×14) | [docs/art/board-size/index.html](../art/board-size/index.html) (works offline) | [link](https://claude.ai/artifact/AmwHmCEtZckkfEtrjXRWaU) |
 | Concept frames v1 to v7 (old dusk look), with the reviews | [docs/art/concept/review.html](../art/concept/review.html) · drawings [v1.svg](../art/concept/v1.svg) to [v7.svg](../art/concept/v7.svg) · generators `gen.py` to `gen7.py` | [link](https://claude.ai/artifact/FeWAT86JrVTE13o5Bc5SNC) |
 | 3D look test (TypeScript + three.js, old look) | source [lookdev/](../../lookdev/) · run `npm --prefix lookdev run dev` | [link](https://claude.ai/artifact/PPP1H1taAv6LD5VbsU8Hhp) |

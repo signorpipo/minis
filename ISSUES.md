@@ -87,6 +87,7 @@ Next number: **#12**
 - **Done when:** the frame shows whether cells inside bodies, eggs and Minis read at game size, and the chosen size is written into GAME_DESIGN.md.
 - **Notes:** First of the five steps agreed after the critic review (VISUAL_STYLE.md section 5). Prototype 1 (#4) can try the same sizes in play.
   - 2026-12-14: A to-scale comparer ([docs/art/board-size/](docs/art/board-size/index.html)) settled **10×14** to start, with 10×12 and 10×16 as alternatives; written into GAME_DESIGN.md. Still to do: the real mock frame in the soft look at 51 px cells.
+  - 2026-12-14: A flat 2D mockup at real size is in [docs/art/mockup/](docs/art/mockup/index.html): fused bodies with a light per cell, eggs, Minis in seven states, intakes, tubes, jars, pedestal. It reads at 1:1. Waiting on the designer's feedback before closing.
 
 ## Done
 
