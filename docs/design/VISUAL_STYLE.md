@@ -87,7 +87,12 @@ The game becomes a **handmade sticker diorama**, with a different material for e
 - **The Minis: paper sticker cutouts** with a border, the "living" stickers among the cardboard.
 - **Borders:** every sticker has a **thick border (8 px at 1080p)** in a **pale tint of its own colour**; edges are **slightly rough, hand-cut with scissors**. (A fused body has one border around its whole shape, not one per cell.)
 - **Sticker actions for big moments:** the combo sticker **slaps onto the pedestal**; **GAME OVER is a rubber stamp** landing on the glass; **a cleared line peels off** like a sticker strip; a **warning sticker** goes on a closing intake; a **count sticker** goes on each full jar; a **speed-up badge** sticker; **PAUSED** is a big sticker over the tank.
-- Still to settle (round 2): how eggs, merging and falling look on vinyl stickers, and the cardboard's colour.
+- **Eggs:** little **puffy amber egg stickers** stuck on top of a piece (the only puffy things, so they stand out).
+- **Merge:** a **new, bigger sticker slaps down** over both bodies.
+- **Falling and landing:** pieces **keep the jelly stretch and squish** (limited: the column always stays clear).
+- **Pop:** the body's sticker **tears and peels away**; the egg stickers **burst into Mini cutouts**.
+- **Cardboard:** **painted pastel cardboard**, with **brown board showing at the cut edges**; edge thickness medium (3 of 5).
+- **Stone:** a dead Mini becomes a **grey cardboard cutout with its eyes still printed**: part of the world now.
 
 - **First test verdict (comic-test):** the outlined pieces work. Open: the Minis need more character in this style and a thinner outline; the machines must match the pieces' style; maybe one outline weight for everything (see ISSUES.md #12).
 - Everything in section 3 that is not about 3D rendering still stands (layout, colours, weather escalation, intakes, pedestal, Mini states).
