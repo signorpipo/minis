@@ -81,6 +81,7 @@ Next number: **#13**
 - **Done when:** the designer has judged it and picked the halftone placement; findings go into VISUAL_STYLE.md 2b.
 - **Notes:** In `docs/art/comic-test/`. Not playable, just an image.
   - 2026-12-14: Built and published ([artifact](https://claude.ai/artifact/EqL2PfP3jkE5Jh6ZpaVQXL)). Checked at real size in the browser: halftone (none / background / everywhere) and print (off / light / strong) switches work, no console errors. Waiting on the designer's verdict and the halftone pick. The lettering round comes next.
+  - 2026-12-14: Designer's first verdict: **the outlined pieces work**. **The Minis are not interesting this way** and **their outline feels too thick**. **The machines (tank frame, intakes, pedestal) are not in sync** with the rest of the look. To keep in mind, not decided: **maybe one outline weight for everything**. Halftone pick still open.
 
 ## Done
 

@@ -67,6 +67,7 @@ Decided after the real-time 3D render test was judged "terrible" (three 3D attem
 - **Comic signs:** **!** over a panicked Mini, **?** over a Mini that can't find a way, **z** over a sleeping platform Mini (back again), **sparkles** when a Mini is collected and on a poppable body.
 - **Motion marks:** a few short ones on key moments (hops, pops, landings).
 - **Lettering** for the lab's labels: to settle in its own question round.
+- **First test verdict (comic-test):** the outlined pieces work. Open: the Minis need more character in this style and a thinner outline; the machines must match the pieces' style; maybe one outline weight for everything (see ISSUES.md #12).
 - Everything in section 3 that is not about 3D rendering still stands (layout, colours, weather escalation, intakes, pedestal, Mini states).
 
 ### The soft 3D render (superseded)
