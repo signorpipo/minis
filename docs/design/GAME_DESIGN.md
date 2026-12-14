@@ -10,7 +10,7 @@ A fast-paced, stressful, endless falling-block game for PC. Merge to keep your b
 - "Minis" alone is hard to search (M&M's Minis), so the subtitle should always be used where people find the game (store page, title screen).
 
 ## Visual direction
-The full visual direction, its rules and the evidence behind it are in [VISUAL_STYLE.md](VISUAL_STYLE.md): a glass culture tank in a bright, pastel, cozy lab, jelly pieces with glowing eggs, white Minis, and an interface built into the lab. Decisions there that touch gameplay:
+The full visual direction, its rules and the evidence behind it are in [VISUAL_STYLE.md](VISUAL_STYLE.md): a glass culture tank in a bright, pastel lab built as a **layered-paper shadow-box**, pieces as **glossy vinyl stickers** with puffy egg stickers, white **paper-sticker Minis**, and an interface built into the lab. Decisions there that touch gameplay:
 - **No ghost piece** (no landing preview).
 - The **next piece** waits in an injector bulb above the spawn point.
 - **Auto-pop warning:** the body trembles and its eggs crack shortly before. No alarm light.
@@ -18,6 +18,8 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - **Calm mode** switch: less wobble and camera motion, softer effects.
 - **Mini life** is shown by color (white fading to grey), not by bars.
 - Line clears **peel off like a sticker strip** (~1 s); chained clears get faster (1 s, 0.6 s, 0.4 s). Inputs still wait until a chain finishes.
+- A **merge** shows as a new, bigger sticker slapping down over both bodies; a **pop** tears the body's sticker away and the egg stickers burst into Minis. Both must stay short so play isn't held up.
+- The game **speeds up** with a visible "Faster!" sticker, and the **weather** (sun, clouds, rain) follows the speed.
 
 ## Controls (PC)
 ← → move · ↑ rotate · ↓ soft drop · Space hard drop · P pause · mouse click to pop a body
@@ -30,7 +32,7 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - Prototype 1 also tries **10×12** (bigger Minis, shorter stairs, tops out faster) and **10×16** (more room, smaller Minis). The playtest decides.
 
 ## Pieces
-- The normal 7 Tetris pieces (4 cells each), one color per piece type. Color is only for looks.
+- The normal 7 tetrominoes (4 cells each), one colour per piece type. Colour is only for looks.
 - Once a piece lands it becomes a **body**. No number is shown: its cells stay visible inside the fused shape, so the player can count them (see VISUAL_STYLE.md).
 
 ## Merging
@@ -149,4 +151,4 @@ One question per prototype, each with a short brief (question, keep-if, kill-if,
 
 ## Note
 The old `index.html` prototype (old scoring, one exit, no living staircase, old "Peeps" name) was deleted; it is still in the first git commit if ever needed.
-The `lookdev/` folder is a visual test (TypeScript + three.js), not gameplay; it is the technical base for the real game's rendering.
+The `lookdev/` and `lookdev-bright/` folders are old 3D visual tests (three.js), not gameplay. The game is 2D with PixiJS now (TECH.md); they are kept as history.

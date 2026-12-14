@@ -1,7 +1,8 @@
 # Minis — technical plan
 
 How the game is built. Gameplay rules are in [GAME_DESIGN.md](GAME_DESIGN.md), the look in [VISUAL_STYLE.md](VISUAL_STYLE.md).
-Decided with the designer in a three-round question session. Nothing is set up yet: the setup happens with prototype 1.
+Decided with the designer in question sessions (December 2026). Nothing is set up yet: the setup happens with prototype 1.
+**December 2026:** the game moved from real-time 3D (three.js) to **2D with PixiJS**, for a layered-paper and sticker look. The old 3D plan is kept at the end as history.
 
 ## Platform
 - **Browser first**, PC (keyboard and mouse).
@@ -16,21 +17,16 @@ Decided with the designer in a three-round question session. Nothing is set up y
 | Package manager | npm |
 | Format and lint | Biome (one tool, standard settings) |
 | Tests | Vitest |
-| Drawing | **PixiJS** (8.23 when decided, MIT), a 2D engine on WebGPU or WebGL. Version pinned. Chosen by the designer in December 2026 (a big library, so this pick is the approval). Replaces three.js: the game is now 2D (VISUAL_STYLE.md 2b). |
-| Text in the lab | PixiJS text with two web fonts, bundled with the game (open font licence): **Modak** for the title, big moments and machine labels (per-letter rotation and offset, outline, hard shadow), **Outfit** for longer text. Wait for the fonts to load before drawing text. |
-| Effects | PixiJS filters only where needed; textures (print grain, hatching, halftone) drawn once and reused |
-| *Old 3D stack (history)* | three.js 0.187, WebGPURenderer, TSL, RenderPipeline. Used only in `lookdev-bright/`. The rendering playbook below is kept for history. |
-| Animation (squish, wobble, tweens) | Our own springs and tweens, plus `maath` (pmndrs, small) for smooth damping. GSAP or Theatre.js only later, for cutscenes. |
-| Effect physics (drips, debris) | Our own simple particles; Rapier only if really needed (ask first: it's big) |
+| Drawing | **PixiJS** (8.23 when decided, MIT), a 2D engine on WebGPU or WebGL. Version pinned. Chosen by the designer (a big library, so this pick is the approval). |
+| Fonts | Two web fonts bundled with the game (open font licence): **Modak** (title, big moments, machine labels) and **Outfit** (longer text). Load them before drawing any text. |
+| Animation (squish, wobble, tweens, slaps, peels) | Our own springs and tweens. GSAP only later, for cutscenes, if needed. |
+| Effect particles (paper scraps, sparkles) | Our own simple particles |
 | Audio | Our own small Web Audio wrapper |
-| Debug panel | lil-gui, `stats-gl` (GPU time) and the three.js Inspector (dev builds only) |
-| Model optimization | `@gltf-transform/cli` at build time: Meshopt geometry, KTX2 textures, pruning |
+| Debug panel | lil-gui and an fps and draw-call counter (dev builds only) |
 
-Libraries: small ones may be added freely (say so); ask before a big one. Start on the latest versions. `lookdev/` stays on its old versions as a frozen reference.
+Libraries: small ones may be added freely (say so); ask before a big one. Start on the latest versions. `lookdev/` and `lookdev-bright/` stay on their old versions as frozen history.
 
-**Why WebGPURenderer:** it's the advice for new projects in 2026, its built-in pipeline has the effects we need (and selective bloom through an emissive layer), and TSL code also runs on the WebGL 2 fallback. Costs: the API changes almost every release (pin the version, read the migration notes before upgrading) and it isn't automatically faster (measure). The look test's one `onBeforeCompile` hook and its EffectComposer chain get rewritten in TSL when copied.
-
-**Why plain three.js** (not React Three Fiber or Babylon.js): the interface is all inside the 3D lab, so React's strength (web UI) isn't needed, and it would add a layer between our fixed-step loop and the renderer. The look test is already plain three.js, so its code can be copied. Babylon.js was a fair option but would mean restarting the look test.
+**Why PixiJS:** the camera never moves and the look is layered paper and stickers, so 2D is enough and much easier to make look good. PixiJS draws thousands of sprites on WebGPU or WebGL, has vector `Graphics`, text, masks, filters (blur for soft shadows) and render-to-texture, which is what the paper and sticker look needs. **PixiJS v8 changed a lot from v7** (async `app.init()`, the new `Graphics` API, renamed classes): check every API against the pinned version's docs before using it.
 
 ## Code layout
 One package at the project root.
@@ -38,16 +34,17 @@ One package at the project root.
 ```
 index.html
 src/
-  core/     the rules: board, pieces, merging, eggs, Minis, intakes, score. Imports nothing from the other folders, no three.js, no browser APIs.
+  core/     the rules: board, pieces, merging, eggs, Minis, intakes, score. Imports nothing from the other folders, no PixiJS, no browser APIs.
   config/   all tunable numbers (in ticks and cells)
-  render/   three.js scene; reads core state, never changes it
+  render/   PixiJS scene; reads core state, never changes it
+    paper/    the layered-paper world: room, tank frame, pedestal, intakes, injector
+    stickers/ pieces, eggs, labels, stamps: shapes, borders, shine, sticker actions
+    minis/    the Minis: shapes, poses, signs, tags
   audio/    Web Audio wrapper and the generated sounds
   input/    keys and mouse → commands for core
   app/      game loop, wiring, saving, screens
   debug/    tuning panel, stats, replay tools (dev only)
-assets/     .glb models, fonts
-tools/
-  blender/  Python scripts that build the lab models
+assets/     fonts; textures only if an artist provides them
 ```
 
 **Import rules** (enforced by lint): `core` imports only `config`. `render`, `audio` and `input` may import `core` and `config`, never each other. `app` wires everything. `debug` is left out of release builds.
@@ -58,62 +55,39 @@ tools/
 - **One seeded random generator** inside `core`. Same seed + same inputs = same game, every time.
 - Inputs reach `core` as commands stamped with a tick number. A run can be saved as seed + command list and replayed exactly.
 - `config` may state values in seconds for readability, but they are turned into ticks once, at load.
+- Board: **10 columns × 14 rows** to start (GAME_DESIGN.md). At 1080p a cell is about 51 px.
 
-## Rendering playbook (3D, superseded December 2026)
-The game is 2D now (PixiJS). This section is kept as history and for `lookdev/` and `lookdev-bright/`.
+## 2D drawing playbook
+How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in `docs/art/comic-test-4/` (SVG) are the visual reference; the game redraws the same shapes in PixiJS.
 
-Agreed from research on how professional three.js work is made. Each point serves [VISUAL_STYLE.md](VISUAL_STYLE.md).
+**Everything is drawn in code** (vector shapes), so it stays editable and sharp at any screen size. An artist may later replace the room, logo or key stickers with painted textures.
 
-**Color and light**
-- Linear color workflow, sRGB output, always a tone mapper: **AgX or Khronos Neutral** (not ACES, which shifts saturated colors). Tune exposure.
-- **Light changes during a run** (sun, clouds, rain; VISUAL_STYLE.md). So the soft light is **baked twice**, sunny and cloudy, and the two lightmaps are **blended** in the shader as the weather changes. One small real-time key light remains for the jelly's shine and the Minis' shadows; the desk lamp fades in as an emissive plus a baked or cheap light. Emissive glows for eggs, intakes, digits, gauges and bulbs.
-- **The tank's inner light** stays constant while the room dims.
-- **Baked lighting for the static lab and tank:** Blender scripts bake AO and light into textures on a second UV set. glTF can't carry lightmaps, so export the lightmap in the AO slot and move it to `lightMap` on load.
-- **Shadows only where they matter:** few casters, a shadow camera fitted tightly to the tank, static shadows not re-rendered every frame (`shadow.autoUpdate = false`). Soft blob shadows under small things.
-- **A deeper teal inside the tank** and slightly softer, paler room values pull the tank forward.
+**Paper layers (the world)**
+- Each paper layer is a shape plus a **soft, short shadow**: the same shape, dark, offset a little down-right, blurred.
+- **Draw static layers once into a texture** (render to texture, or cache the container as a texture) and reuse it every frame. Never blur every frame: blur is expensive.
+- The weather changes only **tint** the cached layers and fade a cool overlay; it doesn't redraw them.
 
-**Post-processing**
-- December 2026: the look is now **soft toy 3D** with only a **light ink touch, to test** ([VISUAL_STYLE.md](VISUAL_STYLE.md) section 2b). Default chain: scene pass, GTAO, tone mapping (AgX/Neutral), a small bloom on the signal things only, SMAA.
-- The full ink-and-dither recipe below is **on hold**. Reuse its pieces (thin ink edges from depth and normals, a little shadow dither) for the ink-touch test.
+**Stickers (pieces, eggs, labels)**
+- **A body's outline is traced from its cells** (the method in the tests: trace the outline loops, inset them, round the corners). Draw: soft shadow, a border in a pale tint of the colour (8 px), the colour inside, faint seams between cells, one short shine at the top-left.
+- **Build a body's sticker texture once when the body changes** (landing, merge, pop) and reuse it. Stretch and squish are transforms of that texture.
+- **Sticker actions** are short animations of these textures: slap (drop in, overshoot, settle), peel (a strip rolls back and away), tear (the sticker splits into paper scraps), stamp (thud, slight rotation).
 
-*On hold: the ink-and-dither chain* (RenderPipeline, in this order)
-- **Scene pass at half resolution** (the 2x art pixels), with MRT outputs: colour, normal + depth (for ink edges), and a **signal layer** (eggs, open intakes, danger, Minis: colour plus mask).
-- **GTAO** feeds contact darkness into the shading before it's quantized, so it shows up as hatching and darker dither.
-- **Tone mapping** (AgX/Neutral), then **palette quantize with an ordered Bayer dither** onto a 6 to 8 colour palette. This replaces the LUT.
-- **Hatching** in all shadows, denser when darker. Screen-space hatching swims on moving pieces: try anchoring it to the object or the board grid if it distracts.
-- **Thin ink edges** from depth and normal discontinuities, 1 art pixel wide.
-- **Paper tone** in the lights, optional faint grain.
-- **Composite the signal layer on top at full colour**, then upscale with nearest filtering to the screen. A small bloom on the signal layer only, if it helps.
-- No SMAA/FXAA: the pixel look replaces anti-aliasing.
+**Minis**
+- Built from a few vector parts (body, outline, shading, border, eyes, tuft, feet, blush, tag, signs) so poses can **squash, stretch, lean and blink** without redrawing. Shared parts are cached textures.
 
-**Materials**
-- **Gel (jelly):** opaque, with a fresnel rim, a soft inner core and a glossy highlight. Low glow.
-- **Minis:** soft 3D white with soft shading, no outline, no glow.
-- Anything inside gel is opaque. Keep transparent surfaces few and large.
+**Text**
+- Modak lettering: each letter is its own text sprite, rotated and offset, with an outline and offset shadow; curved labels place letters along an arc. Outfit for longer text.
+
+**Texture overlays**
+- One **print-grain** texture over the whole frame, generated once (noise), multiplied lightly. Halftone, if kept, is a tiled dot texture on chosen areas.
 
 **Performance**
-- **Draw calls: target about 150** (the look test needed about 655). `InstancedMesh` for repeated things (rivets, eggs, bulbs), `BatchedMesh` for different shapes sharing a material, merge the static lab, share materials. Check `renderer.info`.
-- Compress every `.glb` with gltf-transform (Meshopt, KTX2).
-- **No stutters:** `compileAsync` behind the loading screen, pixel ratio capped at 2, object pools instead of creating and disposing during play.
-- Use `Timer` (not the deprecated `Clock`) and `setAnimationLoop`.
-- Measure GPU time with stats-gl on every rendering change; test on a weak laptop.
-
-## Render look test (December 2026)
-- Lives in a **new folder, `lookdev-bright/`**, on the game's stack: three.js **0.187** pinned, `WebGPURenderer` and TSL, Vite, TypeScript. Not inside `lookdev/`, which is frozen on three.js 0.170 with WebGLRenderer and EffectComposer, so its code would not carry into the game.
-- Models are built in code (rounded boxes, capsules, pipes) for now; Blender later.
-- **Draw calls from day one:** instance repeated things (jars, books, bulbs, rivets, Mini parts) and merge the static room. Target 60 fps at 1080p on the dev machine, about 150 draw calls.
-- Check every API against the 0.187 docs before use (CLAUDE.md). In 0.187 the post-processing class is `RenderPipeline` (`PostProcessing` is a deprecated alias); call `await renderer.init()` before `PMREMGenerator.fromScene()`.
-- **Tone mapping: Neutral, not AgX.** AgX turned the pastels grey in the first test.
-- Milestone 1 measured on the dev machine: 120 fps (the cap) and 115 draw calls at 1920×1080 on WebGPU, with shadows, GTAO at full resolution and bloom. Known issue: GTAO leaves a grainy halo on the frame edges; try its denoise or temporal filtering in a later milestone.
-- The milestones and the page's controls are in ISSUES.md #3.
-
-## Models
-- **Gameplay things in three.js code:** gel bodies, eggs, Minis, stone, debris. They change shape and wobble every frame, so they're built and animated in code (as in the look test).
-- **Lab machines from Blender scripts:** tank, intakes, pedestal, injector, room props. Claude writes Python scripts in `tools/blender/`, Blender (4.5 installed) runs them, and they export `.glb` files to `assets/`. This gives bevels, detail and baked lighting, the quality bar in [VISUAL_STYLE.md](VISUAL_STYLE.md) section 4.
-- Scripts are the source of truth: a model is changed by editing its script and running it again, never by hand-editing the `.glb`.
+- Target **60 fps at 1080p** on a weak laptop, pixel ratio capped at 2.
+- Few draw calls: cached textures for static layers and bodies, shared textures for repeated things (fasteners, bulbs, egg stickers), object pools instead of creating and destroying during play.
+- Measure on every rendering change.
 
 ## Audio
-- **Every sound is generated in code** with Web Audio (noise, oscillators, filters, envelopes): squelches, pops, the slurp, rain, fans, the iris clank, Mini squeaks.
+- **Every sound is generated in code** with Web Audio (noise, oscillators, filters, envelopes): sticker slaps and peels, paper rustle, squelchy pops, the slurp, rain, the fan, the iris clank, Mini squeaks.
 - A small wrapper with volume buses (music, effects, ambience) and a calm-mode softening, following the sound notes in [VISUAL_STYLE.md](VISUAL_STYLE.md).
 
 ## Saving
@@ -137,10 +111,14 @@ Agreed from research on how professional three.js work is made. Each point serve
 ## First step: prototype 1
 "Is merge + eggs + popping fun on its own?" (the build plan in [GAME_DESIGN.md](GAME_DESIGN.md)).
 - Built **inside the real project**: set up the stack above and write `core` with tests for pieces, merging, eggs and popping.
-- **Prototype look (updated 2026-12-14):** built on **PixiJS** with a **simple version of the comic style** (VISUAL_STYLE.md 2b: own-colour outlines, flat tones, dark-outlined Minis), so the drawing code can grow into the game instead of being thrown away.
+- **Prototype look:** built on **PixiJS** with a **simple version of the sticker look** (pieces as vinyl stickers with tinted borders, puffy egg stickers, a plain board), so the drawing code can grow into the game instead of being thrown away.
   - Plain background, no room; readouts may sit in a simple row and menus in an overlay card for the playtest only.
   - A side debug panel with sliders for the config numbers, in sections that fold.
-  - Only the game's signal colours stand out (amber eggs; later cyan intakes and danger red).
-  - Earlier plan, replaced: a flat warm-paper look in Canvas 2D modelled on the designer's game *Breakout Orbit*.
+  - Try board sizes 10×14 (default), 10×12 and 10×16.
 - For this prototype only, the "diegetic UI" rule is set aside: it applies to the real game's visuals.
 - The rules engine is meant to be kept; the prototype view grows into the game's 2D view.
+
+## History: the 3D plan (superseded December 2026)
+- The game was planned in **three.js** (0.187, `WebGPURenderer`, TSL node materials, `RenderPipeline` post-processing), with Blender-scripted models, baked lighting and an ink-and-dither or soft-toy look.
+- `lookdev/` (three.js 0.170, WebGL, dusk look) and `lookdev-bright/` (three.js 0.187, WebGPU, soft toy look, milestone 1: 120 fps and 115 draw calls at 1080p) are the two 3D tests. Both are frozen history.
+- Lessons kept: check every API against the pinned version (in three.js 0.187, `PostProcessing` was renamed `RenderPipeline`; `renderer.init()` must run before `PMREMGenerator.fromScene()`); AgX tone mapping greyed the pastels (Neutral was better); real-time light alone looked hard and basic next to offline-rendered concept art.

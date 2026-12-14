@@ -18,13 +18,13 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#13**
+Next number: **#17**
 
 ## Open
 
 ### #2 · Refine the Minis' animation
 - **Type:** art · **Status:** todo · **Opened:** 2026-12-11
-- **What:** A design session on the Minis' states and moves (soft 3D, foot nubs, no outline), gel squish, intakes and the new danger signal for panicked Minis.
+- **What:** A design session on the Minis' states and moves as paper-sticker cutouts (VISUAL_STYLE.md: Minis), the sticker actions (slap, peel, tear, stamp), the piece squish, and the panicked Mini's red-orange signal at 41 px.
 - **Done when:** the decisions are in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) (and [TECH.md](docs/design/TECH.md) where technical).
 - **Notes:** A session card was proposed on 2026-12-11.
 
@@ -36,7 +36,8 @@ Next number: **#13**
   - 2026-12-14: The ink-and-dither check above is moot (look changed). Instead, check in the playtest whether yellow and peach pieces stay distinct from amber eggs.
   - 2026-12-14: Also try board sizes 10×14 (default), 10×12 and 10×16, and check that players can count cells inside merged bodies with no numbers (GAME_DESIGN.md open questions).
   - 2026-12-14: Prototype 1 is now built on **PixiJS** with a simple version of the comic style, so its drawing code can grow into the game (replaces the Canvas 2D paper look).
-  - 2026-12-14: Designer: not started yet, wait for the go. The prototype uses a flat, minimal look modelled on the designer's earlier game *Breakout Orbit*, drawn in Canvas 2D (details in [TECH.md](docs/design/TECH.md), "First step"). So the ink-and-dither readability check moves to the first build with the real renderer.
+  - 2026-12-14: Designer: not started yet, wait for the go.
+  - 2026-12-14 (doc pass): current plan in [TECH.md](docs/design/TECH.md), "First step": PixiJS with a **simple version of the sticker look** (vinyl sticker pieces with tinted borders, puffy egg stickers, plain board). The earlier Canvas 2D paper look and the ink-and-dither check are dropped. Warm pastel pieces are on hold, so that check is moot too.
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
@@ -56,13 +57,6 @@ Next number: **#13**
 - **Done when:** before the first push, we've decided whether to keep it, ignore it, or drop that skill.
 - **Notes:** Only matters once a GitHub remote is added.
 
-### #8 · Update the concept frames and the look test to the current look
-- **Type:** art · **Status:** todo · **Opened:** 2026-12-11
-- **What:** The v1 to v7 concept frames and `lookdev/` still show the old dusk look and old Minis.
-- **Done when:** decided whether to update them or leave them as history (the game will copy code from `lookdev/`, not its look).
-- **Notes:** Listed in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) section 7.
-  - 2026-12-14: The designer's six concept images in `docs/art/concept/` are now the target, so the frames are history. `lookdev/` stays as the technical base.
-
 ### #9 · Set the sound direction
 - **Type:** art · **Status:** todo · **Opened:** 2026-12-11
 - **What:** A design session on the game's sound: squelchy organic hatching and merging, the lab (rain, fans, iris clank, injector, slurp, conveyor, panel flip), Mini squeaks and sighs, and calm-mode softening. Every sound is generated in code (TECH.md).
@@ -74,9 +68,36 @@ Next number: **#13**
 - **What:** Design the one menu screen: the tank pedestal's flip panel with its menu, play, pause and report sides, the flip animation, records and settings, all with keyboard routes.
 - **Done when:** the layout of each side and the flip are in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) (section 3, Menus).
 - **Notes:** Designer's idea: one screen done well instead of many. See `main menu 2.png` for the flip lid.
+  - 2026-12-14: Design it in the paper shadow-box style: paper layers, Modak sticker labels, Outfit for settings text (see the long-text check in `docs/art/long-text/`).
+
+### #13 · Design the egg sticker
+- **Type:** art · **Status:** todo · **Opened:** 2026-12-14
+- **What:** The puffy amber egg sticker reads like a coin. Design an egg that reads as an egg at 51 px cells, in the sticker look.
+- **Done when:** an egg design is chosen with the designer and written into [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) (Eggs).
+- **Notes:** Options already sketched: a pointier egg with a visible embryo, a growing crack, a blister capsule, a stamped specimen number, eyes peeking before hatching. Amber stays reserved for eggs.
+
+### #14 · Design the stone Mini
+- **Type:** art · **Status:** todo · **Opened:** 2026-12-14
+- **What:** A dead Mini turns to stone and becomes a step. The grey cutout in the tests is temporary.
+- **Done when:** a design is chosen and written into [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) (Minis, key moments).
+- **Notes:** Options already sketched: a faded, peeling sticker; a carved pebble; a plaster cast; an ink stamp. It must read as solid ground, and as "this was a Mini".
+
+### #15 · The paper room, frame colour and halftone
+- **Type:** art · **Status:** todo · **Opened:** 2026-12-14
+- **What:** Extend the paper shadow-box from the tank to the whole frame: the room (window and weather light, props, jars and conveyor) as layered paper; pick the wall colour (peach in the tests, powder blue in the concept images), the tank frame colour (navy or dusty rose) and whether to keep halftone dots.
+- **Done when:** a full-frame still test is approved and the choices are in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md).
+- **Notes:** Start from `docs/art/comic-test-4/`. Keep the tank the calmest, brightest cool area.
+
+### #16 · Sticker actions and squish in motion
+- **Type:** tech · **Status:** todo · **Opened:** 2026-12-14
+- **What:** A small PixiJS test of the look in motion: a sticker piece falling with stretch and landing squish, a merge slap, a pop tear into Mini cutouts, a line peel, a combo sticker slap, a GAME OVER stamp, with soft shadows and tinted borders.
+- **Done when:** it runs at 60 fps at 1080p, the designer has seen it, and findings are in [TECH.md](docs/design/TECH.md) (2D drawing playbook).
+- **Notes:** Could be folded into prototype 1 (#4) once its stack is set up. Check every PixiJS API against the pinned version.
+
+## Done
 
 ### #12 · Quick still test of the 2D comic look
-- **Type:** art · **Status:** doing · **Opened:** 2026-12-14
+- **Type:** art · **Opened:** 2026-12-14 · **Closed:** 2026-12-14, in the commit "Documentation pass: paper shadow-box sticker look"
 - **What:** A still vector image of the tank and board only (no room), in the comic style of VISUAL_STYLE.md 2b: fused bodies with own-colour outlines, seams, flat tones and gloss, eggs, Minis with dark outlines, comic signs, intakes. Switches for halftone placement and print texture strength.
 - **Done when:** the designer has judged it and picked the halftone placement; findings go into VISUAL_STYLE.md 2b.
 - **Notes:** In `docs/art/comic-test/`. Not playable, just an image.
@@ -85,8 +106,15 @@ Next number: **#13**
   - 2026-12-14: **Comic test 2** built ([docs/art/comic-test-2/](docs/art/comic-test-2/index.html), [artifact](https://claude.ai/artifact/1sfBB4txXJt2JhL3mQCTfk)): poster-style machines with hard shadows, bolts and a striped band; Modak stickers and labels curved round the gauges; livelier Minis (pear shape, lean, shiny eyes, blush, lavender shading, a Mini standing on a platform Mini); peach wall. Switches: outline weight (one 3 px / mixed 4-5-2), halftone, print. Checked in the browser at real size, no errors. Designer: liked it more, especially the sticker UI; led to the sticker diorama.
   - 2026-12-14: **Sticker diorama test** (comic test 3) built ([docs/art/comic-test-3/](docs/art/comic-test-3/index.html), [artifact](https://claude.ai/artifact/B7aruf96kJLbu4sUQPkTRX)): painted cardboard with brown cut edges and deep shadows, brass paper fasteners, vinyl sticker pieces with 8 px tinted hand-cut borders and a shine, puffy egg stickers, paper cutout Minis, grey cardboard stone, paper pinwheel fan, warning and speed-up stickers, a curled sticker corner. Switches: rough or clean edges, halftone, print. Checked at real size, no errors. Designer: likes the UI, pieces and Minis; eggs, stone and cardboard temporary; critique verdicts in VISUAL_STYLE.md.
   - 2026-12-14: **Paper shadow-box test** (sticker test 4) built ([docs/art/comic-test-4/](docs/art/comic-test-4/index.html), [artifact](https://claude.ai/artifact/8rwEPjScagdPR3sVkkKeP9)): the tank as stacked paper layers with soft daylight shadows, a painted-card back with soft brush streaks, frame colour switch (navy, dusty rose, cream) for contrast with the aqua board, one varied shine per sticker, lavender-tinted Mini borders, number tags on two Minis, specimen and handling stickers and a PASSED stamp. Eggs and stone unchanged (parked). Checked at real size, no errors. Waiting on the designer.
+  - 2026-12-14: Designer: "more cool", like framed layered-paper art. **Test 4 is the target.** Closed; what's left moved to #13 (eggs), #14 (stone Mini), #15 (paper room, frame colour, halftone) and #16 (sticker actions in motion).
 
-## Done
+### #8 · Update the concept frames and the look test to the current look
+- **Type:** art · **Opened:** 2026-12-11 · **Closed:** 2026-12-14, in the commit "Documentation pass: paper shadow-box sticker look"
+- **What:** The v1 to v7 concept frames and `lookdev/` still show the old dusk look and old Minis.
+- **Done when:** decided whether to update them or leave them as history (the game will copy code from `lookdev/`, not its look).
+- **Notes:** Listed in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) section 7.
+  - 2026-12-14: The designer's six concept images in `docs/art/concept/` are now the target, so the frames are history. `lookdev/` stays as the technical base.
+  - 2026-12-14: Closed: the look changed three more times; the v1 to v7 frames, `lookdev/` and `lookdev-bright/` stay as history. The current target is `docs/art/comic-test-4/`.
 
 ### #3 · Refine shaders and scene composition
 - **Type:** art · **Opened:** 2026-12-11 · **Closed:** 2026-12-14, in the commit "Switch to a 2D comic look"

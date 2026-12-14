@@ -1,11 +1,11 @@
 # Minis: A Tetromino Experiment
 
 A fast, stressful, endless falling-block game for PC. Landed pieces merge when their cell counts match, slowly fill with eggs, and hatch into Minis. The player pops bodies at the right moment and builds stairs so the Minis can reach an open intake, where the lab collects them as specimens (they don't escape). Points come only from collected Minis.
-The look: a glass culture tank in a **bright, pastel, cozy toy lab**, drawn in **2D in a colourful comic-book style** (bold outlines, flat tones with gloss, light hatching, old-comic print). Colourful jelly pieces, amber eggs, cyan intakes, danger red and white Minis. The lab runs itself; menus live on a flip panel on the tank's pedestal. The target is the designer's concept images in `docs/art/concept/` (December 2026).
+The look: a glass culture tank in a **bright, pastel lab built as a layered-paper shadow-box** (stacked paper cutouts with soft shadows, like framed paper art). Pieces are **glossy vinyl stickers** with **puffy amber egg stickers**; the **Minis are white paper-sticker cutouts**; labels and big moments use the bubbly **Modak** font as stickers, longer text uses **Outfit**. Big moments are sticker actions (slaps, stamps, peels). The current target is `docs/art/comic-test-4/`.
 
 **Name:** the full title is **Minis: A Tetromino Experiment** (title screen, store page). Everywhere a short name or ID is needed (project, package, code, folders, file names), use **Minis** / `minis`. Never use "Tetris" or a "-tris" name as a name, or in anything players will see (title, store page, menus, code identifiers): it is a trademark. Internal design notes may compare the game to it. "Tetromino" is a free maths word. The reasoning is in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md#name).
 
-Phase: design, look tests, naming and technical planning are done; the real game is not built yet. What comes next is in ISSUES.md (#2 to #4, #9, #10).
+Phase: design, look tests, naming and technical planning are done; the real game is not built yet. What comes next is in ISSUES.md (#4 prototype 1, and the open art issues).
 Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, WebGPU or WebGL), Vite. (three.js was the plan until December 2026; it remains only in the look tests.)
 
 ## Sources of truth
@@ -28,8 +28,8 @@ Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, W
 - `lookdev-bright/`: the failed real-time 3D render of the bright look (three.js 0.187, WebGPU, TSL). History only. Run with `npm --prefix lookdev-bright run dev` (port 5175).
 - `lookdev/`: the old 3D look test (TypeScript + Vite + three.js 0.170, WebGL, dusk look). History only (the game is 2D now). Run with `npm --prefix lookdev run dev`.
 - `docs/design/`: the living design docs.
-- `docs/presentations/`: the PDFs and slideshow made to discuss the game, with the scripts that build them. They predate the name, the collecting story and the current bright look: history, not sources of truth.
-- `docs/art/`: concept art (`concept/`: the designer's PNG images are the current target; `v1`-`v7` and `gen*.py` are the old dusk frames), reference game pickers (`visual-inspiration/`), the shader pickers (`shader-picker/`), the board size comparer (`board-size/`), the 10×14 mockup of the bright look (`mockup/`), the comic look tests (`comic-test/`, `comic-test-2/`, `comic-test-3/` = sticker diorama, `comic-test-4/` = paper shadow-box), the long-text font check (`long-text/`) and the first 3D mood test (`mood-test/`).
+- `docs/presentations/`: the PDFs and slideshow made to discuss the game, with the scripts that build them. They predate the name, the collecting story and the current paper-sticker look: history, not sources of truth.
+- `docs/art/`: concept art (`concept/`: the designer's PNG images set the world, layout and colours; `v1`-`v7` and `gen*.py` are the old dusk frames), reference game pickers (`visual-inspiration/`), the shader pickers (`shader-picker/`), the board size comparer (`board-size/`), the 10×14 mockup of the bright look (`mockup/`), the comic look tests (`comic-test/`, `comic-test-2/`, `comic-test-3/` = sticker diorama, `comic-test-4/` = paper shadow-box), the long-text font check (`long-text/`) and the first 3D mood test (`mood-test/`).
 - `ISSUES.md` at the root: the issue list.
 - `.claude/skills/`: copied skills (see Skills below). `worktime.sh` estimates work time from `.claude/timelog.csv`.
 
