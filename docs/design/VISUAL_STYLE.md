@@ -28,6 +28,8 @@ Gameplay rules live in [GAME_DESIGN.md](GAME_DESIGN.md).
 
 A **glass culture tank in a bright, pastel toy lab** on a rainy day, seen from one fixed camera like a small diorama. The whole world is **soft, rounded 3D**: pale powder-blue walls, sage cabinets, cream trim, brass handles, a warm beige floor. The pieces are **colourful jelly**: soft, glossy and squishy, fused into one shape per body, with **amber eggs** glowing inside. **White Minis** with dot eyes and a hair tuft hop on top and get **sucked out by round intakes**, then ride glass tubes into jars on a conveyor. **Everything is part of the lab**: score, gauges, next piece and menus are physical objects. The feeling is **cozy, cute, playful and satisfying**, with a small wink (Minis can still turn to stone). Nobody runs the lab: **the lab runs itself**.
 
+**Cute first, darker later.** We start with the plain cute look because it is easier to make work. Once the game works, we rework it into a **dark but cute** look that is more our own: the darkness is layered over the cute base, not a restart.
+
 ## 2. Rules that every screen must follow
 
 1. **Diegetic only.** No interface over the game. Every readout is an object in the lab.
@@ -44,6 +46,7 @@ A **glass culture tank in a bright, pastel toy lab** on a rainy day, seen from o
    - Eggs must never look like Minis, or like yellow or peach gel.
    - A poppable body must be obvious from anywhere.
    - A closing intake must be noticed from the corner of the eye.
+   - The cells inside a fused body must be countable at a glance (see Pieces). No numbers on bodies.
    - The tank's inside stays a deeper teal than the room, so white Minis and pastel gel read against it.
 6. **Glow is earned, not default:** only things that matter may glow (eggs, intakes, poppable bodies, score digits). **Minis must not glow.** Gel has a soft inner light and a glossy highlight but **low glow** (2 on a 1 to 5 scale, like `render test.png`).
 7. **Soft daylight, not noise:** window light, a desk lamp and soft shadows (ambient occlusion). Props are welcome (section 3) but stay on the shelves and counters, never in front of the tank.
@@ -71,7 +74,7 @@ A **glass culture tank in a bright, pastel toy lab** on a rainy day, seen from o
 ### Pieces, bodies and eggs
 - **Jelly gel:** soft, glossy, squishy and wobbly, with a soft inner light and a highlight. Each piece type has its own colour.
 - **Gel palette, 7 pastels for the 7 piece types** (to tune): mint `#8fe0b4`, sky `#7cc6f2`, blue `#7e9cf0`, lilac `#b39af0`, pink `#ee9cc8`, yellow `#ffe08a`, peach `#ffb999`. Signals: egg `#ffc867`, open intake `#5fe0ff`, danger `#ff5a3d`, score digits `#ffb347`.
-- A landed body is **one fused soft shape** (like `render test.png`), with its **cell count** faintly engraved.
+- A landed body is **one fused soft shape** (like `render test.png`). **No number is shown.** The cells stay readable inside it, for example a **subtle inner light per cell** or faint seams, so the player can count them and see when a body is close to poppable.
 - **Poppable:** the gel glows brighter in its own colour, with a strong rim in its own colour.
 - **Debris:** solid frosted grey-blue gel with cracks (never dashed or see-through).
 - **Stone:** matte grey, rounded, with the Mini's **dot eyes engraved** (it was a Mini).
@@ -160,12 +163,12 @@ The Minis don't escape: the lab collects them as specimens.
 
 ## 4. The rendering quality bar
 
-The 3D look test proved the direction can run in a browser, but **it looks basic**. The concept images now set the target. What it needs (none of this is a three.js limit):
+The 3D look test proved the direction can run in a browser, but **it looks basic**. The concept images set the **direction, not an exact target**: they show what we like, and a simpler real-time version of it is fine. What it needs (none of this is a three.js limit):
 1. **Restraint:** low glow, only on what matters. Minis never glow.
 2. **Real modelled assets** (Blender): rounded, bevelled, toy-like machines instead of primitive boxes.
 3. **Baked lighting and ambient occlusion** for the static lab and tank: the soft contact shadows of the images come from this.
 4. **Art-directed materials:** soft painted metal and plastic, glass with real reflections, a custom jelly shader.
-5. A **light ink touch**, if tests show it helps (section 2b).
+5. A **light ink touch** (section 2b). Test it early: it is the most likely way to give the look a fingerprint and to keep simple assets from looking cheap.
 
 ## 5. Evidence
 
@@ -176,6 +179,17 @@ Six images in `docs/art/concept/`. Reviewed together, then settled in a four-rou
 - **Round 3:** the scientist's monitor dropped; all props kept. Defaults taken: tubes, jars and conveyor; rain that grows; full room; labelled pedestal.
 - **Round 4:** menus on the tank's pedestal as a flip panel (menu, play, pause, report sides); warm pastels added to the gel; 3 countdown bulbs. Closing intake colour and score digit style left for later.
 - Designer's reason for the change: the colourful look is better for the game and easier to do well.
+
+### Critic review of the new look (December 2026)
+A deliberately harsh review. Agreed with the designer:
+- **It risks looking generic.** Answer: start cute, then layer a darker side on top once the game works ("dark but cute").
+- **The images cheat the board size.** The tank must not become tall and thin; find a proper board proportion (open).
+- **Engraved cell counts would be unreadable.** Answer: no numbers at all; the cells stay visible inside fused bodies.
+- **three.js won't reach offline-render quality for free.** Answer: the images are a direction; simpler is fine.
+- **The light ink touch may save the look.** Agreed; test early.
+- Kept as is: the title still works with no experimenter, since the lab and machines carry it.
+- To see in play: whether soft, stretching pieces with no ghost piece cause misjudged drops.
+- Not answered yet: warm gels vs amber eggs, escalation in a bright look, the panicked Mini signal, too many places for the eye (combo needle at the bottom, small bulbs, a moving conveyor at the edges).
 
 ### References picked (four rounds of real screenshots)
 - Round 1: Tinykin, INSIDE, Slime Rancher, TUNIC.
@@ -223,6 +237,11 @@ Six images in `docs/art/concept/`. Reviewed together, then settled in a four-rou
 | Separate cubes for landed bodies | One fused shape per body reads better |
 
 ## 7. Still open
+- **Board proportion:** the concept tanks are about 8 to 10 cells wide and 9 to 16 tall. The tank must not become tall and thin. Find a size that keeps cells big and still plays well (also in GAME_DESIGN.md).
+- **Showing cells inside a fused body:** inner light per cell, faint seams, or something else; it must make "close to poppable" easy to see.
+- **The darker layer:** how to make the cute look "dark but cute" later, once the game works.
+- **Escalation in a bright look:** what besides heavier rain makes high speed feel tense.
+- **Where the eye looks:** combo needle at the bottom, small countdown bulbs, a conveyor moving at the edges. Check that they don't pull focus or get ignored.
 - **The light ink touch:** test soft 3D with and without thin ink edges and a little shadow dither, then decide.
 - **Warm gels vs eggs:** can yellow and peach gel stay clearly different from amber eggs? Test in the prototype and the first real render.
 - **Panicked Mini signal:** the red-orange outline is gone; what shows danger now (a red-orange tint, sweat, a rim)?

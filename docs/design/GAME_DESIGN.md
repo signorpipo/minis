@@ -26,7 +26,7 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 
 ## Pieces
 - The normal 7 Tetris pieces (4 cells each), one color per piece type. Color is only for looks.
-- Once a piece lands it becomes a **body** and shows its cell count.
+- Once a piece lands it becomes a **body**. No number is shown: its cells stay visible inside the fused shape, so the player can count them (see VISUAL_STYLE.md).
 
 ## Merging
 - Two touching bodies with the **same cell count** merge into one body, **whatever their shapes or colors** (a T and an L make an 8). The shape stays exactly as placed.
@@ -120,6 +120,8 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - **Can Minis still reach the intakes?** Intakes sit at 3/4 height and Minis now only hop 1 cell, so every collection needs a built stair or a living staircase. Watch in the first Mini prototype whether collections are too rare (fallbacks: lower intakes early in a run, or let the teaching phase start with a low intake).
 - **Do walking Minis block each other?** Minis are about 0.8 of a cell wide. Proposal: walking Minis can pass through each other; only stopped Minis (platforms) are solid. To confirm.
 - **Line-clear melt timing:** the ~1 s melt pauses play (inputs wait for the chain). It may feel slow at high fall speed; consider shortening it as speed rises.
+- **Board size and proportion:** not the classic tall, thin 10×20 well. The tank should be closer to the concept images (about 8 to 10 wide, shorter than 20). Find a size that keeps cells big, leaves room for stairs to the intakes, and still plays well. Try a few sizes in prototype 1.
+- **Soft pieces and no ghost piece:** do stretching, wobbly pieces make players misjudge drops at speed? Check while playing.
 - Piece order: random, or a "bag" (each of the 7 pieces once per 7) with a seed? To discuss again.
 - Readability: mostly answered in [VISUAL_STYLE.md](VISUAL_STYLE.md) (debris, stone, poppable, panicked Minis, intake countdowns, Mini life by color). Still to check in play: minimum sizes and how readable it all is at speed.
 - Pop rule (4 eggs and half full): fair, or too punishing? To test.
