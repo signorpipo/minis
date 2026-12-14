@@ -78,6 +78,17 @@ Decided after the real-time 3D render test was judged "terrible" (three 3D attem
   - **Longer text** (report lines, hints, settings, small readouts): **Outfit** (Google Fonts, open font licence), in **normal case** (not all capitals). Clean and simple on purpose: the stylized machines and the Modak lettering carry the personality.
   - The score keeps its amber 7-segment digits.
   - Tried and not chosen: Lilita One, Baloo 2, Fredoka, Luckiest Guy, Bangers, Chewy, Patrick Hand, Righteous, Russo One, Titan One, Chango, Bowlby One, Gluten, Shrikhand, Rampart One, Bungee Shade, and fourteen Japanese-pop and candy fonts. The designer's read: most "friendly" fonts feel generic, like Comic Sans.
+- **Comic test 2 verdict:** the designer liked it more, especially the sticker look of the UI, which led to the sticker diorama below.
+
+### Sticker diorama (December 2026, builds on the comic look)
+The game becomes a **handmade sticker diorama**, with a different material for each kind of thing, so material itself tells you what something is. (A papercraft and sticker-book look in general; we never copy a specific game's look, characters or moves.)
+- **The world (room, tank, machines, props): cardboard and paper**, a handmade diorama box that feels a little 3D: layered cutouts with **deep shadows between layers** (depth 4 of 5).
+- **The pieces: flat glossy vinyl stickers.** Not puffy: flat, with a shiny streak.
+- **The Minis: paper sticker cutouts** with a border, the "living" stickers among the cardboard.
+- **Borders:** every sticker has a **thick border (8 px at 1080p)** in a **pale tint of its own colour**; edges are **slightly rough, hand-cut with scissors**. (A fused body has one border around its whole shape, not one per cell.)
+- **Sticker actions for big moments:** the combo sticker **slaps onto the pedestal**; **GAME OVER is a rubber stamp** landing on the glass; **a cleared line peels off** like a sticker strip; a **warning sticker** goes on a closing intake; a **count sticker** goes on each full jar; a **speed-up badge** sticker; **PAUSED** is a big sticker over the tank.
+- Still to settle (round 2): how eggs, merging and falling look on vinyl stickers, and the cardboard's colour.
+
 - **First test verdict (comic-test):** the outlined pieces work. Open: the Minis need more character in this style and a thinner outline; the machines must match the pieces' style; maybe one outline weight for everything (see ISSUES.md #12).
 - Everything in section 3 that is not about 3D rendering still stands (layout, colours, weather escalation, intakes, pedestal, Mini states).
 
@@ -182,10 +193,10 @@ The Minis don't escape: the lab collects them as specimens.
 - **No ghost piece:** the player judges where it lands.
 - **Merge:** gels flow together with a squish and a few bubbles (small).
 - **Manual pop:** egg cells burst like soap bubbles, Minis tumble out (medium).
-- **Line clear:** juicy **melt and drip** (~1 s); chained melts get faster (1 s, 0.6 s, 0.4 s).
+- **Line clear:** the cleared line **peels off like a sticker strip** (~1 s); chained clears get faster (1 s, 0.6 s, 0.4 s). (Replaces the old "melt and drip".)
 
 ### Sound (notes so far, to design properly later)
-- **Squelchy, wet, cute** sounds: pops when eggs hatch and gels merge, a juicy melt for line clears.
+- **Squelchy, wet, cute** sounds: pops when eggs hatch and gels merge, a sticker-peel rip for line clears.
 - **The lab:** rain at high speed (maybe distant thunder), the intake fans' whirr, the iris clank when an intake closes, the injector's "bloop", the slurp when a Mini is collected, the conveyor and jar clinks, the panel flip.
 - **Minis:** tiny squeaks; the platform squash; a sad little sigh before turning to stone. Panicked Minis are audibly frantic.
 - The calm mode should also soften alarm-like sounds.

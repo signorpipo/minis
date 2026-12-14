@@ -17,7 +17,7 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - **Combo** is shown as a draining timer needle with the multiplier.
 - **Calm mode** switch: less wobble and camera motion, softer effects.
 - **Mini life** is shown by color (white fading to grey), not by bars.
-- Line clears **melt** (~1 s); chained melts get faster (1 s, 0.6 s, 0.4 s). Inputs still wait until a chain finishes.
+- Line clears **peel off like a sticker strip** (~1 s); chained clears get faster (1 s, 0.6 s, 0.4 s). Inputs still wait until a chain finishes.
 
 ## Controls (PC)
 ← → move · ↑ rotate · ↓ soft drop · Space hard drop · P pause · mouse click to pop a body
@@ -124,7 +124,7 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 ## Open questions
 - **Can Minis still reach the intakes?** Intakes sit at 3/4 height and Minis now only hop 1 cell, so every collection needs a built stair or a living staircase. Watch in the first Mini prototype whether collections are too rare (fallbacks: lower intakes early in a run, or let the teaching phase start with a low intake).
 - **Do walking Minis block each other?** Minis are about 0.8 of a cell wide. Proposal: walking Minis can pass through each other; only stopped Minis (platforms) are solid. To confirm.
-- **Line-clear melt timing:** the ~1 s melt pauses play (inputs wait for the chain). It may feel slow at high fall speed; consider shortening it as speed rises.
+- **Line-clear timing:** the ~1 s peel pauses play (inputs wait for the chain). It may feel slow at high fall speed; consider shortening it as speed rises.
 - **Board size:** 10×14 to start; confirm against 10×12 and 10×16 in prototype 1 (see Board).
 - **Soft pieces and no ghost piece:** do stretching, wobbly pieces make players misjudge drops at speed? Check while playing.
 - Piece order: random, or a "bag" (each of the 7 pieces once per 7) with a seed? To discuss again.
