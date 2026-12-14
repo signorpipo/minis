@@ -17,7 +17,7 @@ Decided with the designer in a three-round question session. Nothing is set up y
 | Format and lint | Biome (one tool, standard settings) |
 | Tests | Vitest |
 | Drawing | **PixiJS** (8.23 when decided, MIT), a 2D engine on WebGPU or WebGL. Version pinned. Chosen by the designer in December 2026 (a big library, so this pick is the approval). Replaces three.js: the game is now 2D (VISUAL_STYLE.md 2b). |
-| Text in the lab (labels) | PixiJS text with the chosen lettering font (to decide) |
+| Text in the lab | PixiJS text with two web fonts, bundled with the game (open font licence): **Modak** for the title, big moments and machine labels (per-letter rotation and offset, outline, hard shadow), **Outfit** for longer text. Wait for the fonts to load before drawing text. |
 | Effects | PixiJS filters only where needed; textures (print grain, hatching, halftone) drawn once and reused |
 | *Old 3D stack (history)* | three.js 0.187, WebGPURenderer, TSL, RenderPipeline. Used only in `lookdev-bright/`. The rendering playbook below is kept for history. |
 | Animation (squish, wobble, tweens) | Our own springs and tweens, plus `maath` (pmndrs, small) for smooth damping. GSAP or Theatre.js only later, for cutscenes. |

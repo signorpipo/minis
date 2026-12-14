@@ -74,7 +74,7 @@ Decided after the real-time 3D render test was judged "terrible" (three 3D attem
   - **A custom logo** for the title comes later (drawn); Modak stands in until then.
   - **The few labels on the machines are part of the poster look, in the title style (Modak)**, not plain accessibility text: **die-cut stickers** (Modak on a coloured pill with a cream border, slightly rotated, hard shadow) and **lettering curved around the gauges** (like "Pressure" around its dial). Letters are **clearly separated** (still rotated and offset), so they stay readable. (Label-maker tape, lab mono fonts and plain sans labels were tried and dropped: generic, or "a label for accessibility, not cool".)
   - **Machines in a pop-poster style:** thick outlines, hard offset shadows, chunky arcade buttons and levers, gauges with tick marks (round 10 of the lettering session). Halftone shadows: to test in the full frame.
-  - **Longer text** (report, hints, settings) needs one plain, readable font, in **normal case** (not all capitals). Down to **Outfit, Lexend or Figtree**; final pick shown on the machine in round 12.
+  - **Longer text** (report lines, hints, settings, small readouts): **Outfit** (Google Fonts, open font licence), in **normal case** (not all capitals). Clean and simple on purpose: the stylized machines and the Modak lettering carry the personality.
   - The score keeps its amber 7-segment digits.
   - Tried and not chosen: Lilita One, Baloo 2, Fredoka, Luckiest Guy, Bangers, Chewy, Patrick Hand, Righteous, Russo One, Titan One, Chango, Bowlby One, Gluten, Shrikhand, Rampart One, Bungee Shade, and fourteen Japanese-pop and candy fonts. The designer's read: most "friendly" fonts feel generic, like Comic Sans.
 - **First test verdict (comic-test):** the outlined pieces work. Open: the Minis need more character in this style and a thinner outline; the machines must match the pieces' style; maybe one outline weight for everything (see ISSUES.md #12).
@@ -300,7 +300,6 @@ A deliberately harsh review. Agreed with the designer:
 - **Where the eye looks:** combo needle at the bottom, small countdown bulbs, a conveyor moving at the edges. Check that they don't pull focus or get ignored.
 - **The light ink touch:** compared live in the render test (off, thin edges, edges plus shadow dither), then decide.
 - **Mint against aqua:** check in the render test that mint pieces don't fade into the tank.
-- **Font for longer text:** Outfit, Lexend or Figtree (round 12). Labels are settled (Modak stickers and curved lettering).
 - **Warm gels vs eggs:** on hold. Test whether yellow and peach gel keep amber eggs clearly visible before adding them back.
 - **Panicked Mini signal:** a strong red-orange tint or flash; design its exact form and check it at game size.
 - **Closing intake colour** (soft orange or strong red-orange) and the **score digit style**: later.
