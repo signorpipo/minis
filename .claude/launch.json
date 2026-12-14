@@ -4,13 +4,35 @@
     {
       "name": "lookdev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "lookdev", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "lookdev",
+        "run",
+        "dev"
+      ],
       "port": 5174
+    },
+    {
+      "name": "lookdev-bright",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "lookdev-bright",
+        "run",
+        "dev"
+      ],
+      "port": 5175
     },
     {
       "name": "static",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "5180", "--bind", "127.0.0.1"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5180",
+        "--bind",
+        "127.0.0.1"
+      ],
       "port": 5180
     }
   ]

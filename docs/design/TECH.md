@@ -100,7 +100,9 @@ Agreed from research on how professional three.js work is made. Each point serve
 - Lives in a **new folder, `lookdev-bright/`**, on the game's stack: three.js **0.187** pinned, `WebGPURenderer` and TSL, Vite, TypeScript. Not inside `lookdev/`, which is frozen on three.js 0.170 with WebGLRenderer and EffectComposer, so its code would not carry into the game.
 - Models are built in code (rounded boxes, capsules, pipes) for now; Blender later.
 - **Draw calls from day one:** instance repeated things (jars, books, bulbs, rivets, Mini parts) and merge the static room. Target 60 fps at 1080p on the dev machine, about 150 draw calls.
-- Check every API against the 0.187 docs before use (CLAUDE.md).
+- Check every API against the 0.187 docs before use (CLAUDE.md). In 0.187 the post-processing class is `RenderPipeline` (`PostProcessing` is a deprecated alias); call `await renderer.init()` before `PMREMGenerator.fromScene()`.
+- **Tone mapping: Neutral, not AgX.** AgX turned the pastels grey in the first test.
+- Milestone 1 measured on the dev machine: 120 fps (the cap) and 115 draw calls at 1920×1080 on WebGPU, with shadows, GTAO at full resolution and bloom. Known issue: GTAO leaves a grainy halo on the frame edges; try its denoise or temporal filtering in a later milestone.
 - The milestones and the page's controls are in ISSUES.md #3.
 
 ## Models

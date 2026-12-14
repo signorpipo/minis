@@ -39,6 +39,7 @@ Next number: **#12**
     2. The room and props (shallow diorama, garden window).
     3. The weather slider: sun, clouds (light cools and dims, lamp on), rain; two baked lightmaps blended.
     4. The ink switch (off, thin edges, edges plus shadow dither) and the page: render next to `layout better.png`, fps and draw calls, ratings (overall, jelly, Minis, machines, light and weather, best ink setting) with Copy. The image comparison rates "same world?", not prettiness.
+  - 2026-12-14: **Milestone 1 built** in `lookdev-bright/`: fused jelly bodies traced from the board (rounded, bevelled, a light per cell, poppable rim), eggs, falling T, seven Mini states with idle life, a stone, intakes with fan and iris, injector, pedestal with lit digits. Sliders: tank aqua↔teal, light per cell, seventh colour (periwinkle / deep sky), AO and bloom switches. 120 fps, 115 draw calls at 1080p. Placeholder sun and environment light (the two baked lightmaps come in milestone 3). Waiting on the designer's check-in.
   - 2026-12-14: The look changed to bright, pastel, soft 3D (VISUAL_STYLE.md). #1 (ink-and-dither variant) was dropped with it.
 
 ### #4 · Build prototype 1: merge, eggs and popping

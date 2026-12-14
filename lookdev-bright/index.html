@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minis render test, bright look</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e4eef4,#14262b);--card:light-dark(#fff,#1d3439);--ink:light-dark(#18303a,#e8f1f4);--soft:light-dark(#4d6670,#a9c0c8);--line:light-dark(#c9d9e2,#2e4a51);--acc:light-dark(#1f7f8c,#6fd0c8)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1440px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:0 0 4px}p{margin:0 0 12px;color:var(--soft)}
+#view{width:100%;border-radius:14px;overflow:hidden;background:#cfe0ea}
+#view canvas{display:block}
+.panel{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:center;margin:14px 0}
+label{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--soft)}
+input[type=range]{width:220px;accent-color:var(--acc);height:32px}
+button{font:600 14px system-ui;min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0d2024)}
+.row{display:flex;gap:8px;align-items:center}
+#stats{font:13px ui-monospace,monospace;color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+<h1>Render test, bright look: milestone 1</h1>
+<p>Tank, jelly, Minis and light on the 10×14 board, same content as the flat mockup. Room, weather and the ink switch come in later milestones.</p>
+<div id="view"></div>
+<div class="panel">
+  <label>Tank inside: aqua ↔ teal<input id="tank" type="range" min="0" max="100" value="0"></label>
+  <label>Light in each cell<input id="cells" type="range" min="0" max="100" value="50"></label>
+  <div><div style="font-size:14px;color:var(--soft)">Seventh gel colour</div><div class="row"><button type="button" data-seventh="periwinkle" class="on">Periwinkle</button><button type="button" data-seventh="deepSky">Deep sky</button></div></div>
+  <label class="row" style="flex-direction:row"><input id="ao" type="checkbox" checked> Ambient occlusion</label>
+  <label class="row" style="flex-direction:row"><input id="bloom" type="checkbox" checked> Bloom</label>
+  <span id="stats">starting…</span>
+</div>
+</main>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

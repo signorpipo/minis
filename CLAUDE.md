@@ -25,7 +25,7 @@ Target: the browser first (Steam maybe later), PC. TypeScript, plain three.js wi
 ## Project layout
 
 - `src/`, `package.json`, `index.html` at the root: the real game (not created yet). Folders inside `src/`, `assets/` and `tools/blender/` are described in TECH.md.
-- `lookdev-bright/`: the render test of the bright look, on the game's stack (three.js 0.187, WebGPU, TSL). Not created yet; see ISSUES.md #3.
+- `lookdev-bright/`: the render test of the bright look, on the game's stack (three.js 0.187, WebGPU, TSL, Vite 8, TypeScript 7). Run with `npm --prefix lookdev-bright run dev` (port 5175). Milestones in ISSUES.md #3.
 - `lookdev/`: the old 3D look test (TypeScript + Vite + three.js 0.170, WebGL, dusk look). Kept as a separate reference; the game copies rendering code from it, it does not grow into the game. Run with `npm --prefix lookdev run dev`.
 - `docs/design/`: the living design docs.
 - `docs/presentations/`: the PDFs and slideshow made to discuss the game, with the scripts that build them. They predate the name, the collecting story and the current bright look: history, not sources of truth.
