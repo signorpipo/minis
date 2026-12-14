@@ -298,7 +298,7 @@ A deliberately harsh review. Agreed with the designer:
 - **Where the eye looks:** combo needle at the bottom, small countdown bulbs, a conveyor moving at the edges. Check that they don't pull focus or get ignored.
 - **The light ink touch:** compared live in the render test (off, thin edges, edges plus shadow dither), then decide.
 - **Mint against aqua:** check in the render test that mint pieces don't fade into the tank.
-- **The font on the label-maker tape** (and maybe for longer text): every candidate so far felt generic. Options left: Modak at a larger size, or our own drawn letters.
+- **The font on the label-maker tape** (and maybe for longer text): every candidate so far felt generic. The personality wanted: **bouncy, Japanese pop, candy, a bit of rough ink**. The designer prefers **an existing font** over drawing our own; keep looking (Modak at a larger size is a fallback).
 - **Warm gels vs eggs:** on hold. Test whether yellow and peach gel keep amber eggs clearly visible before adding them back.
 - **Panicked Mini signal:** a strong red-orange tint or flash; design its exact form and check it at game size.
 - **Closing intake colour** (soft orange or strong red-orange) and the **score digit style**: later.
