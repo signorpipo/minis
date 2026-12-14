@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minis paper shadow-box test</title>
+<meta name="claude:search" content="A still test of a falling-block game's tank built as a layered paper shadow-box: stacked paper cutouts with soft daylight shadows, a painted-card back, glossy vinyl sticker pieces, paper cutout characters with number tags, lab specimen and handling stickers, and bubbly sticker labels. Switches change the frame colour, halftone and print texture.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Modak&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbe7cf,#2a1f17);--card:light-dark(#fff,#3a2c21);--ink:light-dark(#24414f,#f3e6d6);--soft:light-dark(#5d6f79,#c9b8a4);--line:light-dark(#e2c7a5,#5a4634);--acc:light-dark(#24414f,#f6d2a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
+h1{font:46px/1.05 Modak,system-ui,sans-serif;margin:0 0 4px;color:#7cc6f2;-webkit-text-stroke:2px #1d1d1d;paint-order:stroke;text-shadow:3px 3px 0 #1d1d1d}
+.lead{color:var(--soft);margin:0 0 14px;max-width:75ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+#wrap{border-radius:16px;overflow:hidden}
+#wrap.actual{overflow:auto;max-height:88vh}
+#wrap.actual svg{width:800px;max-width:none}
+svg{display:block;width:100%;max-width:600px;margin:0 auto}
+fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:700;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+button{font:700 15px Outfit,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#2a1f17)}
+button:focus-visible{outline:3px solid #7cc6f2;outline-offset:2px}
+ul{padding-left:1.1em;margin:0;color:var(--soft);font-size:15px}li{margin:3px 0}
+#s .ht-bg{display:none}#s.htbg .ht-bg{display:inline}
+</style>
+</head>
+<body>
+<main>
+<h1>Paper shadow-box</h1>
+<p class="lead">Sticker test 4: the tank as stacked paper cutouts with soft daylight shadows, a painted-card back, and the agreed fixes. Eggs and the stone Mini are unchanged (parked). At 1080p scale (cells 51 px).</p>
+<div class="grid">
+<div id="wrap"><svg id="s" class="htbg" viewBox="560 0 800 1080" role="img" aria-label="Paper shadow-box tank with sticker pieces, paper Minis and a layered paper pedestal"></svg></div>
+<div>
+<fieldset><legend>Frame colour</legend><div class="opts" data-group="fr"><button type="button" data-v="navy" class="on">Navy</button><button type="button" data-v="rose">Dusty rose</button><button type="button" data-v="cream">Cream</button></div></fieldset>
+<fieldset><legend>Halftone dots</legend><div class="opts" data-group="ht"><button type="button" data-v="none">None</button><button type="button" data-v="htbg" class="on">Background</button></div></fieldset>
+<fieldset><legend>Print texture</legend><div class="opts" data-group="pr"><button type="button" data-v="0">Off</button><button type="button" data-v="1" class="on">Light</button><button type="button" data-v="2">Strong</button></div></fieldset>
+<fieldset><legend>View</legend><div class="opts" data-group="vw"><button type="button" data-v="fit" class="on">Fit</button><button type="button" data-v="actual">Actual size</button></div></fieldset>
+<ul>
+<li>World: stacked paper layers (frame, cream mat, painted-card back), each with a soft, short shadow. No brown edges, no hard world shadows.</li>
+<li>Frame colour contrasts with the aqua board; try the three.</li>
+<li>Pieces: one short shine per sticker at its top-left, varied in length and angle.</li>
+<li>Minis: lavender-tinted paper border; number tags on two of them.</li>
+<li>Specimen stickers: batch label, "Live specimens, handle with care", "Do not shake", a "Passed" stamp.</li>
+</ul>
+</div>
+</div>
+</main>
+<script>
+{
+const R=14,C=10,H=720,cell=H/R,bw=C*cell,bx=960-bw/2,by=140,tx=bx-46,tw=bw+92,ty=86,th=820;
+const GX=c=>bx+c*cell, GY=r=>by+H-r*cell, X=c=>GX(c)+cell/2, Y=r=>GY(r)-cell/2;
+const at=o=>Object.entries(o).map(([k,v])=>`${k}="${v}"`).join(' ');
+const E=(t,o,inner)=>inner==null?`<${t} ${at(o)}/>`:`<${t} ${at(o)}>${inner}</${t}>`;
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>'#'+hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+const COL={mint:'#8fe0b4',sky:'#7cc6f2',blue:'#7e9cf0',lilac:'#b39af0',orchid:'#d99ae0',pink:'#ee9cc8',peri:'#8f9cf5',debris:'#b9c8d3'};
+const FRAMES={navy:'#3f5d86',rose:'#d98f98',cream:'#efe2c8'};
+const INK='#24414f',BLK='#1d1d1d',SH='#1f3542';
+const BORDER=8/cell;
+const cv=document.createElement('canvas').getContext('2d');
+const s=document.getElementById('s');
+let frame='navy',printLevel=1;
+
+function traceLoops(cells){const key=(a,b)=>`${a}>${b}`,edges=new Map();for(const [x,y] of cells){const q=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]];for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4];const bk=key(b,a);if(edges.has(bk))edges.delete(bk);else edges.set(key(a,b),[a,b])}}const byStart=new Map();for(const e of edges.values()){const k=String(e[0]);(byStart.get(k)||byStart.set(k,[]).get(k)).push(e)}const used=new Set(),loops=[];for(const st of edges.values()){if(used.has(st))continue;const loop=[];let e=st;while(!used.has(e)){used.add(e);loop.push(e[0]);const nx=(byStart.get(String(e[1]))||[]).filter(n=>!used.has(n));if(!nx.length)break;e=nx[0]}loops.push(loop)}return loops.map(l=>l.filter((p,i)=>{const a=l[(i-1+l.length)%l.length],b=l[(i+1)%l.length];return (p[0]-a[0])*(b[1]-p[1])-(p[1]-a[1])*(b[0]-p[0])!==0}))}
+function inset(loop,d){const n=loop.length;return loop.map((p,i)=>{const a=loop[(i-1+n)%n],b=loop[(i+1)%n];const di=[Math.sign(p[0]-a[0]),Math.sign(p[1]-a[1])],dout=[Math.sign(b[0]-p[0]),Math.sign(b[1]-p[1])];return [p[0]+d*(-di[1]-dout[1]),p[1]+d*(di[0]+dout[0])]})}
+function bodyD(cells,ins,rad){let d='';for(const loop of traceLoops(cells).map(l=>inset(l,ins))){const pts=loop.map(([x,y])=>[GX(x),GY(y)]),n=pts.length,r=rad*cell;const tw=(p,q)=>{const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy),t=Math.min(r,L/2)/L;return [p[0]+dx*t,p[1]+dy*t]};pts.forEach((p,i)=>{const a=pts[(i-1+n)%n],b=pts[(i+1)%n],s0=tw(p,a),e=tw(p,b);d+=(i?'L':'M')+s0.map(v=>v.toFixed(1)).join(' ')+'Q'+p.map(v=>v.toFixed(1)).join(' ')+' '+e.map(v=>v.toFixed(1)).join(' ')});d+='Z'}return d}
+function wob(txt,cx,cy,fs,fill='#fff4d6'){cv.font=`${fs}px Modak`;const ws=[...txt].map(ch=>cv.measureText(ch).width*1.12);const tot=ws.reduce((a,b)=>a+b,0);let x=cx-tot/2,out='';const rs=[-6,5,-3,6,-5,4,-6,3];[...txt].forEach((ch,i)=>{if(ch!==' ')out+=`<text x="${x}" y="${cy}" font-family="Modak" font-size="${fs}" fill="${fill}" stroke="${BLK}" stroke-width="${fs*.12}" paint-order="stroke" stroke-linejoin="round" transform="rotate(${rs[i%rs.length]} ${x+ws[i]/2} ${cy-fs*.3})" style="filter:drop-shadow(${fs*.05}px ${fs*.05}px 0 ${BLK})">${ch}</text>`;x+=ws[i]});return out}
+function curved(txt,cx,cy,r,fs,startDeg){cv.font=`${fs}px Modak`;const ws=[...txt].map(ch=>cv.measureText(ch).width*1.15);const tot=ws.reduce((a,b)=>a+b,0);let ang=startDeg-(tot/r)*90/Math.PI,out='';[...txt].forEach((ch,i)=>{const a=ang+(ws[i]/2/r)*180/Math.PI,rad=a*Math.PI/180,x=cx+Math.cos(rad)*r,y=cy+Math.sin(rad)*r;out+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-family="Modak" font-size="${fs}" fill="#fff4d6" stroke="${BLK}" stroke-width="${fs*.12}" paint-order="stroke" transform="rotate(${a+90+(i%2?3:-3)} ${x} ${y})">${ch}</text>`;ang+=ws[i]/r*180/Math.PI});return out}
+
+function render(){
+ let defs='',out='',uid=0;
+ const FR=FRAMES[frame],FRd=mix(FR,'#1d2a40',.25),FRl=mix(FR,'#ffffff',.25);
+ defs+=`<filter id="soft" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="softS" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="2.4"/></filter>
+<pattern id="dotsBig" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><circle cx="5.5" cy="5.5" r="2.4" fill="${INK}"/></pattern>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .25  0 0 0 -1.6 1.15"/></filter>
+<filter id="brush" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".004 .09" numOctaves="3" seed="21"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.2 -1.15"/></filter>
+<filter id="brushD" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".005 .07" numOctaves="3" seed="33"/><feColorMatrix values="0 0 0 0 .12  0 0 0 0 .35  0 0 0 0 .4  0 0 0 2.2 -1.2"/></filter>`;
+ /* paper layer: soft short shadow + flat paper */
+ const shadowOf=(shape,dx=3,dy=6,op=.3,f='soft')=>`<g filter="url(#${f})" opacity="${op}" transform="translate(${dx} ${dy})" fill="${SH}">${shape}</g>`;
+ const paper=(x,y,w,h,r,fill,op=.3)=>shadowOf(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`,3,6,op)+E('rect',{x,y,width:w,height:h,rx:r,fill});
+ const stickerLabel=(cx,cy,w,rot,c,t,fs)=>{const tint=mix(c,'#ffffff',.7),bh=fs*1.12;return `<g transform="rotate(${rot} ${cx} ${cy})">${shadowOf(`<rect x="${cx-w/2-8}" y="${cy-bh/2-8}" width="${w+16}" height="${bh+16}" rx="${(bh+16)/2}"/>`,2,3,.35,'softS')}<rect x="${cx-w/2-8}" y="${cy-bh/2-8}" width="${w+16}" height="${bh+16}" rx="${(bh+16)/2}" fill="${tint}"/><rect x="${cx-w/2}" y="${cy-bh/2}" width="${w}" height="${bh}" rx="${bh/2}" fill="${c}"/><path d="M${cx-w/2+8} ${cy-bh/2+5} h${Math.min(w*.35,26)}" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round"/>${wob(t,cx,cy+fs*.3,fs)}</g>`};
+ const textSticker=(cx,cy,w,h,rot,bg,fg,lines,fs=12)=>`<g transform="rotate(${rot} ${cx} ${cy})">${shadowOf(`<rect x="${cx-w/2-5}" y="${cy-h/2-5}" width="${w+10}" height="${h+10}" rx="7"/>`,2,3,.32,'softS')}<rect x="${cx-w/2-5}" y="${cy-h/2-5}" width="${w+10}" height="${h+10}" rx="7" fill="${mix(bg,'#ffffff',.65)}"/><rect x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" rx="4" fill="${bg}"/>${lines.map((l,i)=>`<text x="${cx}" y="${cy-(lines.length-1)*fs*.6+i*fs*1.2+fs*.35}" text-anchor="middle" font-family="Outfit" font-weight="800" font-size="${fs}" fill="${fg}">${l}</text>`).join('')}</g>`;
+ const fastener=(x,y)=>shadowOf(`<circle cx="${x}" cy="${y}" r="6"/>`,1,2,.4,'softS')+E('circle',{cx:x,cy:y,r:6,fill:'#d9b56a'})+E('circle',{cx:x-2,cy:y-2,r:2,fill:'#f3dea2'});
+
+ /* vinyl sticker body with one varied shine */
+ function body(cells,col,o={}){
+  const id='b'+(uid++),outer=bodyD(cells,.05,.3),inner=bodyD(cells,.05+BORDER,.2),base=COL[col],tint=mix(base,'#ffffff',.7),line=mix(base,'#1d2a40',.55);
+  defs+=`<clipPath id="${id}"><path d="${inner}"/></clipPath>`;
+  let g=shadowOf(`<path d="${outer}"/>`,2,4,.35,'softS')+`<path d="${outer}" fill="${tint}"/><path d="${inner}" fill="${base}"/>`;
+  const has=(c,r)=>cells.some(p=>p[0]===c&&p[1]===r);let seams='';
+  cells.forEach(([c,r])=>{if(has(c+1,r))seams+=E('line',{x1:GX(c+1),y1:GY(r+1)+12,x2:GX(c+1),y2:GY(r)-12});if(has(c,r+1))seams+=E('line',{x1:GX(c)+12,y1:GY(r+1),x2:GX(c+1)-12,y2:GY(r+1)})});
+  g+=`<g clip-path="url(#${id})"><g stroke="${line}" stroke-width="1.5" opacity=".35" stroke-linecap="round">${seams}</g></g>`;
+  const tl=cells.reduce((a,p)=>p[1]>a[1]||(p[1]===a[1]&&p[0]<a[0])?p:a);
+  const rowLen=cells.filter(p=>p[1]===tl[1]).length,seed=(tl[0]*7+tl[1]*13)%5;
+  const len=Math.min(14+rowLen*12,46)+seed*2,x0=GX(tl[0])+14,y0=GY(tl[1]+1)+14;
+  g+=`<path d="M${x0} ${y0+9} q1 -7 8 -9 h${len-8}" stroke="#fff" stroke-width="${4+seed%2}" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="${x0+len+7}" cy="${y0}" r="2" fill="#fff" opacity=".7"/>`;
+  if(o.crack)cells.forEach(([c,r])=>{g+=`<path d="M${X(c)-10} ${Y(r)-10} l6 8 l-3 7 l9 5" stroke="${line}" stroke-width="2" fill="none" stroke-linecap="round"/>`});
+  return o.stretch?`<g transform="translate(0 ${-(o.cy||0)*(o.stretch-1)}) scale(1 ${o.stretch})">${g}</g>`:g;
+ }
+ /* paper Mini with lavender-tinted border and optional number tag */
+ function mini(cx,floorY,o={}){
+  const id='m'+(uid++),w=cell*.74*(o.wide||1),h=cell*.68*(o.flat||1),rx=w/2,ry=h/2,cy=floorY-ry-2;
+  const fill=o.old?'#dfe2e6':'#ffffff',shade=o.panic?'#ffab8f':o.old?'#b9bec8':'#d8d2f0';
+  const P=`M${cx-rx} ${cy+ry*.25} C${cx-rx} ${cy-ry*1.05} ${cx+rx} ${cy-ry*1.05} ${cx+rx} ${cy+ry*.25} C${cx+rx} ${cy+ry*.95} ${cx-rx} ${cy+ry*.95} ${cx-rx} ${cy+ry*.25}Z`;
+  const top=cy-ry*.82;
+  const tuft=o.panic?`M${cx} ${top+2} l-5 -14 M${cx} ${top+2} l0 -17 M${cx} ${top+2} l5 -14`:o.flat&&o.flat<.8?`M${cx} ${top+3} q-11 -3 -15 2 M${cx} ${top+3} q1 -6 3 -8 M${cx} ${top+3} q11 -3 15 2`:`M${cx} ${top+3} q-6 -9 -12 -9 M${cx} ${top+3} q0 -11 3 -14 M${cx} ${top+3} q6 -9 12 -9`;
+  const nubs=[-1,1].map(sd=>`M${cx+sd*rx*.45-rx*.26} ${floorY-3} a${rx*.26} 4 0 1 0 ${rx*.52} 0 a${rx*.26} 4 0 1 0 ${-rx*.52} 0`).join(' ');
+  const sil=`<path d="${P}"/><path d="${nubs}"/><path d="${tuft}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  let g=`<g filter="url(#softS)" opacity=".35" transform="translate(2 4)" fill="${SH}" stroke="${SH}" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">${sil}</g>`;
+  g+=`<g fill="#efeaff" stroke="#efeaff" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">${sil}</g>`;
+  [-1,1].forEach(sd=>g+=E('ellipse',{cx:cx+sd*rx*.45,cy:floorY-3,rx:rx*.26,ry:4,fill,stroke:BLK,'stroke-width':2.5}));
+  g+=`<path d="${tuft}" stroke="${BLK}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="${tuft}" stroke="${fill}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  defs+=`<clipPath id="${id}"><path d="${P}"/></clipPath>`;
+  g+=`<path d="${P}" fill="${shade}"/><g clip-path="url(#${id})"><path d="${P}" fill="${fill}" transform="translate(-4 -6)"/></g><path d="${P}" fill="none" stroke="${BLK}" stroke-width="3"/>`;
+  const look=o.look||0,ey=cy-(o.lookUp?ry*.25:ry*.02),ex=rx*.3;
+  if(o.sleep)g+=`<path d="M${cx-ex-5} ${ey} q5 4 10 0 M${cx+ex-5} ${ey} q5 4 10 0" stroke="${BLK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`+E('circle',{cx:cx+rx*.45,cy:cy+ry*.42,r:7,fill:'#dff3ff',stroke:'#3b6f8f','stroke-width':2});
+  else [-1,1].forEach(sd=>{g+=E('ellipse',{cx:cx+sd*ex+look,cy:ey,rx:3.3,ry:o.panic?4.8:4.3,fill:BLK})+E('circle',{cx:cx+sd*ex+look-1.1,cy:ey-1.7,r:1.2,fill:'#fff'})});
+  if(!o.old)[-1,1].forEach(sd=>g+=E('ellipse',{cx:cx+sd*ex*1.6+look*.6,cy:ey+7,rx:4.5,ry:2.4,fill:o.panic?'#ff7a5a':'#f7a8c8',opacity:.75}));
+  if(o.panic)g+=`<path d="M${cx+rx+10} ${cy-ry*.6} q6 9 0 12 q-6 -3 0 -12z" fill="#bfe8ff" stroke="#3b6f8f" stroke-width="1.8"/>`;
+  if(o.tag)g+=`<g transform="rotate(-12 ${cx+rx} ${cy+2})"><rect x="${cx+rx-6}" y="${cy-5}" width="20" height="12" rx="3" fill="#fff4e0" stroke="${INK}" stroke-width="1.2"/><text x="${cx+rx+4}" y="${cy+4}" text-anchor="middle" font-family="Outfit" font-weight="800" font-size="8" fill="${INK}">${o.tag}</text></g>`;
+  const sgn=(t,col,dx,fs=28)=>`<text x="${cx+dx}" y="${cy-ry-24}" font-family="Modak" font-size="${fs}" fill="${col}" stroke="${BLK}" stroke-width="3.5" paint-order="stroke">${t}</text>`;
+  if(o.sign==='!')g+=sgn('!','#ff5a3d',rx*.3);
+  if(o.sign==='?')g+=sgn('?','#fff4d6',rx*.2);
+  if(o.sign==='z')g+=sgn('z','#dff3ff',rx*.4,22);
+  if(o.hop)g+=`<path d="M${cx-rx-16} ${floorY+16} q-10 -18 -2 -36 M${cx-rx-28} ${floorY+20} q-8 -14 -4 -28" stroke="${BLK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  return g;
+ }
+ const eggSticker=(c,r)=>{const x=X(c),y=Y(r)+1;return shadowOf(`<ellipse cx="${x}" cy="${y}" rx="13.5" ry="17"/>`,1,3,.35,'softS')+E('ellipse',{cx:x,cy:y,rx:13.5,ry:17,fill:'#fff0cf'})+E('ellipse',{cx:x,cy:y,rx:9.5,ry:13,fill:'#ffc867',stroke:'#c98418','stroke-width':1.5})+E('ellipse',{cx:x+1,cy:y+2,rx:4.5,ry:6,fill:'#e7962a',opacity:.7})+E('circle',{cx:x+2,cy:y,r:1.6,fill:'#5a3300'})+`<path d="M${x-5} ${y-7} q2 -4 6 -4" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round"/>`};
+
+ /* wall: peach paper with a large back paper layer behind the tank */
+ out+=E('rect',{x:0,y:0,width:1920,height:1080,fill:'#f6d2a8'});
+ out+=paper(640,40,640,1000,60,'#f9dfc0',.22);
+ out+=`<g class="ht-bg" opacity=".15"><rect x="0" y="720" width="1920" height="300" fill="url(#dotsBig)"/></g>`;
+ out+=paper(0,1004,1920,90,0,'#eccaa4',.25);
+ /* tank: stacked paper layers */
+ out+=paper(tx,ty,tw,th,52,FR,.4);
+ out+=paper(tx+14,ty+14,tw-28,th-28,42,FRl,.3);
+ out+=paper(bx-20,by-20,bw+40,H+40,26,'#fff4e0',.35);
+ for(let i=0;i<7;i++){out+=fastener(tx+22,ty+72+i*112)+fastener(tx+tw-22,ty+72+i*112)}
+ /* painted-card back */
+ defs+=`<clipPath id="board"><rect x="${bx}" y="${by}" width="${bw}" height="${H}" rx="10"/></clipPath>`;
+ let ins=E('rect',{x:bx,y:by,width:bw,height:H,fill:'#a6dfe0'})+E('rect',{x:bx,y:by+H*.36,width:bw,height:H*.64,fill:'#8fd3d5'})+E('rect',{x:bx,y:by+H*.68,width:bw,height:H*.32,fill:'#78c4c9'});
+ ins+=`<rect x="${bx}" y="${by}" width="${bw}" height="${H}" filter="url(#brush)" opacity=".32"/><rect x="${bx}" y="${by}" width="${bw}" height="${H}" filter="url(#brushD)" opacity=".22"/>`;
+ ins+=`<g filter="url(#soft)" opacity=".35"><rect x="${bx-20}" y="${by-30}" width="${bw+40}" height="36" fill="${SH}"/><rect x="${bx-30}" y="${by}" width="34" height="${H}" fill="${SH}"/></g>`;
+ const G=['A.........','AA........','BA........','BBC.......','BCCC.....K','DDDDXX..KK','DEEFQQ.RRK','DEEFMQQRRR','DDFFMMMRRR'];
+ const cellsOf={};G.forEach((line,i)=>{const r=8-i;[...line].forEach((ch,c)=>{if(ch!=='.')(cellsOf[ch]=cellsOf[ch]||[]).push([c,r])})});
+ const BC={A:'pink',B:'sky',C:'lilac',D:'mint',E:'blue',F:'peri',Q:'orchid',M:'sky',R:'blue',K:'peri',X:'debris'};
+ for(const [k,cells] of Object.entries(cellsOf))ins+=body(cells,BC[k],{crack:k==='X'});
+ ins+=`<g stroke="#effdfd" stroke-width="4" stroke-linecap="round" opacity=".9">${[0,1,2].map(i=>E('line',{x1:X(4+i),y1:GY(13)-26-(i%2)*14,x2:X(4+i),y2:GY(13)-4-(i%2)*14})).join('')}</g>`;
+ ins+=body([[4,12],[5,12],[6,12],[5,11]],'lilac',{stretch:1.04,cy:GY(11)});
+ [[3,3],[2,3],[1,3],[0,3],[7,2],[8,2],[2,2]].forEach(p=>ins+=eggSticker(...p));
+ [[1,2],[7,1]].forEach(([c,r])=>ins+=E('circle',{cx:X(c),cy:Y(r),r:5,fill:'#ffc867',stroke:'#c98418','stroke-width':1.5,opacity:.7}));
+ const spark=(x,y,sz)=>`<path d="M${x} ${y-sz} Q${x+sz*.18} ${y-sz*.18} ${x+sz} ${y} Q${x+sz*.18} ${y+sz*.18} ${x} ${y+sz} Q${x-sz*.18} ${y+sz*.18} ${x-sz} ${y} Q${x-sz*.18} ${y-sz*.18} ${x} ${y-sz}Z" fill="#d6fbe6" stroke="#2f7a55" stroke-width="2.2" stroke-linejoin="round"/>`;
+ ins+=spark(GX(4)-6,GY(4)+2,12)+spark(GX(0)+12,GY(4)-8,9);
+ ins+=mini(X(1),GY(8),{wide:1.25,flat:.62,lookUp:true});
+ ins+=mini(X(1)+2,GY(8)-25,{look:-4,flat:.92,tag:'№12'});
+ ins+=mini(X(2)+6,GY(6)-20,{hop:true,flat:1.05,look:-3});
+ ins+=mini(X(3),GY(5),{look:-3,sign:'?',tag:'№31'});
+ ins+=mini(X(4),GY(4),{old:true,flat:.9});
+ ins+=mini(X(5),GY(4),{flat:.86,sleep:true,sign:'z'});
+ ins+=mini(X(9),GY(5),{panic:true,sign:'!',flat:1.05});
+ const sx=X(6),sy=Y(2)+4;
+ ins+=shadowOf(`<ellipse cx="${sx}" cy="${sy}" rx="${cell*.4}" ry="${cell*.33}"/>`,2,4,.35,'softS')+E('ellipse',{cx:sx,cy:sy,rx:cell*.4,ry:cell*.33,fill:'#a5a8aa'})+E('circle',{cx:sx-7,cy:sy-2,r:2.6,fill:'#5f666b'})+E('circle',{cx:sx+7,cy:sy-2,r:2.6,fill:'#5f666b'});
+ ins+=`<g opacity=".22" fill="#effdfd"><polygon points="${bx+60},${by} ${bx+110},${by} ${bx-20},${by+H} ${bx-70},${by+H}"/><polygon points="${bx+140},${by} ${bx+152},${by} ${bx+22},${by+H} ${bx+10},${by+H}"/></g>`;
+ out+=`<g clip-path="url(#board)">${ins}</g>`;
+ /* specimen and handling stickers */
+ out+=stickerLabel(tx+124,ty+22,120,-4,'#ee9cc8','Culture 07',21);
+ out+=textSticker(tx+tw-92,ty+30,96,34,6,'#ffd9a0',INK,['LIVE SPECIMENS','Handle with care'],10);
+ out+=textSticker(tx+tw-34,ty+th-150,46,46,-8,'#8fe0b4',INK,['DO NOT','SHAKE'],10);
+ /* intakes: paper rings */
+ const iy=Y(10);
+ const ring=x=>shadowOf(`<circle cx="${x}" cy="${iy}" r="56"/>`,3,6,.4)+E('circle',{cx:x,cy:iy,r:56,fill:'#fff4e0'})+shadowOf(`<circle cx="${x}" cy="${iy}" r="42"/>`,2,4,.3,'softS')+E('circle',{cx:x,cy:iy,r:42,fill:FRl})+[45,135,225,315].map(a=>{const ra=a*Math.PI/180;return fastener(x+Math.cos(ra)*49,iy+Math.sin(ra)*49)}).join('');
+ out+=ring(tx+4)+E('circle',{cx:tx+4,cy:iy,r:34,fill:'#5fe0ff'});
+ out+=[0,90,180,270].map(a=>`<path d="M${tx+4} ${iy} L${tx+4} ${iy-30} Q${tx+4+18} ${iy-24} ${tx+4+10} ${iy-6}Z" fill="${a%180?'#e7fbff':'#b4f0ff'}" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round" transform="rotate(${a} ${tx+4} ${iy})"/>`).join('')+fastener(tx+4,iy);
+ const rx2=tx+tw-4;
+ out+=ring(rx2)+E('circle',{cx:rx2,cy:iy,r:34,fill:'#ff5a3d'});
+ out+=[0,60,120,180,240,300].map(a=>`<path d="M${rx2} ${iy-34} A34 34 0 0 1 ${rx2+29.4} ${iy-17} L${rx2+5} ${iy-9} Z" fill="#f3e9d6" stroke="#cdbd9e" stroke-width="1.5" stroke-linejoin="round" transform="rotate(${a} ${rx2} ${iy})"/>`).join('');
+ out+=stickerLabel(rx2-6,iy-62,30,-10,'#ff5a3d','!',22);
+ [0,1,2].forEach(i=>{const y=iy+86+i*32;out+=shadowOf(`<circle cx="${rx2}" cy="${y}" r="11"/>`,1,3,.35,'softS')+E('circle',{cx:rx2,cy:y,r:11,fill:'#fff4e0'})+E('circle',{cx:rx2,cy:y,r:6.5,fill:i===0?'#ff5a3d':'#7d878d'});out+=shadowOf(`<circle cx="${tx+4}" cy="${y}" r="11"/>`,1,3,.35,'softS')+E('circle',{cx:tx+4,cy:y,r:11,fill:'#fff4e0'})+E('circle',{cx:tx+4,cy:y,r:6.5,fill:'#5fe0ff'})});
+ /* injector: paper layers */
+ out+=paper(896,8,128,26,12,'#fff4e0')+paper(906,30,108,54,10,FRl,.25)+E('rect',{x:914,y:36,width:92,height:42,rx:7,fill:'#e4f3f6'})+paper(896,80,128,24,12,'#fff4e0');
+ [[0,0],[0,1],[0,2],[1,2]].forEach(([c,r])=>out+=E('rect',{x:946+c*15,y:39+r*12,width:14,height:11,rx:3,fill:'#ee9cc8',stroke:'#fbe0ef','stroke-width':2}));
+ /* pedestal: paper layers */
+ out+=paper(616,900,688,98,32,FR,.4)+paper(632,912,656,74,24,FRl,.28);
+ const gauge=(x,y,r,v,zone,label)=>{let g=shadowOf(`<circle cx="${x}" cy="${y}" r="${r+6}"/>`,2,4,.4,'softS')+E('circle',{cx:x,cy:y,r:r+6,fill:'#fffaf0'});
+  for(let i=0;i<=8;i++){const a=(-210+i*30)*Math.PI/180;g+=E('line',{x1:x+Math.cos(a)*(r-1),y1:y+Math.sin(a)*(r-1),x2:x+Math.cos(a)*(r-(i%4?6:10)),y2:y+Math.sin(a)*(r-(i%4?6:10)),stroke:INK,'stroke-width':i%4?2:3})}
+  const a0=(-210+6*30)*Math.PI/180,a1=30*Math.PI/180;g+=`<path d="M${x+Math.cos(a0)*(r-3)} ${y+Math.sin(a0)*(r-3)} A${r-3} ${r-3} 0 0 1 ${x+Math.cos(a1)*(r-3)} ${y+Math.sin(a1)*(r-3)}" stroke="${zone}" stroke-width="5" fill="none"/>`;
+  const a=(-210+v*240)*Math.PI/180;g+=E('line',{x1:x,y1:y,x2:x+Math.cos(a)*(r-9),y2:y+Math.sin(a)*(r-9),stroke:'#e0533a','stroke-width':4,'stroke-linecap':'round'})+fastener(x,y);
+  return g+curved(label,x,y,r+20,19,-90)};
+ out+=gauge(720,944,30,.45,'#f2a37a','Pressure');
+ out+=paper(888,914,144,54,12,'#fff4e0',.35)+E('rect',{x:898,y:922,width:124,height:38,rx:6,fill:'#3a2a1a'});
+ const SEG={0:'abcdef',3:'abgcd',9:'abcfgd'};const seg7=(d,x,y)=>{const w=18,h=28,t=4,P={a:[x+t,y,w-2*t,t],g:[x+t,y+h/2-t/2,w-2*t,t],d:[x+t,y+h-t,w-2*t,t],f:[x,y+t,t,h/2-t],b:[x+w-t,y+t,t,h/2-t],e:[x,y+h/2+t/2,t,h/2-t*1.5],c:[x+w-t,y+h/2+t/2,t,h/2-t*1.5]};return Object.entries(P).map(([k,[a,b,c2,e]])=>E('rect',{x:a,y:b,width:c2,height:e,rx:1.5,fill:SEG[d].includes(k)?'#ffb347':'#4d3a26'})).join('')};
+ out+='0039'.split('').map((d,i)=>seg7(d,914+i*25,927)).join('');
+ out+=stickerLabel(960,902,74,-4,'#8fe0b4','Score',19);
+ out+=gauge(1150,944,30,.66,'#7fd6c0','Combo');
+ out+=stickerLabel(1232,922,44,12,'#ffc867','×3',26);
+ out+=paper(808,920,44,48,12,'#fff4e0',.35)+`<line x1="830" y1="956" x2="844" y2="930" stroke="#9c7a32" stroke-width="7" stroke-linecap="round"/><line x1="830" y1="956" x2="844" y2="930" stroke="#d9b56a" stroke-width="3" stroke-linecap="round"/>`+E('circle',{cx:845,cy:928,r:7,fill:'#e0533a'});
+ out+=stickerLabel(832,982,54,6,'#b39af0','Calm',15);
+ out+=`<g transform="rotate(-10 1060 978)" opacity=".85"><rect x="1022" y="964" width="78" height="26" rx="5" fill="none" stroke="#2f7a55" stroke-width="2.5"/><text x="1061" y="983" text-anchor="middle" font-family="Outfit" font-weight="800" font-size="14" letter-spacing="2" fill="#2f7a55">PASSED</text></g>`;
+ /* print */
+ out+=`<g id="printBg" style="mix-blend-mode:multiply"><rect width="1920" height="1080" filter="url(#grain)"/></g>`;
+ s.innerHTML=`<defs>${defs}</defs>${out}`;
+ setPrint(printLevel);
+}
+function setPrint(v){printLevel=v;const pb=document.getElementById('printBg');if(pb)pb.setAttribute('opacity',[0,.3,.7][v])}
+document.querySelectorAll('[data-group]').forEach(grp=>grp.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ grp.querySelectorAll('button').forEach(o=>o.classList.toggle('on',o===b));
+ const v=b.dataset.v,g=grp.dataset.group;
+ if(g==='ht'){s.classList.remove('htbg');if(v!=='none')s.classList.add(v)}
+ if(g==='pr')setPrint(+v);
+ if(g==='fr'){frame=v;render()}
+ if(g==='vw')document.getElementById('wrap').classList.toggle('actual',v==='actual');
+}));
+render();
+document.fonts.load('40px Modak').then(render);
+}
+</script>
+</body>
+</html>
