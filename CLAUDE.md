@@ -57,7 +57,7 @@ Before saying something is done:
 - For visual changes, open the preview in the browser and **look at** screenshots: light and dark, a small window and 1080p, both links. Earlier bugs (a cut-off shadow, nearly invisible lines in dark mode, pictures breaking the rules) all passed the tests and showed only in screenshots.
 - Headless Chrome on Windows can't make a window narrower than about 500 px: test narrow layouts in the preview pane or with a fixed-width page.
 - The browser preview pane **may have no internet** (Google Fonts did load there in December 2026, so check). If pages that load three.js from a CDN (the pickers in `docs/art/`) stay blank there, test them with the `static` config in `.claude/launch.json` and a temporary copy whose import map points to `/lookdev/node_modules/three/` (same version, 0.170), then delete the copy.
-- For rendering changes, check fps and draw calls.
+- For rendering changes, check fps and draw calls. Show the preview pane first and measure more than once: a single reading can be far off (31 fps once, where four repeats gave 120).
 Say plainly what was checked and what was not.
 
 Before recommending a rule or a number:

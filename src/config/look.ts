@@ -8,7 +8,7 @@ export const look = {
   cardLine: colour("Board edge", "#786e46", "#786e46"),
   shadow: colour("Board shadow", "#3c361e", "#14130f"),
   ink: colour("Ink", "#3b392f", "#ece8d8"),
-  label: colour("Labels", "#8d8976", "#9b9785"),
+  label: colour("Labels", "#636050", "#a5a18e"),
   piece: colour("Pieces", "#847e6b", "#bcb69f"),
   gridLine: colour("Cell lines", "#c4bea7", "#89846f"),
 
