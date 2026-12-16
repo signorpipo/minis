@@ -1,0 +1,92 @@
+{
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+	"root": true,
+	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+	"files": {
+		"includes": [
+			"src/**",
+			"tests/**",
+			"prototype/**",
+			"index.html",
+			"vite.config.ts",
+			"biome.json",
+			"package.json",
+			"tsconfig.json"
+		]
+	},
+	"overrides": [
+		{
+			"includes": ["src/config/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["pixi.js", "pixi.js/**", "../**"],
+										"message": "config imports only config (TECH.md, Import rules)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/core/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"pixi.js",
+											"pixi.js/**",
+											"**/render/**",
+											"**/audio/**",
+											"**/input/**",
+											"**/app/**",
+											"**/debug/**"
+										],
+										"message": "core imports only config (TECH.md, Import rules)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/render/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"**/audio/**",
+											"**/input/**",
+											"**/app/**",
+											"**/debug/**"
+										],
+										"message": "render imports only core and config (TECH.md, Import rules)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		}
+	]
+}

@@ -5,7 +5,7 @@ The look: a glass culture tank in a **bright, pastel lab built as a layered-pape
 
 **Name:** the full title is **Minis: A Tetromino Experiment** (title screen, store page). Everywhere a short name or ID is needed (project, package, code, folders, file names), use **Minis** / `minis`. Never use "Tetris" or a "-tris" name as a name, or in anything players will see (title, store page, menus, code identifiers): it is a trademark. Internal design notes may compare the game to it. "Tetromino" is a free maths word. The reasoning is in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md#name).
 
-Phase: design, look tests, naming and technical planning are done; the real game is not built yet. What comes next is in ISSUES.md (#4 prototype 1, the falling-block core with no eggs or Minis: fully specified, **build only when the designer says go**; then #17, and the open art issues). Nothing is published until the designer decides (#18).
+Phase: design, look tests, naming and technical planning are done; the build has started (so far: an empty board at both links, nothing playable). What comes next is in ISSUES.md (#4 prototype 1, the falling-block core with no eggs or Minis: **being built in very small steps: build only the piece the designer asked for, then stop for them to look**; then #17, and the open art issues). Nothing is published until the designer decides (#18).
 Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, WebGPU or WebGL), Vite. (three.js was the plan until December 2026; it remains only in the look tests.)
 
 ## Sources of truth
@@ -24,7 +24,7 @@ Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, W
 
 ## Project layout
 
-- `src/`, `package.json`, `index.html` at the root: the real game (not created yet). Folders inside `src/` and `assets/` are described in TECH.md.
+- `src/`, `package.json`, `index.html` at the root: the real game; `prototype/index.html`: the prototype's link. Run with `npm run dev` (port 5173, `/` and `/prototype`; preview config `minis`). `tests/`: the automatic tests (`npm test`; `npm run check` for everything). Folders inside `src/` and `assets/` are described in TECH.md and created when first needed.
 - `lookdev-bright/`: the failed real-time 3D render of the bright look (three.js 0.187, WebGPU, TSL). History only. Run with `npm --prefix lookdev-bright run dev` (port 5175).
 - `lookdev/`: the old 3D look test (TypeScript + Vite + three.js 0.170, WebGL, dusk look). History only (the game is 2D now). Run with `npm --prefix lookdev run dev`.
 - `docs/design/`: the living design docs.

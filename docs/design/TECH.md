@@ -1,7 +1,7 @@
 # Minis — technical plan
 
 How the game is built. Gameplay rules are in [GAME_DESIGN.md](GAME_DESIGN.md), the look in [VISUAL_STYLE.md](VISUAL_STYLE.md).
-Decided with the designer in question sessions (December 2026). Nothing is set up yet: the setup happens with prototype 1.
+Decided with the designer in question sessions (December 2026). The stack was set up on 2026-12-16. Folders, commands and libraries below are added when first needed, so some don't exist yet.
 **December 2026:** the game moved from real-time 3D (three.js) to **2D with PixiJS**, for a layered-paper and sticker look. The old 3D plan is kept at the end as history.
 
 ## Platform
@@ -113,6 +113,7 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
 
 **Paper layers (the world)**
 - Each paper layer is a shape plus a **soft, short shadow**: the same shape, dark, offset a little down-right, blurred.
+- **Give a blur room to fade:** PixiJS 8.23's `BlurFilter` pads by only 2x its strength, which leaves a hard edge. Set `filter.padding` to 4x the strength after creating it, and make the texture's frame that much bigger.
 - **Draw static layers once into a texture** (render to texture, or cache the container as a texture) and reuse it every frame. Never blur every frame: blur is expensive.
 - The weather changes only **tint** the cached layers and fade a cool overlay; it doesn't redraw them.
 

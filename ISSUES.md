@@ -29,7 +29,7 @@ Next number: **#19**
 - **Notes:** A session card was proposed on 2026-12-11.
 
 ### #4 · Build prototype 1: the falling-block core
-- **Type:** tech · **Status:** waiting on designer · **Opened:** 2026-12-11
+- **Type:** tech · **Status:** doing · **Opened:** 2026-12-11
 - **What:** Set up the stack from [TECH.md](docs/design/TECH.md) at the project root, write `src/core` with tests for pieces, movement, rotation, line clears and falling bodies, and draw it in the minimal prototype look, with juice. No eggs, no Minis.
 - **Done when:** it answers "does the falling-block core feel good?" in a playtest by 3 people who didn't design it (brief in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md)).
 - **Notes:** Also check whether ink and dither stays readable at 2x pixels on moving pieces (VISUAL_STYLE.md section 7).
@@ -49,6 +49,7 @@ Next number: **#19**
   - 2026-12-16: Designer: tests run on their own from npm, and besides unit tests there are broad logic-only tests that play runs and check they work as expected (TECH.md, "Tests").
   - 2026-12-16: Designer: everything easy to tune from config (speeds, drops, chances, squash and other visual numbers), with a debug panel like Breakout Orbit's, kept for good in the prototype and the game (TECH.md, "Tuning").
   - 2026-12-16: **Grilling finished, shared understanding confirmed.** All answers are in GAME_DESIGN.md and TECH.md: instant rules with the picture catching up, solid falling, sideways turn slides, 2 hidden rows, Z, no hold, speed by lines, and the starting values. The branch is merged into main now and again after each step the designer approves. Designer: **"Write it up, don't build yet."** The only thing missing is the go.
+  - 2026-12-16: **Go, but really step by step:** the designer asks for one small piece at a time. **Piece 1 built: an empty board**, nothing selectable, at `/` and `/prototype`, on branch `prototype-1`. Stack, config, lint boundaries and tests are set up. Checked in Chrome and Edge, light, dark and small windows. Waiting for the designer to look; merge into main once approved.
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
