@@ -18,7 +18,7 @@ Decided with the designer in question sessions (December 2026). Nothing is set u
 | Format and lint | Biome (one tool, standard settings) |
 | Tests | Vitest |
 | Drawing | **PixiJS** (8.23 when decided, MIT), a 2D engine on WebGPU or WebGL. Version pinned. Chosen by the designer (a big library, so this pick is the approval). |
-| Fonts | Two web fonts bundled with the game (open font licence): **Modak** (title, big moments, machine labels) and **Outfit** (longer text). Load them before drawing any text. |
+| Fonts | Web fonts bundled with the game (open font licence). Prototype: **Nunito**. Real game: **Modak** (title, big moments, machine labels) and **Outfit** (longer text). Load them before drawing any text. |
 | Animation (squish, wobble, tweens, slaps, peels) | Our own springs and tweens. GSAP only later, for cutscenes, if needed. |
 | Effect particles (paper scraps, sparkles) | Our own simple particles |
 | Audio | Our own small Web Audio wrapper |
@@ -47,22 +47,26 @@ The prototype and the real game live together. Building the real game never repl
 One package at the project root.
 
 ```
-index.html
+index.html            the real game (/)
+prototype/index.html  the prototype (/prototype)
+tests/index.html      the list of test pages (/tests, dev only)
 src/
   core/     the rules: board, pieces, merging, eggs, Minis, intakes, score. Imports nothing from the other folders, no PixiJS, no browser APIs.
   config/   all tunable numbers (in ticks and cells)
   render/   PixiJS scene; reads core state, never changes it
+    minimal/  the prototype's minimal look
+    motion/   falling, landing, squish: plain functions of time, testable without drawing
     paper/    the layered-paper world: room, tank frame, pedestal, intakes, injector
     stickers/ pieces, eggs, labels, stamps: shapes, borders, shine, sticker actions
     minis/    the Minis: shapes, poses, signs, tags
   audio/    Web Audio wrapper and the generated sounds
   input/    keys and mouse → commands for core
   app/      game loop, wiring, saving, screens
-  debug/    tuning panel, stats, replay tools (dev only)
+  debug/    tuning panel, stats, replay tools, test pages, the test bot (dev only)
 assets/     fonts; textures only if an artist provides them
 ```
 
-**Import rules** (enforced by lint): `core` imports only `config`. `render`, `audio` and `input` may import `core` and `config`, never each other. `app` wires everything. `debug` is left out of release builds.
+**Import rules** (enforced by lint): `core` imports only `config`. `render`, `audio` and `input` may import `core` and `config`, never each other. `app` wires everything. `debug` may import everything, nothing in a release build imports it.
 
 ## Game loop and determinism
 - **Fixed step: 60 ticks per second.** `core` advances one tick at a time; rendering runs at the screen's rate and interpolates between ticks.
@@ -116,10 +120,11 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
 **Tests are written as we go, for mostly everything (decided 2026-12-16):** the game as a whole, each mechanic, and how things move. A feature and its test land in the same commit.
 - **Whole-game tests:** complete seeded runs, from the first piece to game over, in both rule sets.
 - **Motion tests** for how pieces fall, land and squish: the timing, the size of the squish, the column staying clear, and every effect ending exactly at rest. So motion is written as plain functions of time, which can be tested without drawing.
-- **Still to settle:** whether there are also test pages to watch and tune one thing at a time, and when screenshot tests start.
+- **Test pages**, next to the automatic checks: one small page per thing (fall, landing, squish, line clear, rotation, piece order, each sound, and each mechanic as it arrives) to watch, replay, slow down and tune with sliders. They are listed on one page at `/tests`, use the game's own code, never a copy, and are left out of release builds.
+- **A bot plays the whole game:** thousands of seeded games through normal commands, looking for crashes, stuck boards and broken rules (for example overlapping cells, floating bodies, a full line left behind). A failing game is reported as seed + rule set + commands and becomes a saved replay test once fixed.
 - **Unit tests** for every rule in `core` (merging, egg filling, pop rule, resolve order, Mini movement, scoring).
 - **Replay tests:** a recorded seed + rule set + command list must reach exactly the same end state. They catch any change that breaks determinism.
-- **Browser screenshot tests** later, once the look settles.
+- **Browser screenshot tests** start once the designer approves the prototype's look in play. The sticker look gets its own once approved.
 
 ## Debug tools (dev builds only)
 - Tuning panel for the config numbers.
