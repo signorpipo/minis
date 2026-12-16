@@ -32,9 +32,16 @@ Libraries: small ones may be added freely (say so); ask before a big one. Start 
 The prototype and the real game live together. Building the real game never replaces or breaks the prototype.
 - **One engine, two rule sets.** The prototype runs ahead with **trial rules**. A rule moves to the real game's **approved rules** when it proves fun. Both sets live in `config`, and both are tested.
 - **Two addresses:** `/` is the real game, `/prototype` is the prototype.
-- **A key flips between them** while developing.
+- **Who plays which rules:**
+
+  | Build | `/prototype` (minimal look) | `/` (sticker look) |
+  |---|---|---|
+  | Development and playtests | trial | approved |
+  | Release | approved | approved |
+
+- **Players never get trial rules**, so they have one best score, whichever look they play. Trial runs never write to it.
+- **A key flips the look** while developing, in the middle of a run. The board and the rules stay as they were when the run started. So a view never holds game state, and anything with no sticker art yet is drawn in the minimal style.
 - **Both ship to players.** The prototype is not a dev-only tool, so it has to keep working in release builds.
-- **Still to settle:** which rules players get in the prototype, and whether the key flips only the look or also the rules (with a new run).
 
 ## Code layout
 One package at the project root.
@@ -61,7 +68,7 @@ assets/     fonts; textures only if an artist provides them
 - **Fixed step: 60 ticks per second.** `core` advances one tick at a time; rendering runs at the screen's rate and interpolates between ticks.
 - In `core`, **time is counted in ticks, with whole numbers**. No seconds as decimals, no system clock, no `Math.random`.
 - **One seeded random generator** inside `core`. Same seed + same inputs = same game, every time.
-- Inputs reach `core` as commands stamped with a tick number. A run can be saved as seed + command list and replayed exactly.
+- Inputs reach `core` as commands stamped with a tick number. A run can be saved as seed + rule set (its values) + command list and replayed exactly.
 - `config` may state values in seconds for readability, but they are turned into ticks once, at load.
 - Board: **10 columns × 14 rows** to start (GAME_DESIGN.md). At 1080p a cell is about 51 px.
 
@@ -107,7 +114,7 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
 
 ## Tests
 - **Unit tests** for every rule in `core` (merging, egg filling, pop rule, resolve order, Mini movement, scoring).
-- **Replay tests:** a recorded seed + command list must reach exactly the same end state. They catch any change that breaks determinism.
+- **Replay tests:** a recorded seed + rule set + command list must reach exactly the same end state. They catch any change that breaks determinism.
 - **Browser screenshot tests** later, once the look settles.
 
 ## Debug tools (dev builds only)

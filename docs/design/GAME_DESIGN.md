@@ -138,6 +138,7 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 ### To settle before prototype 1 (found 2026-12-16; proposals, not decisions)
 - **No pressure without Minis.** Auto-pop removes the whole body and only Minis leave stone, so every unmerged piece clears itself 6 s after landing. Even at a piece per second, that fills at most 24 of the 140 cells, and merging only makes things worse. Proposal: in prototype 1 an auto-pop leaves stone, standing in for panicked Minis dying.
 - **A 4 can never be popped by hand.** It needs 4 eggs, which is all of its cells, so it auto-pops at that moment. The last-egg trick only works from 5 cells up. Is that intended? Proposal: keep the rule for the first playtest (it forces merging), with both numbers on sliders.
+- **Starting fall speed against egg time.** A lone 4 hatches in 6 s. If a piece takes longer than that to fall (slower than about 0.45 s per row on 14 rows), its merge partner can't arrive in time without a drop. Proposal: start faster than that, with both on sliders.
 - **Which partner merges** when a body touches several equal ones? Proposal: one only; the body below first, then the longest shared edge.
 - **What a manual pop gives** with no Minis. Proposal: a "popped" counter, for the playtest only.
 - **Do eggs fill during a line peel,** while input waits? Proposal: no, they freeze.
@@ -155,6 +156,8 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - Handmade levels with goals.
 
 ## Build plan (when we prototype again)
+The prototype stays playable next to the real game (TECH.md, "Two games, always playable"). New rules are **trial rules** there until they prove fun; then they are **approved** and reach the real game. Players only ever get approved rules, in both looks.
+
 One question per prototype, each with a short brief (question, keep-if, kill-if, timebox), played by someone who didn't design it:
 1. "Is merge + eggs + popping fun on its own?"
 2. "Do the Minis read clearly and feel fair?" (one intake)
