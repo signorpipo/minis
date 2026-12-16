@@ -17,6 +17,7 @@
 		"test": "vitest run",
 		"test:unit": "vitest run tests/unit",
 		"test:watch": "vitest",
+		"test:browser": "vitest run --config vitest.browser.config.ts",
 		"check": "npm run typecheck && npm run lint && npm test"
 	},
 	"dependencies": {
@@ -26,6 +27,7 @@
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",
 		"@types/node": "22.20.8",
+		"playwright": "1.66.0",
 		"typescript": "7.0.2",
 		"vite": "8.4.4",
 		"vitest": "5.1.2"

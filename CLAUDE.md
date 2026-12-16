@@ -53,6 +53,7 @@ Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, W
 Before saying something is done:
 - **Tests are written as we go, for mostly everything:** the whole game, each mechanic, and motion (falling, landing, squish). Every feature lands in the same commit as its test. Besides unit tests, every mechanic gets broad logic-only scenario runs that play a sequence and check it against the rules (TECH.md, "Tests").
 - All tests run on their own from npm. Run `npm run check` (typecheck, lint, all tests) before each commit of code, and `npm run test:bot` before each check-in once it exists (PLAN.md feature 4).
+- Run `npm run test:browser` (installed Chrome and Edge, about 10 s) when drawing, textures or startup change. Anything cached in a texture must survive a graphics reset (#20).
 - A test for a bug must be seen failing with the bug put back. Never change an expected result just to make a test pass.
 - For visual changes, open the preview in the browser and **look at** screenshots: light and dark, a small window and 1080p, both links. Earlier bugs (a cut-off shadow, nearly invisible lines in dark mode, pictures breaking the rules) all passed the tests and showed only in screenshots.
 - Headless Chrome on Windows can't make a window narrower than about 500 px: test narrow layouts in the preview pane or with a fixed-width page.
@@ -118,6 +119,8 @@ The skills are in `.claude/skills/`. **Before each piece of work below, load its
 | Rules: landing, clears, chains, bot, replays (4, 11, 12, 13) | `puzzle` | resolve until stable, the view plays back events, seeded tests over many boards | locking input during a chain (rules now, picture after); undo; match-3 rules |
 | Randomness and seeds (3, 10, 13) | `procedural-gen` | our own generator with its first outputs pinned in a test, a separate stream per system, seed sweeps | maps, noise, dungeons |
 | Keys (2, 3, 5 to 9, 15) | `input-systems` | named actions, physical key positions, no lost taps, ignore the system's key repeat, clear held keys on pause | press buffering (held keys only); gamepad and touch |
+| Any PixiJS drawing: shapes, textures, effects (1 to 4, 12, 17 to 21) | `pixijs-rendering` | v8 API traps, destroying what is removed, textures lost on a graphics reset | game logic in the ticker with delta time (fixed ticks in `core`); `window.app` in the game; `resizeTo` (we lay out ourselves) |
+| Playing the built game: each feature with input, each check-in, the tester build (4 to 16, 25) | `web-game-playtest` | real keys in Chrome and Edge, before, input and after, screenshots that get looked at | phones and touch; downloading browsers (use `--channel chrome` or `msedge`); it never replaces the designer playing |
 | Motion and juice (17 to 21) | `game-feel` | feedback in small, medium and large tiers, easing, always back to exact rest, reduced motion | screen shake; white flashes (white is for Minis); freezes on a hard drop |
 | Sound (22 to 24) | `audio-design` | buses, a squared volume slider, small pitch variation, headroom, a limit on sounds at once | music and ducking |
 | The brief and each playtest verdict (26) | `prototype-fast` | one question, keep or kill signals, the written verdict | "throwaway" and "greybox only": this prototype is kept, and juice is part of it |
