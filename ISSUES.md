@@ -125,13 +125,14 @@ Next number: **#21**
 - **Notes:** The bare falling-block core is close to Tetris. In [Tetris Holding v. Xio Interactive](https://en.wikipedia.org/wiki/Tetris_Holding,_LLC_v._Xio_Interactive,_Inc.) (D.N.J., 30 May 2012) a look-alike lost on copyright and trade dress; the claimed trade dress included brightly coloured four-block pieces and a playfield higher than wide. Not legal advice. Claude's recommendation: testers only until merging, eggs and Minis are in. Also check the seven-colour sticker pieces and the 10×14 board against this.
   - 2026-12-16: Designer: "Decide later, publish nothing meanwhile."
 
+## Done
+
 ### #20 · The board's shadow disappears after a graphics reset
-- **Type:** bug · **Status:** waiting on designer · **Opened:** 2026-12-16
+- **Type:** bug · **Opened:** 2026-12-16 · **Closed:** 2026-12-16, in the commit "Keep the shadow after a graphics reset"
 - **What:** When the browser loses and restores the WebGL context (driver reset, GPU switch, sometimes after sleep), the board comes back without its shadow until the window is resized. The shadow is a texture generated at run time, so PixiJS has no source to restore it from.
 - **Done when:** the board looks the same after a forced lose and restore, and a test guards it. The same rule covers every later cached texture (bodies, glyphs).
 - **Notes:** Reproduced in the preview with `WEBGL_lose_context`; a resize brings the shadow back. Likely fix: redraw on the context-restored event. Found through the `pixijs-rendering` skill in gamedev-skills/awesome-gamedev-agent-skills (not copied yet).
-
-## Done
+  - 2026-12-16: Designer: fix it with a test. The app now redraws on `webglcontextrestored`. `tests/browser/graphics-reset.test.ts` (`npm run test:browser`) failed all 12 cases without the fix and passes with it: Chrome and Edge, both themes, both links, and a resize during the reset.
 
 ### #19 · Readouts and Debug tab are too small and too faint
 - **Type:** bug · **Opened:** 2026-12-16 · **Closed:** 2026-12-16, in the commit "Readable readouts and Debug tab"

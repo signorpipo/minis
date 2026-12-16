@@ -36,5 +36,8 @@ export default defineConfig({
 			input: { game: "index.html", prototype: "prototype/index.html" },
 		},
 	},
-	test: { include: ["tests/**/*.test.ts"] },
+	test: {
+		include: ["tests/**/*.test.ts"],
+		exclude: ["tests/browser/**", "node_modules/**"], // npm test never needs a browser
+	},
 });

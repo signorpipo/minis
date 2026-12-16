@@ -9,6 +9,7 @@
 			"prototype/**",
 			"index.html",
 			"vite.config.ts",
+			"vitest.browser.config.ts",
 			"biome.json",
 			"package.json",
 			"tsconfig.json"

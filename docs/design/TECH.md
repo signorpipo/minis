@@ -17,7 +17,7 @@ Decided with the designer in question sessions (December 2026). The stack was se
 | Build and dev server | Vite 8 |
 | Package manager | npm |
 | Format and lint | Biome (one tool, standard settings) |
-| Tests | Vitest |
+| Tests | Vitest, and Playwright for the tests that need a browser (development only; it drives the installed Chrome and Edge) |
 | Drawing | **PixiJS** (8.23 when decided, MIT), a 2D engine on WebGPU or WebGL. Version pinned. Chosen by the designer (a big library, so this pick is the approval). |
 | Fonts | Web fonts bundled with the game (open font licence). Prototype: **Nunito**. Real game: **Modak** (title, big moments, machine labels) and **Outfit** (longer text). Load them before drawing any text. |
 | Animation (squish, wobble, tweens, slaps, peels) | Our own springs and tweens. GSAP only later, for cutscenes, if needed. |
@@ -56,6 +56,7 @@ tests/
   unit/       single rules and motion
   runs/       scenario runs, whole games, saved replays
   bot/        the bot's game batches
+  browser/    tests in a real browser (not part of npm test)
 src/
   core/     the rules: board, pieces, merging, eggs, Minis, intakes, score. Imports nothing from the other folders, no PixiJS, no browser APIs.
   config/   everything tunable, one short file per topic
@@ -119,6 +120,7 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
 **Paper layers (the world)**
 - Each paper layer is a shape plus a **soft, short shadow**: the same shape, dark, offset a little down-right, blurred.
 - **Give a blur room to fade:** PixiJS 8.23's `BlurFilter` pads by only 2x its strength, which leaves a hard edge. Set `filter.padding` to 4x the strength after creating it, and make the texture's frame that much bigger.
+- **Textures generated at run time come back empty after a graphics reset** (WebGL context loss). Rebuild them on the canvas's `webglcontextrestored` event: `app` redraws the board there, and every later cache (bodies, glyphs) must do the same.
 - **Draw static layers once into a texture** (render to texture, or cache the container as a texture) and reuse it every frame. Never blur every frame: blur is expensive.
 - The weather changes only **tint** the cached layers and fade a cool overlay; it doesn't redraw them.
 
@@ -164,7 +166,8 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
   | `npm run test:bot` | the bot's thousands of games | before each check-in |
   | `npm run test:watch` | reruns the affected tests on each save | while coding |
   | `npm run check` | typecheck, lint and `npm test` | before each commit |
-  | `npm run test:look` | screenshot tests; the only ones that need a browser | once the look is approved |
+  | `npm run test:browser` | the built game in real Chrome and Edge (a graphics reset, later real key presses) | when drawing, textures or startup change |
+  | `npm run test:look` | screenshot tests of the approved look; also needs a browser | once the look is approved |
 
 - **Scenario runs (broad, logic only):** play part of a game or a whole one through normal commands, using only `core` and `config`, and check what a player would expect, with the expected result written by hand from GAME_DESIGN.md. They test rules working together, for example: fill a row, it clears, the cut bodies fall, that completes a second row, all in the tick of the lock, and the next piece appears on that final board. Boards are written as small text pictures, so the designer can read them.
 - **Rules that must always hold** are checked on every tick of every scenario, replay and bot game (no overlaps, nothing outside the board and its hidden rows, nothing floating, no full row left, the same seed gives the same game). Since resolving takes one tick, the board is settled at the end of every tick.

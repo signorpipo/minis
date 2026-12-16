@@ -70,6 +70,9 @@ async function start(): Promise<void> {
 
 	window.addEventListener("resize", redraw);
 	prefersDark.addEventListener("change", redraw);
+	// A graphics reset empties every texture generated at run time, such as the shadow.
+	// PixiJS restores its own state first: its listener was added during init.
+	app.canvas.addEventListener("webglcontextrestored", redraw);
 	redraw();
 }
 
