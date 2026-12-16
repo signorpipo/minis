@@ -12,7 +12,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 
 ## Before the list
 - [x] The stack and an empty board (merged).
-- [ ] The board keeps its shadow after a graphics reset (#20): fixed on `prototype-1`, not merged.
+- [x] The board keeps its shadow after a graphics reset (#20) (merged 2026-12-16).
 - [x] Cell lines, readouts with fake values and the Debug tab's look, made readable (#19) (merged 2026-12-16).
 
 ## Step 1: the core works (plain, nothing animated)
