@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minis prototype look</title>
+<meta name="claude:search" content="A still mockup and picker for the first playtest prototype of Minis, a falling-block merge game, in a minimal warm beige style with rounded shapes. A person previews play, start and tuning-panel views in light or dark, compares body shades, egg marks and what an auto-pop leaves, rates each option and copies the result.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Palette, type and shapes come from the designer's Breakout Orbit. */
+:root{color-scheme:light dark;
+--bg:light-dark(#e6e2d4,#2a2924);--board:light-dark(#eeebdf,#33322b);--ink:light-dark(#3b392f,#ece8d8);--soft:light-dark(#8d8976,#9b9785);
+--b0:light-dark(#5b584b,#e3dfca);--b1:light-dark(#6f6b5a,#d3cdb6);--b2:light-dark(#847e6b,#bcb69f);--b3:light-dark(#9a947f,#a29d88);
+--b4:light-dark(#a5a08a,#968f7a);--b5:light-dark(#b0aa94,#89846f);--b6:light-dark(#c4bea7,#736f5d);
+--amber:#e9ad45;--paper:light-dark(#fffdf6,#2a2924)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1280px;margin:auto;padding:24px 16px 48px;display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:24px 48px;align-items:start}
+h1{font-size:32px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:32px 0 2px}p{margin:0 0 12px;max-width:68ch}
+.see{position:sticky;top:8px}
+.game{width:min(100%,430px,max(300px,calc((100dvh - 190px)*.714)));margin:auto;text-transform:uppercase;letter-spacing:.14em}
+.hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 24px 12px;font:700 13px Nunito,sans-serif;color:var(--soft)}
+.hud :last-child{justify-self:end}.hud b{color:var(--ink);font-weight:800;margin-left:6px}.hud svg{width:46px;height:30px}
+.stage{position:relative}
+.board{position:relative;background:var(--board);border-radius:32px;overflow:hidden;padding:12px;box-shadow:0 18px 40px -22px rgba(60,54,30,.35),inset 0 0 0 1px rgba(120,110,70,.12)}
+.board>svg{display:block;width:100%}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:color-mix(in srgb,var(--board) 88%,transparent)}
+.ov b{font-size:30px;font-weight:800}.ov span{background:var(--ink);color:var(--board);border-radius:99px;padding:13px 32px;font-weight:800}
+.tab{position:absolute;right:calc(100% + 8px);top:50%;translate:0 -50%;padding:12px 8px;border-radius:14px;background:var(--board);color:var(--soft);font:800 13px Nunito,sans-serif;writing-mode:vertical-rl;transform:rotate(180deg)}
+.panel{position:absolute;left:12px;top:50%;translate:0 -50%;width:240px;padding:8px 18px;border-radius:18px;background:color-mix(in srgb,var(--soft) 22%,transparent);backdrop-filter:blur(8px);font:800 13px/1.4 Nunito,sans-serif;letter-spacing:.08em}
+.panel h3{font:inherit;display:flex;justify-content:space-between;margin:0;padding:12px 0}
+.panel h3+h3{border-top:1.5px solid color-mix(in srgb,var(--soft) 25%,transparent)}
+.knob div{display:flex;justify-content:space-between}.knob i{display:block;height:3px;border-radius:9px;margin:7px 0 13px;background:linear-gradient(90deg,var(--soft) var(--p),var(--b6) var(--p))}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:16px}
+button{font:800 14px Nunito,sans-serif;color:var(--ink);background:none;border:0;border-radius:99px;min-height:44px;min-width:44px;padding:0 14px;box-shadow:inset 0 0 0 1.5px var(--soft);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--board)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--soft);outline-offset:3px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 14px;margin-top:12px}
+.opt>svg{display:block;width:100%;background:var(--board);border-radius:20px}
+.opt>.pick{width:100%;margin:8px 0 6px}
+.opt p{font-size:14px;line-height:1.35;margin:0 0 6px;min-height:5.4em}
+.rate{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.rate button{min-width:0;padding:0}
+textarea{display:block;width:100%;min-height:88px;font:500 16px/1.4 Nunito,sans-serif;color:var(--ink);background:var(--board);border:0;border-radius:18px;padding:12px;margin:8px 0}
+#out{min-height:170px;font-size:14px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.see{position:static}.game{width:min(calc(100% - 64px),380px)}}
+@media(max-width:420px){.hud{padding:0 2px 12px;letter-spacing:.04em}.hud svg{width:36px;height:24px}}
+@media(max-width:560px){.opts{grid-template-columns:minmax(0,1fr)}.opt p{min-height:0}}
+.tremble{animation:t .16s linear infinite}@keyframes t{25%{transform:translate(1.2px,0)}75%{transform:translate(-1.2px,0)}}
+@media(prefers-reduced-motion:reduce){.tremble{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="see">
+  <div class="game">
+    <div class="hud"><span>Popped<b>23</b></span><svg id="next" viewBox="0 0 3 2" role="img" aria-label="Next piece"></svg><span>Time<b>1:42</b></span></div>
+    <div class="stage">
+      <span class="tab">Debug</span>
+      <div class="board">
+        <svg id="big" role="img" aria-label="Still example of a 10 by 14 board"></svg>
+        <div class="ov" id="start" hidden><b>Minis</b><span>Play</span></div>
+        <div class="panel" id="debug" hidden></div>
+      </div>
+    </div>
+  </div>
+  <div class="bar" id="views"></div>
+</div>
+<div>
+  <h1>Minis prototype look</h1>
+  <p>Minis in the style of Breakout Orbit. This is a still picture with sample numbers, not the prototype. Pick one option in each question, and rate any you like from 1 to 5.</p>
+  <p>On the board: the big left body can be popped (ring), the small T is about to auto-pop (cracks), the dashed cells are debris, and the right column shows what an auto-pop left behind.</p>
+  <div id="qs"></div>
+  <h2><label for="notes">Notes</label></h2>
+  <textarea id="notes" placeholder="Anything to change"></textarea>
+  <button id="copy" type="button">Copy my answers</button>
+  <textarea id="out" readonly aria-label="Answers to paste back"></textarea>
+</div>
+</main>
+<script>
+{
+const S=48;
+const MAP=['..........','....TTT...','.....T....','..........','..........','..........','..........','..........','.EE.......','AEE.......','AAA..CF..G','AAAACCCD.G','AAAABBBB.G','AAAABBBB.G'];
+const bodies={};
+MAP.forEach((line,y)=>[...line].forEach((k,x)=>{if(k!=='.')(bodies[k]=bodies[k]||[]).push([x,y])}));
+const EGGS={A:[[0,9],[2,10],[1,10],[0,10],[3,11],[2,11],[1,11],[0,11]],B:[[5,12],[4,12],[6,12]],C:[[5,10],[5,11],[4,11]],E:[[2,8],[1,8]]};
+const FORMING={A:[3,12],B:[7,12],C:[6,11],E:[2,9]};
+const TYPE={A:1,B:3,C:5,E:6,T:0};
+const QS=[
+ {id:'body',name:'Body shade',ask:'What should the shade of a body mean?',view:'0 336 336 336',opts:[
+  ['count','By cell count','Recommended. Equal partners share a shade, so merges are easy to see. Bigger is darker.'],
+  ['type','By piece type','Seven shades, as in the design doc. Shade means nothing, so players count cells.'],
+  ['one','One shade','The plainest. Only the gaps separate one body from another.']]},
+ {id:'egg',name:'Eggs',ask:'How should eggs stand out?',view:'0 432 288 240',opts:[
+  ['amber','Amber','Recommended. The only colour on screen, and the same meaning as in the real game.'],
+  ['paper','Cream','Fully monochrome and closest to Breakout Orbit. Quieter at speed.'],
+  ['ring','Hollow ring','The most minimal, and the easiest to mistake for decoration.']]},
+ {id:'left',name:'Auto-pop leaves',ask:'With no Minis yet, what does an auto-pop leave?',view:'384 468 144 208',opts:[
+  ['stone','All stone','Recommended. It stands in for panicked Minis dying, so hatching costs something.'],
+  ['half','Half stone','A softer penalty, as if half of the Minis were collected.'],
+  ['none','Nothing','The rules taken literally. Unmerged pieces clear themselves after 6 seconds.']]}];
+const pick=Object.fromEntries(QS.map(q=>[q.id,q.opts[0][0]])),rates={},chosen={};
+
+function loops(cells){
+  const edges=new Map();
+  for(const [x,y] of cells){
+    const q=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]];
+    q.forEach((a,i)=>{const b=q[(i+1)%4],back=b+'>'+a;if(!edges.delete(back))edges.set(a+'>'+b,[a,b])});
+  }
+  const left=[...edges.values()],all=[];
+  while(left.length){
+    let edge=left.pop();const l=[];
+    while(edge){
+      l.push(edge[0]);const i=left.findIndex(e=>String(e[0])===String(edge[1]));
+      edge=i<0?null:left.splice(i,1)[0];
+    }
+    all.push(l.filter((p,i)=>{const a=l.at(i-1),b=l[(i+1)%l.length];return (p[0]-a[0])*(b[1]-p[1])!==(p[1]-a[1])*(b[0]-p[0])}));
+  }
+  return all;
+}
+function outline(cells,gap,radius){
+  return loops(cells).map(l=>{
+    const pts=l.map((p,i)=>{
+      const a=l.at(i-1),b=l[(i+1)%l.length];
+      const dx=Math.sign(p[0]-a[0]),dy=Math.sign(p[1]-a[1]),ex=Math.sign(b[0]-p[0]),ey=Math.sign(b[1]-p[1]);
+      return [p[0]*S+gap*(-dy-ey),p[1]*S+gap*(dx+ex)];
+    });
+    return pts.map((p,i)=>{
+      const a=pts.at(i-1),b=pts[(i+1)%pts.length];
+      const to=q=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]),t=Math.min(radius,d/2)/d;return [p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]};
+      return (i?'L':'M')+to(a)+'Q'+p+' '+to(b);
+    }).join('')+'Z';
+  }).join('');
+}
+function shade(k,o){
+  const n=bodies[k].length;
+  if(o.body==='one')return 2;
+  if(o.body==='type')return TYPE[k];
+  return n>=16?0:n>=8?2:5;
+}
+function scene(o){
+  let s='';
+  for(const [k,cells] of Object.entries(bodies)){
+    if(k==='G'){
+      const keep=o.left==='stone'?cells:o.left==='half'?cells.slice(2):[];
+      for(const [x,y] of keep)s+=`<rect x="${x*S+3}" y="${y*S+3}" width="${S-6}" height="${S-6}" rx="18" fill="var(--soft)"/><path d="M${x*S+13} ${y*S+19}l7 7m0-7l-7 7M${x*S+28} ${y*S+19}l7 7m0-7l-7 7" stroke="var(--board)" stroke-width="2.5" stroke-linecap="round"/>`;
+      continue;
+    }
+    const d=outline(cells,3,13);
+    if(k==='D'||k==='F'){
+      s+=`<path d="${d}" fill="none" stroke="var(--soft)" stroke-width="2.5" stroke-dasharray="4 5"/>`;
+      continue;
+    }
+    let g=`<path d="${d}" fill="var(--b${shade(k,o)})"/>`;
+    for(const [x,y] of cells){
+      const has=(a,b)=>cells.some(c=>c[0]===a&&c[1]===b);
+      if(has(x+1,y))g+=`<path d="M${(x+1)*S} ${y*S+10}v${S-20}" stroke="var(--board)" stroke-width="1.5" opacity=".4" stroke-linecap="round"/>`;
+      if(has(x,y+1))g+=`<path d="M${x*S+10} ${(y+1)*S}h${S-20}" stroke="var(--board)" stroke-width="1.5" opacity=".4" stroke-linecap="round"/>`;
+    }
+    for(const [x,y] of EGGS[k]||[]){
+      const look={amber:'fill="var(--amber)"',paper:'fill="var(--paper)"',ring:'fill="none" stroke="var(--board)" stroke-width="3"'}[o.egg];
+      g+=`<ellipse cx="${x*S+24}" cy="${y*S+24}" rx="10" ry="13" ${look}/>`;
+      if(k==='C')g+=`<path d="M${x*S+23} ${y*S+12}l-4 8 7 5-4 7" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+    }
+    if(FORMING[k]){
+      const [x,y]=FORMING[k],fill={amber:'amber',paper:'paper',ring:'board'}[o.egg];
+      g+=`<circle cx="${x*S+24}" cy="${y*S+24}" r="4" fill="var(--${fill})" opacity=".75"/>`;
+    }
+    if(k==='A')g+=`<path d="${outline(cells,-2,16)}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+    s+=`<g${k==='C'?' class="tremble"':''}>${g}</g>`;
+  }
+  return s;
+}
+
+function report(){
+  const lines=['Minis prototype look'];
+  for(const q of QS){
+    const label=q.opts.find(o=>o[0]===pick[q.id])[1];
+    lines.push(`${q.name}: ${chosen[q.id]?label:'not picked'}`);
+    const r=q.opts.filter(o=>rates[q.id+o[0]]).map(o=>`${o[1]} ${rates[q.id+o[0]]}/5`);
+    if(r.length)lines.push('  Ratings: '+r.join(', '));
+  }
+  const n=document.getElementById('notes').value.trim();
+  if(n)lines.push('Notes: '+n);
+  document.getElementById('out').value=lines.join('\n');
+}
+function draw(){
+  const big=document.getElementById('big');
+  big.setAttribute('viewBox',`-4 -4 ${10*S+8} ${14*S+8}`);
+  big.innerHTML=scene(pick);
+  for(const q of QS)for(const [v] of q.opts){
+    document.getElementById(`${q.id}-${v}`).innerHTML=scene({...pick,[q.id]:v});
+    document.querySelector(`[data-q="${q.id}"][data-v="${v}"]`).setAttribute('aria-pressed',String(chosen[q.id]===v));
+  }
+  report();
+}
+
+document.getElementById('qs').innerHTML=QS.map(q=>`<section><h2>${q.ask}</h2><div class="opts">${q.opts.map(([v,label,why])=>`<div class="opt"><svg id="${q.id}-${v}" viewBox="${q.view}" role="img" aria-label="${label}"></svg><button type="button" class="pick" data-q="${q.id}" data-v="${v}">${label}</button><p>${why}</p><div class="rate">${[1,2,3,4,5].map(n=>`<button type="button" data-r="${q.id+v}" data-n="${n}" aria-pressed="false" aria-label="Rate ${label} ${n} of 5">${n}</button>`).join('')}</div></div>`).join('')}</div></section>`).join('');
+document.getElementById('next').innerHTML=[[0,1],[1,1],[2,1],[2,0]].map(([x,y])=>`<rect x="${x+.06}" y="${y+.06}" width=".88" height=".88" rx=".25" fill="var(--b5)"/>`).join('');
+document.getElementById('debug').innerHTML='<h3>Eggs <span>−</span></h3>'+[['Egg time','1.5 s',38],['Pop: min eggs','4',50],['Pop: share full','50%',50]].map(([a,b,p])=>`<div class="knob"><div><span>${a}</span><span>${b}</span></div><i style="--p:${p}%"></i></div>`).join('')+['Board','Fall speed','Debris','Replay'].map(t=>`<h3>${t} <span>+</span></h3>`).join('');
+document.getElementById('views').innerHTML=['Play','Start','Debug'].map((t,i)=>`<button type="button" data-view="${t.toLowerCase()}" aria-pressed="${!i}">${t}</button>`).join('')+'<button type="button" id="flip">Light / dark</button>';
+
+addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const {q,v,r,n,view}=b.dataset;
+  if(q){pick[q]=v;chosen[q]=v;draw()}
+  if(r){
+    rates[r]=rates[r]===+n?0:+n;
+    b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(rates[r]===+x.dataset.n)));
+    report();
+  }
+  if(view){
+    for(const id of ['start','debug'])document.getElementById(id).hidden=id!==view;
+    document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  }
+  if(b.id==='flip'){
+    const root=document.documentElement,now=root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    root.dataset.theme=now==='dark'?'light':'dark';
+  }
+  if(b.id==='copy'){
+    const out=document.getElementById('out'),manual=()=>{out.select();b.textContent='Selected: press Ctrl+C'};
+    try{navigator.clipboard.writeText(out.value).then(()=>{b.textContent='Copied'},manual)}catch{manual()}
+  }
+});
+document.getElementById('notes').addEventListener('input',report);
+draw();
+}
+</script>
+</body>
+</html>

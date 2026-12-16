@@ -29,7 +29,7 @@ Next number: **#17**
 - **Notes:** A session card was proposed on 2026-12-11.
 
 ### #4 · Build prototype 1: merge, eggs and popping
-- **Type:** tech · **Status:** todo · **Opened:** 2026-12-11
+- **Type:** tech · **Status:** waiting on designer · **Opened:** 2026-12-11
 - **What:** Set up the stack from [TECH.md](docs/design/TECH.md) at the project root, write `src/core` with tests for pieces, merging, eggs and popping, and draw it in the simple prototype look.
 - **Done when:** it answers "is merge + eggs + popping fun on its own?" in a playtest by someone who didn't design it (build plan in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md)).
 - **Notes:** Also check whether ink and dither stays readable at 2x pixels on moving pieces (VISUAL_STYLE.md section 7).
@@ -38,6 +38,8 @@ Next number: **#17**
   - 2026-12-14: Prototype 1 is now built on **PixiJS** with a simple version of the comic style, so its drawing code can grow into the game (replaces the Canvas 2D paper look).
   - 2026-12-14: Designer: not started yet, wait for the go.
   - 2026-12-14 (doc pass): current plan in [TECH.md](docs/design/TECH.md), "First step": PixiJS with a **simple version of the sticker look** (vinyl sticker pieces with tinted borders, puffy egg stickers, plain board). The earlier Canvas 2D paper look and the ink-and-dither check are dropped. Warm pastel pieces are on hold, so that check is moot too.
+  - 2026-12-16: Designer: **very simple minimal look** like their old game Breakout Orbit, mostly for playtesting; visuals come later. This replaces the simple sticker look ([TECH.md](docs/design/TECH.md), "First step").
+  - 2026-12-16: Designer: **wait before building.** Waiting on their picks in [docs/art/prototype-look/](docs/art/prototype-look/index.html) ([artifact](https://claude.ai/artifact/2PBqUNbwgcqeonDZeAA1X1)) and on the questions under "To settle before prototype 1" in GAME_DESIGN.md. The biggest: without Minis the board empties itself.
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
@@ -92,7 +94,8 @@ Next number: **#17**
 - **Type:** tech · **Status:** todo · **Opened:** 2026-12-14
 - **What:** A small PixiJS test of the look in motion: a sticker piece falling with stretch and landing squish, a merge slap, a pop tear into Mini cutouts, a line peel, a combo sticker slap, a GAME OVER stamp, with soft shadows and tinted borders.
 - **Done when:** it runs at 60 fps at 1080p, the designer has seen it, and findings are in [TECH.md](docs/design/TECH.md) (2D drawing playbook).
-- **Notes:** Could be folded into prototype 1 (#4) once its stack is set up. Check every PixiJS API against the pinned version.
+- **Notes:** Check every PixiJS API against the pinned version.
+  - 2026-12-16: No longer part of prototype 1 (#4), which now uses a minimal look without stickers. Do it when the visual phase starts.
 
 ## Done
 

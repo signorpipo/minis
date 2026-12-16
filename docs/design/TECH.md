@@ -111,12 +111,18 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
 ## First step: prototype 1
 "Is merge + eggs + popping fun on its own?" (the build plan in [GAME_DESIGN.md](GAME_DESIGN.md)).
 - Built **inside the real project**: set up the stack above and write `core` with tests for pieces, merging, eggs and popping.
-- **Prototype look:** built on **PixiJS** with a **simple version of the sticker look** (pieces as vinyl stickers with tinted borders, puffy egg stickers, a plain board), so the drawing code can grow into the game instead of being thrown away.
-  - Plain background, no room; readouts may sit in a simple row and menus in an overlay card for the playtest only.
-  - A side debug panel with sliders for the config numbers, in sections that fold.
-  - Try board sizes 10×14 (default), 10×12 and 10×16.
+- **Prototype look (decided 2026-12-16):** a **very simple, minimal look**, taken from the designer's old game Breakout Orbit. It is for playtesting; the real visuals come afterwards. Still mockup: [prototype-look](../art/prototype-look/index.html) ([artifact](https://claude.ai/artifact/2PBqUNbwgcqeonDZeAA1X1)).
+  - **Colours:** warm beige page (`#e6e2d4`), lighter board (`#eeebdf`), dark olive ink (`#3b392f`), grey-olive labels (`#8d8976`), bodies in shades of the same olive. Dark version follows the system (`#2a2924`, `#33322b`, `#ece8d8`, `#9b9785`).
+  - **Type:** Nunito 700 and 800, uppercase and letter-spaced, bundled with the game.
+  - **Shapes:** a board card with 32 px corners and one soft shadow, flat rounded bodies, pill buttons. No stickers, borders, shine or textures.
+  - **Screens:** a thin row of readouts above the board; start, pause and game over as a veil over the board with one title and one button.
+  - **Debug panel:** a vertical tab on the left that opens a frosted panel with folding sections, one open at a time.
+  - **Feedback:** small and short (squash, fading ghosts, a few particles, a thin ring), reduced when the system asks for less motion.
+  - **Still to pick, in the mockup:** what body shade means, and the egg mark.
+- Drawing stays on **PixiJS**.
+- Try board sizes 10×14 (default), 10×12 and 10×16.
 - For this prototype only, the "diegetic UI" rule is set aside: it applies to the real game's visuals.
-- The rules engine is meant to be kept; the prototype view grows into the game's 2D view.
+- The rules engine is meant to be kept. The prototype view is for playtesting; the sticker look is built after it.
 
 ## History: the 3D plan (superseded December 2026)
 - The game was planned in **three.js** (0.187, `WebGPURenderer`, TSL node materials, `RenderPipeline` post-processing), with Blender-scripted models, baked lighting and an ink-and-dither or soft-toy look.

@@ -134,6 +134,17 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - Pop rule (4 eggs and half full): fair, or too punishing? To test.
 - Keeping eggs on merge: does it make popping too easy? To test.
 - How long the intake timers are, and how often both are open.
+
+### To settle before prototype 1 (found 2026-12-16; proposals, not decisions)
+- **No pressure without Minis.** Auto-pop removes the whole body and only Minis leave stone, so every unmerged piece clears itself 6 s after landing. Even at a piece per second, that fills at most 24 of the 140 cells, and merging only makes things worse. Proposal: in prototype 1 an auto-pop leaves stone, standing in for panicked Minis dying.
+- **A 4 can never be popped by hand.** It needs 4 eggs, which is all of its cells, so it auto-pops at that moment. The last-egg trick only works from 5 cells up. Is that intended? Proposal: keep the rule for the first playtest (it forces merging), with both numbers on sliders.
+- **Which partner merges** when a body touches several equal ones? Proposal: one only; the body below first, then the longest shared edge.
+- **What a manual pop gives** with no Minis. Proposal: a "popped" counter, for the playtest only.
+- **Do eggs fill during a line peel,** while input waits? Proposal: no, they freeze.
+- **Debris** is listed under prototype 3, but pops and line clears already create it. Proposal: include it, with the fallback as a switch.
+- **Bodies falling onto the active piece** after a pop. Proposal: they rest on it until it moves or lands.
+- **A merged body's colour.** Proposal: that of the body that was already there (moot in the prototype if shade shows cell count).
+- **Keep and kill signals.** Proposal: keep if a new player pops on purpose and replays unprompted; kill if it is only fun after explanation.
 - Should merges also earn pop charges? (Parked.)
 
 ## Ideas parked for later

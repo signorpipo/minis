@@ -20,6 +20,8 @@ Gameplay rules live in [GAME_DESIGN.md](GAME_DESIGN.md); how it is built lives i
 | Real-time 3D render test (failed, history) | [lookdev-bright/](../../lookdev-bright/) · `npm --prefix lookdev-bright run dev` | none |
 | Old dusk look: concept frames v1 to v7, 3D look test, mood test, reference rounds, shader pickers | [docs/art/concept/review.html](../art/concept/review.html), [lookdev/](../../lookdev/), [docs/art/mood-test/](../art/mood-test/index.html), [docs/art/visual-inspiration/](../art/visual-inspiration/), [docs/art/shader-picker/](../art/shader-picker/index.html) | [frames](https://claude.ai/artifact/FeWAT86JrVTE13o5Bc5SNC) · [look test](https://claude.ai/artifact/PPP1H1taAv6LD5VbsU8Hhp) · [mood](https://claude.ai/artifact/XeT22WrSAsT96R9gV6QDiE) · [r2](https://claude.ai/artifact/PGM42M3JJBYaF42HW9WAQs) · [r3](https://claude.ai/artifact/SiHfLSyyWWYGD9uxNDDgVs) · [r4](https://claude.ai/artifact/71Rtc1pn4WBtwfFgdTeaRP) · [shaders](https://claude.ai/artifact/T1NU2kWKYxtakhok8ehyAw) · [ink-dither](https://claude.ai/artifact/CqAn75hFEiKqJ69Lhx4ucq) |
 
+**Playtest prototypes don't use this look.** They use a very simple minimal one (decided 2026-12-16; [TECH.md](TECH.md), "First step"). Everything below is for the real game's visuals, which come after the first playtests.
+
 **The concept images** still set the world, layout and colour mood (`layout better.png` for composition and story, `render test.png` for piece and Mini forms), not the rendering.
 
 ---
@@ -229,6 +231,6 @@ The Minis don't escape: the lab collects them as specimens.
 - **Panicked Mini:** check the red-orange tint reads at 41 px.
 - **Where the eye looks:** combo needle at the bottom, small bulbs, a moving conveyor at the edges.
 - **Escalation:** check in play that sun-to-rain plus the lit tank feels tense enough.
-- **In motion:** soft shadows and sticker borders during slaps, peels and squish, at 60 fps (prototype).
+- **In motion:** soft shadows and sticker borders during slaps, peels and squish, at 60 fps (the motion test, issue #16).
 - **The dark-but-cute layer:** ageing stickers, later.
 - **A proper sound direction** (only notes so far).
