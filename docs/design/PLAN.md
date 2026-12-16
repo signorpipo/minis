@@ -20,12 +20,13 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 - [ ] **1. Seven shapes.** You see all seven pieces standing still, to judge their gaps, corners and the single shade.
   - Checked by: every shape in every rotation.
   - With it: T, J and L appear flat side down. Corners and gaps go into `config`.
+  - Built 2026-12-16 on `prototype-1`, waiting for the designer to judge it. The standing shapes are examples in `src/app/sample-shapes.ts`.
 - [ ] **2. Debug panel.** The tab opens. You drag sliders and the game changes. Copy changes gives you text to send me.
   - Checked by: every value has a slider that works.
-  - With it: live values in `config` (today they are read-only); switches and colour pickers; a rule set per link (trial, approved) with separate, versioned saved data; fps and draw-call counter; keys never move a slider and a piece at once; changing one value must not rebuild the blurred shadow or every text.
+  - With it: live values in `config` (today they are read-only); switches and colour pickers; a rule set per link (trial, approved) with separate, versioned saved data; fps and draw-call counter; keys never move a slider and a piece at once; changing one value must not rebuild the blurred shadow or every text; the standing example shapes are laid out for 10×14, so changing the board size must hide or re-fit them.
 - [ ] **3. A piece falls.** A piece falls by itself, cell by cell. You can slow it down or step through it.
   - Checked by: exact timing. The same seed gives the same fall.
-  - With it: the 60-tick loop, seeds and recorded commands; lint that keeps clock, randomness, browser APIs and other packages out of `core`, plus import limits for `input` and `audio`; pause when the window loses focus; clip the hidden rows; the `/tests` index and its first page; slow motion and step one tick.
+  - With it: the 60-tick loop, seeds and recorded commands; lint that keeps clock, randomness, browser APIs and other packages out of `core`, plus import limits for `input` and `audio`; pause when the window loses focus; clip the hidden rows; the `/tests` index and its first page; slow motion and step one tick; delete `src/app/sample-shapes.ts`.
   - To settle when we reach it: the order of several inputs in the same tick.
 - [ ] **4. Land, stack, restart.** Pieces land and pile up. When it is full the game ends, and R restarts it.
   - Checked by: a bot plays many games: no overlaps, nothing stuck.

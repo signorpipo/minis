@@ -67,7 +67,7 @@ src/
     motion    glide, stretch, squash, wobble, catch-up, durations
     effects   particles, rings, peel
     sound     volumes, pitches, lengths
-    look      colours, gaps, corners, cell lines
+    look      colours, gaps, corners, seams, cell lines
     ui        readouts and the Debug tab
     rules     the approved values, and the trial changes on top
   render/   PixiJS scene; reads core state, never changes it
@@ -196,7 +196,7 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
   - **Colours:** warm beige page (`#e6e2d4`), lighter board (`#eeebdf`), dark olive ink (`#3b392f`), grey-olive labels (`#636050`, darker than Breakout Orbit's so they can be read; dark version `#a5a18e`), every piece and body in **one olive shade** (`#847e6b`, dark version `#bcb69f`), told apart by the gaps between them. Dark version follows the system (`#2a2924`, `#33322b`, `#ece8d8`, `#a5a18e`).
   - **Type:** Nunito 700 and 800, uppercase and letter-spaced, bundled with the game. **18 px at 1080p** for readouts and the Debug tab.
   - **Readable (decided 2026-12-16, #19):** text at least 4.5:1 against its background and pieces at least 3:1, in both themes. A test guards this and the 18 px.
-  - **Shapes:** a board card with 32 px corners and one soft shadow, flat rounded bodies, pill buttons. No stickers, borders, shine or textures.
+  - **Shapes:** a board card with 32 px corners and one soft shadow, flat rounded bodies, pill buttons. No stickers, borders, shine or textures. A body is one fused shape: the gap between two bodies is 12.5% of a cell (about 6 px at 1080p), outer corners 27%, inner corners 14%, and short faint seams show its cells so they can be counted (all in `config`).
   - **Cell lines (added 2026-12-16, at the designer's request):** faint dotted lines between the cells, like the dotted orbit in Breakout Orbit. Only in the prototype's look: the real tank has no grid.
   - **Screens:** a thin row of readouts above the board (lines, next piece, time), with the best lines centred below it; start, pause and game over as a veil over the board with one title and one button.
   - **Debug panel:** a vertical tab on the left that opens a frosted panel with folding sections, one open at a time.

@@ -3,9 +3,11 @@ import "@fontsource/nunito/latin-800.css";
 import { Application } from "pixi.js";
 import { config } from "../config";
 import { BoardView, type Theme } from "../render/minimal/board-view";
+import { BodiesView } from "../render/minimal/bodies-view";
 import { layoutBoard } from "../render/minimal/layout";
 import { ReadoutsView } from "../render/minimal/readouts-view";
 import { SAMPLE_READOUTS } from "./sample-readouts";
+import { sampleBodies } from "./sample-shapes";
 import "./style.css";
 
 const MAX_PIXEL_RATIO = 2; // TECH.md, Performance
@@ -44,8 +46,10 @@ async function start(): Promise<void> {
 	document.body.append(app.canvas);
 
 	const board = new BoardView(app.renderer);
+	const bodies = new BodiesView();
 	const readouts = new ReadoutsView();
-	app.stage.addChild(board, readouts);
+	const standingShapes = sampleBodies();
+	app.stage.addChild(board, bodies, readouts);
 
 	// Left out of release builds: players don't get the debug panel.
 	const tab =
@@ -63,6 +67,7 @@ async function start(): Promise<void> {
 
 		const layout = layoutBoard(width, height, config);
 		board.redraw(layout, config, theme());
+		bodies.redraw(standingShapes, layout, config, theme());
 		readouts.redraw(layout, config, theme(), SAMPLE_READOUTS);
 		tab?.redraw(layout, config, theme());
 		app.render();
