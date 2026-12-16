@@ -54,7 +54,7 @@ Next number: **#21**
   - 2026-12-16: Designer on piece 2: **"Not yet"** to merging.
   - 2026-12-16: The rest of the prototype was planned, independently reviewed, shown as animated cards and **saved at the designer's request: [PLAN.md](docs/design/PLAN.md), 26 features**, which replaces the numbering of "pieces" above. Three rules changed with it: a turn may lift just enough (replaces "never upward"), soft drop tops out at 60 rows a second, a squish never covers a neighbour. Next: feature 1, the seven shapes, when the designer asks.
   - 2026-12-16: Designer: **"Yes, merge"**. The cell lines, readable readouts, plan and rule changes are in main.
-  - 2026-12-16: **Feature 1 built:** the seven shapes standing still (`src/core/pieces.ts`, drawn as fused shapes with gaps and seams), as they appear and in a touching pile. Waiting for the designer to judge it. Open: should the next-piece preview be a fused shape too?
+  - 2026-12-16: **Feature 1 built:** the seven shapes standing still (`src/core/pieces.ts`, drawn as fused shapes with gaps and seams), as they appear and in a touching pile. Designer: **right, tick it and merge**, and **the next-piece preview becomes fused** like the pieces. They asked to confirm the direction first, so that change and feature 2 wait for their answer.
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11

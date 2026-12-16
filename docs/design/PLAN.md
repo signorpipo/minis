@@ -17,10 +17,10 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 
 ## Step 1: the core works (plain, nothing animated)
 
-- [ ] **1. Seven shapes.** You see all seven pieces standing still, to judge their gaps, corners and the single shade.
+- [x] **1. Seven shapes.** You see all seven pieces standing still, to judge their gaps, corners and the single shade.
   - Checked by: every shape in every rotation.
   - With it: T, J and L appear flat side down. Corners and gaps go into `config`.
-  - Built 2026-12-16 on `prototype-1`, waiting for the designer to judge it. The standing shapes are examples in `src/app/sample-shapes.ts`.
+  - Built, approved and merged 2026-12-16. The standing shapes are examples in `src/app/sample-shapes.ts`.
 - [ ] **2. Debug panel.** The tab opens. You drag sliders and the game changes. Copy changes gives you text to send me.
   - Checked by: every value has a slider that works.
   - With it: live values in `config` (today they are read-only); switches and colour pickers; a rule set per link (trial, approved) with separate, versioned saved data; fps and draw-call counter; keys never move a slider and a piece at once; changing one value must not rebuild the blurred shadow or every text; the standing example shapes are laid out for 10×14, so changing the board size must hide or re-fit them.
