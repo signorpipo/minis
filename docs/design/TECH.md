@@ -124,8 +124,9 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
 - Step one tick, slow motion.
 
 ## First step: prototype 1
-"Is merge + eggs + popping fun on its own?" (the build plan in [GAME_DESIGN.md](GAME_DESIGN.md)).
-- Built **inside the real project**: set up the stack above and write `core` with tests for pieces, merging, eggs and popping.
+"Does the falling-block core feel good?" (the build plan in [GAME_DESIGN.md](GAME_DESIGN.md)).
+- Built **inside the real project**: set up the stack above and write `core` with tests for pieces, movement, rotation, line clears and falling bodies.
+- **No eggs and no Minis yet.** The core is made to work and feel juicy first; the other mechanics are added on top, one prototype at a time.
 - **Prototype look (decided 2026-12-16):** a **very simple, minimal look**, taken from the designer's old game Breakout Orbit. It is for playtesting; the real visuals come afterwards. Still mockup: [prototype-look](../art/prototype-look/index.html) ([artifact](https://claude.ai/artifact/2PBqUNbwgcqeonDZeAA1X1)).
   - **Colours:** warm beige page (`#e6e2d4`), lighter board (`#eeebdf`), dark olive ink (`#3b392f`), grey-olive labels (`#8d8976`), bodies in shades of the same olive. Dark version follows the system (`#2a2924`, `#33322b`, `#ece8d8`, `#9b9785`).
   - **Type:** Nunito 700 and 800, uppercase and letter-spaced, bundled with the game.
@@ -133,7 +134,7 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
   - **Screens:** a thin row of readouts above the board; start, pause and game over as a veil over the board with one title and one button.
   - **Debug panel:** a vertical tab on the left that opens a frosted panel with folding sections, one open at a time.
   - **Feedback:** small and short (squash, fading ghosts, a few particles, a thin ring), reduced when the system asks for less motion.
-  - **Still to pick, in the mockup:** what body shade means, and the egg mark.
+  - **Still to pick:** what body shade means. The egg mark waits for prototype 2. (The mockup predates the last-chance rule, and its auto-pop question is answered: nothing is left.)
 - Drawing stays on **PixiJS**.
 - Try board sizes 10×14 (default), 10×12 and 10×16.
 - For the prototype only, including the version players get, the "diegetic UI" rule is set aside: it applies to the real game's visuals.

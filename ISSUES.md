@@ -18,7 +18,7 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#17**
+Next number: **#18**
 
 ## Open
 
@@ -28,10 +28,10 @@ Next number: **#17**
 - **Done when:** the decisions are in [VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) (and [TECH.md](docs/design/TECH.md) where technical).
 - **Notes:** A session card was proposed on 2026-12-11.
 
-### #4 · Build prototype 1: merge, eggs and popping
+### #4 · Build prototype 1: the falling-block core
 - **Type:** tech · **Status:** waiting on designer · **Opened:** 2026-12-11
-- **What:** Set up the stack from [TECH.md](docs/design/TECH.md) at the project root, write `src/core` with tests for pieces, merging, eggs and popping, and draw it in the simple prototype look.
-- **Done when:** it answers "is merge + eggs + popping fun on its own?" in a playtest by someone who didn't design it (build plan in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md)).
+- **What:** Set up the stack from [TECH.md](docs/design/TECH.md) at the project root, write `src/core` with tests for pieces, movement, rotation, line clears and falling bodies, and draw it in the minimal prototype look, with juice. No eggs, no Minis.
+- **Done when:** it answers "does the falling-block core feel good?" in a playtest by someone who didn't design it (build plan in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md)).
 - **Notes:** Also check whether ink and dither stays readable at 2x pixels on moving pieces (VISUAL_STYLE.md section 7).
   - 2026-12-14: The ink-and-dither check above is moot (look changed). Instead, check in the playtest whether yellow and peach pieces stay distinct from amber eggs.
   - 2026-12-14: Also try board sizes 10×14 (default), 10×12 and 10×16, and check that players can count cells inside merged bodies with no numbers (GAME_DESIGN.md open questions).
@@ -41,6 +41,7 @@ Next number: **#17**
   - 2026-12-16: Designer: **very simple minimal look** like their old game Breakout Orbit, mostly for playtesting; visuals come later. This replaces the simple sticker look ([TECH.md](docs/design/TECH.md), "First step").
   - 2026-12-16: Designer: **wait before building.** Waiting on their picks in [docs/art/prototype-look/](docs/art/prototype-look/index.html) ([artifact](https://claude.ai/artifact/2PBqUNbwgcqeonDZeAA1X1)) and on the questions under "To settle before prototype 1" in GAME_DESIGN.md. The biggest: without Minis the board empties itself.
   - 2026-12-16: Designer: the prototype and the real game **live together, both always playable**: prototype runs ahead with trial rules, two links and a flip key, and players get both ([TECH.md](docs/design/TECH.md), "Two games, always playable"). Follow-ups answered the same day: players only get approved rules, and the flip key changes only the look.
+  - 2026-12-16: Designer: the first prototype is **only the falling-block part, without eggs and Minis**; other mechanics come once it works and is juicy. Merge, eggs and popping moved to #17, along with the notes above about eggs and counting cells in merged bodies. Still waiting for the go.
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
@@ -97,6 +98,13 @@ Next number: **#17**
 - **Done when:** it runs at 60 fps at 1080p, the designer has seen it, and findings are in [TECH.md](docs/design/TECH.md) (2D drawing playbook).
 - **Notes:** Check every PixiJS API against the pinned version.
   - 2026-12-16: No longer part of prototype 1 (#4), which now uses a minimal look without stickers. Do it when the visual phase starts.
+
+### #17 · Build prototype 2: merge, eggs and popping
+- **Type:** tech · **Status:** blocked (on #4) · **Opened:** 2026-12-16
+- **What:** Add merging, eggs and popping to the falling-block core as trial rules, with tests.
+- **Done when:** it answers "is merge + eggs + popping fun on its own?" in a playtest by someone who didn't design it.
+- **Notes:** Split from #4. Settle "To settle before prototype 2" in GAME_DESIGN.md first. Check that players can count cells inside merged bodies with no numbers.
+  - 2026-12-16: Designer's rules: an auto-pop leaves nothing (no stand-in stone), and a full body gets a last chance to be popped by hand.
 
 ## Done
 

@@ -97,7 +97,7 @@ A **glass culture tank in a bright, pastel lab**, built as a **layered-paper sha
 - **Pop:** the body's sticker **tears and peels away**; the egg stickers **burst into Mini cutouts**.
 - **Line clear:** the cleared line **peels off like a sticker strip** (~1 s; chained clears get faster: 1 s, 0.6 s, 0.4 s).
 - **Falling and landing:** pieces **stretch a little while falling and squish on landing**, even as stickers (it's part of the charm), but the column always stays clear. Jiggles are short. **No ghost piece.**
-- **Auto-pop warning:** the body trembles and its eggs crack shortly before. No alarm light.
+- **Auto-pop warning:** the body trembles and its eggs crack during the last chance (about 1.5 s, all eggs formed; a click then still pops it). No alarm light.
 
 ### Eggs
 - **Puffy amber egg stickers** stuck on top of the piece. The forming egg is a dim dot.

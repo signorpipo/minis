@@ -13,7 +13,7 @@ A fast-paced, stressful, endless falling-block game for PC. Merge to keep your b
 The full visual direction, its rules and the evidence behind it are in [VISUAL_STYLE.md](VISUAL_STYLE.md): a glass culture tank in a bright, pastel lab built as a **layered-paper shadow-box**, pieces as **glossy vinyl stickers** with puffy egg stickers, white **paper-sticker Minis**, and an interface built into the lab. Decisions there that touch gameplay:
 - **No ghost piece** (no landing preview).
 - The **next piece** waits in an injector bulb above the spawn point.
-- **Auto-pop warning:** the body trembles and its eggs crack shortly before. No alarm light.
+- **Auto-pop warning:** the body trembles and its eggs crack during the last chance (about 1.5 s). No alarm light.
 - **Combo** is shown as a draining timer needle with the multiplier.
 - **Calm mode** switch: less wobble and camera motion, softer effects.
 - **Mini life** is shown by color (white fading to grey), not by bars.
@@ -56,14 +56,15 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - Only **fully formed** eggs hatch. Every cell without a finished egg stays behind as a block.
 - **Manual pop (to test):** a body can be popped when it has **at least 4 finished eggs AND at least half of its cells are eggs**. A poppable body shows a clear sign (sparkles around it; see VISUAL_STYLE.md). A 4 with 2 eggs can't pop (not 4 eggs yet), and a 16 with 4 eggs can't pop either (it needs 8). This stops big bodies from being popped cheaply.
 - Clicking hatches only the egg cells, and the rest stays behind as a smaller body with no eggs. These Minis are **calm** (normal life timer).
-- **Auto-pop:** when a body is all eggs it hatches on its own. These Minis are **panicked** (a "hurry up" state, like the late-game rush in classic arcade games): they have **half the life timer** and **move faster**. If a path is ready, the speed gets them collected sooner. If not, many will turn to stone.
+- **Last chance (decided 2026-12-16, to test):** when a body is all eggs it trembles for about **1.5 s** (to tune) before it hatches on its own. A click during that time is a manual pop: the whole body goes, with nothing left behind, and the Minis are **calm**. This is the only way to pop a single 4-cell piece by hand.
+- **Auto-pop:** when the last chance runs out, the body hatches on its own. These Minis are **panicked** (a "hurry up" state, like the late-game rush in classic arcade games): they have **half the life timer** and **move faster**. If a path is ready, the speed gets them collected sooner. If not, many will turn to stone.
 - Because eggs form from the top, popping early removes the top of a body and leaves its base, so you can't dig down by popping.
-- Emergent skill: click right before the last egg finishes to avoid panicked Minis. But that leaves a 1-cell leftover (debris), which is hard to match, so you'll usually need a line clear to get rid of it.
-- Since eggs always sit on the top cells, an auto-pop (all eggs) always takes the whole body.
+- Emergent skill: wait for the last chance to pop a body clean, at the risk of missing it and getting panicked Minis. Popping earlier is safer but leaves a leftover, and under 4 cells that is debris.
+- Since eggs always sit on the top cells, an auto-pop (all eggs) always takes the whole body. It **leaves nothing** behind, also in prototypes without Minis: no stand-in stone (decided 2026-12-16).
 
 ## Debris (bodies smaller than 4) — to test
 - A body with fewer than 4 cells is **debris**: it grows no eggs and never auto-pops.
-- Debris comes from line clears that cut a body (any eggs it had are lost) and from pop leftovers (like the 1 cell left by the last-egg trick).
+- Debris comes from line clears that cut a body (any eggs it had are lost) and from pop leftovers (like the 1 cell left by popping an 8 at 7 eggs).
 - Debris can still merge (1+1=2, 2+2=4, 3+3=6). Once a body reaches 4 or more cells, it starts growing eggs again.
 - Otherwise only a line clear removes it.
 - Ladder of "badness": normal blocks hatch on their own, debris needs a merge or a line, stone needs a line.
@@ -135,18 +136,24 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - Keeping eggs on merge: does it make popping too easy? To test.
 - How long the intake timers are, and how often both are open.
 
-### To settle before prototype 1 (found 2026-12-16; proposals, not decisions)
-- **No pressure without Minis.** Auto-pop removes the whole body and only Minis leave stone, so every unmerged piece clears itself 6 s after landing. Even at a piece per second, that fills at most 24 of the 140 cells, and merging only makes things worse. Proposal: in prototype 1 an auto-pop leaves stone, standing in for panicked Minis dying.
-- **A 4 can never be popped by hand.** It needs 4 eggs, which is all of its cells, so it auto-pops at that moment. The last-egg trick only works from 5 cells up. Is that intended? Proposal: keep the rule for the first playtest (it forces merging), with both numbers on sliders.
-- **Starting fall speed against egg time.** A lone 4 hatches in 6 s. If a piece takes longer than that to fall (slower than about 0.45 s per row on 14 rows), its merge partner can't arrive in time without a drop. Proposal: start faster than that, with both on sliders.
+### To settle before prototype 1, the falling-block core (proposals, not decisions)
+- **Is merging in it?** Proposal: no, it comes with eggs in prototype 2, since it only matters with them.
+- **How much juice, and is sound part of it?** Proposal: motion and simple generated sounds.
+- **Piece order:** see above. Proposal: a seeded bag, with random as a switch.
+- **What shade means** while there is no merging. Proposal: piece type.
+- **Rotation near walls, hold-to-repeat and lock delay.** Not designed yet. Proposal: simple values of our own, on sliders.
+- **Keep and kill signals.** Proposal: keep if a new player moves and drops pieces where they meant to and replays unprompted; kill or retune if drops feel wrong after tuning.
+
+### To settle before prototype 2, merge, eggs and popping (proposals, not decisions)
+- **No pressure without Minis (known risk).** An auto-pop leaves nothing, so an unmerged piece clears itself about 7.5 s after landing and the board tends to empty. Proposal: judge only the feel of merging and popping there, and judge difficulty once Minis and stone are in.
+- **Fall speed against egg time.** A lone 4 is gone about 7.5 s after landing. If the next piece falls slower than about 0.55 s per row, its merge partner can't arrive in time without a drop. Proposal: both on sliders.
 - **Which partner merges** when a body touches several equal ones? Proposal: one only; the body below first, then the longest shared edge.
 - **What a manual pop gives** with no Minis. Proposal: a "popped" counter, for the playtest only.
-- **Do eggs fill during a line peel,** while input waits? Proposal: no, they freeze.
-- **Debris** is listed under prototype 3, but pops and line clears already create it. Proposal: include it, with the fallback as a switch.
+- **Do eggs and the last chance pause during a line peel,** while input waits? Proposal: yes, they freeze.
+- **Debris** is listed with the intakes, but pops and line clears already create it here. Proposal: include it, with the fallback as a switch.
 - **Bodies falling onto the active piece** after a pop. Proposal: they rest on it until it moves or lands.
 - **A merged body's colour.** Proposal: that of the body that was already there (moot in the prototype if shade shows cell count).
 - **Keep and kill signals.** Proposal: keep if a new player pops on purpose and replays unprompted; kill if it is only fun after explanation.
-- Should merges also earn pop charges? (Parked.)
 
 ## Ideas parked for later
 - Line clears releasing a Mini (removed for now: a line is just a clear).
@@ -159,9 +166,10 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 The prototype stays playable next to the real game (TECH.md, "Two games, always playable"). New rules are **trial rules** there until they prove fun; then they are **approved** and reach the real game. Players only ever get approved rules, in both looks.
 
 One question per prototype, each with a short brief (question, keep-if, kill-if, timebox), played by someone who didn't design it:
-1. "Is merge + eggs + popping fun on its own?"
-2. "Do the Minis read clearly and feel fair?" (one intake)
-3. "What intake rhythm feels good?" (two intakes, debris, rolling stone, ball knock)
+1. "Does the falling-block core feel good?" Pieces, controls, line clears and juice. **No eggs and no Minis** (decided 2026-12-16). The next mechanics start only once this works and feels juicy.
+2. "Is merge + eggs + popping fun on its own?"
+3. "Do the Minis read clearly and feel fair?" (one intake)
+4. "What intake rhythm feels good?" (two intakes, debris, rolling stone, ball knock)
 
 ## Note
 The old `index.html` prototype (old scoring, one exit, no living staircase, old "Peeps" name) was deleted; it is still in the first git commit if ever needed.
