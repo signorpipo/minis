@@ -20,7 +20,7 @@ Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, W
 
 - **Diegetic UI only.** No interface drawn over the game. Every readout (score, gauges, next piece, menus, settings) is a physical object in the lab.
 - **Reserved colours:** white for Minis only, amber for eggs, cyan for open intakes, red-orange for danger ([VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md) rule 4).
-- These two rules are for the real game's visuals. The playtest prototypes use a very simple minimal look (warm beige, rounded shapes, no stickers) and may show readouts plainly (see [TECH.md](docs/design/TECH.md), "First step").
+- These two rules are for the real game's visuals. The prototype, which stays playable next to the real game and also ships to players, uses a very simple minimal look (warm beige, rounded shapes, no stickers) and may show readouts plainly (see [TECH.md](docs/design/TECH.md), "First step").
 
 ## Project layout
 
@@ -35,6 +35,7 @@ Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, W
 
 ## Code rules
 
+- **The prototype and the real game are both always playable.** One engine, two rule sets (trial and approved), two views. A change to one must not break the other: see TECH.md, "Two games, always playable".
 - English for code, comments and docs. Use the game's words in names (`Mini`, `Body`, `Egg`, `Intake`).
 - Strict TypeScript. Formatting and linting are done by Biome (standard settings), not by hand.
 - **The rules engine is separate from rendering (PixiJS).** Game logic (board, merging, eggs, Minis, intakes, score) lives in `src/core`, plain TypeScript that imports only `src/config`: no PixiJS, no browser APIs. Rendering only reads the game state. Import directions are in TECH.md and enforced by lint.

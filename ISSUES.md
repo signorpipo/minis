@@ -40,6 +40,7 @@ Next number: **#17**
   - 2026-12-14 (doc pass): current plan in [TECH.md](docs/design/TECH.md), "First step": PixiJS with a **simple version of the sticker look** (vinyl sticker pieces with tinted borders, puffy egg stickers, plain board). The earlier Canvas 2D paper look and the ink-and-dither check are dropped. Warm pastel pieces are on hold, so that check is moot too.
   - 2026-12-16: Designer: **very simple minimal look** like their old game Breakout Orbit, mostly for playtesting; visuals come later. This replaces the simple sticker look ([TECH.md](docs/design/TECH.md), "First step").
   - 2026-12-16: Designer: **wait before building.** Waiting on their picks in [docs/art/prototype-look/](docs/art/prototype-look/index.html) ([artifact](https://claude.ai/artifact/2PBqUNbwgcqeonDZeAA1X1)) and on the questions under "To settle before prototype 1" in GAME_DESIGN.md. The biggest: without Minis the board empties itself.
+  - 2026-12-16: Designer: the prototype and the real game **live together, both always playable**: prototype runs ahead with trial rules, two links and a flip key, and players get both ([TECH.md](docs/design/TECH.md), "Two games, always playable"). Two follow-up questions are open there.
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11

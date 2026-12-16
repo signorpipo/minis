@@ -28,6 +28,14 @@ Libraries: small ones may be added freely (say so); ask before a big one. Start 
 
 **Why PixiJS:** the camera never moves and the look is layered paper and stickers, so 2D is enough and much easier to make look good. PixiJS draws thousands of sprites on WebGPU or WebGL, has vector `Graphics`, text, masks, filters (blur for soft shadows) and render-to-texture, which is what the paper and sticker look needs. **PixiJS v8 changed a lot from v7** (async `app.init()`, the new `Graphics` API, renamed classes): check every API against the pinned version's docs before using it.
 
+## Two games, always playable (decided 2026-12-16)
+The prototype and the real game live together. Building the real game never replaces or breaks the prototype.
+- **One engine, two rule sets.** The prototype runs ahead with **trial rules**. A rule moves to the real game's **approved rules** when it proves fun. Both sets live in `config`, and both are tested.
+- **Two addresses:** `/` is the real game, `/prototype` is the prototype.
+- **A key flips between them** while developing.
+- **Both ship to players.** The prototype is not a dev-only tool, so it has to keep working in release builds.
+- **Still to settle:** which rules players get in the prototype, and whether the key flips only the look or also the rules (with a new run).
+
 ## Code layout
 One package at the project root.
 
@@ -121,8 +129,8 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
   - **Still to pick, in the mockup:** what body shade means, and the egg mark.
 - Drawing stays on **PixiJS**.
 - Try board sizes 10×14 (default), 10×12 and 10×16.
-- For this prototype only, the "diegetic UI" rule is set aside: it applies to the real game's visuals.
-- The rules engine is meant to be kept. The prototype view is for playtesting; the sticker look is built after it.
+- For the prototype only, including the version players get, the "diegetic UI" rule is set aside: it applies to the real game's visuals.
+- The rules engine and the prototype view are both kept (see "Two games, always playable"). The sticker look is built after, as a second view.
 
 ## History: the 3D plan (superseded December 2026)
 - The game was planned in **three.js** (0.187, `WebGPURenderer`, TSL node materials, `RenderPipeline` post-processing), with Blender-scripted models, baked lighting and an ink-and-dither or soft-toy look.
