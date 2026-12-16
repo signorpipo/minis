@@ -1,54 +1,121 @@
-import { chromium } from "playwright";
-import { build, preview } from "vite";
-import { expect, test } from "vitest";
+import { chromium, type Page } from "playwright";
+import { build, type PreviewServer, preview } from "vite";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { config } from "../../src/config";
 import { layoutBoard } from "../../src/render/minimal/layout";
 
 const OUT_DIR = "node_modules/.cache/minis-browser-panel";
+let server: PreviewServer;
 
-test("the Debug tab opens the panel, and its slider changes the pieces", async () => {
+beforeAll(async () => {
 	await build({
 		mode: "playtest",
 		logLevel: "silent",
 		build: { outDir: OUT_DIR, emptyOutDir: true },
 	});
-	const server = await preview({
+	server = await preview({
 		logLevel: "silent",
 		build: { outDir: OUT_DIR },
 		preview: { host: "127.0.0.1", port: 5195, strictPort: false },
 	});
-	const browser = await chromium.launch({ channel: "chrome" });
-	try {
-		const page = await browser.newPage();
-		await page.goto(server.resolvedUrls?.local[0] ?? "");
-		const panel = page.locator(".debug-panel");
-		await page.locator(".debug-tab").click();
-		expect(await panel.isVisible()).toBe(true);
-
-		const before = await page.screenshot();
-		await panel.locator("input").fill("30");
-		expect(await panel.locator("output").textContent()).toBe("30");
-		expect((await page.screenshot()).equals(before)).toBe(false);
-
-		// In a narrow window it sits inside the board, clear of both edges.
-		for (const [width, height] of [
-			[800, 809],
-			[640, 480],
-			[375, 600],
-		] as const) {
-			await page.setViewportSize({ width, height });
-			await page.evaluate(() => new Promise(requestAnimationFrame));
-			const { card } = layoutBoard(width, height, config);
-			const box = await panel.boundingBox();
-			if (!box) throw new Error("no panel");
-			expect(box.x).toBeGreaterThan(card.x + 1);
-			expect(box.x + box.width).toBeLessThan(card.x + card.width - 1);
-		}
-
-		await page.locator(".debug-tab").click();
-		expect(await panel.isHidden()).toBe(true);
-	} finally {
-		await browser.close();
-		await server.close();
-	}
 });
+
+afterAll(async () => {
+	await server?.close();
+});
+
+/** Waits for every animation on the page to end. */
+async function atRest(page: Page): Promise<void> {
+	await page.evaluate(async () => {
+		await new Promise(requestAnimationFrame);
+		await Promise.allSettled(document.getAnimations().map((a) => a.finished));
+		await new Promise(requestAnimationFrame);
+	});
+}
+
+function moving(page: Page, selector: string): Promise<number> {
+	return page
+		.locator(selector)
+		.evaluate((element) => element.getAnimations().length);
+}
+
+describe.each(["no-preference", "reduce"] as const)(
+	"the Debug panel, reduced motion: %s",
+	(reducedMotion) => {
+		test("opens, changes the pieces, keeps one gap and closes", async () => {
+			const browser = await chromium.launch({ channel: "chrome" });
+			try {
+				const page = await browser.newPage({ reducedMotion });
+				await page.goto(server.resolvedUrls?.local[0] ?? "");
+				const panel = page.locator(".debug-panel");
+				const tab = page.locator(".debug-tab");
+				expect(await panel.isHidden()).toBe(true);
+
+				const button = await tab.boundingBox();
+				if (!button) throw new Error("no tab");
+				await page.mouse.move(
+					button.x + button.width / 2,
+					button.y + button.height / 2,
+				);
+				await atRest(page);
+				await page.mouse.down();
+				const squish = await moving(page, ".debug-tab");
+				await page.mouse.up();
+				const growing = await moving(page, ".debug-panel");
+				if (reducedMotion === "reduce") {
+					expect([squish, growing]).toEqual([0, 0]);
+				} else {
+					expect(squish, "the press doesn't squish").toBeGreaterThan(0);
+					expect(growing, "the panel doesn't grow").toBeGreaterThan(0);
+				}
+				await page.mouse.move(1, 1);
+				await atRest(page);
+				expect(await panel.isVisible()).toBe(true);
+				for (const part of [panel, tab]) {
+					const rest = await part.evaluate((element) => {
+						const { transform, scale } = getComputedStyle(element);
+						return [transform, scale];
+					});
+					expect(rest[0]).toMatch(/^none$|^matrix\(1, 0, 0, 1, 0, 0\)$/);
+					expect(rest[1]).toMatch(/^none$|^1$/);
+				}
+
+				const before = await page.screenshot();
+				await panel.locator("input").fill("30");
+				expect(await panel.locator("output").textContent()).toBe("30");
+				expect((await page.screenshot()).equals(before)).toBe(false);
+
+				// The same gap as the tab has to the board, wherever it opens.
+				for (const [width, height, beside] of [
+					[1920, 1080, true],
+					[1024, 768, true],
+					[800, 809, false],
+					[640, 480, false],
+					[375, 600, false],
+				] as const) {
+					await page.setViewportSize({ width, height });
+					await atRest(page);
+					const { card, tab } = layoutBoard(width, height, config);
+					const gap = card.x - (tab.x + tab.width);
+					const box = await panel.boundingBox();
+					if (!box) throw new Error("no panel");
+					const at = `at ${width} x ${height}`;
+					if (beside) {
+						expect(tab.x - (box.x + box.width), at).toBeCloseTo(gap, 0);
+					} else {
+						expect(box.x - card.x, at).toBeCloseTo(gap, 0);
+						expect(box.x + box.width, at).toBeLessThanOrEqual(
+							card.x + card.width - gap + 0.5,
+						);
+					}
+				}
+
+				await tab.click();
+				await atRest(page);
+				expect(await panel.isHidden()).toBe(true);
+			} finally {
+				await browser.close();
+			}
+		});
+	},
+);

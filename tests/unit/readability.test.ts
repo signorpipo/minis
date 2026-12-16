@@ -52,6 +52,12 @@ describe.each(["light", "dark"] as const)("readable in %s", (theme) => {
 		const back = mix(tinted, piece[theme], panelSolidness.value);
 		expect(contrast(ink[theme], back)).toBeGreaterThanOrEqual(TEXT_CONTRAST);
 	});
+
+	test("the slider stands out on the panel", () => {
+		const { panel, card, label, panelTint } = look;
+		const back = mix(panel[theme], card[theme], panelTint.value);
+		expect(contrast(label[theme], back)).toBeGreaterThanOrEqual(SHAPE_CONTRAST);
+	});
 });
 
 describe("text size on a 1080p screen", () => {

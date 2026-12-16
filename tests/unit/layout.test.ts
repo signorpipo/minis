@@ -5,6 +5,7 @@ import { layoutBoard, type Rect } from "../../src/render/minimal/layout";
 // These tests state the values they rely on, so tuning a default can't break them.
 function sized(columns: number, rows: number): Config {
 	return {
+		...config,
 		board: {
 			columns: { ...config.board.columns, value: columns },
 			rows: { ...config.board.rows, value: rows },

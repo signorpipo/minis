@@ -5,10 +5,15 @@
 	place-items: center;
 	border: 0;
 	padding: 0;
+	color: var(--soft);
 	cursor: pointer;
 	font-family: Nunito, system-ui, sans-serif;
 	font-weight: 800;
 	text-transform: uppercase;
+}
+
+.debug-tab:hover {
+	color: var(--ink);
 }
 
 .debug-tab span {
@@ -16,28 +21,80 @@
 	transform: rotate(180deg);
 }
 
+/* Breakout Orbit's menu row: the name and its number, the slider under both. */
 .debug-panel {
 	position: fixed;
 	box-sizing: border-box;
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) 4ch;
-	gap: 0.4em;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: baseline;
+	gap: var(--row-gap) 1ch;
 	width: max-content;
+	color: var(--ink);
 	font-family: Nunito, system-ui, sans-serif;
 	font-weight: 700;
-}
-
-.debug-panel[hidden] {
-	display: none;
-}
-
-.debug-panel input {
-	grid-column: 1;
-	width: 100%;
-	margin: 0;
-	accent-color: currentColor;
+	text-transform: uppercase;
 }
 
 .debug-panel output {
+	grid-area: 1 / 2;
+	min-width: 4ch;
 	text-align: right;
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+}
+
+.debug-panel input {
+	grid-area: 2 / 1 / auto / span 2;
+	appearance: none;
+	width: 100%;
+	height: var(--slider);
+	margin: 0;
+	background: transparent;
+	cursor: pointer;
+}
+
+.debug-panel input::-webkit-slider-runnable-track {
+	height: var(--track);
+	border-radius: var(--track);
+	background: linear-gradient(
+		90deg,
+		var(--soft) var(--filled),
+		var(--rest) var(--filled)
+	);
+}
+
+.debug-panel input::-webkit-slider-thumb {
+	appearance: none;
+	width: var(--thumb);
+	height: var(--thumb);
+	margin-top: calc((var(--track) - var(--thumb)) / 2);
+	border: 0;
+	border-radius: 50%;
+	background: var(--soft);
+}
+
+.debug-panel input::-moz-range-track {
+	height: var(--track);
+	border-radius: var(--track);
+	background: var(--rest);
+}
+
+.debug-panel input::-moz-range-progress {
+	height: var(--track);
+	border-radius: var(--track);
+	background: var(--soft);
+}
+
+.debug-panel input::-moz-range-thumb {
+	width: var(--thumb);
+	height: var(--thumb);
+	border: 0;
+	border-radius: 50%;
+	background: var(--soft);
+}
+
+.debug-panel input:focus-visible {
+	outline: medium solid var(--soft);
+	border-radius: var(--slider);
 }

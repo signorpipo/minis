@@ -11,6 +11,7 @@ export const look = {
   label: colour("Labels", "#636050", "#a5a18e"),
   piece: colour("Pieces", "#847e6b", "#bcb69f"),
   panel: colour("Debug panel tint", "#8d8976", "#9b9785"),
+  sliderTrack: colour("Slider track", "#c4bea7", "#736f5d"),
   gridLine: colour("Cell lines", "#c4bea7", "#89846f"),
 
   boardHeight: slider("Board height", 66.7, { min: 40, max: 85, step: 0.1, unit: "% of screen" }),

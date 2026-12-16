@@ -8,6 +8,7 @@ import { layoutBoard } from "../render/minimal/layout";
 import { ReadoutsView } from "../render/minimal/readouts-view";
 import { SAMPLE_READOUTS } from "./sample-readouts";
 import { sampleBodies } from "./sample-shapes";
+import { startUiMotion } from "./ui-motion";
 import "./style.css";
 
 const MAX_PIXEL_RATIO = 2; // TECH.md, Performance
@@ -33,6 +34,7 @@ async function start(): Promise<void> {
 	const theme = (): Theme => (prefersDark.matches ? "dark" : "light");
 	document.body.style.background = config.look.page[theme()];
 	await loadFonts();
+	startUiMotion(config);
 
 	const app = new Application();
 	await app.init({

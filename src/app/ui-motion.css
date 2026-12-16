@@ -1,0 +1,43 @@
+/*
+ * The motion of all the interface, from Breakout Orbit. Every <button> gets it.
+ * A panel or page gets it with the class ui-pop, and is-closed while closed.
+ */
+
+@media (prefers-reduced-motion: no-preference) {
+	.ui-pop {
+		transition:
+			transform var(--open-time) var(--open-ease),
+			opacity var(--open-fade) ease,
+			visibility 0s;
+	}
+
+	.ui-pop.is-closed {
+		transition:
+			transform var(--close-time) var(--close-ease),
+			opacity var(--close-fade) ease,
+			visibility 0s linear var(--close-time);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (
+		pointer: fine
+	) {
+	button {
+		transition: scale var(--hover-time) var(--button-ease);
+	}
+
+	button:hover {
+		scale: var(--hover-size);
+	}
+}
+
+.ui-pop {
+	transform: scale(1);
+}
+
+.ui-pop.is-closed {
+	visibility: hidden;
+	pointer-events: none;
+	opacity: 0;
+	transform: scale(var(--closed-size));
+}

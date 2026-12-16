@@ -1,0 +1,27 @@
+import { slider } from "./define";
+
+// How buttons, panels and pages move: Breakout Orbit's values.
+// biome-ignore format: one value per line, so it reads like a settings list.
+export const motion = {
+  hoverSize: slider("Button size under the mouse", 105, { min: 100, max: 120, step: 1, unit: "%" }),
+  hoverTime: slider("Button grow time", 180, { min: 0, max: 600, step: 10, unit: "ms" }),
+  pressWidth: slider("Press squish, width", 106, { min: 100, max: 130, step: 1, unit: "%" }),
+  pressHeight: slider("Press squish, height", 90, { min: 70, max: 100, step: 1, unit: "%" }),
+  bounceWidth: slider("Press bounce, width", 98, { min: 80, max: 100, step: 1, unit: "%" }),
+  bounceHeight: slider("Press bounce, height", 103, { min: 100, max: 120, step: 1, unit: "%" }),
+  pressPeak: slider("Press squish moment", 35, { min: 5, max: 50, step: 5, unit: "% of press" }),
+  bouncePeak: slider("Press bounce moment", 70, { min: 55, max: 95, step: 5, unit: "% of press" }),
+  pressTime: slider("Press time", 300, { min: 0, max: 800, step: 10, unit: "ms" }),
+  closedSize: slider("Panel size when closed", 10, { min: 0, max: 100, step: 5, unit: "%" }),
+  openTime: slider("Panel open time", 320, { min: 0, max: 800, step: 10, unit: "ms" }),
+  openFade: slider("Panel fade in", 200, { min: 0, max: 800, step: 10, unit: "ms" }),
+  closeTime: slider("Panel close time", 220, { min: 0, max: 800, step: 10, unit: "ms" }),
+  closeFade: slider("Panel fade out", 180, { min: 0, max: 800, step: 10, unit: "ms" }),
+};
+
+/** The curves that go with them. */
+export const EASING = {
+	button: "cubic-bezier(0.3, 0.7, 0.4, 1)",
+	open: "cubic-bezier(0.2, 1.1, 0.3, 1)", // goes a little past, then settles
+	close: "cubic-bezier(0.4, 0, 0.8, 0.4)",
+};

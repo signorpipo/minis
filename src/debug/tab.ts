@@ -19,12 +19,13 @@ export class DebugTab {
 		text.textContent = "Debug";
 		this.element.append(text);
 		this.element.addEventListener("click", () => {
-			this.panel.hidden = !this.panel.hidden;
-			this.element.setAttribute("aria-expanded", String(!this.panel.hidden));
+			const closed = this.panel.classList.toggle("is-closed");
+			this.element.setAttribute("aria-expanded", String(!closed));
 		});
 
-		this.panel.className = "debug-panel";
-		this.panel.hidden = true;
+		this.panel.className = "debug-panel ui-pop is-closed";
+		const name = document.createElement("span");
+		name.textContent = setting.label;
 		const input = document.createElement("input");
 		input.type = "range";
 		input.min = String(setting.min);
@@ -32,14 +33,20 @@ export class DebugTab {
 		input.step = String(setting.step);
 		input.value = String(setting.value);
 		const number = document.createElement("output");
-		number.value = input.value;
-		input.addEventListener("input", () => {
+		const show = (): void => {
 			number.value = input.value;
+			const filled =
+				(input.valueAsNumber - setting.min) / (setting.max - setting.min);
+			input.style.setProperty("--filled", `${filled * PERCENT}%`);
+		};
+		show();
+		input.addEventListener("input", () => {
+			show();
 			change(input.valueAsNumber);
 		});
 		// So the keys don't keep moving the slider after a drag.
 		input.addEventListener("pointerup", () => input.blur());
-		this.panel.append(setting.label, input, number);
+		this.panel.append(name, input, number);
 
 		document.body.append(this.element, this.panel);
 	}
@@ -50,6 +57,11 @@ export class DebugTab {
 		theme: Theme,
 	): void {
 		const fontSize = ui.tabTextSize.value * uiScale;
+		const letterSpacing = `${(fontSize * ui.tabLetterSpacing.value) / PERCENT}px`;
+		for (const part of [this.element, this.panel]) {
+			part.style.setProperty("--ink", look.ink[theme]);
+			part.style.setProperty("--soft", look.label[theme]);
+		}
 		Object.assign(this.element.style, {
 			left: `${tab.x}px`,
 			top: `${tab.y}px`,
@@ -57,33 +69,49 @@ export class DebugTab {
 			height: `${tab.height}px`,
 			borderRadius: `${ui.tabCorner.value * uiScale}px`,
 			background: look.card[theme],
-			color: look.label[theme],
 			fontSize: `${fontSize}px`,
-			letterSpacing: `${(fontSize * ui.tabLetterSpacing.value) / PERCENT}px`,
+			letterSpacing,
 		});
 
 		// A darker tint of the board, a little see-through and frosted, like Breakout
 		// Orbit's. That game's is more see-through, but our pieces would hide the text.
 		const tint = `color-mix(in srgb, ${look.panel[theme]} ${look.panelTint.value}%, ${look.card[theme]})`;
-		const inset = ui.panelInset.value * uiScale;
+		// One gap everywhere: board to tab, tab to panel, board's edge to panel.
+		const gap = card.x - (tab.x + tab.width);
 		Object.assign(this.panel.style, {
-			maxWidth: `${card.width - 2 * inset}px`,
+			width: "",
+			maxWidth: `${card.width - 2 * gap}px`,
 			padding: `${ui.panelPaddingY.value * uiScale}px ${ui.panelPaddingX.value * uiScale}px`,
 			borderRadius: `${ui.panelCorner.value * uiScale}px`,
 			background: `color-mix(in srgb, ${tint} ${look.panelSolidness.value}%, transparent)`,
 			backdropFilter: `blur(${look.panelBlur.value}px)`,
-			color: look.ink[theme],
 			fontSize: `${fontSize}px`,
+			letterSpacing,
 		});
-		// A hidden panel has no size, so measure it shown.
-		const { hidden } = this.panel;
-		this.panel.hidden = false;
-		const { offsetWidth, offsetHeight } = this.panel;
-		this.panel.hidden = hidden;
+		const { style } = this.panel;
+		style.setProperty("--rest", look.sliderTrack[theme]);
+		for (const [name, size] of [
+			["--row-gap", ui.panelRowGap],
+			["--slider", ui.sliderHeight],
+			["--track", ui.sliderTrackHeight],
+			["--thumb", ui.sliderThumb],
+		] as const) {
+			style.setProperty(name, `${size.value * uiScale}px`);
+		}
 
-		// Beside the board, left of the tab. Inside it only if there's no room.
-		const beside = tab.x - ui.tabGap.value * uiScale - offsetWidth;
-		this.panel.style.left = `${beside >= 0 ? beside : card.x + inset}px`;
-		this.panel.style.top = `${tab.y + (tab.height - offsetHeight) / 2}px`;
+		// Beside the board, left of the tab, a bit narrower if needed.
+		// Inside the board only if there isn't room for that.
+		// Not getBoundingClientRect: that shrinks while the panel pops.
+		const wanted = Math.min(this.panel.offsetWidth + 1, card.width - 2 * gap);
+		const room = tab.x - 2 * gap;
+		const beside = room >= Math.min(wanted, ui.panelMinWidth.value * uiScale);
+		const width = beside ? Math.min(wanted, room) : wanted;
+		const left = beside ? tab.x - gap - width : card.x + gap;
+		style.width = `${width}px`;
+		style.left = `${left}px`;
+		style.top = `${tab.y + (tab.height - this.panel.offsetHeight) / 2}px`;
+		// It grows out of the tab.
+		const from = beside ? tab.x : tab.x + tab.width;
+		style.transformOrigin = `${from - left}px 50%`;
 	}
 }
