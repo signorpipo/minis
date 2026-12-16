@@ -33,7 +33,11 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 
 ## Pieces
 - The normal 7 tetrominoes (4 cells each), one colour per piece type. Colour is only for looks.
-- **Piece order: fading chance (decided 2026-12-16).** Random, but seeded and self-correcting: each time a shape is shown its chance drops, and the longer a shape stays away the more likely it gets. Any shape can still come at any time. Each shape has a whole-number weight; showing it cuts the weight, and all the others gain. How strong the fade is: to tune.
+- **Piece order: fading chance (decided 2026-12-16).** Random, but seeded and self-correcting: each time a shape is shown its chance drops, and the longer a shape stays away the more likely it gets. Any shape can still come at any time. Each shape has a whole-number weight; showing it cuts the weight, and all the others gain 1.
+  - **The fade escalates:** mostly random, but the quicker a shape keeps coming back, the harder it is pushed away. "Soon" means again within the next 3 pieces; a shape that stays away longer starts over.
+  - Starting values (to tune): every weight starts at 12. A normal showing keeps 12/16 of the weight, back soon keeps 4/16, back soon again keeps 1/16 (never below 1).
+  - Simulated over 3 million pieces, the chance that the next piece is the same goes **13% → 4% → 1%** through those three steps (pure random: 14%). Overall 10.4% repeats, three in a row about 1 in 280 pieces, 99% of waits within 21 pieces.
+- **Landing grace (decided 2026-12-16):** a piece that touches down can still slide or turn for about **0.4 s** (to tune), with a limit so it can't stall. A hard drop locks at once.
 - Once a piece lands it becomes a **body**. No number is shown: its cells stay visible inside the fused shape, so the player can count them (see VISUAL_STYLE.md).
 
 ## Merging
@@ -136,14 +140,16 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - Keeping eggs on merge: does it make popping too easy? To test.
 - How long the intake timers are, and how often both are open.
 
-### To settle before prototype 1, the falling-block core (proposals, not decisions)
-- **Fade strength** of the piece order. Simulated over 2 million pieces (pure random: 14.3% repeats, 99% of waits within 29 pieces):
-  - gentle (start 24, keep 3/4, others +1): 11.4% repeats, waits within 23.
-  - medium (start 8, keep 1/2, others +1): 8.2% repeats, waits within 19. Proposed.
-  - strong (start 8, keep 1/4, others +1): 4.3% repeats, waits within 17.
-- **What shade means** while there is no merging. Proposal: piece type.
-- **Rotation near walls, hold-to-repeat and lock delay.** Not designed yet. Proposal: simple values of our own, on sliders.
-- **Keep and kill signals.** Proposal: keep if a new player moves and drops pieces where they meant to and replays unprompted; kill or retune if drops feel wrong after tuning.
+### Prototype 1 brief (starting defaults; the designer hasn't given the go yet)
+- **Question:** does the falling-block core feel good?
+- **Steps:** the core working, then motion and squish, then sounds. Playable after each.
+- **Rotation:** a piece that turns against a wall nudges one cell aside.
+- **Holding left or right:** moves once, pauses briefly, then repeats.
+- **Speed:** starts at about 0.8 s per row and slowly gets faster.
+- **Readouts:** lines, next piece, time. No score (points only come from Minis).
+- **Keep if:** a new player puts pieces where they meant to and replays unprompted.
+- **Kill or retune if:** moves and drops still feel wrong after tuning.
+- **Timebox:** to agree at the go.
 
 ### To settle before prototype 2, merge, eggs and popping (proposals, not decisions)
 - **No pressure without Minis (known risk).** An auto-pop leaves nothing, so an unmerged piece clears itself about 7.5 s after landing and the board tends to empty. Proposal: judge only the feel of merging and popping there, and judge difficulty once Minis and stone are in.
@@ -153,7 +159,7 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - **Do eggs and the last chance pause during a line peel,** while input waits? Proposal: yes, they freeze.
 - **Debris** is listed with the intakes, but pops and line clears already create it here. Proposal: include it, with the fallback as a switch.
 - **Bodies falling onto the active piece** after a pop. Proposal: they rest on it until it moves or lands.
-- **A merged body's colour.** Proposal: that of the body that was already there (moot in the prototype if shade shows cell count).
+- **A merged body's colour.** Proposal: that of the body that was already there (moot in the prototype, which uses one shade for all; revisit whether shade should show cell count once bodies merge).
 - **Keep and kill signals.** Proposal: keep if a new player pops on purpose and replays unprompted; kill if it is only fun after explanation.
 
 ## Ideas parked for later

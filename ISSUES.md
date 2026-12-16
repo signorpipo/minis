@@ -43,6 +43,7 @@ Next number: **#18**
   - 2026-12-16: Designer: the prototype and the real game **live together, both always playable**: prototype runs ahead with trial rules, two links and a flip key, and players get both ([TECH.md](docs/design/TECH.md), "Two games, always playable"). Follow-ups answered the same day: players only get approved rules, and the flip key changes only the look.
   - 2026-12-16: Designer: the first prototype is **only the falling-block part, without eggs and Minis**; other mechanics come once it works and is juicy. Merge, eggs and popping moved to #17, along with the notes above about eggs and counting cells in merged bodies. Still waiting for the go.
   - 2026-12-16: Designer: no merging in it; motion and squish first, then sounds in the same phase; piece order is random with a fading chance (GAME_DESIGN.md, Pieces).
+  - 2026-12-16: Designer: the fade escalates when a shape keeps coming back soon, one shade for all pieces, a short landing grace. Asked again about building: **"Wait, not yet."** The brief with the starting defaults is in GAME_DESIGN.md.
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
