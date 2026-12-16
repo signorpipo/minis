@@ -49,7 +49,8 @@ Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, W
 
 Before saying something is done:
 - Run the typecheck.
-- Run the unit and replay tests (Vitest) when game rules change; new rules get tests.
+- **Tests are written as we go, for mostly everything:** the whole game, each mechanic, and motion (falling, landing, squish). Every feature lands in the same commit as its test (TECH.md, "Tests").
+- Run the whole test suite (Vitest) when rules or motion change.
 - For visual changes, open the preview in the browser and take a screenshot.
 - The browser preview pane **may have no internet** (Google Fonts did load there in December 2026, so check). If pages that load three.js from a CDN (the pickers in `docs/art/`) stay blank there, test them with the `static` config in `.claude/launch.json` and a temporary copy whose import map points to `/lookdev/node_modules/three/` (same version, 0.170), then delete the copy.
 - For rendering changes, check fps and draw calls.

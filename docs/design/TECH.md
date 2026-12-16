@@ -113,6 +113,10 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
 - Keyboard and mouse now, through named actions (move, rotate, soft drop, hard drop, pause, pop), so rebinding and a gamepad can be added later without touching `core`.
 
 ## Tests
+**Tests are written as we go, for mostly everything (decided 2026-12-16):** the game as a whole, each mechanic, and how things move. A feature and its test land in the same commit.
+- **Whole-game tests:** complete seeded runs, from the first piece to game over, in both rule sets.
+- **Motion tests** for how pieces fall, land and squish: the timing, the size of the squish, the column staying clear, and every effect ending exactly at rest. So motion is written as plain functions of time, which can be tested without drawing.
+- **Still to settle:** whether there are also test pages to watch and tune one thing at a time, and when screenshot tests start.
 - **Unit tests** for every rule in `core` (merging, egg filling, pop rule, resolve order, Mini movement, scoring).
 - **Replay tests:** a recorded seed + rule set + command list must reach exactly the same end state. They catch any change that breaks determinism.
 - **Browser screenshot tests** later, once the look settles.
