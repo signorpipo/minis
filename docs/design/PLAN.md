@@ -12,7 +12,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 
 ## Before the list
 - [x] The stack and an empty board (merged).
-- [ ] Cell lines, readouts with fake values and the Debug tab's look, made readable (#19): built on `prototype-1`, **not merged** (designer, 2026-12-16: "Not yet").
+- [x] Cell lines, readouts with fake values and the Debug tab's look, made readable (#19) (merged 2026-12-16).
 
 ## Step 1: the core works (plain, nothing animated)
 
