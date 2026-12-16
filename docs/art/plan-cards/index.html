@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minis prototype 1 plan cards</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6e2d4,#2a2924);--surface-2:light-dark(#faf8f0,#33322b);--border:light-dark(#c4bea7,#605d4d);--text-secondary:light-dark(#6b6858,#aaa692);--bg-accent:light-dark(#dce8fb,#30405c);--text-accent:light-dark(#154f9c,#b9d2f7);--border-accent:#7e9cf0}
+body{max-width:680px;margin:0 auto;padding:16px;background:var(--bg);color:light-dark(#3b392f,#ece8d8);font:14px/1.5 Nunito,system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--border);border-radius:99px;padding:0 14px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+h3{font-size:18px}
+.sr-only{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<h1 style="font-size:24px;margin:0">Prototype 1, feature by feature</h1>
+<p style="margin:4px 0 0">Sketches that explain each feature, not the final look or timing. Progress is tracked in docs/design/PLAN.md.</p>
+<h2 class="sr-only">The plan as 26 animated cards, one feature at a time, with previous and next buttons, swiping, and a button to ask about or change each feature.</h2>
+<style>
+#deck{padding:1rem 0;outline:none;touch-action:pan-y;user-select:none}
+#deck .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#deck button{min-height:40px}
+#deck .steps button[aria-pressed=true]{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+#card{border:1px solid var(--border);border-radius:12px;background:var(--surface-2);padding:14px 18px;margin:10px 0}
+#card svg{display:block;width:100%;max-width:470px;margin:auto}
+#card p{margin:4px 0;font-size:14px;line-height:1.6}
+#words{min-height:150px}
+.k{color:var(--text-secondary)}
+</style>
+<div id="deck" tabindex="0" aria-label="Plan cards: use the arrow keys or swipe">
+<div class="row steps" id="steps"></div>
+<div id="card">
+<svg id="pic" viewBox="0 0 360 220" role="img"></svg>
+<div id="words" aria-live="polite"><p class="k" id="num"></p><h3 id="ttl" style="margin:2px 0 6px"></h3><p id="see"></p><p class="k" id="chk"></p></div>
+</div>
+<div class="row"><button id="prev">Previous</button><input id="jump" type="range" min="0" max="25" step="1" value="0" style="flex:1;min-width:100px" aria-label="Choose a feature"><button id="next">Next</button></div>
+<div class="row" style="margin-top:8px"><button id="ask">Copy a question about this one</button><button id="play">Pause animation</button></div>
+</div>
+<script>
+var C=[
+['Seven shapes','You see all seven pieces standing still, to judge their gaps, corners and the single shade.','Every shape in every rotation.'],
+['Debug panel','The tab opens. You drag sliders and the game changes. Copy changes gives you text to send me.','Every value has a slider that works.'],
+['A piece falls','A piece falls by itself, cell by cell. You can slow it down or step through it.','Exact timing. The same seed gives the same fall.'],
+['Land, stack, restart','Pieces land and pile up. When it is full the game ends, and R restarts it.','A bot plays many games: no overlaps, nothing stuck.'],
+['Move','Left and right move the piece. Holding moves once, waits a moment, then repeats.','Walls and pieces block it. Repeat timing is exact.'],
+['Turn','Up and Z turn it. With no room it slides aside, or lifts just enough to turn.','Every turn on floors, walls, stacks and at the top.'],
+['Soft drop','Holding down makes it 20 times faster, up to 60 rows a second.','The right speed at every level.'],
+['Hard drop','Space slams the piece down and locks it at once.','It always lands in the right cell.'],
+['Landing grace','After touching down you have 0.4 seconds to slide or turn it into place.','You cannot stall forever.'],
+['Piece order','Random pieces, where a shape that keeps coming back gets less likely. The next one shows on top.','The odds match our simulation.'],
+['Lines clear, pieces drop','A full line goes and whole pieces drop into the holes, which can clear another line.','Whole sequences of play, written as small text boards.'],
+['The picture catches up','The rules finish instantly and you keep playing while the picture follows. Plain for now, so we test your idea early.','The picture always ends on the real board, even if you drop fast.'],
+['Replays','You save a run and watch it again exactly, which also lets me reproduce any bug.','Replays end identically. The bot tries slider extremes.'],
+['Speed levels','It gets faster every 10 lines. The panel can start at any level.','The right speed at all ten levels.'],
+['Start, pause, game over','Three simple screens over the board, like your Breakout. It pauses if you leave the window.','Whole games from start to restart.'],
+['Time and best lines','The last fake numbers become real, and your record survives a reload.','Saving works, with no fake values left.'],
+['Glide','Pieces slide between cells instead of jumping. A setting reduces all motion.','It always ends exactly on its cell.'],
+['Stretch and squish','Pieces stretch as they fall and squish as they land, without covering each other.','They spring back exactly to their shape.'],
+['Jiggle','What you hit wobbles, and a neighbor gives way a little to make room for the squish.','It fades with distance, then stops. Nothing overlaps.'],
+['Line peel','A cleared line peels away quickly, and faster again in a chain.','The right length, and it never makes you wait.'],
+['Particles and rings','A small puff for a landing, more for a line, the most for a chain.','Still 60 frames a second, nothing left behind.'],
+['Volume and first sound','A volume slider and mute, like your Breakout, with a landing sound to test them.','Both settings are remembered.'],
+['Piece sounds','Moving, turning, dropping and landing each get a small generated sound.','One sound per action, with no pile-ups.'],
+['Big-moment sounds','Clears, chains, level ups and game over. The pitch rises through a chain.','The right sound at the right chain step.'],
+['Tester build','One file you send privately. It opens with a double-click and sends back replays.','It opens and saves in Chrome and Edge.'],
+['Three testers','Three people play with no explanation. Then you decide: keep, retune or drop it.','Do they place pieces where they meant to, and replay unasked?']];
+
+var STEPS=[['Core',0],['Motion',16],['Sound',21],['Testers',24]];
+var P='#847e6b',L='#b0aa94',H='#7e9cf0',BD='#eeebdf',INK='#3b392f',RED='#e0533a';
+var T=[[1,0],[0,1],[1,1],[2,1]],TR=[[0,0],[0,1],[1,1],[0,2]],I=[[0,0],[1,0],[2,0],[3,0]],O=[[0,0],[1,0],[0,1],[1,1]],S=[[1,0],[2,0],[0,1],[1,1]],Z=[[0,0],[1,0],[1,1],[2,1]],J=[[0,0],[0,1],[1,1],[2,1]],EL=[[2,0],[0,1],[1,1],[2,1]];
+var ALL=[I,O,T,S,Z,J,EL];
+function R(x,y,w,h,c,r,o){return `<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" rx="${r==null?6:r}" fill="${c}" opacity="${o==null?1:o}"/>`}
+function W(x,y,s,c,a,z){return `<text x="${x}" y="${y}" font-size="${z||13}" text-anchor="${a||'middle'}" fill="${c||'currentColor'}">${s}</text>`}
+function N(d,c,w){return `<path d="${d}" fill="none" stroke="${c||'currentColor'}" stroke-width="${w||2}" stroke-linecap="round"/>`}
+function G(tf,s,o){return `<g transform="${tf}" opacity="${o==null?1:o}">${s}</g>`}
+function B(cells,x,y,c,u,r){u=u||20;var g=u*.08,q=r==null?u*.25:r,s='';
+cells.forEach(function(p){var X=x+p[0]*u,Y=y+p[1]*u;s+=R(X+g,Y+g,u-2*g,u-2*g,c||P,q);
+cells.forEach(function(o){if(o[0]===p[0]+1&&o[1]===p[1])s+=R(X+u/2,Y+g,u,u-2*g,c||P,0);if(o[0]===p[0]&&o[1]===p[1]+1)s+=R(X+g,Y+u/2,u-2*g,u,c||P,0)})});if(cells===O)s+=R(x+u/2,y+u/2,u,u,c||P,0);return s}
+function board(x,y,w,h){x=x==null?90:x;y=y==null?10:y;return R(x,y,w||180,h||200,BD,14)}
+function key(x,y,s,on){return R(x,y,52,36,on?H:L,9)+W(x+26,y+23,s,INK)}
+function squash(x,y,sx,sy,s){return G(`translate(${x} ${y}) scale(${sx} ${sy}) translate(${-x} ${-y})`,s)}
+function k(v){return Math.max(0,Math.min(1,v))}
+function stack(){return B(O,90,170,L)+B(J,130,170,L)+B(I,190,190,L)}
+
+var V=[
+function(t){var at=[[14,30],[120,20],[188,20],[274,20],[14,120],[110,120],[200,120]],n=Math.floor(t*1.5)%7;return ALL.map(function(s,i){return B(s,at[i][0],at[i][1],i===n?H:P,22)}).join('')},
+function(t){var v=(Math.sin(t*2)+1)/2,s=R(10,20,150,180,L,16,.45)+W(26,46,'Corners',null,'start')+R(26,58,118,4,L,2)+R(26,58,118*v,4,H,2)+`<circle cx="${26+118*v}" cy="60" r="8" fill="${H}"/>`;
+['Speed','Chances','Squish'].forEach(function(n,i){s+=W(26,102+i*34,n,null,'start')+W(142,102+i*34,'+')});return s+board(180,10,170,200)+B(T,220,90,P,30,1+v*12)},
+function(t){var n=Math.floor(t*4)%10;return board()+B(T,150,10+Math.min(8,n)*20,H)+key(294,70,'step',n%2)+W(320,130,'slow motion')},
+function(t){var n=Math.floor(t*1.6)%7,list=[[O,90,170],[J,130,170],[I,190,190],[T,170,150],[O,130,130],[Z,190,130],[EL,150,90]],s=board();list.slice(0,n+1).forEach(function(p,i){s+=B(p[0],p[1],p[2],i===n?H:L)});return n===6?s+R(110,28,140,48,INK,20,.9)+W(180,57,'Game over: press R',BD):s},
+function(t){var n=Math.floor(t*4)%12,x=n<6?n:12-n;return board()+B(T,90+x*20,80,H)+key(14,90,'left',n>=6)+key(294,90,'right',n<6)},
+function(t){var n=Math.floor(t*1.2)%3,s=board()+key(14,70,'up',n===1)+key(14,116,'Z',false);return s+(n?B(TR,160,150,H):B(T,140,170,H))+(n?N('M228 204v-36m-6 6 6-6 6 6')+W(244,190,'lift',INK,'start'):'')},
+function(t){var a=(t*1.2)%9,b=Math.min(8,(t*9)%12);return board(30,10,130,180)+board(200,10,130,180)+B(T,64,14+Math.floor(a)*16,P)+B(T,234,14+Math.floor(b)*16.5,H)+W(95,212,'normal')+W(265,212,'holding down')},
+function(t){var a=t%2,d=a>=.8,s=board()+stack();if(a>.8&&a<1)s+=N('M140 24v108M160 24v128M180 24v108',L);return s+B(T,130,d?130:14,H)+key(294,90,'Space',d&&a<1.2)},
+function(t){var a=t%2.4,r=k((a-.3)/1.4);return board()+B(O,90,170,L)+B(O,190,170,L)+B(O,230,170,L)+B(O,90,130,L)+(a<1.3?B(O,190,130,H):B(O,150,170,H))+R(110,30,140,10,L,5)+R(110,30,140*(1-r),10,H,5)+W(180,60,'time left to adjust',INK)},
+function(t){var n=Math.floor(t)%7,o=[2,0,4,1,6,3,5],s=W(76,24,'now')+B(ALL[o[n]],28,44,H,24)+W(76,134,'next')+B(ALL[o[(n+1)%7]],46,150,P,15),h=[.9,.6,.2,.8,.45,.7,.55];
+h.forEach(function(v,i){var q=o[n]===i?.15:v;s+=R(160+i*27,180-q*130,20,q*130,o[n]===i?H:L,5)+W(170+i*27,200,'IOTSZJL'[i])});return s+W(250,24,'chance of each shape')},
+function(t){var n=Math.floor(t)%5,u=28,X=96,Y=14,s=board(90,8,180,180),I4=[[0,0],[0,1],[0,2],[0,3]],cap;
+if(n<2){s+=B(I4,X+2*u,Y,H,u)+B(O,X,Y+4*u,L,u)+B(T,X+2*u,Y+3*u,P,u)+B([[2,0],[0,1],[1,1],[2,1]],X+3*u,Y+4*u,L,u);if(n)s+=R(X,Y+4*u,6*u,u,RED,6,.4);cap=n?'this line is full':'the board'}
+else if(n<4){s+=B(I4,X+2*u,Y+2*u,H,u)+B([[0,0],[1,0]],X,Y+5*u,L,u)+B([[0,0],[1,0],[2,0]],X+3*u,Y+5*u,L,u)+B([[0,0]],X+3*u,Y+4*u,P,u);if(n===3)s+=R(X,Y+5*u,6*u,u,RED,6,.4);cap=n===2?'the blue piece drops into the hole':'so a second line is full'}
+else{s+=B(I4.slice(0,3),X+2*u,Y+3*u,H,u)+B([[0,0]],X+3*u,Y+5*u,P,u);cap='a chain'}
+return s+W(180,210,cap)},
+function(t){var a=t%3,e=k((a-.5)/1.3),done=a>.5,s=board(20,10,150,176)+board(190,10,150,176);
+function scene(x,d){var o=1-k(d*2),f=28*k(d*2-1);return R(x+5,150,140,28,L,8,o)+B(O,x+14,96+f,P,27)+B(T,x+70,96+f,P,24)}
+return s+scene(20,done?1:0)+scene(190,e)+B(T,55,18+(done?(a-.5)*10:0),H,20)+B(T,225,18+(done?(a-.5)*10:0),H,20)+W(95,208,'rules: instant')+W(265,208,'picture: follows')},
+function(t){var a=(t%4)/4,n=Math.floor(a*5),s=board(100,8,160,158),l=[[O,100,126],[J,140,126],[O,200,126],[I,180,106],[T,100,86]];l.slice(0,n+1).forEach(function(p){s+=B(p[0],p[1],p[2],P)});return s+R(40,190,280,6,L,3)+R(40,190,280*a,6,H,3)+`<circle cx="${40+280*a}" cy="193" r="8" fill="${H}"/>`+N('M16 184v18l14-9z')},
+function(t){var n=Math.floor(t)%10,s=W(180,24,'level '+n+', after '+n*10+' lines',null,null,15);[48,38,30,24,19,15,12,10,8,6].forEach(function(v,i){var h=22+i*13;s+=R(20+i*33,188-h,24,h,i===n?H:L,6)+W(32+i*33,208,i)});return s},
+function(t){var n=Math.floor(t/1.4)%3;return board()+stack()+R(90,10,180,200,BD,14,.85)+W(180,92,['Minis','Paused','Game over'][n],INK,null,24)+R(125,110,110,38,INK,19)+W(180,134,['Play','Resume','Play again'][n],BD)},
+function(t){var n=Math.floor(t*2),q=n%60;return W(92,24,'lines '+(40+n%12),null,'start')+W(268,24,'time 1:'+(q<10?'0':'')+q,null,'end')+board(90,34,180,152)+B(J,90,146,L)+B(O,210,146,L)+W(180,208,'best '+Math.max(48,40+n%12))},
+function(t){var a=(Math.sin(t*1.5)+1)/2*2;return board(20,10,150,176)+board(190,10,150,176)+B(O,30+Math.round(a)*30,80,L,30)+B(O,200+a*30,80,H,30)+W(95,208,'before: jumps')+W(265,208,'after: glides')},
+function(t){var a=t%2,s=board();if(a<.9){var y=20+a*a*160;return s+squash(180,y+50,1-.06*a,1+.12*a,B(O,155,y,H,25))}var q=Math.max(0,1-(a-.9)*2.2)*Math.abs(Math.cos((a-.9)*9));return s+squash(180,205,1+.12*q,1-.12*q,B(O,155,155,H,25))},
+function(t){var a=t%2.2,q=a<.7?0:Math.max(0,1-(a-.7)*1.2)*Math.abs(Math.sin((a-.7)*8+1.3)),y=a<.7?10+a/.7*80:90;
+return board()+squash(90,210,1-.1*q,1,B(O,90,150,L,30))+squash(210,210,1,1-.07*q,B(I,150,180,L,30))+squash(210,180,1,1-.14*q,B(O,180,y+30,H,30))},
+function(t){var a=t%2.2,e=k((a-.5)/1),s=board()+B(T,170,130,L)+B(O,110,130,L);for(var i=0;i<9;i++){var q=k(e*2-i/9);s+=G(`translate(${90+i*20+q*14} ${170-q*36}) rotate(${q*50})`,R(1,1,18,18,H,5),1-q)}return s},
+function(t){var a=(t%1.4)/1.4,s='',spec=[[62,5,22,'landing'],[176,10,36,'line'],[294,18,52,'chain']];spec.forEach(function(p){s+=`<circle cx="${p[0]}" cy="100" r="${8+a*p[2]}" fill="none" stroke="${P}" stroke-width="2" opacity="${1-a*a}"/>`;for(var i=0;i<p[1];i++){var r=i/p[1]*6.283,d=8+a*p[2]*(i%2?1.2:.8);s+=`<circle cx="${p[0]+Math.cos(r)*d}" cy="${100+Math.sin(r)*d}" r="3.5" fill="${H}" opacity="${1-a*a}"/>`}s+=W(p[0],196,p[3])});return s},
+function(t){var v=(Math.sin(t*1.4)+1)/2,s=N('M54 98v24h18l24 18V80L72 98z',null,3);if(v<.1)s+=N('M112 96l24 28m0-28-24 28',RED,3);else for(var i=0;i<Math.ceil(v*3);i++)s+=N(`M${112+i*16} ${98-i*8}q${14+i*4} ${12+i*8} 0 ${24+i*16}`,null,3);return s+R(190,108,130,5,L,2)+R(190,108,130*v,5,H,2)+`<circle cx="${190+130*v}" cy="110" r="9" fill="${H}"/>`},
+function(t){var n=Math.floor(t*1.6)%4,h=[24,38,60,44],s='';['move','turn','drop','land'].forEach(function(w,i){var x=20+i*86,d='',on=i===n;for(var j=0;j<7;j++){var v=h[i]*(1-Math.abs(j-3)/4)*(on?.7+.3*Math.sin(t*18+j):.25);d+=`M${x+j*9} ${100-v}v${2*v}`}s+=N(d,on?H:L,4)+W(x+27,196,w)});return s},
+function(t){var n=Math.floor(t*1.6)%5,s='';for(var i=0;i<4;i++)s+=R(30+i*80,166-i*38,62,22,i<n?H:L,8)+W(61+i*80,155-i*38,i?'chain '+(i+1):'line');return s+W(180,210,'each step sounds higher')},
+function(t){var a=(t%3)/3,go=a<.5,q=go?a*2:(a-.5)*2,x=go?80+q*180:260-q*180;return R(12,60,88,66,L,10)+R(40,130,32,8,L,3)+R(260,60,88,66,L,10)+R(288,130,32,8,L,3)+W(56,164,'you')+W(304,164,'tester')+R(x-6,76,34,42,H,6)+W(180,206,go?'one file goes out':'their replay comes back')},
+function(t){var n=Math.floor(t)%3,s='';[70,180,290].forEach(function(x,i){s+=`<circle cx="${x}" cy="45" r="18" fill="${i<=n?H:L}"/>`+R(x-26,68,52,52,i<=n?H:L,22)});['keep','retune','drop'].forEach(function(w,i){s+=R(22+i*112,152,92,40,BD,20)+W(68+i*112,177,w,INK)});return s}];
+
+(function(){
+function $(id){return document.getElementById(id)}
+var at=0,t0=performance.now(),still=matchMedia('(prefers-reduced-motion: reduce)').matches,held=1.2,down=null;
+function draw(t){$('pic').innerHTML=V[at](t)}
+function show(i){at=Math.max(0,Math.min(25,i));var c=C[at],step=0;STEPS.forEach(function(s,j){if(at>=s[1])step=j});
+$('num').textContent='Feature '+(at+1)+' of 26, '+STEPS[step][0].toLowerCase();$('ttl').textContent=c[0];$('see').textContent=c[1];$('chk').textContent='How I check it: '+c[2];
+$('pic').setAttribute('aria-label',c[0]+'. '+c[1]);$('jump').value=at;$('prev').disabled=at===0;$('next').disabled=at===25;
+[].forEach.call($('steps').children,function(b,j){b.setAttribute('aria-pressed',String(j===step))});t0=performance.now();draw(still?held:0)}
+STEPS.forEach(function(s,j){var b=document.createElement('button');b.textContent=s[0]+' '+(s[1]+1)+' to '+(j<3?STEPS[j+1][1]:26);b.onclick=function(){show(s[1])};$('steps').appendChild(b)});
+$('prev').onclick=function(){show(at-1)};$('next').onclick=function(){show(at+1)};$('jump').oninput=function(e){show(+e.target.value)};
+$('ask').onclick=function(){var b=this,s='About feature '+(at+1)+' ('+C[at][0]+'): ';navigator.clipboard.writeText(s).then(function(){b.textContent='Copied: paste it to Claude'},function(){b.textContent=s})};
+function label(){$('play').textContent=still?'Play animation':'Pause animation'}
+$('play').onclick=function(){if(still)t0=performance.now()-held*1000;else held=(performance.now()-t0)/1000;still=!still;label()};
+$('deck').onkeydown=function(e){if(e.target.id==='jump')return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(at+(e.key==='ArrowRight'?1:-1))}};
+$('card').onpointerdown=function(e){down=e.clientX};
+addEventListener('pointerup',function(e){if(down===null)return;var d=e.clientX-down;down=null;if(Math.abs(d)>40)show(at+(d<0?1:-1))});
+function tick(now){if(!still)draw(Math.max(0,(now-t0)/1000));requestAnimationFrame(tick)}
+label();show(0);requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@ Decided with the designer in question sessions (December 2026). The stack was se
 ## Platform
 - **Browser first**, PC (keyboard and mouse).
 - **Steam maybe later**, through a desktop wrapper (Electron or Tauri, to choose then). Until then, use nothing that would block a wrapper (no reliance on a web server, no browser-only services).
+- **A normal build doesn't open by double-click** (Chrome blocks module scripts from `file://`). The tester build is **one HTML file** with scripts, styles and fonts inside, built in playtest mode; a trial of it opened and saved in Chrome and Edge (2026-12-16).
 - Builds stay on the dev PC for now, apart from sharing with playtesters. **Nothing is published** until the designer decides (2026-12-16; issue #18). Public or private hosting is decided then.
 
 ## Stack
@@ -81,6 +82,8 @@ src/
 assets/     fonts; textures only if an artist provides them
 ```
 
+**Not enforced yet (plan feature 3):** lint doesn't stop `Math.random`, the clock, browser APIs or other packages inside `core`, and has no limits for `input` and `audio`.
+
 **Import rules** (enforced by lint): `core` imports only `config`. `render`, `audio` and `input` may import `core` and `config`, never each other. `app` wires everything. `debug` may import everything, nothing in a release build imports it.
 
 ## Game loop and determinism
@@ -88,6 +91,7 @@ assets/     fonts; textures only if an artist provides them
 - In `core`, **time is counted in ticks, with whole numbers**. No seconds as decimals, no system clock, no `Math.random`.
 - **One seeded random generator** inside `core`. Same seed + same inputs = same game, every time.
 - Inputs reach `core` as commands stamped with a tick number. A run can be saved as seed + rule set (its values) + command list and replayed exactly.
+- **Rates that don't fit whole ticks** (soft drop is 2.4 ticks a row at level 0) carry their remainder in a whole-number accumulator. Never round them into a wrong speed. Durations round to the nearest tick.
 - `config` states values in readable units (seconds, cells, percent) and is the one place that turns them into ticks and whole numbers, at load or when the panel changes one. `core` only ever sees the whole numbers.
 - Board: **10 columns × 14 rows** to start (GAME_DESIGN.md). At 1080p a cell is about 51 px.
 
@@ -167,7 +171,7 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
 - **A failing test says how to replay it:** what was expected, what happened (as text boards), the tick, the seed and the rule set. Expected results are never updated just to make a test pass.
 - **Whole-game tests:** complete seeded runs, from the first piece to game over, in both rule sets.
 - **Catch-up tests:** playing back a placement's events always ends on exactly the core's board, also when hurried.
-- **Motion tests** for how pieces fall, land and squish: the timing, the size of the squish, the column staying clear, and every effect ending exactly at rest. So motion is written as plain functions of time, which can be tested without drawing.
+- **Motion tests** for how pieces fall, land and squish: the timing, the size of the squish, the column staying clear and no piece ever covering another, and every effect ending exactly at rest. So motion is written as plain functions of time, which can be tested without drawing.
 - **Test pages**, next to the automatic checks: one small page per thing (fall, landing, squish, line clear, rotation, piece order, each sound, and each mechanic as it arrives) to watch, replay, slow down and tune with sliders. They are listed on one page at `/tests`, use the game's own code, never a copy, and are left out of release builds.
 - **A bot plays the whole game:** thousands of seeded games through normal commands, looking for crashes, stuck boards and broken rules (for example overlapping cells, floating bodies, a full line left behind). A failing game is reported as seed + rule set + commands and becomes a saved replay test once fixed.
 - **Unit tests** for every rule in `core` (merging, egg filling, pop rule, resolve order, Mini movement, scoring).
@@ -181,7 +185,7 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
 - Step one tick, slow motion.
 
 ## First step: prototype 1
-"Does the falling-block core feel good?" (the build plan in [GAME_DESIGN.md](GAME_DESIGN.md)).
+"Does the falling-block core feel good?" (the build plan in [GAME_DESIGN.md](GAME_DESIGN.md)). **The features, their order and their progress are in [PLAN.md](PLAN.md).**
 - Built **inside the real project**: set up the stack above and write `core` with tests for pieces, movement, rotation, line clears and falling bodies.
 - **In this order, stopping after each for the designer to play:** (1) the core working, (2) motion and squish, (3) generated sounds. Each step brings its tests and test pages. All three belong to prototype 1. No music yet.
 - **No merging, no eggs and no Minis yet.** The core is made to work and feel juicy first; the other mechanics are added on top, one prototype at a time.

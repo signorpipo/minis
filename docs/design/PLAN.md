@@ -1,0 +1,119 @@
+# Minis — prototype 1 plan
+
+Saved 2026-12-16, after an independent review. Issue #4. The rules are in [GAME_DESIGN.md](GAME_DESIGN.md), the technical side in [TECH.md](TECH.md).
+Animated version, one card per feature: [plan cards](../art/plan-cards/index.html). If the cards and this file disagree, this file wins.
+
+**How we work through it**
+- **One feature at a time, only when the designer asks for it.** Then stop for them to try it.
+- Each feature comes with its tests, a test page where there is something to watch, and its values in `config` and the panel.
+- A feature is ticked and merged into `main` only when the designer approves it. Both links work after every merge.
+- If a feature turns out too big, split it. 2, 11 and 12 are the big ones.
+
+## Before the list
+- [x] The stack and an empty board (merged).
+- [ ] Cell lines, readouts with fake values and the Debug tab's look: built on `prototype-1`, **not merged** (designer, 2026-12-16: "Not yet").
+
+## Step 1: the core works (plain, nothing animated)
+
+- [ ] **1. Seven shapes.** You see all seven pieces standing still, to judge their gaps, corners and the single shade.
+  - Checked by: every shape in every rotation.
+  - With it: T, J and L appear flat side down. Corners and gaps go into `config`.
+- [ ] **2. Debug panel.** The tab opens. You drag sliders and the game changes. Copy changes gives you text to send me.
+  - Checked by: every value has a slider that works.
+  - With it: live values in `config` (today they are read-only); switches and colour pickers; a rule set per link (trial, approved) with separate, versioned saved data; fps and draw-call counter; keys never move a slider and a piece at once; changing one value must not rebuild the blurred shadow or every text.
+- [ ] **3. A piece falls.** A piece falls by itself, cell by cell. You can slow it down or step through it.
+  - Checked by: exact timing. The same seed gives the same fall.
+  - With it: the 60-tick loop, seeds and recorded commands; lint that keeps clock, randomness, browser APIs and other packages out of `core`, plus import limits for `input` and `audio`; pause when the window loses focus; clip the hidden rows; the `/tests` index and its first page; slow motion and step one tick.
+  - To settle when we reach it: the order of several inputs in the same tick.
+- [ ] **4. Land, stack, restart.** Pieces land and pile up. When it is full the game ends, and R restarts it.
+  - Checked by: a bot plays many games: no overlaps, nothing stuck.
+  - With it: plain locking, a seeded next piece, game over, R to restart; the rules that must always hold, checked every tick; a bot that chooses where to place pieces (`test:runs`, `test:bot`).
+  - To settle when we reach it: whether a body poking into the hidden rows needs a visible sign.
+- [ ] **5. Move.** Left and right move the piece. Holding moves once, waits a moment, then repeats.
+  - Checked by: walls and pieces block it. Repeat timing is exact.
+  - With it: 0.17 s is 10 ticks, 0.05 s is 3.
+- [ ] **6. Turn.** Up and Z turn it. With no room it slides aside, or lifts just enough to turn.
+  - Checked by: every turn on floors, walls, stacks and at the top.
+  - With it: slide first, then lift; a slide can't jump over a block.
+- [ ] **7. Soft drop.** Holding down makes it 20 times faster, up to 60 rows a second.
+  - Checked by: the right speed at every level.
+  - With it: fractions of a row are carried in whole numbers, so every level gets its exact speed; a new press for each piece.
+- [ ] **8. Hard drop.** Space slams the piece down and locks it at once.
+  - Checked by: it always lands in the right cell.
+  - With it: a held Space never drops a second piece.
+- [ ] **9. Landing grace.** After touching down you have 0.4 seconds to slide or turn it into place.
+  - Checked by: you cannot stall forever.
+  - With it: at most 15 restarts of the grace per piece; after that the timer just runs out.
+  - To settle when we reach it: whether the count carries on after falling off a ledge (proposal: yes, it is per piece).
+- [ ] **10. Piece order.** Random pieces, where a shape that keeps coming back gets less likely. The next one shows on top.
+  - Checked by: the odds match our simulation.
+  - With it: the fade rounds down; the real next piece replaces the fake one.
+- [ ] **11. Lines clear, pieces drop.** A full line goes and whole pieces drop into the holes, which can clear another line.
+  - Checked by: whole sequences of play, written as small text boards.
+  - With it: clear, split and fall as one feature, so nothing ever hangs in the air; the real line count replaces the fake one.
+- [ ] **12. The picture catches up.** The rules finish instantly and you keep playing while the picture follows. Plain for now, so we test your idea early.
+  - Checked by: the picture always ends on the real board, even if you drop fast.
+  - With it: plain, with no juice: it exists to test "rules now, picture after" early.
+  - To settle when we reach it: a new piece appearing inside a body the picture still shows (proposal: hurry the picture at once).
+- [ ] **13. Replays.** You save a run and watch it again exactly, which also lets me reproduce any bug.
+  - Checked by: replays end identically. The bot tries slider extremes.
+  - With it: seed, rule set and commands in the saved run; seed controls in the panel; the bot also plays at both ends of every rule slider.
+- [ ] **14. Speed levels.** It gets faster every 10 lines. The panel can start at any level.
+  - Checked by: the right speed at all ten levels.
+  - With it: 48, 38, 30, 24, 19, 15, 12, 10, 8 and 6 ticks per row; a start-level slider.
+- [ ] **15. Start, pause, game over.** Three simple screens over the board, like your Breakout. It pauses if you leave the window.
+  - Checked by: whole games from start to restart.
+  - With it: the restart guard of 0.6 s.
+- [ ] **16. Time and best lines.** The last fake numbers become real, and your record survives a reload.
+  - Checked by: saving works, with no fake values left.
+  - With it: delete `src/app/sample-readouts.ts`.
+
+**Stop: the designer plays** a complete plain game, tunes it, and tries 10×12, 10×14 and 10×16 (the choice stays provisional until the testers have played).
+
+## Step 2: motion
+
+- [ ] **17. Glide.** Pieces slide between cells instead of jumping. A setting reduces all motion.
+  - Checked by: it always ends exactly on its cell.
+  - With it: less motion arrives here, and every later effect obeys it.
+- [ ] **18. Stretch and squish.** Pieces stretch as they fall and squish as they land, without covering each other.
+  - Checked by: they spring back exactly to their shape.
+  - With it: widens only into the gap.
+- [ ] **19. Jiggle.** What you hit wobbles, and a neighbor gives way a little to make room for the squish.
+  - Checked by: it fades with distance, then stops. Nothing overlaps.
+  - With it: how much the neighbour gives way is a slider that goes down to zero.
+- [ ] **20. Line peel.** A cleared line peels away quickly, and faster again in a chain.
+  - Checked by: the right length, and it never makes you wait.
+  - With it: 12, 7 and 5 ticks to start with.
+- [ ] **21. Particles and rings.** A small puff for a landing, more for a line, the most for a chain.
+  - Checked by: still 60 frames a second, nothing left behind.
+  - With it: no screen shake; no more than 3 flashes a second.
+
+**Stop: the designer plays.** If they approve the look in play, screenshot tests start (`test:look`).
+
+## Step 3: sound
+
+- [ ] **22. Volume and first sound.** A volume slider and mute, like your Breakout, with a landing sound to test them.
+  - Checked by: both settings are remembered.
+  - With it: sound starts only after a key or click, as browsers require.
+- [ ] **23. Piece sounds.** Moving, turning, dropping and landing each get a small generated sound.
+  - Checked by: one sound per action, with no pile-ups.
+  - With it: all generated in code.
+- [ ] **24. Big-moment sounds.** Clears, chains, level ups and game over. The pitch rises through a chain.
+  - Checked by: the right sound at the right chain step.
+  - With it: all generated in code; no music.
+
+**Stop: the designer plays** the full juicy core.
+
+## Playtest
+
+- [ ] **25. Tester build.** One file you send privately. It opens with a double-click and sends back replays.
+  - Checked by: it opens and saves in Chrome and Edge.
+  - With it: one HTML file in playtest mode, with the Debug tab (proven 2026-12-16 in Chrome and Edge); replay export.
+  - To settle when we reach it: whether testers see a controls hint and the Debug tab.
+- [ ] **26. Three testers.** Three people play with no explanation. Then you decide: keep, retune or drop it.
+  - Checked by: do they place pieces where they meant to, and replay unasked?
+  - With it: 3 people who didn't design it; write the verdict in the brief.
+  - To settle when we reach it: how we observe "where they meant to", which replays can't show; the final board size.
+
+## Not in prototype 1
+Merging, eggs and popping (#17), Minis and intakes, the sticker look and the key that flips to it, music, touch and gamepad, and anything public (#18).

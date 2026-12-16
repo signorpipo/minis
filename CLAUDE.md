@@ -5,13 +5,14 @@ The look: a glass culture tank in a **bright, pastel lab built as a layered-pape
 
 **Name:** the full title is **Minis: A Tetromino Experiment** (title screen, store page). Everywhere a short name or ID is needed (project, package, code, folders, file names), use **Minis** / `minis`. Never use "Tetris" or a "-tris" name as a name, or in anything players will see (title, store page, menus, code identifiers): it is a trademark. Internal design notes may compare the game to it. "Tetromino" is a free maths word. The reasoning is in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md#name).
 
-Phase: design, look tests, naming and technical planning are done; the build has started (so far: the board with cell lines, fake readouts and a look-only Debug tab at both links; nothing playable). What comes next is in ISSUES.md (#4 prototype 1, the falling-block core with no eggs or Minis: **being built in very small steps: build only the piece the designer asked for, then stop for them to look**; then #17, and the open art issues). Nothing is published until the designer decides (#18).
+Phase: design, look tests, naming and technical planning are done; the build has started (so far: the board with cell lines, fake readouts and a look-only Debug tab at both links; nothing playable). What comes next is in ISSUES.md (#4 prototype 1, the falling-block core with no eggs or Minis: **being built one feature at a time from [PLAN.md](docs/design/PLAN.md): build only the feature the designer asked for, then stop for them to try it**; then #17, and the open art issues). Nothing is published until the designer decides (#18).
 Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, WebGPU or WebGL), Vite. (three.js was the plan until December 2026; it remains only in the look tests.)
 
 ## Sources of truth
 
 - [docs/design/GAME_DESIGN.md](docs/design/GAME_DESIGN.md): the gameplay rules, open questions and the build plan. Read it before any gameplay work.
 - [docs/design/VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md): the visual direction, the rules every screen must follow, the Mini design, and the evidence. **Read it before any visual work** (rendering, materials, colors, effects, menus, Minis).
+- [docs/design/PLAN.md](docs/design/PLAN.md): prototype 1 feature by feature, in build order, with what is done. Read it before building, and keep its ticks current.
 - [docs/design/TECH.md](docs/design/TECH.md): the stack, code layout, game loop, rendering playbook, models, audio, saving and tests. Read it before setting up or changing code structure.
 - [ISSUES.md](ISSUES.md): the project's issue list (bugs, tasks, chores). No online tracker is used. See "Issues" below.
 - If code and these docs disagree, the docs win. When we decide something new in chat, update the matching doc in the same step (no extra confirmation needed).
@@ -29,7 +30,7 @@ Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, W
 - `lookdev/`: the old 3D look test (TypeScript + Vite + three.js 0.170, WebGL, dusk look). History only (the game is 2D now). Run with `npm --prefix lookdev run dev`.
 - `docs/design/`: the living design docs.
 - `docs/presentations/`: the PDFs and slideshow made to discuss the game, with the scripts that build them. They predate the name, the collecting story and the current paper-sticker look: history, not sources of truth.
-- `docs/art/`: concept art (`concept/`: the designer's PNG images set the world, layout and colours; `v1`-`v7` and `gen*.py` are the old dusk frames), reference game pickers (`visual-inspiration/`), the shader pickers (`shader-picker/`), the board size comparer (`board-size/`), the 10×14 mockup of the bright look (`mockup/`), the comic look tests (`comic-test/`, `comic-test-2/`, `comic-test-3/` = sticker diorama, `comic-test-4/` = paper shadow-box), the minimal playtest look (`prototype-look/`), the long-text font check (`long-text/`) and the first 3D mood test (`mood-test/`).
+- `docs/art/`: concept art (`concept/`: the designer's PNG images set the world, layout and colours; `v1`-`v7` and `gen*.py` are the old dusk frames), reference game pickers (`visual-inspiration/`), the shader pickers (`shader-picker/`), the board size comparer (`board-size/`), the 10×14 mockup of the bright look (`mockup/`), the comic look tests (`comic-test/`, `comic-test-2/`, `comic-test-3/` = sticker diorama, `comic-test-4/` = paper shadow-box), the minimal playtest look (`prototype-look/`), the animated plan cards (`plan-cards/`), the long-text font check (`long-text/`) and the first 3D mood test (`mood-test/`).
 - `ISSUES.md` at the root: the issue list.
 - `.claude/skills/`: copied skills (see Skills below). `worktime.sh` estimates work time from `.claude/timelog.csv`.
 

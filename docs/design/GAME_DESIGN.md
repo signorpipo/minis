@@ -24,8 +24,9 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 ## Controls (PC)
 ← → move · ↑ turn right · **Z turn left** · ↓ soft drop · Space hard drop · P or Esc pause · mouse click to pop a body
 
-- **Holding ← or →:** moves once, waits 0.17 s, then repeats every 0.05 s. A held arrow carries on into the next piece. Turns and Space need a new press for each piece.
-- **Soft drop** falls 20 times faster.
+- **Holding ← or →:** moves once, waits 0.17 s, then repeats every 0.05 s (10 and 3 ticks). A held arrow carries on into the next piece. Turns, ↓ and Space need a new press for each piece.
+- **Soft drop** falls 20 times faster, **up to 60 rows a second** (one row per tick; decided 2026-12-16), so at high levels it stays different from a hard drop.
+- **R** restarts the run.
 - **Hard drop** locks at once and works at any moment a piece is in play, also while the last clear is still animating.
 - **No hold slot** (decided 2026-12-16): you deal with the piece you get.
 - **Pause** also happens by itself when the window loses focus. After game over, Space can't restart for 0.6 s.
@@ -43,10 +44,15 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - The normal 7 tetrominoes (4 cells each), one colour per piece type. Colour is only for looks.
 - **Piece order: fading chance (decided 2026-12-16).** Random, but seeded and self-correcting: each time a shape is shown its chance drops, and the longer a shape stays away the more likely it gets. Any shape can still come at any time. Each shape has a whole-number weight; showing it cuts the weight, and all the others gain 1.
   - **The fade escalates:** mostly random, but the quicker a shape keeps coming back, the harder it is pushed away. "Soon" means again within the next 3 pieces; a shape that stays away longer starts over.
-  - Starting values (to tune): every weight starts at 12. A normal showing keeps 12/16 of the weight, back soon keeps 4/16, back soon again keeps 1/16 (never below 1).
+  - Starting values (to tune): every weight starts at 12. A normal showing keeps 12/16 of the weight, back soon keeps 4/16, back soon again keeps 1/16, rounded down (never below 1).
   - Simulated over 3 million pieces, the chance that the next piece is the same goes **13% → 4% → 1%** through those three steps (pure random: 14%). Overall 10.4% repeats, three in a row about 1 in 280 pieces, 99% of waits within 21 pieces.
-- **Turning with no room (decided 2026-12-16):** the piece slides sideways and turns anyway, off walls and off other bodies: up to **2 cells for the I, 1 for the others**. It is **never pushed upward**. With no room even then, the turn doesn't happen.
-- **Landing grace (decided 2026-12-16):** a piece that touches down can still slide or turn for about **0.4 s** (to tune). Moving or turning restarts the grace, at most **15 times** per piece, so it can't stall. A hard drop locks at once.
+- **Turning with no room (decided 2026-12-16, revised the same day):**
+  1. The piece **slides sideways** and turns anyway, off walls and off other bodies: up to 2 cells for the I, 1 for the others. A slide can't jump over a block. The smaller slide wins, then the one toward the centre.
+  2. If no slide fits, it **lifts just enough to turn**: up to 2 cells for the I, 1 for the others, trying the same slides at each height.
+  3. With no room even then, the turn doesn't happen.
+  - The lift replaces "never pushed upward", which made 26% of turns on an empty floor fail. With it none fail there, and about 0.1% on stacks. Lifts count toward the landing grace's limit, so a piece can't climb forever.
+- **Appearing:** flat, centred (rounded to the left). T, J and L have their flat side down.
+- **Landing grace (decided 2026-12-16):** a piece that touches down can still slide or turn for about **0.4 s** (to tune). Moving or turning restarts the grace, at most **15 times** per piece, so it can't stall; after the 15th, the timer just runs out. A hard drop locks at once.
 - Once a piece lands it becomes a **body**. No number is shown: its cells stay visible inside the fused shape, so the player can count them (see VISUAL_STYLE.md).
 
 ## Merging
@@ -93,7 +99,7 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
   4. Merges.
   5. Back to 1 while anything changed.
 - Then Minis react (lifted, knocked) and the next piece appears, on the final board. **Nobody ever waits for a chain.**
-- **The picture catches up:** peels and falls play quickly, typically in about 0.2 s and nearly always under 0.5 s. If the player drops again before it's done, the animation hurries to its end at that moment.
+- **The picture catches up:** peels and falls play quickly, typically in about 0.2 s and nearly always under 0.5 s. If the next piece locks before it's done (for example after a fast drop), the animation hurries to its end at that moment.
 - **Bodies fall as solid units:** after a clear or a pop, each body drops as one piece until it lands (not classic row shifting, which leaves holes). Whole pieces drop into holes, so one clear can set off another.
 - Inputs never apply halfway through a resolve, because a resolve has no halfway: it takes one tick.
 - **Why this way (simulated with a simple bot, median pieces survived by careful play):** waiting for the chain, 221, with idle time; pieces playing while the board really moves, 107 to 150 (aiming at a moving board), and several extra rules; resolving at once, the same boards as waiting (so 221) with no idle time. Solid falling itself makes the game easier than classic row shifting, so speed has to make up for it.
@@ -129,6 +135,7 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 
 ## Feedback strength (game feel)
 - Match feedback to importance: **small** for a merge, **medium** for a manual pop or a line clear, **large** for an auto-pop. The auto-pop is announced by the body itself (trembling, cracking eggs) and by panicked Minis, not by an alarm light (see the visual direction).
+- **Squish never covers another piece (decided 2026-12-16):** a landing piece squishes down and widens only into the gap; the piece beside it gives way a little (a slider, down to zero), then both spring back.
 - Freeze frames stay under 0.15 s and never happen during a hard drop. No more than 3 flashes per second (a panicked swarm could flash a lot).
 
 ## Teaching the systems
@@ -137,7 +144,7 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 ## Score and game over
 - Endless, no win. Points come **only** from Minis that are collected. Every Mini scores the same, wherever it came from (manual pop or auto-pop), times the combo.
 - Combo: collections less than 2.5 s apart raise the multiplier.
-- **Fall speed follows lines for now (decided 2026-12-16):** a level every 10 lines, from 0.8 s per row at level 0 to about 0.1 s at level 9, all on sliders. Revisit once Minis are in: they may bring enough pressure by themselves, or time may be the better driver.
+- **Fall speed follows lines for now (decided 2026-12-16):** a level every 10 lines, from 0.8 s per row at level 0 to 0.1 s at level 9 (48, 38, 30, 24, 19, 15, 12, 10, 8 and 6 ticks per row), all on sliders. It stays at level 9's speed from there on. Revisit once Minis are in: they may bring enough pressure by themselves, or time may be the better driver.
 - **Game over** when a new piece has no room to appear, or when a piece locks completely inside the hidden rows.
 - The best score is saved. Until there is a score (before Minis), the **best lines** are saved instead.
 - There are a lot of timers (eggs, Mini life, intakes, combo, fall speed). That fits a stressful game, but each timer must be easy to read. To be checked in play.
@@ -154,12 +161,12 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - Keeping eggs on merge: does it make popping too easy? To test.
 - How long the intake timers are, and how often both are open.
 
-### Prototype 1 brief (grilled and agreed 2026-12-16; waiting for the go to build)
+### Prototype 1 brief (grilled and agreed 2026-12-16; being built feature by feature, see [PLAN.md](PLAN.md))
 - **Question:** does the falling-block core feel good?
 - **Steps:** (1) the core working, (2) motion and squish, (3) sounds. Playable after each, at both links.
 - **Timebox:** those three steps, with a stop after each for the designer to play.
 - **Rules:** as written above (Controls, Board, Pieces, Resolving a placement, Score and game over), with no merging, eggs or Minis.
-- **Feel, starting values:** pieces glide between cells; about 12% squish on landing; a smaller jiggle in the bodies it hit; a few particles; **no screen shake**; less motion when the system asks for it.
+- **Feel, starting values:** pieces glide between cells; about 12% squish down on landing, never covering a neighbour; a smaller jiggle in the bodies it hit; a few particles; **no screen shake**; less motion when the system asks for it.
 - **Sound:** a volume slider and mute, like Breakout Orbit. No music.
 - **Readouts:** lines, best lines, next piece, time. No score (points only come from Minis).
 - **Platform:** PC keyboard, tested in Chrome and Edge. No touch or gamepad.
@@ -167,11 +174,9 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - **Keep if:** new players put pieces where they meant to and replay unprompted.
 - **Kill or retune if:** moves and drops still feel wrong after tuning.
 - **Everything numeric is a starting value,** to change by playing.
-- **Small details filled in by Claude, never asked** (change freely):
-  - pieces appear flat and centred, rounded to the left;
-  - when a turn could slide either way, the smaller slide wins, then the one toward the centre;
+- **Small details filled in by Claude** (shown to the designer, change freely):
   - two bodies that only hold each other up fall together, so nothing floats;
-  - the speed stays at the level 9 value from there on.
+  - which way a turn slides, how pieces appear, what happens after the 15th grace reset, the ten speeds, rounding to ticks and a new ↓ press per piece, all written in the sections above.
 
 ### To settle before prototype 2, merge, eggs and popping (proposals, not decisions)
 - **No pressure without Minis (known risk).** An auto-pop leaves nothing, so an unmerged piece clears itself about 7.5 s after landing and the board tends to empty. Proposal: judge only the feel of merging and popping there, and judge difficulty once Minis and stone are in.
@@ -195,7 +200,7 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 The prototype stays playable next to the real game (TECH.md, "Two games, always playable"). New rules are **trial rules** there until they prove fun; then they are **approved** and reach the real game. Players only ever get approved rules, in both looks.
 
 One question per prototype, each with a short brief (question, keep-if, kill-if, timebox), played by someone who didn't design it:
-1. "Does the falling-block core feel good?" Pieces, controls, line clears and juice: **motion and squish first, then sounds, both in this phase**. **No merging, no eggs and no Minis** (decided 2026-12-16). The next mechanics start only once this works and feels juicy.
+1. "Does the falling-block core feel good?" (feature by feature in [PLAN.md](PLAN.md)) Pieces, controls, line clears and juice: **motion and squish first, then sounds, both in this phase**. **No merging, no eggs and no Minis** (decided 2026-12-16). The next mechanics start only once this works and feels juicy.
 2. "Is merge + eggs + popping fun on its own?"
 3. "Do the Minis read clearly and feel fair?" (one intake)
 4. "What intake rhythm feels good?" (two intakes, debris, rolling stone, ball knock)

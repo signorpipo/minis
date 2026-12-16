@@ -96,7 +96,7 @@ A **glass culture tank in a bright, pastel lab**, built as a **layered-paper sha
 - **Merge:** a **new, bigger sticker slaps down** over both bodies.
 - **Pop:** the body's sticker **tears and peels away**; the egg stickers **burst into Mini cutouts**.
 - **Line clear:** the cleared line **peels off like a sticker strip** (about 0.2 s, then 0.12 and 0.08 in a chain). It never pauses play: the rules have already resolved, and the picture catches up (GAME_DESIGN.md, Resolving a placement).
-- **Falling and landing:** pieces **stretch a little while falling and squish on landing**, even as stickers (it's part of the charm), but the column always stays clear. Jiggles are short. **No ghost piece.**
+- **Falling and landing:** pieces **stretch a little while falling and squish on landing**, even as stickers (it's part of the charm), but the column always stays clear and **a squish never covers another piece**: the neighbour gives way a little instead. Jiggles are short. **No ghost piece.**
 - **Auto-pop warning:** the body trembles and its eggs crack during the last chance (about 1.5 s, all eggs formed; a click then still pops it). No alarm light.
 
 ### Eggs
