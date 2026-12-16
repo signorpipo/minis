@@ -10,6 +10,7 @@ export const look = {
   ink: colour("Ink", "#3b392f", "#ece8d8"),
   label: colour("Labels", "#636050", "#a5a18e"),
   piece: colour("Pieces", "#847e6b", "#bcb69f"),
+  panel: colour("Debug panel tint", "#8d8976", "#9b9785"),
   gridLine: colour("Cell lines", "#c4bea7", "#89846f"),
 
   boardHeight: slider("Board height", 66.7, { min: 40, max: 85, step: 0.1, unit: "% of screen" }),
@@ -31,4 +32,7 @@ export const look = {
   shadowDrop: slider("Shadow drop", 18, { min: 0, max: 60, step: 1, unit: "px" }),
   shadowInset: slider("Shadow pulled in", 22, { min: 0, max: 60, step: 1, unit: "px" }),
   shadowBlur: slider("Shadow softness", 16, { min: 0, max: 60, step: 1, unit: "px" }),
+  panelTint: slider("Debug panel tint", 22, { min: 0, max: 50, step: 1, unit: "%" }),
+  panelSolidness: slider("Debug panel solidness", 80, { min: 0, max: 100, step: 1, unit: "%" }),
+  panelBlur: slider("Debug panel blur", 8, { min: 0, max: 30, step: 1, unit: "px" }),
 };

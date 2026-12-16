@@ -45,7 +45,7 @@ export class DebugTab {
 	}
 
 	redraw(
-		{ tab, uiScale }: BoardLayout,
+		{ card, tab, uiScale }: BoardLayout,
 		{ look, ui }: Config,
 		theme: Theme,
 	): void {
@@ -62,20 +62,28 @@ export class DebugTab {
 			letterSpacing: `${(fontSize * ui.tabLetterSpacing.value) / PERCENT}px`,
 		});
 
-		// Beside the board, left of the tab. Over the board only if there's no room.
-		const gap = ui.tabGap.value * uiScale;
+		// A darker tint of the board, a little see-through and frosted, like Breakout
+		// Orbit's. That game's is more see-through, but our pieces would hide the text.
+		const tint = `color-mix(in srgb, ${look.panel[theme]} ${look.panelTint.value}%, ${look.card[theme]})`;
+		const inset = ui.panelInset.value * uiScale;
 		Object.assign(this.panel.style, {
-			top: `${tab.y}px`,
-			borderRadius: `${ui.tabCorner.value * uiScale}px`,
-			background: look.card[theme],
+			maxWidth: `${card.width - 2 * inset}px`,
+			padding: `${ui.panelPaddingY.value * uiScale}px ${ui.panelPaddingX.value * uiScale}px`,
+			borderRadius: `${ui.panelCorner.value * uiScale}px`,
+			background: `color-mix(in srgb, ${tint} ${look.panelSolidness.value}%, transparent)`,
+			backdropFilter: `blur(${look.panelBlur.value}px)`,
 			color: look.ink[theme],
 			fontSize: `${fontSize}px`,
 		});
-		// A hidden panel has no width, so measure it shown.
+		// A hidden panel has no size, so measure it shown.
 		const { hidden } = this.panel;
 		this.panel.hidden = false;
-		const left = tab.x - gap - this.panel.offsetWidth;
+		const { offsetWidth, offsetHeight } = this.panel;
 		this.panel.hidden = hidden;
-		this.panel.style.left = `${left >= 0 ? left : tab.x + tab.width + gap}px`;
+
+		// Beside the board, left of the tab. Inside it only if there's no room.
+		const beside = tab.x - ui.tabGap.value * uiScale - offsetWidth;
+		this.panel.style.left = `${beside >= 0 ? beside : card.x + inset}px`;
+		this.panel.style.top = `${tab.y + (tab.height - offsetHeight) / 2}px`;
 	}
 }

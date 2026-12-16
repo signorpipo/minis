@@ -21,4 +21,9 @@ export const ui = {
   tabCorner: slider("Debug tab corners", 14, { min: 0, max: 30, step: 1, unit: "px" }),
   tabTextSize: slider("Debug tab text", 18, { min: 8, max: 20, step: 1, unit: "px" }),
   tabLetterSpacing: slider("Debug tab letters", 10, { min: 0, max: 40, step: 1, unit: "% of text" }),
+  // The same proportions as Breakout Orbit's panel, for our bigger text.
+  panelPaddingX: slider("Debug panel padding, sides", 28, { min: 0, max: 48, step: 1, unit: "px" }),
+  panelPaddingY: slider("Debug panel padding, top", 22, { min: 0, max: 48, step: 1, unit: "px" }),
+  panelCorner: slider("Debug panel corners", 18, { min: 0, max: 40, step: 1, unit: "px" }),
+  panelInset: slider("Debug panel inside the board", 16, { min: 0, max: 40, step: 1, unit: "px" }),
 };

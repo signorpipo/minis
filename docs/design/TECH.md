@@ -200,7 +200,7 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
   - **Shapes:** a board card with 32 px corners and one soft shadow, flat rounded bodies, pill buttons. No stickers, borders, shine or textures. A body is one fused shape: the gap between two bodies is 12.5% of a cell (about 6 px at 1080p), outer corners 27%, inner corners 14%, and short faint seams show its cells so they can be counted (all in `config`).
   - **Cell lines (added 2026-12-16, at the designer's request):** faint dotted lines between the cells, like the dotted orbit in Breakout Orbit. Only in the prototype's look: the real tank has no grid.
   - **Screens:** a thin row of readouts above the board (lines, next piece, time), with the best lines centred below it; start, pause and game over as a veil over the board with one title and one button.
-  - **Debug panel:** a vertical tab on the left that opens a frosted panel with folding sections, one open at a time.
+  - **Debug panel:** a vertical tab on the left that opens a frosted panel (later with folding sections, one open at a time, when there are enough values). As in Breakout Orbit: the board darkened by a 22% olive tint, an 8 px blur, roomy padding, and 16 px inside the board's edge when there is no room beside it. It is 80% solid, where Breakout Orbit's is far more see-through, because our stronger pieces would hide the text (1.8:1 in dark).
   - **Feedback:** small and short (squash, a jiggle in what was hit, fading cells, a few particles, a thin ring), reduced when the system asks for less motion. **No screen shake.**
   - **Later:** the egg mark waits for prototype 2. (The mockup predates the last-chance rule, and its auto-pop question is answered: nothing is left.)
 - Drawing stays on **PixiJS**.

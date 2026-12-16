@@ -21,6 +21,18 @@ function contrast(a: string, b: string): number {
 	return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
+/** `front` laid over `back`, at this strength. */
+function mix(front: string, back: string, percent: number): string {
+	const channel = (hex: string, i: number) =>
+		Number.parseInt(hex.slice(i, i + 2), 16);
+	const mixed = [1, 3, 5].map((i) => {
+		const value =
+			(channel(front, i) * percent + channel(back, i) * (100 - percent)) / 100;
+		return Math.round(value).toString(16).padStart(2, "0");
+	});
+	return `#${mixed.join("")}`;
+}
+
 const { look, ui } = config;
 
 describe.each(["light", "dark"] as const)("readable in %s", (theme) => {
@@ -32,6 +44,13 @@ describe.each(["light", "dark"] as const)("readable in %s", (theme) => {
 		["the next piece", look.piece, look.page, SHAPE_CONTRAST],
 	])("%s stand out enough", (_name, front, back, minimum) => {
 		expect(contrast(front[theme], back[theme])).toBeGreaterThanOrEqual(minimum);
+	});
+
+	test("the Debug panel's text stands out, even over a piece", () => {
+		const { panel, card, piece, ink, panelTint, panelSolidness } = look;
+		const tinted = mix(panel[theme], card[theme], panelTint.value);
+		const back = mix(tinted, piece[theme], panelSolidness.value);
+		expect(contrast(ink[theme], back)).toBeGreaterThanOrEqual(TEXT_CONTRAST);
 	});
 });
 

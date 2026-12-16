@@ -56,6 +56,7 @@ Next number: **#21**
   - 2026-12-16: Designer: **"Yes, merge"**. The cell lines, readable readouts, plan and rule changes are in main.
   - 2026-12-16: **Feature 1 built:** the seven shapes standing still (`src/core/pieces.ts`, drawn as fused shapes with gaps and seams), as they appear and in a touching pile. Designer: **right, tick it and merge**, and **the next-piece preview becomes fused** like the pieces. They asked to confirm the direction first, so that change and feature 2 wait for their answer.
   - 2026-12-16: The next piece is fused, with cell marks (2279908). A full Debug panel was started and **the designer stopped it as over-engineered: "Just remove everything. I just want the panel to show, to be there, and we can start adding stuff as we go and as we need it."** It was removed before any commit. Feature 2 is now a panel that opens with one working value (gap between pieces). Waiting for the designer to try both.
+  - 2026-12-16: Designer: the panel was hard to see over the board; use Breakout Orbit's padding, colour and slight transparency. Done (TECH.md, "First step"). Its exact transparency failed over our pieces, so ours is 80% solid. Waiting for the designer to look.
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
