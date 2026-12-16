@@ -142,14 +142,14 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 
 ### Prototype 1 brief (starting defaults; the designer hasn't given the go yet)
 - **Question:** does the falling-block core feel good?
-- **Steps:** the core working, then motion and squish, then sounds. Playable after each.
+- **Steps:** the core working, then motion and squish, then sounds. Playable after each, at both links.
 - **Rotation:** a piece that turns against a wall nudges one cell aside.
 - **Holding left or right:** moves once, pauses briefly, then repeats.
 - **Speed:** starts at about 0.8 s per row and slowly gets faster.
 - **Readouts:** lines, next piece, time. No score (points only come from Minis).
 - **Keep if:** a new player puts pieces where they meant to and replays unprompted.
 - **Kill or retune if:** moves and drops still feel wrong after tuning.
-- **Timebox:** to agree at the go.
+- **Timebox:** the three steps, with a stop after each for the designer to play (decided 2026-12-16).
 
 ### To settle before prototype 2, merge, eggs and popping (proposals, not decisions)
 - **No pressure without Minis (known risk).** An auto-pop leaves nothing, so an unmerged piece clears itself about 7.5 s after landing and the board tends to empty. Proposal: judge only the feel of merging and popping there, and judge difficulty once Minis and stone are in.

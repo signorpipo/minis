@@ -41,6 +41,7 @@ The prototype and the real game live together. Building the real game never repl
 
 - **Players never get trial rules**, so they have one best score, whichever look they play. Trial runs never write to it.
 - **A key flips the look** while developing, in the middle of a run. The board and the rules stay as they were when the run started. So a view never holds game state, and anything with no sticker art yet is drawn in the minimal style.
+- **Both links are playable from the first build.** Until the sticker look exists, `/` is the game with approved rules drawn in the minimal look. At the start both rule sets hold the same falling-block core; they differ from the first trial rule (prototype 2).
 - **Both ship to players.** The prototype is not a dev-only tool, so it has to keep working in release builds.
 
 ## Code layout
@@ -135,7 +136,7 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
 ## First step: prototype 1
 "Does the falling-block core feel good?" (the build plan in [GAME_DESIGN.md](GAME_DESIGN.md)).
 - Built **inside the real project**: set up the stack above and write `core` with tests for pieces, movement, rotation, line clears and falling bodies.
-- **In this order:** (1) the core working, (2) motion and squish, (3) generated sounds. All three belong to prototype 1. No music yet.
+- **In this order, stopping after each for the designer to play:** (1) the core working, (2) motion and squish, (3) generated sounds. Each step brings its tests and test pages. All three belong to prototype 1. No music yet.
 - **No merging, no eggs and no Minis yet.** The core is made to work and feel juicy first; the other mechanics are added on top, one prototype at a time.
 - **Prototype look (decided 2026-12-16):** a **very simple, minimal look**, taken from the designer's old game Breakout Orbit. It is for playtesting; the real visuals come afterwards. Still mockup: [prototype-look](../art/prototype-look/index.html) ([artifact](https://claude.ai/artifact/2PBqUNbwgcqeonDZeAA1X1)).
   - **Colours:** warm beige page (`#e6e2d4`), lighter board (`#eeebdf`), dark olive ink (`#3b392f`), grey-olive labels (`#8d8976`), every piece and body in **one olive shade** (`#847e6b`, dark version `#bcb69f`), told apart by the gaps between them. Dark version follows the system (`#2a2924`, `#33322b`, `#ece8d8`, `#9b9785`).

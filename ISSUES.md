@@ -45,6 +45,7 @@ Next number: **#18**
   - 2026-12-16: Designer: no merging in it; motion and squish first, then sounds in the same phase; piece order is random with a fading chance (GAME_DESIGN.md, Pieces).
   - 2026-12-16: Designer: the fade escalates when a shape keeps coming back soon, one shade for all pieces, a short landing grace. Asked again about building: **"Wait, not yet."** The brief with the starting defaults is in GAME_DESIGN.md.
   - 2026-12-16: Designer: create tests as we go for mostly everything: the whole game, each mechanic, how pieces fall and squish (TECH.md, "Tests"). Both automatic checks and test pages, saved runs plus a bot, screenshot tests once the look is approved in play.
+  - 2026-12-16: Designer: stop after each of the three steps to play; `/` shows the approved rules in the minimal look until stickers exist. On building: **"Wait, I have more."** Don't start until they say go.
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
