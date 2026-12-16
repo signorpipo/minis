@@ -50,7 +50,11 @@ One package at the project root.
 ```
 index.html            the real game (/)
 prototype/index.html  the prototype (/prototype)
-tests/index.html      the list of test pages (/tests, dev only)
+tests/
+  index.html  the list of test pages (/tests, dev only)
+  unit/       single rules and motion
+  runs/       scenario runs, whole games, saved replays
+  bot/        the bot's game batches
 src/
   core/     the rules: board, pieces, merging, eggs, Minis, intakes, score. Imports nothing from the other folders, no PixiJS, no browser APIs.
   config/   all tunable numbers (in ticks and cells)
@@ -119,6 +123,21 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
 
 ## Tests
 **Tests are written as we go, for mostly everything (decided 2026-12-16):** the game as a whole, each mechanic, and how things move. A feature and its test land in the same commit.
+- **They run on their own, from one command** (decided 2026-12-16): no browser, no dev server, nobody watching. A command ends with pass or fail (and a matching exit code), so the designer, Claude or a script can run it.
+
+  | Command | Runs | When |
+  |---|---|---|
+  | `npm test` | everything below, with a short bot batch; aim for under 30 s | every change |
+  | `npm run test:unit` | single rules and motion | while working on one feature |
+  | `npm run test:runs` | scenario runs, whole games and saved replays | when rules change |
+  | `npm run test:bot` | the bot's thousands of games | before each check-in |
+  | `npm run test:watch` | reruns the affected tests on each save | while coding |
+  | `npm run check` | typecheck, lint and `npm test` | before each commit |
+  | `npm run test:look` | screenshot tests; the only ones that need a browser | once the look is approved |
+
+- **Scenario runs (broad, logic only):** play part of a game or a whole one through normal commands, using only `core` and `config`, and check what a player would expect, with the expected result written by hand from GAME_DESIGN.md. They test rules working together, for example: fill a row, it clears, the cut bodies fall, that completes a second row, and only then the next piece appears. Boards are written as small text pictures, so the designer can read them.
+- **Rules that must always hold** are checked on every tick of every scenario, replay and bot game (no overlaps, nothing outside the board, nothing floating once settled, no full row left, the same seed gives the same game).
+- **A failing test says how to replay it:** what was expected, what happened (as text boards), the tick, the seed and the rule set. Expected results are never updated just to make a test pass.
 - **Whole-game tests:** complete seeded runs, from the first piece to game over, in both rule sets.
 - **Motion tests** for how pieces fall, land and squish: the timing, the size of the squish, the column staying clear, and every effect ending exactly at rest. So motion is written as plain functions of time, which can be tested without drawing.
 - **Test pages**, next to the automatic checks: one small page per thing (fall, landing, squish, line clear, rotation, piece order, each sound, and each mechanic as it arrives) to watch, replay, slow down and tune with sliders. They are listed on one page at `/tests`, use the game's own code, never a copy, and are left out of release builds.
