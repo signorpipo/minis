@@ -47,6 +47,7 @@ Next number: **#18**
   - 2026-12-16: Designer: create tests as we go for mostly everything: the whole game, each mechanic, how pieces fall and squish (TECH.md, "Tests"). Both automatic checks and test pages, saved runs plus a bot, screenshot tests once the look is approved in play.
   - 2026-12-16: Designer: stop after each of the three steps to play; `/` shows the approved rules in the minimal look until stickers exist. On building: **"Wait, I have more."** Don't start until they say go.
   - 2026-12-16: Designer: tests run on their own from npm, and besides unit tests there are broad logic-only tests that play runs and check they work as expected (TECH.md, "Tests").
+  - 2026-12-16: Designer: everything easy to tune from config (speeds, drops, chances, squash and other visual numbers), with a debug panel like Breakout Orbit's, kept for good in the prototype and the game (TECH.md, "Tuning").
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11

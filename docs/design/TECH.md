@@ -22,7 +22,7 @@ Decided with the designer in question sessions (December 2026). Nothing is set u
 | Animation (squish, wobble, tweens, slaps, peels) | Our own springs and tweens. GSAP only later, for cutscenes, if needed. |
 | Effect particles (paper scraps, sparkles) | Our own simple particles |
 | Audio | Our own small Web Audio wrapper |
-| Debug panel | lil-gui and an fps and draw-call counter (dev builds only) |
+| Debug panel | Our own, in the style of Breakout Orbit's, built automatically from `config` (replaces lil-gui, which was planned). With an fps and draw-call counter. Development and playtest builds |
 
 Libraries: small ones may be added freely (say so); ask before a big one. Start on the latest versions. `lookdev/` and `lookdev-bright/` stay on their old versions as frozen history.
 
@@ -40,7 +40,7 @@ The prototype and the real game live together. Building the real game never repl
   | Release | approved | approved |
 
 - **Players never get trial rules**, so they have one best score, whichever look they play. Trial runs never write to it.
-- **A key flips the look** while developing, in the middle of a run. The board and the rules stay as they were when the run started. So a view never holds game state, and anything with no sticker art yet is drawn in the minimal style.
+- **A key flips the look** while developing, in the middle of a run. The board and the rules stay as they were (only the debug panel can change a rule value during a run). So a view never holds game state, and anything with no sticker art yet is drawn in the minimal style.
 - **Both links are playable from the first build.** Until the sticker look exists, `/` is the game with approved rules drawn in the minimal look. At the start both rule sets hold the same falling-block core; they differ from the first trial rule (prototype 2).
 - **Both ship to players.** The prototype is not a dev-only tool, so it has to keep working in release builds.
 
@@ -57,7 +57,16 @@ tests/
   bot/        the bot's game batches
 src/
   core/     the rules: board, pieces, merging, eggs, Minis, intakes, score. Imports nothing from the other folders, no PixiJS, no browser APIs.
-  config/   all tunable numbers (in ticks and cells)
+  config/   everything tunable, one short file per topic
+    board     size, spawn
+    speed     fall, speed-up, soft and hard drop, landing grace
+    controls  hold-to-repeat, wall nudge
+    pieces    order: weights, fade, what "soon" means
+    motion    stretch, squash, wobble, durations
+    effects   particles, rings, peel
+    sound     volumes, pitches, lengths
+    look      colours, gaps, corners
+    rules     the approved values, and the trial changes on top
   render/   PixiJS scene; reads core state, never changes it
     minimal/  the prototype's minimal look
     motion/   falling, landing, squish: plain functions of time, testable without drawing
@@ -67,7 +76,7 @@ src/
   audio/    Web Audio wrapper and the generated sounds
   input/    keys and mouse → commands for core
   app/      game loop, wiring, saving, screens
-  debug/    tuning panel, stats, replay tools, test pages, the test bot (dev only)
+  debug/    tuning panel, stats, replay tools, test pages, the test bot (development and playtest builds)
 assets/     fonts; textures only if an artist provides them
 ```
 
@@ -78,8 +87,18 @@ assets/     fonts; textures only if an artist provides them
 - In `core`, **time is counted in ticks, with whole numbers**. No seconds as decimals, no system clock, no `Math.random`.
 - **One seeded random generator** inside `core`. Same seed + same inputs = same game, every time.
 - Inputs reach `core` as commands stamped with a tick number. A run can be saved as seed + rule set (its values) + command list and replayed exactly.
-- `config` may state values in seconds for readability, but they are turned into ticks once, at load.
+- `config` states values in readable units (seconds, cells, percent) and is the one place that turns them into ticks and whole numbers, at load or when the panel changes one. `core` only ever sees the whole numbers.
 - Board: **10 columns × 14 rows** to start (GAME_DESIGN.md). At 1080p a cell is about 51 px.
+
+## Tuning
+**Everything is easy to fine-tune (decided 2026-12-16):** speeds, drops, chances, and visual values like the squash, in both games.
+- **Each value is described once** in `config`: value, unit, range, step and a plain-language label. The debug panel and the test pages build their sliders, switches and colour pickers from that, so a new value needs no panel code.
+- **Trial rules are only the differences** from the approved values, so promoting a rule means moving one line. Motion, effects, sound and look are not rules: each look has its own values, whichever rules are running.
+- **Changes apply live.** The few that can't (board size, seed) say "restarts the run".
+- **The debug panel stays for good,** in the prototype and the real game, in development and playtest builds (players don't get it). Same design as Breakout Orbit's: a side tab, a frosted panel, folding sections.
+- **In the panel:** changed values are marked; reset one, a section or everything; tuned values survive a reload; **Copy changes** gives a short text of only what changed, to paste to Claude, who saves it into `config`.
+- **Tuning never breaks replays:** a rule change during a run is recorded as a command with its tick. Such a run doesn't write the best score. Visual and sound changes never touch `core`.
+- **Tests:** every value sits inside its range and appears in the panel, the bot also plays at both ends of every rule slider, and tests of a mechanic state the values they rely on, so fine-tuning a default doesn't break them.
 
 ## 2D drawing playbook
 How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in `docs/art/comic-test-4/` (SVG) are the visual reference; the game redraws the same shapes in PixiJS.
@@ -146,8 +165,8 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
 - **Replay tests:** a recorded seed + rule set + command list must reach exactly the same end state. They catch any change that breaks determinism.
 - **Browser screenshot tests** start once the designer approves the prototype's look in play. The sticker look gets its own once approved.
 
-## Debug tools (dev builds only)
-- Tuning panel for the config numbers.
+## Debug tools (development and playtest builds)
+- Tuning panel for everything in `config` (see Tuning).
 - fps and draw-call counter.
 - Seed and replay controls (restart with a seed, save and load a replay).
 - Step one tick, slow motion.
