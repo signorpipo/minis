@@ -21,9 +21,9 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - Checked by: every shape in every rotation.
   - With it: T, J and L appear flat side down. Corners and gaps go into `config`.
   - Built, approved and merged 2026-12-16. The standing shapes are examples in `src/app/sample-shapes.ts`.
-- [ ] **2. Debug panel, small for now.** The tab opens a panel with one value that works: the gap between pieces.
+- [x] **2. Debug panel, small for now.** The tab opens a panel with one value that works: the gap between pieces.
   - Checked by: it opens, the slider changes the pieces, it closes.
-  - Built 2026-12-16, waiting for the designer. It isn't saved: a reload brings the default back.
+  - Built, approved and merged 2026-12-16, with the fused next piece and Breakout Orbit's UI motion. It isn't saved: a reload brings the default back.
   - Added later, only when we need it (designer, 2026-12-16: "we can start adding stuff as we go and as we need it"): more values, sections, switches and colours, saving, a rule set per link, Copy changes, reset, fps and draw calls. Don't build these ahead.
 - [ ] **3. A piece falls.** A piece falls by itself, cell by cell. You can slow it down or step through it.
   - Checked by: exact timing. The same seed gives the same fall.
