@@ -6,7 +6,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 **How we work through it**
 - **One feature at a time, only when the designer asks for it.** Then stop for them to try it.
 - Before starting a feature, load its design skill (the table in CLAUDE.md, "Skills").
-- Each feature comes with its tests, a test page where there is something to watch, and its values in `config` and the panel.
+- Each feature comes with its tests, a test page where there is something to watch, and its values in `config`. The panel gets only the controls we need.
 - A feature is ticked and merged into `main` only when the designer approves it. Both links work after every merge.
 - If a feature turns out too big, split it. 2, 11 and 12 are the big ones.
 
@@ -21,9 +21,10 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - Checked by: every shape in every rotation.
   - With it: T, J and L appear flat side down. Corners and gaps go into `config`.
   - Built, approved and merged 2026-12-16. The standing shapes are examples in `src/app/sample-shapes.ts`.
-- [ ] **2. Debug panel.** The tab opens. You drag sliders and the game changes. Copy changes gives you text to send me.
-  - Checked by: every value has a slider that works.
-  - With it: live values in `config` (today they are read-only); switches and colour pickers; a rule set per link (trial, approved) with separate, versioned saved data; fps and draw-call counter; keys never move a slider and a piece at once; changing one value must not rebuild the blurred shadow or every text; the standing example shapes are laid out for 10×14, so changing the board size must hide or re-fit them.
+- [ ] **2. Debug panel, small for now.** The tab opens a panel with one value that works: the gap between pieces.
+  - Checked by: it opens, the slider changes the pieces, it closes.
+  - Built 2026-12-16, waiting for the designer. It isn't saved: a reload brings the default back.
+  - Added later, only when we need it (designer, 2026-12-16: "we can start adding stuff as we go and as we need it"): more values, sections, switches and colours, saving, a rule set per link, Copy changes, reset, fps and draw calls. Don't build these ahead.
 - [ ] **3. A piece falls.** A piece falls by itself, cell by cell. You can slow it down or step through it.
   - Checked by: exact timing. The same seed gives the same fall.
   - With it: the 60-tick loop, seeds and recorded commands; lint that keeps clock, randomness, browser APIs and other packages out of `core`, plus import limits for `input` and `audio`; pause when the window loses focus; clip the hidden rows; the `/tests` index and its first page; slow motion and step one tick; delete `src/app/sample-shapes.ts`.

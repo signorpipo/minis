@@ -104,6 +104,7 @@ assets/     fonts; textures only if an artist provides them
 
 ## Tuning
 **Everything is easy to fine-tune (decided 2026-12-16):** speeds, drops, chances, and visual values like the squash, in both games.
+- **The panel starts small (decided 2026-12-16):** it opens and has one value. The rest of this section is where it is heading: add each part only when we need it, not ahead.
 - **Each value is described once** in `config`: value, unit, range, step and a plain-language label. The debug panel and the test pages build their sliders, switches and colour pickers from that, so a new value needs no panel code.
 - **Trial rules are only the differences** from the approved values, so promoting a rule means moving one line. Motion, effects, sound and look are not rules: each look has its own values, whichever rules are running.
 - **Changes apply live.** The few that can't (board size, seed) say "restarts the run".

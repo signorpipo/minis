@@ -1,7 +1,7 @@
 import "@fontsource/nunito/latin-700.css";
 import "@fontsource/nunito/latin-800.css";
 import { Application } from "pixi.js";
-import { config } from "../config";
+import { type Config, config } from "../config";
 import { BoardView, type Theme } from "../render/minimal/board-view";
 import { BodiesView } from "../render/minimal/bodies-view";
 import { layoutBoard } from "../render/minimal/layout";
@@ -52,24 +52,36 @@ async function start(): Promise<void> {
 	app.stage.addChild(board, bodies, readouts);
 
 	// Left out of release builds: players don't get the debug panel.
+	let current: Config = config;
+	const setPieceGap = (value: number): void => {
+		const { look } = current;
+		current = {
+			...current,
+			look: { ...look, pieceGap: { ...look.pieceGap, value } },
+		};
+		redraw();
+	};
 	const tab =
 		import.meta.env.MODE === "production"
 			? null
-			: new (await import("../debug/tab")).DebugTab();
+			: new (await import("../debug/tab")).DebugTab(
+					config.look.pieceGap,
+					setPieceGap,
+				);
 
 	const redraw = (): void => {
 		const width = window.innerWidth;
 		const height = window.innerHeight;
-		const page = config.look.page[theme()];
+		const page = current.look.page[theme()];
 		document.body.style.background = page;
 		app.renderer.background.color = page;
 		app.renderer.resize(width, height, pixelRatio());
 
-		const layout = layoutBoard(width, height, config);
-		board.redraw(layout, config, theme());
-		bodies.redraw(standingShapes, layout, config, theme());
-		readouts.redraw(layout, config, theme(), SAMPLE_READOUTS);
-		tab?.redraw(layout, config, theme());
+		const layout = layoutBoard(width, height, current);
+		board.redraw(layout, current, theme());
+		bodies.redraw(standingShapes, layout, current, theme());
+		readouts.redraw(layout, current, theme(), SAMPLE_READOUTS);
+		tab?.redraw(layout, current, theme());
 		app.render();
 	};
 
