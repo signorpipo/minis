@@ -5,7 +5,7 @@ The look: a glass culture tank in a **bright, pastel lab built as a layered-pape
 
 **Name:** the full title is **Minis: A Tetromino Experiment** (title screen, store page). Everywhere a short name or ID is needed (project, package, code, folders, file names), use **Minis** / `minis`. Never use "Tetris" or a "-tris" name as a name, or in anything players will see (title, store page, menus, code identifiers): it is a trademark. Internal design notes may compare the game to it. "Tetromino" is a free maths word. The reasoning is in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md#name).
 
-Phase: design, look tests, naming and technical planning are done; the build has started (so far: an empty board at both links, nothing playable). What comes next is in ISSUES.md (#4 prototype 1, the falling-block core with no eggs or Minis: **being built in very small steps: build only the piece the designer asked for, then stop for them to look**; then #17, and the open art issues). Nothing is published until the designer decides (#18).
+Phase: design, look tests, naming and technical planning are done; the build has started (so far: the board with cell lines, fake readouts and a look-only Debug tab at both links; nothing playable). What comes next is in ISSUES.md (#4 prototype 1, the falling-block core with no eggs or Minis: **being built in very small steps: build only the piece the designer asked for, then stop for them to look**; then #17, and the open art issues). Nothing is published until the designer decides (#18).
 Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, WebGPU or WebGL), Vite. (three.js was the plan until December 2026; it remains only in the look tests.)
 
 ## Sources of truth

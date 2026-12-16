@@ -1,0 +1,15 @@
+.debug-tab {
+	position: fixed;
+	box-sizing: border-box;
+	display: grid;
+	place-items: center;
+	pointer-events: none; /* only its look for now */
+	font-family: Nunito, system-ui, sans-serif;
+	font-weight: 800;
+	text-transform: uppercase;
+}
+
+.debug-tab span {
+	writing-mode: vertical-rl;
+	transform: rotate(180deg);
+}

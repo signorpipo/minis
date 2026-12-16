@@ -1,0 +1,26 @@
+import { slider } from "./define";
+
+// The readouts and the Debug tab. Sizes in px are for a 1080p screen.
+// biome-ignore format: one value per line, so it reads like a settings list.
+export const ui = {
+  minScale: slider("Smallest text scale", 85, { min: 50, max: 100, step: 1, unit: "%" }),
+
+  readoutHeight: slider("Readout height", 30, { min: 20, max: 60, step: 1, unit: "px" }),
+  readoutGap: slider("Readout to board", 12, { min: 0, max: 40, step: 1, unit: "px" }),
+  readoutInset: slider("Readouts pulled in", 26, { min: 0, max: 80, step: 1, unit: "px" }),
+  textSize: slider("Readout text", 13, { min: 9, max: 24, step: 1, unit: "px" }),
+  letterSpacing: slider("Space between letters", 14, { min: 0, max: 30, step: 1, unit: "% of text" }),
+  valueGap: slider("Label to number", 6, { min: 0, max: 20, step: 1, unit: "px" }),
+
+  nextCell: slider("Next piece cells", 15, { min: 8, max: 30, step: 1, unit: "px" }),
+  nextCellGap: slider("Next piece gaps", 12, { min: 0, max: 30, step: 1, unit: "% of cell" }),
+  nextCellCorner: slider("Next piece corners", 25, { min: 0, max: 50, step: 1, unit: "% of cell" }),
+  nextSpace: slider("Space around next piece", 10, { min: 0, max: 40, step: 1, unit: "px" }),
+
+  tabWidth: slider("Debug tab width", 30, { min: 20, max: 60, step: 1, unit: "px" }),
+  tabHeight: slider("Debug tab height", 76, { min: 50, max: 140, step: 1, unit: "px" }),
+  tabGap: slider("Debug tab to board", 8, { min: 0, max: 30, step: 1, unit: "px" }),
+  tabCorner: slider("Debug tab corners", 14, { min: 0, max: 30, step: 1, unit: "px" }),
+  tabTextSize: slider("Debug tab text", 11, { min: 8, max: 20, step: 1, unit: "px" }),
+  tabLetterSpacing: slider("Debug tab letters", 24, { min: 0, max: 40, step: 1, unit: "% of text" }),
+};

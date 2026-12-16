@@ -8,6 +8,7 @@ import {
 	Texture,
 } from "pixi.js";
 import type { Config } from "../../config";
+import { gridDots } from "./grid";
 import type { BoardLayout } from "./layout";
 
 const PERCENT = 100;
@@ -16,19 +17,21 @@ const BLUR_REACH = 4; // a blur is invisible beyond 4 times its strength
 
 export type Theme = "light" | "dark";
 
-/** The empty board: a rounded card on a soft shadow. */
+/** The empty board: a rounded card on a soft shadow, with faint dotted cell lines. */
 export class BoardView extends Container {
 	private readonly shadow = new Sprite();
 	private readonly card = new Graphics();
+	private readonly grid = new Graphics();
 
 	constructor(private readonly renderer: Renderer) {
 		super({ eventMode: "none" });
-		this.addChild(this.shadow, this.card);
+		this.addChild(this.shadow, this.card, this.grid);
 	}
 
 	/** Redraws for a new size or theme. Never call it every frame: it blurs. */
-	redraw(layout: BoardLayout, { look }: Config, theme: Theme): void {
+	redraw(layout: BoardLayout, { board, look }: Config, theme: Theme): void {
 		this.drawShadow(layout, look, theme);
+		this.drawGrid(layout, board, look, theme);
 
 		const { x, y, width, height } = layout.card;
 		const corner = look.cardCorner.value * layout.scale;
@@ -44,6 +47,28 @@ export class BoardView extends Container {
 				alignment: 1, // inside the card
 			});
 		}
+	}
+
+	private drawGrid(
+		{ cells, scale }: BoardLayout,
+		board: Config["board"],
+		look: Config["look"],
+		theme: Theme,
+	): void {
+		this.grid.clear();
+		if (look.gridStrength.value === 0) return;
+		const radius = (look.gridDotSize.value * scale) / 2;
+		const dots = gridDots(
+			cells,
+			board.columns.value,
+			board.rows.value,
+			look.gridDotsPerCell.value,
+		);
+		for (const { x, y } of dots) this.grid.circle(x, y, radius);
+		this.grid.fill({
+			color: look.gridLine[theme],
+			alpha: look.gridStrength.value / PERCENT,
+		});
 	}
 
 	/** Blurs the shadow once, into a texture that is reused every frame. */

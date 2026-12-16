@@ -13,52 +13,104 @@ export interface Rect {
 export interface BoardLayout {
 	/** The side of one cell, in whole pixels. */
 	readonly cell: number;
-	/** Multiply a config px size by this to fit the current screen. */
+	/** Multiply a config px size of the board by this to fit the current screen. */
 	readonly scale: number;
+	/** The same for text and the interface, which stop shrinking sooner. */
+	readonly uiScale: number;
 	/** The rounded card. */
 	readonly card: Rect;
 	/** The cells, inside the card's padding. */
 	readonly cells: Rect;
+	/** The row of readouts above the board. */
+	readonly header: Rect;
+	/** The row below the board. */
+	readonly footer: Rect;
+	/** The Debug tab, left of the board. */
+	readonly tab: Rect;
 }
 
-/** Fits the board to the screen: centred, whole-pixel cells, never cropped. */
+/**
+ * Fits the board and the interface around it to the screen: the board stays
+ * centred with whole-pixel cells, and nothing is cropped.
+ */
 export function layoutBoard(
 	screenWidth: number,
 	screenHeight: number,
-	{ board, look }: Config,
+	{ board, look, ui }: Config,
 ): BoardLayout {
 	const columns = board.columns.value;
 	const rows = board.rows.value;
-	const edge = 2 * (look.screenMargin.value + look.cardPadding.value);
 	const boardShare = look.boardHeight.value / PERCENT;
+	const margin = look.screenMargin.value;
 
-	const cell = Math.max(
-		1,
-		Math.floor(
-			Math.min(
-				(screenHeight * boardShare) / rows,
-				(screenHeight - edge) / rows,
-				(screenWidth - edge) / columns,
-			),
-		),
+	const measure = (cell: number) => {
+		const scale = (cell * rows) / (REFERENCE_HEIGHT * boardShare);
+		const uiScale = Math.max(scale, ui.minScale.value / PERCENT);
+		const padding = Math.round(look.cardPadding.value * scale);
+		const readoutHeight = Math.round(ui.readoutHeight.value * uiScale);
+		const readoutGap = Math.round(ui.readoutGap.value * uiScale);
+		const tabWidth = Math.round(ui.tabWidth.value * uiScale);
+		const tabGap = Math.round(ui.tabGap.value * uiScale);
+		const width = cell * columns + 2 * padding;
+		const height = cell * rows + 2 * padding;
+		// The room is the same on both sides, so the board stays centred.
+		const fits =
+			width + 2 * (tabWidth + tabGap + margin) <= screenWidth &&
+			height + 2 * (readoutHeight + readoutGap + margin) <= screenHeight;
+		return {
+			cell,
+			scale,
+			uiScale,
+			padding,
+			readoutHeight,
+			readoutGap,
+			tabWidth,
+			tabGap,
+			width,
+			height,
+			fits,
+		};
+	};
+
+	// Start from the size the board wants, then shrink until everything fits.
+	let size = measure(
+		Math.max(1, Math.floor((screenHeight * boardShare) / rows)),
 	);
-	const scale = Math.min(1, (cell * rows) / (REFERENCE_HEIGHT * boardShare));
-	const padding = Math.round(look.cardPadding.value * scale);
+	while (!size.fits && size.cell > 1) size = measure(size.cell - 1);
 
-	const width = cell * columns + 2 * padding;
-	const height = cell * rows + 2 * padding;
+	const { cell, scale, uiScale, padding, width, height } = size;
 	const x = Math.floor((screenWidth - width) / 2);
 	const y = Math.floor((screenHeight - height) / 2);
+	const tabHeight = Math.min(height, Math.round(ui.tabHeight.value * uiScale));
 
 	return {
 		cell,
 		scale,
+		uiScale,
 		card: { x, y, width, height },
 		cells: {
 			x: x + padding,
 			y: y + padding,
 			width: cell * columns,
 			height: cell * rows,
+		},
+		header: {
+			x,
+			y: y - size.readoutGap - size.readoutHeight,
+			width,
+			height: size.readoutHeight,
+		},
+		footer: {
+			x,
+			y: y + height + size.readoutGap,
+			width,
+			height: size.readoutHeight,
+		},
+		tab: {
+			x: x - size.tabGap - size.tabWidth,
+			y: y + Math.floor((height - tabHeight) / 2),
+			width: size.tabWidth,
+			height: tabHeight,
 		},
 	};
 }

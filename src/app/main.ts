@@ -1,19 +1,36 @@
+import "@fontsource/nunito/latin-700.css";
+import "@fontsource/nunito/latin-800.css";
 import { Application } from "pixi.js";
 import { config } from "../config";
 import { BoardView, type Theme } from "../render/minimal/board-view";
 import { layoutBoard } from "../render/minimal/layout";
+import { ReadoutsView } from "../render/minimal/readouts-view";
+import { SAMPLE_READOUTS } from "./sample-readouts";
 import "./style.css";
 
 const MAX_PIXEL_RATIO = 2; // TECH.md, Performance
+const FONT_WEIGHTS = [700, 800];
 
 function pixelRatio(): number {
 	return Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
+}
+
+/** Text drawn before its font arrives would be stuck in the fallback font. */
+async function loadFonts(): Promise<void> {
+	const size = config.ui.textSize.value;
+	// allSettled: if a font fails, the game still starts, in the system font.
+	await Promise.allSettled(
+		FONT_WEIGHTS.map((weight) =>
+			document.fonts.load(`${weight} ${size}px Nunito`),
+		),
+	);
 }
 
 async function start(): Promise<void> {
 	const prefersDark = matchMedia("(prefers-color-scheme: dark)");
 	const theme = (): Theme => (prefersDark.matches ? "dark" : "light");
 	document.body.style.background = config.look.page[theme()];
+	await loadFonts();
 
 	const app = new Application();
 	await app.init({
@@ -27,7 +44,14 @@ async function start(): Promise<void> {
 	document.body.append(app.canvas);
 
 	const board = new BoardView(app.renderer);
-	app.stage.addChild(board);
+	const readouts = new ReadoutsView();
+	app.stage.addChild(board, readouts);
+
+	// Left out of release builds: players don't get the debug panel.
+	const tab =
+		import.meta.env.MODE === "production"
+			? null
+			: new (await import("../debug/tab")).DebugTab();
 
 	const redraw = (): void => {
 		const width = window.innerWidth;
@@ -36,7 +60,11 @@ async function start(): Promise<void> {
 		document.body.style.background = page;
 		app.renderer.background.color = page;
 		app.renderer.resize(width, height, pixelRatio());
-		board.redraw(layoutBoard(width, height, config), config, theme());
+
+		const layout = layoutBoard(width, height, config);
+		board.redraw(layout, config, theme());
+		readouts.redraw(layout, config, theme(), SAMPLE_READOUTS);
+		tab?.redraw(layout, config, theme());
 		app.render();
 	};
 
