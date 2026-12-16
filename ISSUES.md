@@ -1,5 +1,7 @@
 # Issues
 
+**Starting a new session? Read [docs/HANDOFF.md](docs/HANDOFF.md) first:** where the work stopped, what the designer wants, and the traps.
+
 The project's issue list: bugs, tasks and chores, kept here instead of an online tracker.
 Design questions ("should X work like Y?") stay in the open-question lists of the design docs; an issue here is something to **do** or **fix**.
 
@@ -18,7 +20,7 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#21**
+Next number: **#22**
 
 ## Open
 
@@ -59,6 +61,7 @@ Next number: **#21**
   - 2026-12-16: Designer: the panel was hard to see over the board; use Breakout Orbit's padding, colour and slight transparency. Done (TECH.md, "First step"). Its exact transparency failed over our pieces, so ours is 80% solid. Waiting for the designer to look.
   - 2026-12-16: Designer: the gap to the board was double, so it now equals the tab's gap; the menu and slider take Breakout Orbit's style; and **its button and panel animation is now the rule for all the UI**, buttons and pages (TECH.md, "UI motion"). Waiting for the designer to look.
   - 2026-12-16: Designer: **"Yes, merge"**. Feature 2, the fused next piece and the UI motion are in main. Next: feature 3, a piece falls, when the designer asks.
+  - 2026-12-16: End of session. Handoff written in [docs/HANDOFF.md](docs/HANDOFF.md). Asked and not answered: "Shall I show you the smallest version of feature 3, a piece falls, before building it?" Feature 3 is not started or approved.
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
@@ -129,6 +132,12 @@ Next number: **#21**
 - **Done when:** the decision is in TECH.md (Platform), after real legal advice if it will be sold.
 - **Notes:** The bare falling-block core is close to Tetris. In [Tetris Holding v. Xio Interactive](https://en.wikipedia.org/wiki/Tetris_Holding,_LLC_v._Xio_Interactive,_Inc.) (D.N.J., 30 May 2012) a look-alike lost on copyright and trade dress; the claimed trade dress included brightly coloured four-block pieces and a playfield higher than wide. Not legal advice. Claude's recommendation: testers only until merging, eggs and Minis are in. Also check the seven-colour sticker pieces and the 10×14 board against this.
   - 2026-12-16: Designer: "Decide later, publish nothing meanwhile."
+
+### #21 · The Debug panel can steal the game's keys
+- **Type:** bug · **Status:** todo · **Opened:** 2026-12-16
+- **What:** After a mouse click the Debug tab keeps focus, so Space closes the panel. After a click on the slider's name the slider has focus, so the arrow keys move it. Reproduced in Chrome and Edge. Harmless until the game has keys.
+- **Done when:** after any mouse use of the panel the keys go to the game, with a browser test seen failing first. Needed by PLAN.md feature 5.
+- **Notes:** dragging the slider already gives the keys back.
 
 ## Done
 
