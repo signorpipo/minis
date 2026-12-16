@@ -5,7 +5,7 @@ The look: a glass culture tank in a **bright, pastel lab built as a layered-pape
 
 **Name:** the full title is **Minis: A Tetromino Experiment** (title screen, store page). Everywhere a short name or ID is needed (project, package, code, folders, file names), use **Minis** / `minis`. Never use "Tetris" or a "-tris" name as a name, or in anything players will see (title, store page, menus, code identifiers): it is a trademark. Internal design notes may compare the game to it. "Tetromino" is a free maths word. The reasoning is in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md#name).
 
-Phase: design, look tests, naming and technical planning are done; the real game is not built yet. What comes next is in ISSUES.md (#4 prototype 1, the falling-block core with no eggs or Minis; then #17, and the open art issues).
+Phase: design, look tests, naming and technical planning are done; the real game is not built yet. What comes next is in ISSUES.md (#4 prototype 1, the falling-block core with no eggs or Minis: fully specified, **build only when the designer says go**; then #17, and the open art issues). Nothing is published until the designer decides (#18).
 Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, WebGPU or WebGL), Vite. (three.js was the plan until December 2026; it remains only in the look tests.)
 
 ## Sources of truth
@@ -41,6 +41,7 @@ Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, W
 - **The rules engine is separate from rendering (PixiJS).** Game logic (board, merging, eggs, Minis, intakes, score) lives in `src/core`, plain TypeScript that imports only `src/config`: no PixiJS, no browser APIs. Rendering only reads the game state. Import directions are in TECH.md and enforced by lint.
 - **Fixed step, ticks, whole numbers.** `core` runs at 60 ticks per second and counts time in ticks with whole numbers. No system clock, no `Math.random` in `core`.
 - **Everything tunable lives in `src/config`**, one short file per topic: speeds, drops, chances, timers, and also motion (squash, stretch), effects, sound and look. No magic numbers anywhere else, in logic or in drawing. Each value is described once and shows up in the debug panel by itself (TECH.md, "Tuning"). The debug panel stays for good, in the prototype and the real game (development and playtest builds).
+- **Rules now, picture after.** A placement resolves completely in the tick of the lock; `render` and `audio` play back its events and never make the game wait (TECH.md, "Rules now, picture after").
 - **Randomness is seeded.** The same seed and the same inputs give the same game, so bugs and runs can be replayed (replay tests check this).
 - **Check every PixiJS API against the pinned version's docs** before using it; v8 changed a lot from v7 (for example the `Graphics` API and async `app.init()`), so don't rely on memory. Read the release notes before any upgrade. (The same rule applied to three.js in the look tests.)
 - Small libraries may be added freely (say so). Ask before adding a big one (physics engine, UI framework, state library).

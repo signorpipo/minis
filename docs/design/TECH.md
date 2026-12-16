@@ -7,7 +7,7 @@ Decided with the designer in question sessions (December 2026). Nothing is set u
 ## Platform
 - **Browser first**, PC (keyboard and mouse).
 - **Steam maybe later**, through a desktop wrapper (Electron or Tauri, to choose then). Until then, use nothing that would block a wrapper (no reliance on a web server, no browser-only services).
-- Builds stay on the dev PC for now. Public or private hosting is decided later.
+- Builds stay on the dev PC for now, apart from sharing with playtesters. **Nothing is published** until the designer decides (2026-12-16; issue #18). Public or private hosting is decided then.
 
 ## Stack
 | Part | Choice |
@@ -39,10 +39,10 @@ The prototype and the real game live together. Building the real game never repl
   | Development and playtests | trial | approved |
   | Release | approved | approved |
 
-- **Players never get trial rules**, so they have one best score, whichever look they play. Trial runs never write to it.
+- **Players never get trial rules**, so they have one best score, whichever look they play. Trial runs never write to it: they keep their own record (best lines in prototype 1).
 - **A key flips the look** while developing, in the middle of a run. The board and the rules stay as they were (only the debug panel can change a rule value during a run). So a view never holds game state, and anything with no sticker art yet is drawn in the minimal style.
 - **Both links are playable from the first build.** Until the sticker look exists, `/` is the game with approved rules drawn in the minimal look. At the start both rule sets hold the same falling-block core; they differ from the first trial rule (prototype 2).
-- **Both ship to players.** The prototype is not a dev-only tool, so it has to keep working in release builds.
+- **Both ship to players,** once the game is published (not decided yet, #18). The prototype is not a dev-only tool, so it has to keep working in release builds.
 
 ## Code layout
 One package at the project root.
@@ -58,11 +58,11 @@ tests/
 src/
   core/     the rules: board, pieces, merging, eggs, Minis, intakes, score. Imports nothing from the other folders, no PixiJS, no browser APIs.
   config/   everything tunable, one short file per topic
-    board     size, spawn
-    speed     fall, speed-up, soft and hard drop, landing grace
-    controls  hold-to-repeat, wall nudge
+    board     size, hidden rows, spawn
+    speed     fall, levels, soft and hard drop, landing grace and its limit
+    controls  hold-to-repeat, turn slide, restart guard
     pieces    order: weights, fade, what "soon" means
-    motion    stretch, squash, wobble, durations
+    motion    glide, stretch, squash, wobble, catch-up, durations
     effects   particles, rings, peel
     sound     volumes, pitches, lengths
     look      colours, gaps, corners
@@ -89,6 +89,12 @@ assets/     fonts; textures only if an artist provides them
 - Inputs reach `core` as commands stamped with a tick number. A run can be saved as seed + rule set (its values) + command list and replayed exactly.
 - `config` states values in readable units (seconds, cells, percent) and is the one place that turns them into ticks and whole numbers, at load or when the panel changes one. `core` only ever sees the whole numbers.
 - Board: **10 columns × 14 rows** to start (GAME_DESIGN.md). At 1080p a cell is about 51 px.
+
+## Rules now, picture after (decided 2026-12-16)
+- **`core` resolves a placement inside the tick of the lock:** clears, splits, falls and chains, until stable. The next piece appears on that final board. There is no "resolving" state and no waiting.
+- `core` returns the steps it took as an ordered **list of events** (locked, cleared, split, fell, with cells and chain depth). `render` and `audio` play that list back.
+- **The picture may lag, but never decides anything.** When the next piece locks, or the run pauses or ends, any playback left hurries to its end. The picture always ends exactly on the core's board.
+- The length of the playback is motion, not a rule: changing it can't change a game or break a replay.
 
 ## Tuning
 **Everything is easy to fine-tune (decided 2026-12-16):** speeds, drops, chances, and visual values like the squash, in both games.
@@ -135,10 +141,10 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
 
 ## Saving
 - Browser storage (`localStorage`), one object with a **version number**, so older saves are upgraded instead of breaking.
-- Holds: best score, settings (calm mode, volumes), first-launch flag.
+- Holds: best score (best lines until there is a score), settings (calm mode, volumes, mute), first-launch flag.
 
 ## Input
-- Keyboard and mouse now, through named actions (move, rotate, soft drop, hard drop, pause, pop), so rebinding and a gamepad can be added later without touching `core`.
+- Keyboard and mouse now, through named actions (move, turn right, turn left, soft drop, hard drop, pause, restart, pop), so rebinding and a gamepad can be added later without touching `core`.
 
 ## Tests
 **Tests are written as we go, for mostly everything (decided 2026-12-16):** the game as a whole, each mechanic, and how things move. A feature and its test land in the same commit.
@@ -154,10 +160,11 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
   | `npm run check` | typecheck, lint and `npm test` | before each commit |
   | `npm run test:look` | screenshot tests; the only ones that need a browser | once the look is approved |
 
-- **Scenario runs (broad, logic only):** play part of a game or a whole one through normal commands, using only `core` and `config`, and check what a player would expect, with the expected result written by hand from GAME_DESIGN.md. They test rules working together, for example: fill a row, it clears, the cut bodies fall, that completes a second row, and only then the next piece appears. Boards are written as small text pictures, so the designer can read them.
-- **Rules that must always hold** are checked on every tick of every scenario, replay and bot game (no overlaps, nothing outside the board, nothing floating once settled, no full row left, the same seed gives the same game).
+- **Scenario runs (broad, logic only):** play part of a game or a whole one through normal commands, using only `core` and `config`, and check what a player would expect, with the expected result written by hand from GAME_DESIGN.md. They test rules working together, for example: fill a row, it clears, the cut bodies fall, that completes a second row, all in the tick of the lock, and the next piece appears on that final board. Boards are written as small text pictures, so the designer can read them.
+- **Rules that must always hold** are checked on every tick of every scenario, replay and bot game (no overlaps, nothing outside the board and its hidden rows, nothing floating, no full row left, the same seed gives the same game). Since resolving takes one tick, the board is settled at the end of every tick.
 - **A failing test says how to replay it:** what was expected, what happened (as text boards), the tick, the seed and the rule set. Expected results are never updated just to make a test pass.
 - **Whole-game tests:** complete seeded runs, from the first piece to game over, in both rule sets.
+- **Catch-up tests:** playing back a placement's events always ends on exactly the core's board, also when hurried.
 - **Motion tests** for how pieces fall, land and squish: the timing, the size of the squish, the column staying clear, and every effect ending exactly at rest. So motion is written as plain functions of time, which can be tested without drawing.
 - **Test pages**, next to the automatic checks: one small page per thing (fall, landing, squish, line clear, rotation, piece order, each sound, and each mechanic as it arrives) to watch, replay, slow down and tune with sliders. They are listed on one page at `/tests`, use the game's own code, never a copy, and are left out of release builds.
 - **A bot plays the whole game:** thousands of seeded games through normal commands, looking for crashes, stuck boards and broken rules (for example overlapping cells, floating bodies, a full line left behind). A failing game is reported as seed + rule set + commands and becomes a saved replay test once fixed.
@@ -182,7 +189,7 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
   - **Shapes:** a board card with 32 px corners and one soft shadow, flat rounded bodies, pill buttons. No stickers, borders, shine or textures.
   - **Screens:** a thin row of readouts above the board; start, pause and game over as a veil over the board with one title and one button.
   - **Debug panel:** a vertical tab on the left that opens a frosted panel with folding sections, one open at a time.
-  - **Feedback:** small and short (squash, fading ghosts, a few particles, a thin ring), reduced when the system asks for less motion.
+  - **Feedback:** small and short (squash, a jiggle in what was hit, fading cells, a few particles, a thin ring), reduced when the system asks for less motion. **No screen shake.**
   - **Later:** the egg mark waits for prototype 2. (The mockup predates the last-chance rule, and its auto-pop question is answered: nothing is left.)
 - Drawing stays on **PixiJS**.
 - Try board sizes 10×14 (default), 10×12 and 10×16.

@@ -17,18 +17,26 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - **Combo** is shown as a draining timer needle with the multiplier.
 - **Calm mode** switch: less wobble and camera motion, softer effects.
 - **Mini life** is shown by color (white fading to grey), not by bars.
-- Line clears **peel off like a sticker strip** (~1 s); chained clears get faster (1 s, 0.6 s, 0.4 s). Inputs still wait until a chain finishes.
+- Line clears **peel off like a sticker strip**, fast: about 0.2 s, then 0.12 and 0.08 in a chain. The peel is only the picture catching up; it never pauses play (see Resolving a placement).
 - A **merge** shows as a new, bigger sticker slapping down over both bodies; a **pop** tears the body's sticker away and the egg stickers burst into Minis. Both must stay short so play isn't held up.
 - The game **speeds up** with a visible "Faster!" sticker, and the **weather** (sun, clouds, rain) follows the speed.
 
 ## Controls (PC)
-← → move · ↑ rotate · ↓ soft drop · Space hard drop · P pause · mouse click to pop a body
+← → move · ↑ turn right · **Z turn left** · ↓ soft drop · Space hard drop · P or Esc pause · mouse click to pop a body
+
+- **Holding ← or →:** moves once, waits 0.17 s, then repeats every 0.05 s. A held arrow carries on into the next piece. Turns and Space need a new press for each piece.
+- **Soft drop** falls 20 times faster.
+- **Hard drop** locks at once and works at any moment a piece is in play, also while the last clear is still animating.
+- **No hold slot** (decided 2026-12-16): you deal with the piece you get.
+- **Pause** also happens by itself when the window loses focus. After game over, Space can't restart for 0.6 s.
+
 (A touch screen version may suit the click-to-pop even better later.)
 - Menus live on a flip panel on the tank's pedestal (menu, play, pause and report sides) and settings are physical switches (see the visual direction); everything must also work with the keyboard (arrows, Enter, Esc).
 
 ## Board
 - **10 columns × 14 rows** to start (decided 2026-12-14). Not the classic tall, thin 10×20 well: the tank should look like an incubator, close to the concept images.
 - At 1080p this gives cells of about 51 px and Minis of about 41 px. The intakes sit at **row 11** (3/4 height).
+- **2 hidden rows** above the board, so a piece can always turn at the top. New pieces still **appear in view**, on the top visible row, since there is no ghost piece.
 - Prototype 1 also tries **10×12** (bigger Minis, shorter stairs, tops out faster) and **10×16** (more room, smaller Minis). The playtest decides.
 
 ## Pieces
@@ -37,7 +45,8 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
   - **The fade escalates:** mostly random, but the quicker a shape keeps coming back, the harder it is pushed away. "Soon" means again within the next 3 pieces; a shape that stays away longer starts over.
   - Starting values (to tune): every weight starts at 12. A normal showing keeps 12/16 of the weight, back soon keeps 4/16, back soon again keeps 1/16 (never below 1).
   - Simulated over 3 million pieces, the chance that the next piece is the same goes **13% → 4% → 1%** through those three steps (pure random: 14%). Overall 10.4% repeats, three in a row about 1 in 280 pieces, 99% of waits within 21 pieces.
-- **Landing grace (decided 2026-12-16):** a piece that touches down can still slide or turn for about **0.4 s** (to tune), with a limit so it can't stall. A hard drop locks at once.
+- **Turning with no room (decided 2026-12-16):** the piece slides sideways and turns anyway, off walls and off other bodies: up to **2 cells for the I, 1 for the others**. It is **never pushed upward**. With no room even then, the turn doesn't happen.
+- **Landing grace (decided 2026-12-16):** a piece that touches down can still slide or turn for about **0.4 s** (to tune). Moving or turning restarts the grace, at most **15 times** per piece, so it can't stall. A hard drop locks at once.
 - Once a piece lands it becomes a **body**. No number is shown: its cells stay visible inside the fused shape, so the player can count them (see VISUAL_STYLE.md).
 
 ## Merging
@@ -76,18 +85,21 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - Fallback if it's too punishing: let small pieces grow eggs too.
 
 ## Resolving a placement
-- After a piece locks, the board resolves in **one fixed order**, repeated until nothing changes:
+**The rules resolve at once; only the picture is dynamic (decided 2026-12-16).**
+- In the same tick a piece locks, the board resolves completely in **one fixed order**, repeated until nothing changes:
   1. Clear full lines.
   2. Split cut bodies; parts under 4 cells become debris (their eggs die).
   3. Bodies fall.
   4. Merges.
   5. Back to 1 while anything changed.
-- Only then do Minis react (lifted, knocked) and the next piece appears.
-- **Bodies fall as solid units:** after a clear or a pop, each body drops as one piece until it lands (not classic Tetris row-shifting). This allows chain reactions, like a fall that completes another line.
-- Keys and clicks pressed during a chain reaction wait until it finishes; they never apply halfway through.
+- Then Minis react (lifted, knocked) and the next piece appears, on the final board. **Nobody ever waits for a chain.**
+- **The picture catches up:** peels and falls play quickly, typically in about 0.2 s and nearly always under 0.5 s. If the player drops again before it's done, the animation hurries to its end at that moment.
+- **Bodies fall as solid units:** after a clear or a pop, each body drops as one piece until it lands (not classic row shifting, which leaves holes). Whole pieces drop into holes, so one clear can set off another.
+- Inputs never apply halfway through a resolve, because a resolve has no halfway: it takes one tick.
+- **Why this way (simulated with a simple bot, median pieces survived by careful play):** waiting for the chain, 221, with idle time; pieces playing while the board really moves, 107 to 150 (aiming at a moving board), and several extra rules; resolving at once, the same boards as waiting (so 221) with no idle time. Solid falling itself makes the game easier than classic row shifting, so speed has to make up for it.
 
 ## Line clears
-- A full row clears like in normal Tetris. It **releases no Minis**: it's just a clear.
+- A full row disappears. It **releases no Minis**: it's just a clear.
 - Bodies that lose cells shrink (and can split), so their count changes.
 - If a cut leaves a part with fewer than 4 cells, that part becomes debris and **its eggs die** (they're lost).
 - Line clears are the **only** way to remove stone.
@@ -125,14 +137,16 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 ## Score and game over
 - Endless, no win. Points come **only** from Minis that are collected. Every Mini scores the same, wherever it came from (manual pop or auto-pop), times the combo.
 - Combo: collections less than 2.5 s apart raise the multiplier.
-- Fall speed increases the longer you survive.
-- Game over when the stack reaches the top (a new piece can't spawn). The best score is saved.
+- **Fall speed follows lines for now (decided 2026-12-16):** a level every 10 lines, from 0.8 s per row at level 0 to about 0.1 s at level 9, all on sliders. Revisit once Minis are in: they may bring enough pressure by themselves, or time may be the better driver.
+- **Game over** when a new piece has no room to appear, or when a piece locks completely inside the hidden rows.
+- The best score is saved. Until there is a score (before Minis), the **best lines** are saved instead.
 - There are a lot of timers (eggs, Mini life, intakes, combo, fall speed). That fits a stressful game, but each timer must be easy to read. To be checked in play.
 
 ## Open questions
 - **Can Minis still reach the intakes?** Intakes sit at 3/4 height and Minis now only hop 1 cell, so every collection needs a built stair or a living staircase. Watch in the first Mini prototype whether collections are too rare (fallbacks: lower intakes early in a run, or let the teaching phase start with a low intake).
 - **Do walking Minis block each other?** Minis are about 0.8 of a cell wide. Proposal: walking Minis can pass through each other; only stopped Minis (platforms) are solid. To confirm.
-- **Line-clear timing:** the ~1 s peel pauses play (inputs wait for the chain). It may feel slow at high fall speed; consider shortening it as speed rises.
+- **Picture catching up:** does a fast drop during a chain look fine, or glitchy? Check in prototype 1. Fully live chains are only worth another look if instant rules feel flat.
+- **What drives the speed** once Minis exist: lines, time, or the Minis themselves.
 - **Board size:** 10×14 to start; confirm against 10×12 and 10×16 in prototype 1 (see Board).
 - **Soft pieces and no ghost piece:** do stretching, wobbly pieces make players misjudge drops at speed? Check while playing.
 - Readability: mostly answered in [VISUAL_STYLE.md](VISUAL_STYLE.md) (debris, stone, poppable, panicked Minis, intake countdowns, Mini life by color). Still to check in play: minimum sizes and how readable it all is at speed.
@@ -140,25 +154,33 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - Keeping eggs on merge: does it make popping too easy? To test.
 - How long the intake timers are, and how often both are open.
 
-### Prototype 1 brief (starting defaults; the designer hasn't given the go yet)
+### Prototype 1 brief (grilled and agreed 2026-12-16; waiting for the go to build)
 - **Question:** does the falling-block core feel good?
-- **Steps:** the core working, then motion and squish, then sounds. Playable after each, at both links.
-- **Rotation:** a piece that turns against a wall nudges one cell aside.
-- **Holding left or right:** moves once, pauses briefly, then repeats.
-- **Speed:** starts at about 0.8 s per row and slowly gets faster.
-- **Readouts:** lines, next piece, time. No score (points only come from Minis).
-- **Keep if:** a new player puts pieces where they meant to and replays unprompted.
+- **Steps:** (1) the core working, (2) motion and squish, (3) sounds. Playable after each, at both links.
+- **Timebox:** those three steps, with a stop after each for the designer to play.
+- **Rules:** as written above (Controls, Board, Pieces, Resolving a placement, Score and game over), with no merging, eggs or Minis.
+- **Feel, starting values:** pieces glide between cells; about 12% squish on landing; a smaller jiggle in the bodies it hit; a few particles; **no screen shake**; less motion when the system asks for it.
+- **Sound:** a volume slider and mute, like Breakout Orbit. No music.
+- **Readouts:** lines, best lines, next piece, time. No score (points only come from Minis).
+- **Platform:** PC keyboard, tested in Chrome and Edge. No touch or gamepad.
+- **Playtest:** the designer at each step, then **3 people who didn't design it**, with no explanation and each run saved as a replay, before prototype 2 starts.
+- **Keep if:** new players put pieces where they meant to and replay unprompted.
 - **Kill or retune if:** moves and drops still feel wrong after tuning.
-- **Timebox:** the three steps, with a stop after each for the designer to play (decided 2026-12-16).
+- **Everything numeric is a starting value,** to change by playing.
+- **Small details filled in by Claude, never asked** (change freely):
+  - pieces appear flat and centred, rounded to the left;
+  - when a turn could slide either way, the smaller slide wins, then the one toward the centre;
+  - two bodies that only hold each other up fall together, so nothing floats;
+  - the speed stays at the level 9 value from there on.
 
 ### To settle before prototype 2, merge, eggs and popping (proposals, not decisions)
 - **No pressure without Minis (known risk).** An auto-pop leaves nothing, so an unmerged piece clears itself about 7.5 s after landing and the board tends to empty. Proposal: judge only the feel of merging and popping there, and judge difficulty once Minis and stone are in.
 - **Fall speed against egg time.** A lone 4 is gone about 7.5 s after landing. If the next piece falls slower than about 0.55 s per row, its merge partner can't arrive in time without a drop. Proposal: both on sliders.
 - **Which partner merges** when a body touches several equal ones? Proposal: one only; the body below first, then the longest shared edge.
 - **What a manual pop gives** with no Minis. Proposal: a "popped" counter, for the playtest only.
-- **Do eggs and the last chance pause during a line peel,** while input waits? Proposal: yes, they freeze.
+- **Clicking while the picture catches up.** The rules are already on the final board while the player still sees the old one. Proposal: a click pops what is under the pointer in the picture, if that body still exists.
 - **Debris** is listed with the intakes, but pops and line clears already create it here. Proposal: include it, with the fallback as a switch.
-- **Bodies falling onto the active piece** after a pop. Proposal: they rest on it until it moves or lands.
+- **Bodies falling onto the active piece** after a pop (the one case where something falls while a piece is in play). The designer said yes to this on 2026-12-16 for live chains, to confirm for pops: they rest on it until it moves or lands.
 - **A merged body's colour.** Proposal: that of the body that was already there (moot in the prototype, which uses one shade for all; revisit whether shade should show cell count once bodies merge).
 - **Keep and kill signals.** Proposal: keep if a new player pops on purpose and replays unprompted; kill if it is only fun after explanation.
 
@@ -169,7 +191,7 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - Minis collect items before being collected.
 - Handmade levels with goals.
 
-## Build plan (when we prototype again)
+## Build plan
 The prototype stays playable next to the real game (TECH.md, "Two games, always playable"). New rules are **trial rules** there until they prove fun; then they are **approved** and reach the real game. Players only ever get approved rules, in both looks.
 
 One question per prototype, each with a short brief (question, keep-if, kill-if, timebox), played by someone who didn't design it:

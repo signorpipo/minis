@@ -18,7 +18,7 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#18**
+Next number: **#19**
 
 ## Open
 
@@ -31,7 +31,7 @@ Next number: **#18**
 ### #4 · Build prototype 1: the falling-block core
 - **Type:** tech · **Status:** waiting on designer · **Opened:** 2026-12-11
 - **What:** Set up the stack from [TECH.md](docs/design/TECH.md) at the project root, write `src/core` with tests for pieces, movement, rotation, line clears and falling bodies, and draw it in the minimal prototype look, with juice. No eggs, no Minis.
-- **Done when:** it answers "does the falling-block core feel good?" in a playtest by someone who didn't design it (build plan in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md)).
+- **Done when:** it answers "does the falling-block core feel good?" in a playtest by 3 people who didn't design it (brief in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md)).
 - **Notes:** Also check whether ink and dither stays readable at 2x pixels on moving pieces (VISUAL_STYLE.md section 7).
   - 2026-12-14: The ink-and-dither check above is moot (look changed). Instead, check in the playtest whether yellow and peach pieces stay distinct from amber eggs.
   - 2026-12-14: Also try board sizes 10×14 (default), 10×12 and 10×16, and check that players can count cells inside merged bodies with no numbers (GAME_DESIGN.md open questions).
@@ -48,6 +48,7 @@ Next number: **#18**
   - 2026-12-16: Designer: stop after each of the three steps to play; `/` shows the approved rules in the minimal look until stickers exist. On building: **"Wait, I have more."** Don't start until they say go.
   - 2026-12-16: Designer: tests run on their own from npm, and besides unit tests there are broad logic-only tests that play runs and check they work as expected (TECH.md, "Tests").
   - 2026-12-16: Designer: everything easy to tune from config (speeds, drops, chances, squash and other visual numbers), with a debug panel like Breakout Orbit's, kept for good in the prototype and the game (TECH.md, "Tuning").
+  - 2026-12-16: **Grilling finished, shared understanding confirmed.** All answers are in GAME_DESIGN.md and TECH.md: instant rules with the picture catching up, solid falling, sideways turn slides, 2 hidden rows, Z, no hold, speed by lines, and the starting values. The branch is merged into main now and again after each step the designer approves. Designer: **"Write it up, don't build yet."** The only thing missing is the go.
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
@@ -111,6 +112,13 @@ Next number: **#18**
 - **Done when:** it answers "is merge + eggs + popping fun on its own?" in a playtest by someone who didn't design it.
 - **Notes:** Split from #4. Settle "To settle before prototype 2" in GAME_DESIGN.md first. Check that players can count cells inside merged bodies with no numbers.
   - 2026-12-16: Designer's rules: an auto-pop leaves nothing (no stand-in stone), and a full body gets a last chance to be popped by hand.
+
+### #18 · Decide when and how Minis may be published
+- **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-16
+- **What:** Decide what has to be in the game before anyone but playtesters gets it. Until then, publish nothing.
+- **Done when:** the decision is in TECH.md (Platform), after real legal advice if it will be sold.
+- **Notes:** The bare falling-block core is close to Tetris. In [Tetris Holding v. Xio Interactive](https://en.wikipedia.org/wiki/Tetris_Holding,_LLC_v._Xio_Interactive,_Inc.) (D.N.J., 30 May 2012) a look-alike lost on copyright and trade dress; the claimed trade dress included brightly coloured four-block pieces and a playfield higher than wide. Not legal advice. Claude's recommendation: testers only until merging, eggs and Minis are in. Also check the seven-colour sticker pieces and the 10×14 board against this.
+  - 2026-12-16: Designer: "Decide later, publish nothing meanwhile."
 
 ## Done
 
