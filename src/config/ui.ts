@@ -13,8 +13,6 @@ export const ui = {
   valueGap: slider("Label to number", 8, { min: 0, max: 20, step: 1, unit: "px" }),
 
   nextCell: slider("Next piece cells", 17, { min: 8, max: 30, step: 1, unit: "px" }),
-  nextCellGap: slider("Next piece gaps", 12, { min: 0, max: 30, step: 1, unit: "% of cell" }),
-  nextCellCorner: slider("Next piece corners", 25, { min: 0, max: 50, step: 1, unit: "% of cell" }),
   nextSpace: slider("Space around next piece", 10, { min: 0, max: 40, step: 1, unit: "px" }),
 
   tabWidth: slider("Debug tab width", 36, { min: 20, max: 60, step: 1, unit: "px" }),

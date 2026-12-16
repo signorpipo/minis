@@ -1,7 +1,8 @@
 import { Container, Graphics, Text } from "pixi.js";
 import type { Config } from "../../config";
 import type { Theme } from "./board-view";
-import type { BoardLayout, Rect } from "./layout";
+import type { BoardLayout } from "./layout";
+import { drawNextPiece } from "./next-piece";
 import { formatTime, type ReadoutValues, rowScale } from "./readouts";
 
 const PERCENT = 100;
@@ -50,10 +51,11 @@ export class ReadoutsView extends Container {
 	private readonly time = new Readout("Time");
 	private readonly best = new Readout("Best");
 	private readonly next = new Graphics();
+	private readonly nextMarks = new Graphics();
 
 	constructor() {
 		super({ eventMode: "none" });
-		this.addChild(this.lines, this.next, this.time, this.best);
+		this.addChild(this.lines, this.next, this.nextMarks, this.time, this.best);
 	}
 
 	redraw(
@@ -96,7 +98,17 @@ export class ReadoutsView extends Container {
 			middle: nextColumns * ui.nextCell.value * uiScale,
 		});
 
-		this.drawNext(header, values.next, config, theme, uiScale * shrink);
+		const nextScale = uiScale * shrink;
+		drawNextPiece(
+			this.next,
+			this.nextMarks,
+			values.next,
+			header,
+			ui.nextCell.value * nextScale,
+			nextScale,
+			config,
+			theme,
+		);
 		for (const readout of [this.lines, this.time, this.best]) {
 			readout.scale.set(shrink);
 		}
@@ -109,40 +121,5 @@ export class ReadoutsView extends Container {
 			Math.round(centreX - (bestWidth * shrink) / 2),
 			Math.round(footer.y + footer.height / 2),
 		);
-	}
-
-	/** Draws the next piece in the middle of the row. */
-	private drawNext(
-		header: Rect,
-		cells: ReadoutValues["next"],
-		{ look, ui }: Config,
-		theme: Theme,
-		scale: number,
-	): void {
-		this.next.clear();
-		if (cells.length === 0) return;
-
-		const size = ui.nextCell.value * scale;
-		const gap = (size * ui.nextCellGap.value) / PERCENT;
-		const corner = (size * ui.nextCellCorner.value) / PERCENT;
-		const xs = cells.map((cell) => cell.x);
-		const ys = cells.map((cell) => cell.y);
-		const left = Math.min(...xs);
-		const top = Math.min(...ys);
-		const width = (Math.max(...xs) - left + 1) * size;
-		const height = (Math.max(...ys) - top + 1) * size;
-		const x = header.x + (header.width - width) / 2;
-		const y = header.y + (header.height - height) / 2;
-
-		for (const cell of cells) {
-			this.next.roundRect(
-				x + (cell.x - left) * size + gap / 2,
-				y + (cell.y - top) * size + gap / 2,
-				size - gap,
-				size - gap,
-				corner,
-			);
-		}
-		this.next.fill(look.piece[theme]);
 	}
 }
