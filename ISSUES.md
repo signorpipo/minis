@@ -42,6 +42,7 @@ Next number: **#18**
   - 2026-12-16: Designer: **wait before building.** Waiting on their picks in [docs/art/prototype-look/](docs/art/prototype-look/index.html) ([artifact](https://claude.ai/artifact/2PBqUNbwgcqeonDZeAA1X1)) and on the questions under "To settle before prototype 1" in GAME_DESIGN.md. The biggest: without Minis the board empties itself.
   - 2026-12-16: Designer: the prototype and the real game **live together, both always playable**: prototype runs ahead with trial rules, two links and a flip key, and players get both ([TECH.md](docs/design/TECH.md), "Two games, always playable"). Follow-ups answered the same day: players only get approved rules, and the flip key changes only the look.
   - 2026-12-16: Designer: the first prototype is **only the falling-block part, without eggs and Minis**; other mechanics come once it works and is juicy. Merge, eggs and popping moved to #17, along with the notes above about eggs and counting cells in merged bodies. Still waiting for the go.
+  - 2026-12-16: Designer: no merging in it; motion and squish first, then sounds in the same phase; piece order is random with a fading chance (GAME_DESIGN.md, Pieces).
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11

@@ -33,6 +33,7 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 
 ## Pieces
 - The normal 7 tetrominoes (4 cells each), one colour per piece type. Colour is only for looks.
+- **Piece order: fading chance (decided 2026-12-16).** Random, but seeded and self-correcting: each time a shape is shown its chance drops, and the longer a shape stays away the more likely it gets. Any shape can still come at any time. Each shape has a whole-number weight; showing it cuts the weight, and all the others gain. How strong the fade is: to tune.
 - Once a piece lands it becomes a **body**. No number is shown: its cells stay visible inside the fused shape, so the player can count them (see VISUAL_STYLE.md).
 
 ## Merging
@@ -130,16 +131,16 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - **Line-clear timing:** the ~1 s peel pauses play (inputs wait for the chain). It may feel slow at high fall speed; consider shortening it as speed rises.
 - **Board size:** 10×14 to start; confirm against 10×12 and 10×16 in prototype 1 (see Board).
 - **Soft pieces and no ghost piece:** do stretching, wobbly pieces make players misjudge drops at speed? Check while playing.
-- Piece order: random, or a "bag" (each of the 7 pieces once per 7) with a seed? To discuss again.
 - Readability: mostly answered in [VISUAL_STYLE.md](VISUAL_STYLE.md) (debris, stone, poppable, panicked Minis, intake countdowns, Mini life by color). Still to check in play: minimum sizes and how readable it all is at speed.
 - Pop rule (4 eggs and half full): fair, or too punishing? To test.
 - Keeping eggs on merge: does it make popping too easy? To test.
 - How long the intake timers are, and how often both are open.
 
 ### To settle before prototype 1, the falling-block core (proposals, not decisions)
-- **Is merging in it?** Proposal: no, it comes with eggs in prototype 2, since it only matters with them.
-- **How much juice, and is sound part of it?** Proposal: motion and simple generated sounds.
-- **Piece order:** see above. Proposal: a seeded bag, with random as a switch.
+- **Fade strength** of the piece order. Simulated over 2 million pieces (pure random: 14.3% repeats, 99% of waits within 29 pieces):
+  - gentle (start 24, keep 3/4, others +1): 11.4% repeats, waits within 23.
+  - medium (start 8, keep 1/2, others +1): 8.2% repeats, waits within 19. Proposed.
+  - strong (start 8, keep 1/4, others +1): 4.3% repeats, waits within 17.
 - **What shade means** while there is no merging. Proposal: piece type.
 - **Rotation near walls, hold-to-repeat and lock delay.** Not designed yet. Proposal: simple values of our own, on sliders.
 - **Keep and kill signals.** Proposal: keep if a new player moves and drops pieces where they meant to and replays unprompted; kill or retune if drops feel wrong after tuning.
@@ -166,7 +167,7 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 The prototype stays playable next to the real game (TECH.md, "Two games, always playable"). New rules are **trial rules** there until they prove fun; then they are **approved** and reach the real game. Players only ever get approved rules, in both looks.
 
 One question per prototype, each with a short brief (question, keep-if, kill-if, timebox), played by someone who didn't design it:
-1. "Does the falling-block core feel good?" Pieces, controls, line clears and juice. **No eggs and no Minis** (decided 2026-12-16). The next mechanics start only once this works and feels juicy.
+1. "Does the falling-block core feel good?" Pieces, controls, line clears and juice: **motion and squish first, then sounds, both in this phase**. **No merging, no eggs and no Minis** (decided 2026-12-16). The next mechanics start only once this works and feels juicy.
 2. "Is merge + eggs + popping fun on its own?"
 3. "Do the Minis read clearly and feel fair?" (one intake)
 4. "What intake rhythm feels good?" (two intakes, debris, rolling stone, ball knock)

@@ -126,7 +126,8 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
 ## First step: prototype 1
 "Does the falling-block core feel good?" (the build plan in [GAME_DESIGN.md](GAME_DESIGN.md)).
 - Built **inside the real project**: set up the stack above and write `core` with tests for pieces, movement, rotation, line clears and falling bodies.
-- **No eggs and no Minis yet.** The core is made to work and feel juicy first; the other mechanics are added on top, one prototype at a time.
+- **In this order:** (1) the core working, (2) motion and squish, (3) generated sounds. All three belong to prototype 1. No music yet.
+- **No merging, no eggs and no Minis yet.** The core is made to work and feel juicy first; the other mechanics are added on top, one prototype at a time.
 - **Prototype look (decided 2026-12-16):** a **very simple, minimal look**, taken from the designer's old game Breakout Orbit. It is for playtesting; the real visuals come afterwards. Still mockup: [prototype-look](../art/prototype-look/index.html) ([artifact](https://claude.ai/artifact/2PBqUNbwgcqeonDZeAA1X1)).
   - **Colours:** warm beige page (`#e6e2d4`), lighter board (`#eeebdf`), dark olive ink (`#3b392f`), grey-olive labels (`#8d8976`), bodies in shades of the same olive. Dark version follows the system (`#2a2924`, `#33322b`, `#ece8d8`, `#9b9785`).
   - **Type:** Nunito 700 and 800, uppercase and letter-spaced, bundled with the game.
