@@ -18,7 +18,7 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#19**
+Next number: **#20**
 
 ## Open
 
@@ -123,6 +123,12 @@ Next number: **#19**
 - **Done when:** the decision is in TECH.md (Platform), after real legal advice if it will be sold.
 - **Notes:** The bare falling-block core is close to Tetris. In [Tetris Holding v. Xio Interactive](https://en.wikipedia.org/wiki/Tetris_Holding,_LLC_v._Xio_Interactive,_Inc.) (D.N.J., 30 May 2012) a look-alike lost on copyright and trade dress; the claimed trade dress included brightly coloured four-block pieces and a playfield higher than wide. Not legal advice. Claude's recommendation: testers only until merging, eggs and Minis are in. Also check the seven-colour sticker pieces and the 10×14 board against this.
   - 2026-12-16: Designer: "Decide later, publish nothing meanwhile."
+
+### #19 · Readouts and Debug tab are too small and too faint
+- **Type:** bug · **Status:** waiting on designer · **Opened:** 2026-12-16
+- **What:** Checked against the `game-ui-ux` skill: label contrast is 2.71:1 on the light page and 2.94:1 on the Debug tab (4.39:1 in dark), where 4.5:1 is the minimum. Text is 13 px (tab 11 px) at 1080p, where 18 px is recommended for PC.
+- **Done when:** every text passes 4.5:1 in both themes, the sizes are agreed with the designer, and a test checks both.
+- **Notes:** The colours and sizes came from Breakout Orbit and the mockup, so changing them changes the look the designer picked: show before and after first. `#636050` (light) and `#a5a18e` (dark) pass on both the page and the tab. Best fixed before the cell lines and readouts are merged.
 
 ## Done
 

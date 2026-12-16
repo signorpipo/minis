@@ -5,6 +5,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 
 **How we work through it**
 - **One feature at a time, only when the designer asks for it.** Then stop for them to try it.
+- Before starting a feature, load its design skill (the table in CLAUDE.md, "Skills").
 - Each feature comes with its tests, a test page where there is something to watch, and its values in `config` and the panel.
 - A feature is ticked and merged into `main` only when the designer approves it. Both links work after every merge.
 - If a feature turns out too big, split it. 2, 11 and 12 are the big ones.

@@ -110,7 +110,19 @@ Before recommending a rule or a number:
 
 ## Skills
 
-Game skills in `.claude/skills/` worth using:
-- Now: `prototype-fast` (for the one-question brief and the keep or kill call; ignore its "throwaway" advice, since this prototype is kept), `game-feel`, `puzzle`, `game-docs`, `game-ui-ux`, `grilling` (stress-testing a plan; in small explained rounds, as in "Asking questions").
-- Later, when building: `game-ai` (Mini movement), `input-systems`, `audio-design`, `procedural-gen`.
-The website-design skills (`hallmark`, `design-taste-frontend`, `impeccable`, `ui-ux-pro-max`, `web-design-guidelines`) are for web pages, not for the game's look, which follows VISUAL_STYLE.md.
+The skills are in `.claude/skills/`. **Before each piece of work below, load its skill with the Skill tool** (not from memory), read the reference it points to, and say in the report what was checked against it. They are written for many engines: take the rules, not the Godot or Unity code. **Where a skill and our docs disagree, our docs win.**
+
+| Work (PLAN.md feature) | Skill | Take from it | Ignore, because we decided otherwise |
+|---|---|---|---|
+| Anything on screen: readouts, shapes, panel, screens (1, 2, 15, 16) | `game-ui-ux` | text size and contrast minimums, scaling, focus, readouts driven by events, never colour alone | gamepad, safe areas and phones (PC only); HUD patterns in the real game (diegetic only) |
+| Rules: landing, clears, chains, bot, replays (4, 11, 12, 13) | `puzzle` | resolve until stable, the view plays back events, seeded tests over many boards | locking input during a chain (rules now, picture after); undo; match-3 rules |
+| Randomness and seeds (3, 10, 13) | `procedural-gen` | our own generator with its first outputs pinned in a test, a separate stream per system, seed sweeps | maps, noise, dungeons |
+| Keys (2, 3, 5 to 9, 15) | `input-systems` | named actions, physical key positions, no lost taps, ignore the system's key repeat, clear held keys on pause | press buffering (held keys only); gamepad and touch |
+| Motion and juice (17 to 21) | `game-feel` | feedback in small, medium and large tiers, easing, always back to exact rest, reduced motion | screen shake; white flashes (white is for Minis); freezes on a hard drop |
+| Sound (22 to 24) | `audio-design` | buses, a squared volume slider, small pitch variation, headroom, a limit on sounds at once | music and ducking |
+| The brief and each playtest verdict (26) | `prototype-fast` | one question, keep or kill signals, the written verdict | "throwaway" and "greybox only": this prototype is kept, and juice is part of it |
+| Docs after a feature or playtest | `game-docs` | sync numbers with the code, run its checker with `--gdd GAME_DESIGN.md` on `docs/design` | its folder layout, and "don't commit unless asked" |
+| When the designer asks to be grilled | `grilling` | walk every open decision, recommend an answer | asking everything in one round (see "Asking questions") |
+
+Later: `game-ai` when Minis start moving (prototype 3).
+Not for the game: the website-design skills (`hallmark`, `design-taste-frontend`, `impeccable`, `ui-ux-pro-max`, `web-design-guidelines`). The game's look follows VISUAL_STYLE.md and TECH.md, "First step".
