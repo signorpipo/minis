@@ -3,7 +3,8 @@ import "@fontsource/nunito/latin-800.css";
 import { Application } from "pixi.js";
 import { type Config, config } from "../config";
 import { softDropUnits, toTicks } from "../config/ticks";
-import { pieceOnBoard, startGame } from "../core/game";
+import { nextType, pieceOnBoard, startGame } from "../core/game";
+import { type Cell, pieceCells } from "../core/pieces";
 import { Keys } from "../input/keys";
 import { BoardView, type Theme } from "../render/minimal/board-view";
 import { BoardWindow } from "../render/minimal/board-window";
@@ -207,6 +208,12 @@ async function start(): Promise<void> {
 		);
 	};
 
+	// The next piece, as it will appear.
+	const nextCells = (): readonly Cell[] => {
+		const type = nextType(game);
+		return type ? pieceCells(type, 0) : [];
+	};
+
 	const redraw = (): void => {
 		const width = window.innerWidth;
 		const height = window.innerHeight;
@@ -221,7 +228,8 @@ async function start(): Promise<void> {
 		drawPile();
 		drawPiece();
 		movePiece(0);
-		readouts.redraw(layout, current, theme(), SAMPLE_READOUTS, pixelRatio());
+		const values = { ...SAMPLE_READOUTS, next: nextCells() };
+		readouts.redraw(layout, current, theme(), values, pixelRatio());
 		tab?.redraw(layout, current, theme());
 		app.render();
 	};
@@ -245,7 +253,10 @@ async function start(): Promise<void> {
 			motion.tick(before, game, down, keys.heldSide(), current);
 		}
 		// The app draws every frame, so only what changed needs new shapes.
-		if (game.bodies !== shown.bodies) drawPile();
+		if (game.bodies !== shown.bodies) {
+			drawPile();
+			readouts.showNext(nextCells(), layout, current, theme());
+		}
 		if (game.piece !== shown.piece) drawPiece();
 		movePiece(ticker.elapsedMS);
 	});

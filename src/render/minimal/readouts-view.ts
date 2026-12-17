@@ -1,11 +1,16 @@
 import { Container, Graphics, Text } from "pixi.js";
 import type { Config } from "../../config";
+import { type Cell, PIECE_TYPES, pieceCells } from "../../core/pieces";
 import type { Theme } from "./board-view";
 import type { BoardLayout } from "./layout";
 import { drawNextPiece } from "./next-piece";
 import { formatTime, type ReadoutValues, rowScale } from "./readouts";
 
 const PERCENT = 100;
+// The room kept for the next piece, so the row doesn't change with each shape.
+const WIDEST = Math.max(
+	...PIECE_TYPES.flatMap((type) => pieceCells(type, 0).map(({ x }) => x + 1)),
+);
 const FONT = ["Nunito", "system-ui", "sans-serif"];
 
 /** A small grey label and its number. */
@@ -64,10 +69,30 @@ export class ReadoutsView extends Container {
 	private readonly best = new Readout("Best");
 	private readonly next = new Graphics();
 	private readonly nextMarks = new Graphics();
+	private nextScale = 1; // as the row was last fitted
 
 	constructor() {
 		super({ eventMode: "none" });
 		this.addChild(this.lines, this.next, this.nextMarks, this.time, this.best);
+	}
+
+	/** Only the next piece: it changes with every piece, the texts don't. */
+	showNext(
+		cells: readonly Cell[],
+		{ header }: BoardLayout,
+		config: Config,
+		theme: Theme,
+	): void {
+		drawNextPiece(
+			this.next,
+			this.nextMarks,
+			cells,
+			header,
+			config.ui.nextCell.value * this.nextScale,
+			this.nextScale,
+			config,
+			theme,
+		);
 	}
 
 	redraw(
@@ -101,27 +126,17 @@ export class ReadoutsView extends Container {
 			uiScale,
 		);
 
-		const xs = values.next.map((cell) => cell.x);
-		const nextColumns = xs.length ? Math.max(...xs) - Math.min(...xs) + 1 : 0;
 		const inset = ui.readoutInset.value * uiScale;
 		const shrink = rowScale(header.width, {
 			inset,
 			side: Math.max(linesWidth, timeWidth),
 			space: ui.nextSpace.value * uiScale,
-			middle: nextColumns * ui.nextCell.value * uiScale,
+			middle: WIDEST * ui.nextCell.value * uiScale,
 		});
 
 		const nextScale = uiScale * shrink;
-		drawNextPiece(
-			this.next,
-			this.nextMarks,
-			values.next,
-			header,
-			ui.nextCell.value * nextScale,
-			nextScale,
-			config,
-			theme,
-		);
+		this.nextScale = nextScale;
+		this.showNext(values.next, layout, config, theme);
 		// A row that must shrink is written smaller, not scaled: that blurs it too.
 		const written = (readout: Readout, value: string, width: number): number =>
 			shrink < 1 ? readout.update(value, config, theme, nextScale) : width;

@@ -110,10 +110,20 @@ export function startGame(
 	});
 }
 
+/** The shape that comes `count` pieces into the game. */
+function typeInTurn(order: readonly PieceType[], count: number): PieceType {
+	return order[count % order.length] as PieceType;
+}
+
+/** The shape that comes after the piece in play. None once it's game over. */
+export function nextType({ piece, order, bodies }: Game): PieceType | null {
+	return piece ? typeInTurn(order, bodies.length + 1) : null;
+}
+
 /** Brings in the next piece, or none if it has no room to appear. */
 function nextPiece(game: Game): Game {
 	const { rules, order, bodies } = game;
-	const type = order[bodies.length % order.length] as PieceType;
+	const type = typeInTurn(order, bodies.length);
 	const piece = appear(type, rules.columns);
 	const room = fits(pieceOnBoard(piece), bodies, rules);
 	return {
