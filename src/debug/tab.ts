@@ -73,7 +73,9 @@ export class DebugTab {
 		theme: Theme,
 	): void {
 		const fontSize = ui.tabTextSize.value * uiScale;
-		const letterSpacing = `${(fontSize * ui.tabLetterSpacing.value) / PERCENT}px`;
+		const spaced = (size: number): string =>
+			`${(size * ui.tabLetterSpacing.value) / PERCENT}px`;
+		const panelFontSize = ui.panelTextSize.value * uiScale;
 		for (const part of [this.element, this.panel]) {
 			part.style.setProperty("--ink", look.ink[theme]);
 			part.style.setProperty("--soft", look.label[theme]);
@@ -86,7 +88,7 @@ export class DebugTab {
 			borderRadius: `${ui.tabCorner.value * uiScale}px`,
 			background: look.card[theme],
 			fontSize: `${fontSize}px`,
-			letterSpacing,
+			letterSpacing: spaced(fontSize),
 		});
 
 		// A darker tint of the board, a little see-through and frosted, like Breakout
@@ -101,8 +103,8 @@ export class DebugTab {
 			borderRadius: `${ui.panelCorner.value * uiScale}px`,
 			background: `color-mix(in srgb, ${tint} ${look.panelSolidness.value}%, transparent)`,
 			backdropFilter: `blur(${look.panelBlur.value}px)`,
-			fontSize: `${fontSize}px`,
-			letterSpacing,
+			fontSize: `${panelFontSize}px`,
+			letterSpacing: spaced(panelFontSize),
 		});
 		const { style } = this.panel;
 		style.setProperty("--rest", look.sliderTrack[theme]);

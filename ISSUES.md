@@ -76,6 +76,7 @@ Next number: **#23**
   - 2026-12-17: The same turns popped beside pieces (36 of 96). Pieces now push a turn like walls do.
   - 2026-12-17: Designer (in Italian): **the Debug text can be smaller, even half, and needn't follow the UI rules**, since it's for debugging. Tab and panel are now half size (9 px), so #19's 18 px no longer covers Debug.
   - 2026-12-17: While trying turning the designer said of the rule **"It's okay where it's placed"**: the written rule (slide, then lift) stays. They are told how it differs from the modern one. Feature 6 waits for their verdict on the smooth edge turns.
+  - 2026-12-17: Designer: **the menu is perfect, the button can stay as big as before.** The Debug tab is back to 18 px. Only the panel is half size.
   - 2026-12-16: Designer: the panel was hard to see over the board; use Breakout Orbit's padding, colour and slight transparency. Done (TECH.md, "First step"). Its exact transparency failed over our pieces, so ours is 80% solid. Waiting for the designer to look.
   - 2026-12-16: Designer: the gap to the board was double, so it now equals the tab's gap; the menu and slider take Breakout Orbit's style; and **its button and panel animation is now the rule for all the UI**, buttons and pages (TECH.md, "UI motion"). Waiting for the designer to look.
   - 2026-12-16: Designer: **"Yes, merge"**. Feature 2, the fused next piece and the UI motion are in main. Next: feature 3, a piece falls, when the designer asks.
