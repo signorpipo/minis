@@ -2,15 +2,8 @@ import "@fontsource/nunito/latin-700.css";
 import "@fontsource/nunito/latin-800.css";
 import { Application } from "pixi.js";
 import { type Config, config } from "../config";
-import { softDropUnits, TICKS_PER_SECOND, toTicks } from "../config/ticks";
-import {
-	canFall,
-	type Down,
-	type Game,
-	pieceOnBoard,
-	startGame,
-} from "../core/game";
-import type { Cell } from "../core/pieces";
+import { softDropUnits, toTicks } from "../config/ticks";
+import { pieceOnBoard, startGame } from "../core/game";
 import { Keys } from "../input/keys";
 import { BoardView, type Theme } from "../render/minimal/board-view";
 import { BoardWindow } from "../render/minimal/board-window";
@@ -18,11 +11,7 @@ import { BodiesView, bottomMiddle } from "../render/minimal/bodies-view";
 import { type BoardLayout, layoutBoard } from "../render/minimal/layout";
 import { PileView } from "../render/minimal/pile-view";
 import { ReadoutsView } from "../render/minimal/readouts-view";
-import { entryLift } from "../render/motion/entry";
-import { fallPose, type Pose, stillAbove } from "../render/motion/fall-pose";
-import { glideLength } from "../render/motion/glide";
-import { reaction } from "../render/motion/reaction";
-import { sideGlide, sidePose, sideStrength } from "../render/motion/sideways";
+import { PieceMotion } from "../render/motion/piece-motion";
 import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
 import { StartAgain } from "./start-again";
@@ -30,8 +19,6 @@ import { startUiMotion } from "./ui-motion";
 import "./style.css";
 
 const MAX_PIXEL_RATIO = 2; // TECH.md, Performance
-const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
-const STILL: Pose = { lift: 0, width: 1, height: 1 };
 const FONT_WEIGHTS = [700, 800];
 
 function pixelRatio(): number {
@@ -137,6 +124,13 @@ async function start(): Promise<void> {
 			motion: { ...motion, sideSquish: { ...motion.sideSquish, value } },
 		};
 	};
+	const setSmoothing = (value: number): void => {
+		const { motion } = current;
+		current = {
+			...current,
+			motion: { ...motion, smoothing: { ...motion.smoothing, value } },
+		};
+	};
 	const tab =
 		import.meta.env.MODE === "production"
 			? null
@@ -147,19 +141,11 @@ async function start(): Promise<void> {
 					{ setting: config.motion.sideSquish, change: setSideSquish },
 					{ setting: config.motion.pileSquash, change: setPileSquash },
 					{ setting: config.motion.landTime, change: setLandTime },
+					{ setting: config.motion.smoothing, change: setSmoothing },
 				]);
 
 	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
-	let ticksSinceDrop = 0;
-	let ticksInPlay = 0; // since the piece appeared
-	let appearedAt: readonly Cell[] = game.piece ? pieceOnBoard(game.piece) : [];
-	let down: Down = null; // in the last tick
-	let rushed = false; // down made the last drop
-	let side = 0; // the last move's, since the piece appeared
-	let ticksSinceSide = Number.POSITIVE_INFINITY;
-	let carried = 0; // the side squash left over from the move before
-	let movedSinceDrop = false;
-	let entering = true; // until the piece first drops a cell
+	const motion = new PieceMotion(game);
 	let layout: BoardLayout;
 	const drawPile = (): void => {
 		pile.redraw(game.bodies, layout, current, theme());
@@ -170,117 +156,23 @@ async function start(): Promise<void> {
 	};
 
 	// Only the picture moves between cells: the game is always on one.
-	const movePiece = (): void => {
-		if (!game.piece) {
-			pile.pose(game.bodies, [], 0, layout, current);
-			return;
-		}
-		const since = (ticksSinceDrop + clock.part) * MS_PER_TICK;
-		const stepMs = game.rules.ticksPerRow * MS_PER_TICK;
-		const cells = pieceOnBoard(game.piece);
-		const edge = (layout.cells.y - layout.card.y) / layout.cell;
-		const from = entryLift(appearedAt, game.bodies, edge, current.look);
-		const speed = game.rules.softDrop;
-		const rushing =
-			down && !entering && !movedSinceDrop
-				? Math.max(0, game.untilFall - speed * clock.part) /
-					game.rules.ticksPerRow
-				: undefined;
-		const sinceSide = (ticksSinceSide + clock.part) * MS_PER_TICK;
-		const behind = lessMotion.matches
-			? 0
-			: sideGlide(sinceSide, side, current.motion);
-		const { lift, width, height, hit } = lessMotion.matches
-			? STILL
-			: fallPose(
-					{
-						sinceMs: since,
-						// No stretch on the way across: below the old column may be a block.
-						untilMs: behind
-							? Number.POSITIVE_INFINITY
-							: (game.untilFall - clock.part) * MS_PER_TICK,
-						stepMs,
-						canFall: canFall(game),
-						enterFrom: entering ? from : undefined,
-						rushing,
-						rushedMs: rushed ? stepMs / speed : undefined,
-					},
-					cells,
-					current,
-				);
-		// If down hurries a piece that's still coming in, that carries on too.
-		const above =
-			entering || lessMotion.matches
-				? 0
-				: stillAbove(
-						(ticksInPlay + clock.part) * MS_PER_TICK,
-						stepMs,
-						from,
-						current.motion,
-					);
-		// What's below gives, and the piece goes down with it.
-		let sink = 0;
-		if (hit && !movedSinceDrop) {
-			const gives = reaction(cells, game.bodies, game.rules.rows, current);
-			pile.pose(game.bodies, gives.pile, hit, layout, current);
-			sink = gives.piece.sink * hit;
-		} else pile.pose(game.bodies, [], 0, layout, current);
-		const across = lessMotion.matches
-			? { aside: 0, width: 1, height: 1, strength: 0 }
-			: sidePose(sinceSide, side, carried, cells, current);
-		// Squashed sideways, it has that much less room to widen.
-		const wide = 1 + (width - 1) * (1 - across.strength);
+	const movePiece = (elapsedMs: number): void => {
+		const drawn = motion.draw(game, {
+			config: current,
+			edge: (layout.cells.y - layout.card.y) / layout.cell,
+			part: clock.part,
+			elapsedMs,
+			lessMotion: lessMotion.matches,
+		});
+		pile.pose(game.bodies, drawn.gives, drawn.press, layout, current);
+		if (!game.piece) return;
 		falling.pose(
-			bottomMiddle(cells, layout, current),
-			(lift + above - sink) * layout.cell,
-			wide * across.width,
-			height * across.height,
-			across.aside * layout.cell,
+			bottomMiddle(pieceOnBoard(game.piece), layout, current),
+			drawn.lift * layout.cell,
+			drawn.width,
+			drawn.height,
+			drawn.aside * layout.cell,
 		);
-	};
-
-	/** What the picture needs to know of this tick's move and drop. */
-	const follow = (before: Game): void => {
-		ticksSinceDrop++;
-		const from = before.piece;
-		const to = game.piece;
-		if (!from || !to) return;
-		const stepMs = game.rules.ticksPerRow * MS_PER_TICK;
-		if (to.x !== from.x) {
-			const toward = to.x - from.x;
-			carried =
-				toward === side
-					? Math.max(
-							0,
-							sideStrength(
-								ticksSinceSide * MS_PER_TICK,
-								carried,
-								current.motion,
-							),
-						)
-					: 0;
-			side = toward;
-			ticksSinceSide = 0;
-			movedSinceDrop = true;
-			appearedAt = appearedAt.map(({ x, y }) => ({ x: x + side, y }));
-			if (!entering) {
-				// A fall glide ends at once. Sliding onto ground squishes there.
-				const arrived = Math.ceil(
-					glideLength(stepMs, current.motion) / MS_PER_TICK,
-				);
-				const landed = canFall(before) && !canFall(game);
-				ticksSinceDrop = landed ? arrived : Math.max(ticksSinceDrop, arrived);
-			}
-		}
-		if (to.y !== from.y) {
-			// A drop ends a side glide at once: that corner may be a block.
-			const across = current.motion.sideGlideTime.value / MS_PER_TICK;
-			ticksSinceSide = Math.max(ticksSinceSide, Math.ceil(across));
-			entering = false;
-			rushed = down !== null;
-			movedSinceDrop = false;
-			ticksSinceDrop = 0;
-		}
 	};
 
 	const redraw = (): void => {
@@ -296,7 +188,7 @@ async function start(): Promise<void> {
 		inBoard.redraw(layout, current, theme());
 		drawPile();
 		drawPiece();
-		movePiece();
+		movePiece(0);
 		readouts.redraw(layout, current, theme(), SAMPLE_READOUTS);
 		tab?.redraw(layout, current, theme());
 		app.render();
@@ -315,28 +207,15 @@ async function start(): Promise<void> {
 		const ticks = clock.advance(ticker.elapsedMS);
 		for (let i = 0; i < ticks; i++) {
 			const before = game;
-			down = keys.softDrop();
+			const down = keys.softDrop();
 			game = startAgain.step(game, down, keys.shift());
-			ticksInPlay++;
-			ticksSinceSide++;
-			if (game.bodies !== before.bodies) {
-				entering = true;
-				rushed = false;
-				down = null;
-				keys.newPressNeeded();
-				ticksInPlay = 0;
-				appearedAt = game.piece ? pieceOnBoard(game.piece) : [];
-				ticksSinceDrop = 0;
-				side = 0;
-				carried = 0;
-				ticksSinceSide = Number.POSITIVE_INFINITY;
-				movedSinceDrop = false;
-			} else follow(before);
+			if (game.bodies !== before.bodies) keys.newPressNeeded();
+			motion.tick(before, game, down, keys.heldSide(), current);
 		}
 		// The app draws every frame, so only what changed needs new shapes.
 		if (game.bodies !== shown.bodies) drawPile();
 		if (game.piece !== shown.piece) drawPiece();
-		movePiece();
+		movePiece(ticker.elapsedMS);
 	});
 }
 

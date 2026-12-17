@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { config } from "../../src/config";
 import { PIECE_TYPES, pieceCells, TURNS } from "../../src/core/pieces";
-import { sidePose } from "../../src/render/motion/sideways";
+import { sideSquash } from "../../src/render/motion/sideways";
 
 // The values these tests rely on.
 const values = (squish: number, gap = 12.5) => ({
@@ -15,15 +15,13 @@ const values = (squish: number, gap = 12.5) => ({
 	},
 });
 const T = pieceCells("T", 0);
-const DEEPEST = 50 + 70;
+const DEEPEST = 70;
 
 describe("moving sideways", () => {
-	test("glides, squashes, then ends exactly at rest", () => {
-		expect(sidePose(0, 1, 0, T, values(10)).aside).toBe(-1);
-		expect(sidePose(25, 1, 0, T, values(10)).aside).toBeCloseTo(-0.5);
-		expect(sidePose(DEEPEST, 1, 0, T, values(10)).width).toBeCloseTo(0.9);
-		for (const ms of [250, 400, Infinity]) {
-			expect(sidePose(ms, 1, 0, T, values(10))).toEqual({
+	test("squashes, then ends exactly at rest", () => {
+		expect(sideSquash(DEEPEST, 1, T, values(10)).width).toBeCloseTo(0.9);
+		for (const ms of [200, 400, Infinity]) {
+			expect(sideSquash(ms, 1, T, values(10))).toEqual({
 				aside: 0,
 				width: 1,
 				height: 1,
@@ -32,15 +30,10 @@ describe("moving sideways", () => {
 		}
 	});
 
-	test("at zero it only glides", () => {
-		const pose = sidePose(DEEPEST, 1, 0, T, values(0));
+	test("at zero there's none", () => {
+		const pose = sideSquash(DEEPEST, 1, T, values(0));
 		expect(pose.width).toBe(1);
 		expect(pose.aside).toBe(0);
-	});
-
-	test("the next move carries what's left: no pop", () => {
-		expect(sidePose(0, 1, 0.6, T, values(10)).width).toBeCloseTo(0.94);
-		expect(sidePose(49.99, 1, 0.6, T, values(10)).width).toBeCloseTo(1, 2);
 	});
 
 	test.each(
@@ -60,10 +53,9 @@ describe("moving sideways", () => {
 			const right = Math.max(...cells.map(({ x }) => x)) + 1;
 			const ys = cells.map(({ y }) => y);
 			const tall = Math.max(...ys) - Math.min(...ys) + 1 - gap;
-			const { aside, width, height } = sidePose(
+			const { aside, width, height } = sideSquash(
 				DEEPEST,
 				side,
-				0,
 				cells,
 				values(30, gapPercent),
 			);

@@ -1,0 +1,281 @@
+import type { Config } from "../../config";
+import { TICKS_PER_SECOND } from "../../config/ticks";
+import {
+	canFall,
+	canShift,
+	type Down,
+	type Game,
+	pieceOnBoard,
+	type Shift,
+} from "../../core/game";
+import type { Cell } from "../../core/pieces";
+import { isClear, type Placed } from "./clearance";
+import { entryLift } from "./entry";
+import { fallPose, stillAbove } from "./fall-pose";
+import { glideLift } from "./glide";
+import { type Give, reaction } from "./reaction";
+import { sideSquash } from "./sideways";
+
+const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
+const NEVER = Number.POSITIVE_INFINITY;
+const STILL: Placed = { aside: 0, lift: 0, width: 1, height: 1 };
+
+/** The piece and the pile, as they are to be drawn now. */
+export interface Drawn extends Placed {
+	readonly gives: readonly Give[];
+	/** How far into their give the bodies are, from 0 to 1. */
+	readonly press: number;
+}
+
+interface View {
+	readonly config: Config;
+	/** The board's edge, in cells above the first row. */
+	readonly edge: number;
+	/** How far into the next tick, from 0 to 1. */
+	readonly part: number;
+	/** Since the last picture. */
+	readonly elapsedMs: number;
+	readonly lessMotion: boolean;
+}
+
+/** How much of the way a value goes in `ms`, easing toward where it should be. */
+function toward(ms: number, timeMs: number): number {
+	return timeMs > 0 ? 1 - Math.exp(-ms / timeMs) : 1;
+}
+
+/**
+ * All of the piece's motion, as one. It watches each tick and never changes
+ * the game.
+ *
+ * - Quick moves are one movement: while it's on the move it neither squishes
+ *   nor stretches, and it squashes once, where it stops or lands.
+ * - Whatever it should look like, it eases there, so nothing pops.
+ * - A picture that would cover a body isn't drawn: the nearest clear one is.
+ */
+export class PieceMotion {
+	private sinceDrop = 0;
+	private sinceRush = NEVER; // since down last dropped it
+	private sinceSide = NEVER;
+	private inPlay = 0;
+	private entering = true; // until it first drops a cell
+	private rushed = false; // down made the last drop
+	private down: Down = null;
+	private side = 0; // the last move's
+	private glideFrom = 0;
+	private series = false; // the last move followed another closely
+	private sliding = false; // an arrow is held and it has room to go
+	private squashFor = NEVER; // ticks into the side squash
+	private squashDue = false;
+	private appearedAt: readonly Cell[] = [];
+	private calm = 1; // how much it may squish and stretch while falling
+	private shown: (Placed & { x: number; y: number }) | null = null;
+	private press = 0;
+	private pressed: readonly Cell[] = []; // where it landed
+
+	constructor(game: Game) {
+		this.restart(game);
+	}
+
+	private restart(game: Game): void {
+		this.sinceDrop = 0;
+		this.sinceRush = NEVER;
+		this.sinceSide = NEVER;
+		this.inPlay = 0;
+		this.entering = true;
+		this.rushed = false;
+		this.down = null;
+		this.side = 0;
+		this.glideFrom = 0;
+		this.series = false;
+		this.squashFor = NEVER;
+		this.squashDue = false;
+		this.calm = 1;
+		this.shown = null;
+		this.press = 0;
+		this.pressed = [];
+		this.appearedAt = game.piece ? pieceOnBoard(game.piece) : [];
+	}
+
+	/** One tick of the game, with that tick's keys. */
+	tick(
+		before: Game,
+		game: Game,
+		down: Down,
+		held: Shift,
+		{ motion }: Config,
+	): void {
+		if (game.bodies !== before.bodies) {
+			this.restart(game);
+			return;
+		}
+		const from = before.piece;
+		const to = game.piece;
+		if (!from || !to) return;
+		this.down = down;
+		this.inPlay++;
+		this.sinceDrop++;
+		this.sinceRush++;
+		this.sinceSide++;
+		this.squashFor++;
+
+		if (to.x !== from.x) {
+			const step = to.x - from.x;
+			const ms = this.sinceSide * MS_PER_TICK;
+			const left = this.glideFrom * glideLift(ms, motion.sideGlideTime.value);
+			// It sets off from where it's drawn, also when it turns back.
+			this.glideFrom = left - step;
+			this.series = ms < motion.calmFor.value;
+			this.side = step;
+			this.sinceSide = 0;
+			this.squashFor = NEVER;
+			this.squashDue = true;
+			this.appearedAt = this.appearedAt.map(({ x, y }) => ({ x: x + step, y }));
+			if (to.y === from.y && canFall(before) && !canFall(game)) {
+				// Onto ground: it lands here.
+				this.sinceDrop = Math.ceil(motion.sideGlideTime.value / MS_PER_TICK);
+				this.entering = false;
+				this.pressed = [];
+			}
+		}
+		if (to.y !== from.y) {
+			this.sinceDrop = 0;
+			this.entering = false;
+			this.rushed = down !== null;
+			if (this.rushed) this.sinceRush = 0;
+		}
+
+		const falls = canFall(game);
+		// Going down, or landing, takes the place of a squash sideways.
+		if (down || (!falls && this.squashLanding(motion))) this.squashDue = false;
+		this.sliding = held !== 0 && canShift(game, held);
+		const wait = this.series ? motion.seriesWait : motion.sideWait;
+		if (
+			this.squashDue &&
+			!this.sliding &&
+			this.sinceSide * MS_PER_TICK >= wait.value
+		) {
+			this.squashDue = false;
+			this.squashFor = 0;
+		}
+	}
+
+	private squashLanding(motion: Config["motion"]): boolean {
+		return this.sinceDrop * MS_PER_TICK < motion.landTime.value;
+	}
+
+	/** What to draw now. */
+	draw(game: Game, { config, edge, part, elapsedMs, lessMotion }: View): Drawn {
+		const { piece, rules, bodies } = game;
+		if (!piece || lessMotion) {
+			this.shown = null;
+			return { ...STILL, gives: [], press: 0 };
+		}
+		const { look, motion } = config;
+		const cells = pieceOnBoard(piece);
+		const falls = canFall(game);
+		const time = (ticks: number): number => (ticks + part) * MS_PER_TICK;
+		const stepMs = rules.ticksPerRow * MS_PER_TICK;
+
+		const sideways =
+			this.sliding || time(this.sinceSide) < motion.calmFor.value;
+		this.calm +=
+			((sideways ? 0 : 1) - this.calm) *
+			toward(elapsedMs, motion.calmEase.value);
+		// On the move there's no squish or stretch on each step. Landing always squishes.
+		const hurried = time(this.sinceRush) < motion.calmFor.value;
+		const squish = !falls ? 1 : hurried ? 0 : this.calm;
+		const values = {
+			look,
+			motion: {
+				...motion,
+				stretch: { ...motion.stretch, value: motion.stretch.value * this.calm },
+				squish: { ...motion.squish, value: motion.squish.value * squish },
+			},
+		};
+
+		const from = entryLift(this.appearedAt, bodies, edge, look);
+		const rushing =
+			this.down && !this.entering
+				? Math.max(0, game.untilFall - rules.softDrop * part) /
+					rules.ticksPerRow
+				: undefined;
+		const fall = fallPose(
+			{
+				sinceMs: time(this.sinceDrop),
+				untilMs: (game.untilFall - part) * MS_PER_TICK,
+				stepMs,
+				canFall: falls,
+				enterFrom: this.entering ? from : undefined,
+				rushing,
+				rushedMs: this.rushed ? stepMs / rules.softDrop : undefined,
+			},
+			cells,
+			values,
+		);
+		const above = this.entering
+			? 0
+			: stillAbove(time(this.inPlay), stepMs, from, motion);
+		const squash = sideSquash(time(this.squashFor), this.side, cells, values);
+		const glide = glideLift(time(this.sinceSide), motion.sideGlideTime.value);
+		const wanted: Placed = {
+			aside: this.glideFrom * glide + squash.aside,
+			lift: fall.lift + above,
+			// Squashed sideways, it has that much less room to widen.
+			width: (1 + (fall.width - 1) * (1 - squash.strength)) * squash.width,
+			height: fall.height * squash.height,
+		};
+
+		// Eased in the board's cells, so a move or a drop is no jump.
+		const last = this.shown
+			? {
+					...this.shown,
+					aside: this.shown.x + this.shown.aside - piece.x,
+					lift: this.shown.lift + piece.y - this.shown.y,
+				}
+			: wanted;
+		const share = toward(elapsedMs, motion.smoothing.value);
+		const ease = (a: number, b: number): number => a + (b - a) * share;
+		const eased: Placed = {
+			aside: ease(last.aside, wanted.aside),
+			lift: ease(last.lift, wanted.lift),
+			width: ease(last.width, wanted.width),
+			height: ease(last.height, wanted.height),
+		};
+		// Cutting a corner could cover a body: then go round it.
+		const choices: Placed[] = [
+			eased,
+			{ ...eased, width: 1, height: 1 },
+			{ ...eased, aside: wanted.aside },
+			{ ...eased, lift: wanted.lift },
+			{ ...STILL, aside: eased.aside },
+			{ ...STILL, lift: eased.lift },
+			wanted,
+		];
+		const placed =
+			choices.find((choice) =>
+				isClear(cells, bodies, choice, look.pieceGap.value),
+			) ?? STILL;
+		this.shown = { ...placed, x: piece.x, y: piece.y };
+
+		// What's below gives where it landed, also if the piece then slides on.
+		const hit = fall.hit ?? 0;
+		if (hit > 0 && this.pressed.length === 0) this.pressed = cells;
+		const here =
+			this.pressed[0]?.x === cells[0]?.x && this.pressed[0]?.y === cells[0]?.y;
+		this.press = here
+			? hit
+			: this.press +
+				(0 - this.press) * toward(elapsedMs, motion.calmEase.value);
+		if (this.press === 0 || this.pressed.length === 0)
+			return { ...placed, gives: [], press: 0 };
+		const gives = reaction(this.pressed, bodies, rules.rows, config);
+		// The piece goes down with what it stands on.
+		const sink = here ? gives.piece.sink * this.press : 0;
+		return {
+			...placed,
+			lift: placed.lift - sink,
+			gives: gives.pile,
+			press: this.press,
+		};
+	}
+}

@@ -1,0 +1,170 @@
+import { describe, expect, test } from "vitest";
+import { config } from "../../src/config";
+import {
+	type Down,
+	type Game,
+	pieceOnBoard,
+	type Shift,
+	startGame,
+	stepGame,
+} from "../../src/core/game";
+import { isClear } from "../../src/render/motion/clearance";
+import { PieceMotion } from "../../src/render/motion/piece-motion";
+
+// Designer, 2026-12-17: quick moves gave "lots of fast squish and squash".
+const RULES = { columns: 10, rows: 14, ticksPerRow: 48, softDrop: 20 };
+const TICK = 1000 / 60;
+
+interface Keys {
+	readonly down?: Down;
+	readonly shift?: Shift;
+	readonly held?: Shift;
+}
+
+/** Plays at 120 frames a second and gives every picture. */
+function play(
+	start: Game,
+	ticks: number,
+	keys: (tick: number) => Keys,
+	settled = 30,
+) {
+	let game = start;
+	const motion = new PieceMotion(game);
+	const frames = [];
+	for (let tick = -settled; tick < ticks; tick++) {
+		const { down = null, shift = 0, held = 0 } = tick < 0 ? {} : keys(tick);
+		const before = game;
+		game = stepGame(game, down, shift);
+		motion.tick(before, game, down, held, config);
+		for (const part of [0, 0.5]) {
+			const drawn = motion.draw(game, {
+				config,
+				edge: 0.3,
+				part,
+				elapsedMs: TICK / 2,
+				lessMotion: false,
+			});
+			if (tick >= 0 && game.piece) frames.push({ drawn, game, tick });
+		}
+	}
+	return frames;
+}
+
+/** How often a value turns between growing and shrinking, ignoring tiny wobbles. */
+function turns(values: readonly number[]): number {
+	let count = 0;
+	let way = 0;
+	let anchor = values[0] ?? 0;
+	for (const value of values) {
+		if (Math.abs(value - anchor) < 0.02) continue;
+		const now = Math.sign(value - anchor);
+		if (way && now !== way) count++;
+		way = now;
+		anchor = value;
+	}
+	return count;
+}
+
+const start = () => startGame(RULES, ["T"]);
+
+describe("quick moves are one smooth movement", () => {
+	test("taps in a row squash once, at the end", () => {
+		const frames = play(start(), 45, (tick) => ({
+			shift: [0, 7, 14].includes(tick) ? 1 : 0,
+		}));
+		const during = frames.filter(({ tick }) => tick >= 4 && tick < 20);
+		expect(turns(during.map(({ drawn }) => drawn.width))).toBe(0);
+		expect(Math.min(...frames.map(({ drawn }) => drawn.width))).toBeLessThan(
+			0.95,
+		);
+	});
+
+	test("left and right quickly: no squash until it stops", () => {
+		const frames = play(start(), 30, (tick) => ({
+			shift: tick % 6 ? 0 : tick % 12 ? 1 : -1,
+		}));
+		for (const { drawn } of frames) {
+			expect(Math.abs(drawn.width - 1)).toBeLessThan(0.04);
+			expect(Math.abs(drawn.height - 1)).toBeLessThan(0.04);
+		}
+	});
+
+	test("down and right held: calm on the way, one squash on landing", () => {
+		const frames = play(start(), 60, (tick) => ({
+			down: tick === 0 ? "pressed" : "held",
+			shift: [1, 11, 14, 17].includes(tick) ? 1 : 0,
+			held: tick >= 1 ? 1 : 0,
+		}));
+		const onTheWay = frames.filter(
+			({ tick, game }) => tick >= 6 && (game.piece?.y ?? 0) < 12,
+		);
+		for (const { drawn } of onTheWay.slice(0, 24))
+			expect(Math.abs(drawn.height - 1)).toBeLessThan(0.06);
+		expect(turns(frames.map(({ drawn }) => drawn.height))).toBeLessThanOrEqual(
+			3,
+		);
+		expect(Math.min(...frames.map(({ drawn }) => drawn.height))).toBeLessThan(
+			0.95,
+		);
+	});
+
+	test("one tap still squashes", () => {
+		const frames = play(start(), 24, (tick) => ({ shift: tick ? 0 : 1 }));
+		expect(Math.min(...frames.map(({ drawn }) => drawn.width))).toBeLessThan(
+			0.95,
+		);
+	});
+
+	test("no frame jumps, whatever the keys", () => {
+		const frames = play(start(), 60, (tick) => ({
+			down: tick < 3 || tick > 30 ? null : "held",
+			shift: tick % 7 ? 0 : tick % 21 ? 1 : -1,
+		}));
+		for (let i = 1; i < frames.length; i++) {
+			const a = frames[i - 1];
+			const b = frames[i];
+			if (!a?.game.piece || !b?.game.piece) continue;
+			const across = b.game.piece.x + b.drawn.aside;
+			expect(Math.abs(across - a.game.piece.x - a.drawn.aside)).toBeLessThan(
+				0.4,
+			);
+			const down = b.game.piece.y - b.drawn.lift;
+			expect(Math.abs(down - a.game.piece.y + a.drawn.lift)).toBeLessThan(0.4);
+			expect(Math.abs(b.drawn.width - a.drawn.width)).toBeLessThan(0.035);
+			expect(Math.abs(b.drawn.height - a.drawn.height)).toBeLessThan(0.035);
+		}
+	});
+
+	test("in 100 random games the piece is never drawn over a body", () => {
+		let seed = 7;
+		const next = (below: number): number => {
+			seed = (seed * 16807) % 2147483647;
+			return seed % below;
+		};
+		let covered = "";
+		for (let run = 0; run < 100 && !covered; run++) {
+			let down: Down = null;
+			let held: Shift = 0;
+			const frames = play(
+				startGame(RULES),
+				900,
+				(tick) => {
+					if (tick % 20 === 0) {
+						down = next(4) ? "held" : null;
+						held = ([-1, 0, 1] as const)[next(3)] ?? 0;
+					}
+					return { down, held, shift: next(3) ? 0 : held };
+				},
+				0,
+			);
+			for (const { drawn, game, tick } of frames) {
+				// While the pile gives, the piece rides on it: reaction.test.ts checks that.
+				if (!game.piece || drawn.press > 0) continue;
+				const cells = pieceOnBoard(game.piece);
+				if (!isClear(cells, game.bodies, drawn, config.look.pieceGap.value))
+					covered = `run ${run}, tick ${tick}`;
+			}
+		}
+		expect(covered).toBe("");
+	});
+});

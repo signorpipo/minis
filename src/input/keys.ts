@@ -80,6 +80,11 @@ export class Keys {
 		return side;
 	}
 
+	/** The side that is held, whether or not it moves in this tick. */
+	heldSide(): Shift {
+		return this.sides.at(-1) ?? 0;
+	}
+
 	/** Soft drop, for each new piece. */
 	newPressNeeded(): void {
 		this.held = false;

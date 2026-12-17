@@ -84,14 +84,14 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 
 - [ ] **17. Glide.** Pieces slide between cells instead of jumping. A setting reduces all motion.
   - Checked by: it always ends exactly on its cell.
-  - The falling part was built early, 2026-12-17, at the designer's request: 0.1 s a step, at most half a step, none when the system asks for less motion. Sideways glides came with the arrow keys (0.05 s), and a sideways move must finish a fall glide at once (or it can overlap an overhang).
+  - The falling part was built early, 2026-12-17, at the designer's request: 0.1 s a step, at most half a step, none when the system asks for less motion. Sideways glides came with the arrow keys (0.05 s), and the picture is checked every frame so a glide can't overlap an overhang.
   - With it: less motion arrives here, and every later effect obeys it.
 - [ ] **18. Stretch and squish.** Pieces stretch as they fall and squish as they land, without covering each other.
   - Checked by: they spring back exactly to their shape.
   - With it: widens only into the gap.
-  - Asked for by the designer 2026-12-17, waiting for them to try it: the squash also sideways (10%, 0.2 s, against the edge it heads for, its own Side squash slider). A held arrow lets go of it on the way and squashes where it stops.
+  - Asked for by the designer 2026-12-17, waiting for them to try it: the squash also sideways (10%, 0.2 s, against the edge it heads for, its own Side squash slider). Revised the same day, because fast moves squished and squashed a lot ("more streamlined, smooth"): on the move there is no squish or stretch, only one squash where it stops or lands, and everything eases (25 ms, a Smoothing slider). Glides no longer end at once: instead the picture is checked every frame and never covers a body (`src/render/motion/piece-motion.ts`).
   - Built early and liked by the designer, 2026-12-17 ("I like the squish"): a squish into each new cell while falling (10%, 0.24 s, 0.28 s when it lands (the designer's number), round, with a tiny bounce back), with a Squish slider in the panel (0 turns it off). S and Z squish no deeper than the gap under their overhang.
-  - Built early and kept by the designer, 2026-12-17 ("I really love this"): a spring-like stretch before each drop (12% over 0.2 s, top held, at most half a cell down, only where it can fall). Faster steps stretch less, down to none. A Stretch slider is in the panel. With the arrow keys, a sideways move must end a stretch at once, like a glide.
+  - Built early and kept by the designer, 2026-12-17 ("I really love this"): a spring-like stretch before each drop (12% over 0.2 s, top held, at most half a cell down, only where it can fall). Faster steps stretch less, down to none. A Stretch slider is in the panel. On the move sideways there is no stretch.
   - The step's squish is also the landing squash, with no bigger one on touching down (designer, 2026-12-17).
   - Built then, and "seems to work" for the designer: a new piece falls in from behind the top edge (0.25 s, speeding up), with the rules unchanged. The board clips what is past its edge. No fall-in where a body is in the way.
 - [ ] **19. Jiggle.** What you hit wobbles, and a neighbor gives way a little to make room for the squish.

@@ -116,12 +116,21 @@ export function canFall({ piece, bodies, rules }: Game): boolean {
 	return fits(pieceOnBoard({ ...piece, y: piece.y + 1 }), bodies, rules);
 }
 
+/** Whether the piece has room to move a cell to that side. */
+export function canShift(
+	{ piece, bodies, rules }: Game,
+	shift: Shift,
+): boolean {
+	if (!piece) return false;
+	return fits(pieceOnBoard({ ...piece, x: piece.x + shift }), bodies, rules);
+}
+
 /** The piece a cell to the side, if nothing is in the way. */
 function moved(game: Game, shift: Shift): Game {
-	const { rules, piece, bodies, restedAt } = game;
+	const { rules, piece, restedAt } = game;
 	if (!piece) return game;
 	const aside = { ...piece, x: piece.x + shift };
-	if (!fits(pieceOnBoard(aside), bodies, rules)) return game;
+	if (!canShift(game, shift)) return game;
 	const next = { ...game, piece: aside };
 	// Onto ground: a whole step to lock, but once a row, so it can't stall.
 	if (piece.y > restedAt && canFall(game) && !canFall(next))
