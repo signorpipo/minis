@@ -105,7 +105,7 @@ Before recommending a rule or a number:
 **Explaining**
 - **Show, don't list.** For plans and mechanics use pictures, ideally small animations, one idea per card to go through one by one (the designer loved [plan-cards](docs/art/plan-cards/index.html)). A long table or wall of text doesn't land.
 - Short, plain sentences and everyday words ("slides aside to turn" before "wall kick").
-- **End replies with an ELI5:** a small recap, told like talking, of what was asked, what you did, found and fixed, and what you need from the designer. It must not read like a book: a `## ELI5` title, then a few parts with a `---` line between them. Each part is one big short line (a `###` heading) and one or two short sentences under it, with the key words in bold. What the designer must answer is the last part. Plain words, no bullet points.
+- **End replies with an ELI5, readable in five seconds:** one `---` line to set it apart from the reply, a `## ELI5` title, then at most 4 big one-liners (`###`) of about 8 words or fewer, with the key words in bold: what was done, found or fixed, and last what the designer must answer. Nothing else inside: no paragraphs, bullet points or dividers.
 - The designer's messages can contain dictation slips ("Thetis" for Tetris, "ClodeMD" for CLAUDE.md). Read for the intent; when a slip could change a decision, say how you read it.
 
 **Deciding**
