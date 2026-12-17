@@ -8,7 +8,7 @@ function setup() {
 		Object.assign(event, { code: "ArrowDown", repeat: false, ...more });
 		source.dispatchEvent(event);
 	};
-	return { keys: new Keys(source), send };
+	return { keys: new Keys(source, 10, 3), send };
 }
 
 test("one press, then held, until it's let go", () => {
@@ -48,4 +48,64 @@ test("other keys and shortcuts do nothing", () => {
 	send("keydown", { code: "KeyS" });
 	send("keydown", { ctrlKey: true });
 	expect(keys.softDrop()).toBeNull();
+});
+
+/** The ticks, of the first `ticks`, on which it moves. */
+function moves(keys: Keys, ticks: number): [number, number][] {
+	const found: [number, number][] = [];
+	for (let tick = 0; tick < ticks; tick++) {
+		const shift = keys.shift();
+		if (shift) found.push([tick, shift]);
+	}
+	return found;
+}
+
+test("held: once, a wait of 10 ticks, then every 3", () => {
+	const { keys, send } = setup();
+	send("keydown", { code: "ArrowRight" });
+	expect(moves(keys, 18)).toEqual([
+		[0, 1],
+		[10, 1],
+		[13, 1],
+		[16, 1],
+	]);
+});
+
+test("a tap moves one cell, also if it's shorter than a tick", () => {
+	const { keys, send } = setup();
+	send("keydown", { code: "ArrowLeft" });
+	send("keyup", { code: "ArrowLeft" });
+	expect(moves(keys, 30)).toEqual([[0, -1]]);
+});
+
+test("quick taps aren't lost", () => {
+	const { keys, send } = setup();
+	for (let i = 0; i < 3; i++) {
+		send("keydown", { code: "ArrowLeft" });
+		send("keyup", { code: "ArrowLeft" });
+	}
+	expect(moves(keys, 5)).toHaveLength(3);
+});
+
+test("with both held the last one pressed wins", () => {
+	const { keys, send } = setup();
+	send("keydown", { code: "ArrowLeft" });
+	moves(keys, 5);
+	send("keydown", { code: "ArrowRight" });
+	expect(moves(keys, 12)).toEqual([
+		[0, 1],
+		[10, 1],
+	]);
+	send("keyup", { code: "ArrowRight" });
+	// The one still held waits again, then repeats.
+	expect(moves(keys, 11)).toEqual([[9, -1]]);
+});
+
+test("a side carries into the next piece, but not past leaving the window", () => {
+	const { keys, send } = setup();
+	send("keydown", { code: "ArrowLeft" });
+	keys.newPressNeeded();
+	expect(moves(keys, 1)).toEqual([[0, -1]]);
+	send("blur");
+	expect(moves(keys, 30)).toEqual([]);
 });

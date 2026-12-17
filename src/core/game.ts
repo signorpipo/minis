@@ -20,6 +20,9 @@ export interface Rules {
 /** The soft drop command, for one tick. */
 export type Down = "pressed" | "held" | null;
 
+/** Left, none or right, for one tick. */
+export type Shift = -1 | 0 | 1;
+
 export interface Piece {
 	readonly type: PieceType;
 	readonly turn: Turn;
@@ -38,6 +41,8 @@ export interface Game {
 	readonly piece: Piece | null;
 	/** Ticks until the piece drops a cell, or locks if it can't. */
 	readonly untilFall: number;
+	/** The lowest row the piece has started its wait to lock in. */
+	readonly restedAt: number;
 }
 
 /** The piece's four cells, on the board. */
@@ -87,6 +92,7 @@ export function startGame(
 		bodies: [],
 		piece: null,
 		untilFall: rules.ticksPerRow,
+		restedAt: -1,
 	});
 }
 
@@ -99,6 +105,7 @@ function nextPiece(game: Game): Game {
 	return {
 		...game,
 		piece: room ? piece : null,
+		restedAt: -1,
 		untilFall: rules.ticksPerRow,
 	};
 }
@@ -109,8 +116,30 @@ export function canFall({ piece, bodies, rules }: Game): boolean {
 	return fits(pieceOnBoard({ ...piece, y: piece.y + 1 }), bodies, rules);
 }
 
+/** The piece a cell to the side, if nothing is in the way. */
+function moved(game: Game, shift: Shift): Game {
+	const { rules, piece, bodies, restedAt } = game;
+	if (!piece) return game;
+	const aside = { ...piece, x: piece.x + shift };
+	if (!fits(pieceOnBoard(aside), bodies, rules)) return game;
+	const next = { ...game, piece: aside };
+	// Onto ground: a whole step to lock, but once a row, so it can't stall.
+	if (piece.y > restedAt && canFall(game) && !canFall(next))
+		return { ...next, restedAt: piece.y, untilFall: rules.ticksPerRow };
+	// Off it: the same row can't give that step again.
+	if (!canFall(game) && canFall(next)) return { ...next, restedAt: piece.y };
+	return next;
+}
+
 /** The game one tick later. The same game, once it is over. */
-export function stepGame(game: Game, down: Down = null): Game {
+export function stepGame(
+	before: Game,
+	down: Down = null,
+	shift: Shift = 0,
+): Game {
+	if (!before.piece) return before;
+	// In a tick the move comes first, then the fall.
+	const game = shift ? moved(before, shift) : before;
 	const { rules, piece, bodies, untilFall } = game;
 	if (!piece) return game;
 	const falls = canFall(game);
@@ -124,9 +153,17 @@ export function stepGame(game: Game, down: Down = null): Game {
 		return nextPiece({ ...game, bodies: [...bodies, pieceOnBoard(piece)] });
 	}
 	const dropped = { ...game, piece: { ...piece, y: piece.y + 1 } };
+	if (!canFall(dropped)) {
+		// It landed: what's left over doesn't carry into the lock.
+		return {
+			...dropped,
+			restedAt: dropped.piece.y,
+			untilFall: rules.ticksPerRow,
+		};
+	}
 	return {
 		...dropped,
-		// What's left over carries, so every speed is exact, but not into a lock.
-		untilFall: rules.ticksPerRow + (canFall(dropped) ? left : 0),
+		// What's left over carries, so every speed is exact.
+		untilFall: rules.ticksPerRow + left,
 	};
 }

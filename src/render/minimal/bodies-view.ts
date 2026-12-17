@@ -35,9 +35,15 @@ export class BodiesView extends Container {
 	}
 
 	/** Moves and squashes what's drawn, about `base`: the middle of its bottom edge. */
-	pose(base: Point, lift: number, width: number, height: number): void {
+	pose(
+		base: Point,
+		lift: number,
+		width: number,
+		height: number,
+		aside = 0,
+	): void {
 		this.pivot.set(base.x, base.y);
-		this.position.set(base.x, base.y - lift);
+		this.position.set(base.x + aside, base.y - lift);
 		this.scale.set(width, height);
 	}
 

@@ -40,6 +40,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 - [ ] **5. Move.** Left and right move the piece. Holding moves once, waits a moment, then repeats.
   - Checked by: walls and pieces block it. Repeat timing is exact.
   - With it: 0.17 s is 10 ticks, 0.05 s is 3.
+  - Built 2026-12-17 as approved on the card, waiting for the designer to try it. In a tick the move comes first, then the fall. The last arrow pressed wins. Sliding onto ground gives a whole step before the lock, once a row so it can't stall (feature 9 replaces this).
 - [ ] **6. Turn.** Up and Z turn it. With no room it slides aside, or lifts just enough to turn.
   - Checked by: every turn on floors, walls, stacks and at the top.
   - With it: slide first, then lift; a slide can't jump over a block.
@@ -83,7 +84,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 
 - [ ] **17. Glide.** Pieces slide between cells instead of jumping. A setting reduces all motion.
   - Checked by: it always ends exactly on its cell.
-  - The falling part was built early, 2026-12-17, at the designer's request: 0.1 s a step, at most half a step, none when the system asks for less motion. Sideways glides come with the arrow keys, and a sideways move must finish a fall glide at once (or it can overlap an overhang).
+  - The falling part was built early, 2026-12-17, at the designer's request: 0.1 s a step, at most half a step, none when the system asks for less motion. Sideways glides came with the arrow keys (0.05 s), and a sideways move must finish a fall glide at once (or it can overlap an overhang).
   - With it: less motion arrives here, and every later effect obeys it.
 - [ ] **18. Stretch and squish.** Pieces stretch as they fall and squish as they land, without covering each other.
   - Checked by: they spring back exactly to their shape.
