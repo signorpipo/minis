@@ -20,7 +20,7 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#22**
+Next number: **#23**
 
 ## Open
 
@@ -67,6 +67,7 @@ Next number: **#22**
   - 2026-12-17: **Feature 5 built:** left and right, with the hold and repeat and a 0.05 s glide.
   - 2026-12-17: **The sideways squash is built,** on a Side squash slider. Waiting for the designer to try both.
   - 2026-12-17: Designer: down plus sideways, and quick left and right, gave **"lots of fast squish and squash"**: make it "more streamlined, smooth". Measured frame by frame, then all the piece's motion became one (`piece-motion.ts`): calm on the move, one squash at the end, eased, never covering a body. Waiting for the designer to try it.
+  - 2026-12-17: Designer: better, but a held left or right loses the stretch: **"if you keep pressing, it should stretch more"**, to give the idea of moving. They asked to take it **as a second part, after the bug #22**. Not built.
   - 2026-12-16: Designer: the panel was hard to see over the board; use Breakout Orbit's padding, colour and slight transparency. Done (TECH.md, "First step"). Its exact transparency failed over our pieces, so ours is 80% solid. Waiting for the designer to look.
   - 2026-12-16: Designer: the gap to the board was double, so it now equals the tab's gap; the menu and slider take Breakout Orbit's style; and **its button and panel animation is now the rule for all the UI**, buttons and pages (TECH.md, "UI motion"). Waiting for the designer to look.
   - 2026-12-16: Designer: **"Yes, merge"**. Feature 2, the fused next piece and the UI motion are in main. Next: feature 3, a piece falls, when the designer asks.
@@ -155,6 +156,14 @@ Next number: **#22**
 - **Done when:** the decision is in TECH.md (Platform), after real legal advice if it will be sold.
 - **Notes:** The bare falling-block core is close to Tetris. In [Tetris Holding v. Xio Interactive](https://en.wikipedia.org/wiki/Tetris_Holding,_LLC_v._Xio_Interactive,_Inc.) (D.N.J., 30 May 2012) a look-alike lost on copyright and trade dress; the claimed trade dress included brightly coloured four-block pieces and a playfield higher than wide. Not legal advice. Claude's recommendation: testers only until merging, eggs and Minis are in. Also check the seven-colour sticker pieces and the 10×14 board against this.
   - 2026-12-16: Designer: "Decide later, publish nothing meanwhile."
+
+### #22 · A second touchdown doesn't squash what's below
+- **Type:** bug · **Status:** waiting on designer · **Opened:** 2026-12-17
+- **What:** Reported as "a zeta piece falls down on the bottom, but the upper part touches something, it does not squash". When a piece touches down, slides off and lands again, the pieces under the second landing don't give. The piece itself still squashes.
+- **Done when:** every touchdown squashes what is under it, with a test seen failing first.
+- **Notes:** Came in with 03d27f0: `PieceMotion.pressed` keeps the first landing's cells until the piece locks.
+  - 2026-12-17: Reproduced in a logic-only script with random keys: the pile stayed still on 1129 of 1373 later touchdowns. Clearing `pressed` at each drop, tried on a throwaway copy only, brought that to 94, and the motion's safety test still passed. The other 94, and 132 of 4645 first touchdowns, are not explained yet.
+  - 2026-12-17: A piece touched only at the side never reacts: not built yet (PLAN.md feature 19). Asked the designer which of the two they saw. They asked to be answered before anything else, so the code is untouched.
 
 ## Done
 
