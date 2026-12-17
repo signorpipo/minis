@@ -10,7 +10,14 @@ import {
 import { PIECE_TYPES } from "../../src/core/pieces";
 
 // The values these tests rely on.
-const RULES = { columns: 10, rows: 14, ticksPerRow: 48, softDrop: 20 };
+const RULES = {
+	columns: 10,
+	rows: 14,
+	ticksPerRow: 48,
+	softDrop: 20,
+	hiddenRows: 2,
+	maxLifts: 15,
+};
 
 function shifted(game: Game, shift: Shift, times = 1): Game {
 	let next = game;

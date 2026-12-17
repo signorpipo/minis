@@ -13,7 +13,14 @@ import { isClear } from "../../src/render/motion/clearance";
 import { PieceMotion } from "../../src/render/motion/piece-motion";
 
 // Designer, 2026-12-17: quick moves gave "lots of fast squish and squash".
-const RULES = { columns: 10, rows: 14, ticksPerRow: 48, softDrop: 20 };
+const RULES = {
+	columns: 10,
+	rows: 14,
+	ticksPerRow: 48,
+	softDrop: 20,
+	hiddenRows: 2,
+	maxLifts: 15,
+};
 const TICK = 1000 / 60;
 
 interface Keys {

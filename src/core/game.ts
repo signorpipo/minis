@@ -7,6 +7,9 @@ import {
 	pieceCells,
 	type Turn,
 } from "./pieces";
+import { findTurn } from "./turning";
+
+const NEVER_RESTED = Number.MIN_SAFE_INTEGER; // above every row
 
 /** The values a game runs on, all whole numbers. */
 export interface Rules {
@@ -15,6 +18,10 @@ export interface Rules {
 	readonly ticksPerRow: number;
 	/** Soft drop: how many normal ticks go by in one. At most ticksPerRow. */
 	readonly softDrop: number;
+	/** Rows above the board, where a piece may turn. */
+	readonly hiddenRows: number;
+	/** How many times turning may lift one piece, so it can't climb for ever. */
+	readonly maxLifts: number;
 }
 
 /** The soft drop command, for one tick. */
@@ -22,6 +29,9 @@ export type Down = "pressed" | "held" | null;
 
 /** Left, none or right, for one tick. */
 export type Shift = -1 | 0 | 1;
+
+/** A turn left, none or right, for one tick. */
+export type Spin = -1 | 0 | 1;
 
 export interface Piece {
 	readonly type: PieceType;
@@ -43,6 +53,8 @@ export interface Game {
 	readonly untilFall: number;
 	/** The lowest row the piece has started its wait to lock in. */
 	readonly restedAt: number;
+	/** How many times turning has lifted the piece. */
+	readonly lifts: number;
 }
 
 /** The piece's four cells, on the board. */
@@ -71,13 +83,14 @@ function appear(type: PieceType, columns: number): Piece {
 function fits(
 	cells: readonly Cell[],
 	bodies: Game["bodies"],
-	{ columns, rows }: Rules,
+	{ columns, rows, hiddenRows }: Rules,
 ): boolean {
 	return cells.every(
 		({ x, y }) =>
 			x >= 0 &&
 			x < columns &&
 			y < rows &&
+			y >= -hiddenRows &&
 			!bodies.some((body) => body.some((cell) => cell.x === x && cell.y === y)),
 	);
 }
@@ -92,7 +105,8 @@ export function startGame(
 		bodies: [],
 		piece: null,
 		untilFall: rules.ticksPerRow,
-		restedAt: -1,
+		restedAt: NEVER_RESTED,
+		lifts: 0,
 	});
 }
 
@@ -105,7 +119,8 @@ function nextPiece(game: Game): Game {
 	return {
 		...game,
 		piece: room ? piece : null,
-		restedAt: -1,
+		restedAt: NEVER_RESTED,
+		lifts: 0,
 		untilFall: rules.ticksPerRow,
 	};
 }
@@ -140,15 +155,40 @@ function moved(game: Game, shift: Shift): Game {
 	return next;
 }
 
+/** The piece turned, if there's room once it slides or lifts. */
+function turned(game: Game, spin: -1 | 1): Game {
+	const { rules, piece, bodies, restedAt, lifts } = game;
+	if (!piece) return game;
+	const found = findTurn(piece, spin, lifts < rules.maxLifts, {
+		columns: rules.columns,
+		fits: (cells) => fits(cells, bodies, rules),
+		taken: ({ x, y }) =>
+			bodies.some((body) => body.some((cell) => cell.x === x && cell.y === y)),
+	});
+	if (!found) return game;
+	const { turn, x, y, lift } = found;
+	const next = { ...game, piece: { ...piece, turn, x, y } };
+	// Lifted: a whole step before it falls or locks. Lifts are limited, so it can't stall.
+	if (lift > 0)
+		return { ...next, lifts: lifts + 1, untilFall: rules.ticksPerRow };
+	// The same as for a move.
+	if (y > restedAt && canFall(game) && !canFall(next))
+		return { ...next, restedAt: y, untilFall: rules.ticksPerRow };
+	if (!canFall(game) && canFall(next)) return { ...next, restedAt: y };
+	return next;
+}
+
 /** The game one tick later. The same game, once it is over. */
 export function stepGame(
 	before: Game,
 	down: Down = null,
 	shift: Shift = 0,
+	spin: Spin = 0,
 ): Game {
 	if (!before.piece) return before;
-	// In a tick the move comes first, then the fall.
-	const game = shift ? moved(before, shift) : before;
+	// In a tick the move comes first, then the turn, then the fall.
+	const aside = shift ? moved(before, shift) : before;
+	const game = spin ? turned(aside, spin) : aside;
 	const { rules, piece, bodies, untilFall } = game;
 	if (!piece) return game;
 	const falls = canFall(game);
@@ -159,7 +199,11 @@ export function stepGame(
 	if (left > 0) return { ...game, untilFall: left };
 	if (!falls) {
 		// It locks: a body now, and ground for the next one, in the same tick.
-		return nextPiece({ ...game, bodies: [...bodies, pieceOnBoard(piece)] });
+		const body = pieceOnBoard(piece);
+		const landed = { ...game, bodies: [...bodies, body] };
+		// Wholly inside the hidden rows: game over.
+		if (body.every(({ y }) => y < 0)) return { ...landed, piece: null };
+		return nextPiece(landed);
 	}
 	const dropped = { ...game, piece: { ...piece, y: piece.y + 1 } };
 	if (!canFall(dropped)) {

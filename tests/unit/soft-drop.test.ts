@@ -16,6 +16,8 @@ const start = (ticksPerRow: number, rows = 14): Game =>
 			rows,
 			ticksPerRow,
 			softDrop: softDropUnits(ticksPerRow, 20, 60),
+			hiddenRows: 2,
+			maxLifts: 15,
 		},
 		["T"],
 	);

@@ -109,3 +109,14 @@ test("a side carries into the next piece, but not past leaving the window", () =
 	send("blur");
 	expect(moves(keys, 30)).toEqual([]);
 });
+
+test("up and Z: one turn a press, no repeat, none lost", () => {
+	const { keys, send } = setup();
+	send("keydown", { code: "ArrowUp" });
+	send("keydown", { code: "ArrowUp", repeat: true });
+	send("keydown", { code: "KeyZ" });
+	expect([keys.spin(), keys.spin(), keys.spin()]).toEqual([1, -1, 0]);
+	send("keydown", { code: "ArrowUp" });
+	send("blur");
+	expect(keys.spin()).toBe(0);
+});

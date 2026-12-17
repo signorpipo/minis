@@ -68,6 +68,8 @@ async function start(): Promise<void> {
 		columns: config.board.columns.value,
 		rows: config.board.rows.value,
 		ticksPerRow,
+		hiddenRows: config.board.hiddenRows.value,
+		maxLifts: config.controls.maxLifts.value,
 		softDrop: softDropUnits(
 			ticksPerRow,
 			config.speed.softDrop.value,
@@ -216,7 +218,7 @@ async function start(): Promise<void> {
 		for (let i = 0; i < ticks; i++) {
 			const before = game;
 			const down = keys.softDrop();
-			game = startAgain.step(game, down, keys.shift());
+			game = startAgain.step(game, down, keys.shift(), keys.spin());
 			if (game.bodies !== before.bodies) keys.newPressNeeded();
 			motion.tick(before, game, down, keys.heldSide(), current);
 		}

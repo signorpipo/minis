@@ -44,6 +44,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 - [ ] **6. Turn.** Up and Z turn it. With no room it slides aside, or lifts just enough to turn.
   - Checked by: every turn on floors, walls, stacks and at the top.
   - With it: slide first, then lift; a slide can't jump over a block.
+  - Built 2026-12-17 as decided ("build it as we already decided"), waiting for the designer to try it. In a tick: move, turn, fall. 15 lifts a piece until feature 9. A wall is no block to jump, so the I slides 2 off a wall. A piece may turn into the 2 hidden rows, and locking wholly there is game over.
 - [x] **7. Soft drop.** Holding down makes it 20 times faster, up to 60 rows a second.
   - Checked by: the right speed at every level.
   - Built early, 2026-12-17, at the designer's request ("just quickly implement the down button"), and approved and merged the same day. A press drops a cell at once, down does nothing on the ground, and the piece stays stretched while it rushes.

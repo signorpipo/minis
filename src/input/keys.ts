@@ -1,4 +1,4 @@
-import type { Down, Shift } from "../core/game";
+import type { Down, Shift, Spin } from "../core/game";
 
 // Physical key positions, whatever the keyboard's layout.
 const SOFT_DROP = "ArrowDown";
@@ -6,10 +6,14 @@ const SIDES: Readonly<Record<string, -1 | 1>> = {
 	ArrowLeft: -1,
 	ArrowRight: 1,
 };
+const SPINS: Readonly<Record<string, -1 | 1>> = {
+	ArrowUp: 1,
+	KeyZ: -1,
+};
 
 /**
  * The keys, as the named actions the game understands. Holding a side moves
- * once, waits `waitTicks`, then repeats every `everyTicks`.
+ * once, waits `waitTicks`, then repeats every `everyTicks`. A turn is one press.
  */
 export class Keys {
 	private held = false;
@@ -17,6 +21,7 @@ export class Keys {
 	private sides: (-1 | 1)[] = []; // held, the last one pressed at the end
 	private presses: (-1 | 1)[] = []; // not yet read by a tick
 	private untilRepeat = 0;
+	private spins: (-1 | 1)[] = []; // turns not yet read by a tick
 
 	constructor(
 		source: EventTarget,
@@ -27,7 +32,14 @@ export class Keys {
 			const { code, repeat, ctrlKey, altKey, metaKey, target } =
 				event as KeyboardEvent;
 			const side = SIDES[code];
-			if ((code !== SOFT_DROP && !side) || ctrlKey || altKey || metaKey) return;
+			const spin = SPINS[code];
+			if (
+				(code !== SOFT_DROP && !side && !spin) ||
+				ctrlKey ||
+				altKey ||
+				metaKey
+			)
+				return;
 			// A slider reached with Tab keeps its arrows.
 			if ((target as { tagName?: string } | null)?.tagName === "INPUT") return;
 			event.preventDefault(); // the page doesn't scroll
@@ -35,6 +47,8 @@ export class Keys {
 			if (side) {
 				this.sides = [...this.sides.filter((held) => held !== side), side];
 				this.presses.push(side);
+			} else if (spin) {
+				this.spins.push(spin);
 			} else {
 				this.held = true;
 				this.tapped = true;
@@ -53,6 +67,7 @@ export class Keys {
 			this.newPressNeeded();
 			this.sides = [];
 			this.presses = [];
+			this.spins = [];
 		});
 	}
 
@@ -78,6 +93,11 @@ export class Keys {
 		if (this.untilRepeat > 0) return 0;
 		this.untilRepeat = this.everyTicks;
 		return side;
+	}
+
+	/** A turn, for one tick. */
+	spin(): Spin {
+		return this.spins.shift() ?? 0;
 	}
 
 	/** The side that is held, whether or not it moves in this tick. */

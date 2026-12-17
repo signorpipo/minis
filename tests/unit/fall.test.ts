@@ -11,7 +11,14 @@ import {
 import { PIECE_TYPES } from "../../src/core/pieces";
 
 // The values these tests rely on, so tuning a default doesn't break them.
-const RULES = { columns: 10, rows: 14, ticksPerRow: 48, softDrop: 20 };
+const RULES = {
+	columns: 10,
+	rows: 14,
+	ticksPerRow: 48,
+	softDrop: 20,
+	hiddenRows: 2,
+	maxLifts: 15,
+};
 
 function play(game: Game, ticks: number): Game {
 	let next = game;
@@ -86,7 +93,17 @@ describe("a piece falls", () => {
 	)(
 		"%s on %i x %i at %i ticks a row stays inside, one cell at a time",
 		(type, columns, rows, ticksPerRow) => {
-			let game = startGame({ columns, rows, ticksPerRow, softDrop: 1 }, [type]);
+			let game = startGame(
+				{
+					columns,
+					rows,
+					ticksPerRow,
+					softDrop: 1,
+					hiddenRows: 2,
+					maxLifts: 15,
+				},
+				[type],
+			);
 			for (let tick = 0; tick < rows * ticksPerRow + 2; tick++) {
 				const before = inPlay(game);
 				const next = stepGame(game);

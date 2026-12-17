@@ -50,7 +50,7 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
   1. The piece **slides sideways** and turns anyway, off walls and off other bodies: up to 2 cells for the I, 1 for the others. A slide can't jump over a block. The smaller slide wins, then the one toward the centre.
   2. If no slide fits, it **lifts just enough to turn**: up to 2 cells for the I, 1 for the others, trying the same slides at each height.
   3. With no room even then, the turn doesn't happen.
-  - The lift replaces "never pushed upward", which made 26% of turns on an empty floor fail. With it none fail there, and about 0.1% on stacks. Lifts count toward the landing grace's limit, so a piece can't climb forever.
+  - The lift replaces "never pushed upward", which made 26% of turns on an empty floor fail. With it none fail there, and about 0.1% on stacks. Lifts count toward the landing grace's limit, so a piece can't climb forever. **Until the grace exists, a piece gets 15 lifts** (2026-12-17: with no limit, turning again and again kept 870 of 1,500 test pieces up forever).
 - **Appearing:** flat, centred (rounded to the left). T, J and L have their flat side down.
 - **Landing grace (decided 2026-12-16):** a piece that touches down can still slide or turn for about **0.4 s** (to tune). Moving or turning restarts the grace, at most **15 times** per piece, so it can't stall; after the 15th, the timer just runs out. A hard drop locks at once.
 - Once a piece lands it becomes a **body**. No number is shown: its cells stay visible inside the fused shape, so the player can count them (see VISUAL_STYLE.md).

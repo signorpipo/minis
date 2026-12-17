@@ -8,6 +8,8 @@ test("a full board waits exactly a second, then empties, every time", () => {
 		rows: 14,
 		ticksPerRow: 48,
 		softDrop: 20,
+		hiddenRows: 2,
+		maxLifts: 15,
 	});
 	const again = new StartAgain(60);
 	let game = start;

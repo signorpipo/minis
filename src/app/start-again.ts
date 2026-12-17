@@ -2,6 +2,7 @@ import {
 	type Down,
 	type Game,
 	type Shift,
+	type Spin,
 	startGame,
 	stepGame,
 } from "../core/game";
@@ -15,8 +16,8 @@ export class StartAgain {
 
 	constructor(private readonly waitTicks: number) {}
 
-	step(game: Game, down: Down = null, shift: Shift = 0): Game {
-		if (game.piece) return stepGame(game, down, shift);
+	step(game: Game, down: Down = null, shift: Shift = 0, spin: Spin = 0): Game {
+		if (game.piece) return stepGame(game, down, shift, spin);
 		this.waited++;
 		if (this.waited < this.waitTicks) return game;
 		this.waited = 0;

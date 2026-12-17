@@ -7,6 +7,7 @@ function sized(columns: number, rows: number): Config {
 	return {
 		...config,
 		board: {
+			...config.board,
 			columns: { ...config.board.columns, value: columns },
 			rows: { ...config.board.rows, value: rows },
 		},
