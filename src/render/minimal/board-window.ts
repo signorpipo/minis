@@ -3,9 +3,15 @@ import type { Config } from "../../config";
 import type { Theme } from "./board-view";
 import type { BoardLayout } from "./layout";
 
-/** What is inside the board: nothing shows past the card's edge. */
+/**
+ * Where pieces show: below the top padding, inside the card. While one is
+ * injected also above the board, so it goes in behind the padding and comes
+ * out under it.
+ */
 export class BoardWindow extends Container {
 	private readonly edge = new Graphics();
+	private open = false;
+	private last: [BoardLayout, Config, Theme] | null = null;
 
 	constructor(inside: Container[]) {
 		super({ eventMode: "none" });
@@ -15,18 +21,34 @@ export class BoardWindow extends Container {
 
 	/** Open while a piece is injected from outside the board. */
 	setOpen(open: boolean): void {
-		if (open !== (this.mask === null || this.mask === undefined)) {
-			// Not a mask, it would be drawn over the board.
-			this.edge.visible = !open;
-			this.mask = open ? null : this.edge;
-		}
+		if (open === this.open) return;
+		this.open = open;
+		if (this.last) this.redraw(...this.last);
 	}
 
-	redraw({ card, scale }: BoardLayout, { look }: Config, theme: Theme): void {
-		const { x, y, width, height } = card;
+	redraw(layout: BoardLayout, config: Config, theme: Theme): void {
+		this.last = [layout, config, theme];
+		const { card, cells, header, scale } = layout;
+		const { look } = config;
+		const radius = look.cardCorner.value * scale;
+		const right = card.x + card.width;
+		const bottom = card.y + card.height;
+		const fill = look.card[theme];
+		// One shape: overlapping parts of a mask would cut each other out.
 		this.edge
 			.clear()
-			.roundRect(x, y, width, height, look.cardCorner.value * scale)
-			.fill(look.card[theme]);
+			.roundShape(
+				[
+					{ x: card.x, y: cells.y, radius: 0 },
+					{ x: right, y: cells.y, radius: 0 },
+					{ x: right, y: bottom, radius },
+					{ x: card.x, y: bottom, radius },
+				],
+				0,
+			)
+			.fill(fill);
+		if (!this.open) return;
+		const top = header.y - header.height;
+		this.edge.rect(card.x, top, card.width, card.y - top).fill(fill);
 	}
 }

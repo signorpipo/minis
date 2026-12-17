@@ -98,14 +98,58 @@ describe("around the injection", () => {
 	const lock = 14 * 48;
 	const frames = play(startGame(RULES, ["I", "T"]), lock + 40);
 
-	test("the preview squishes up just before, and not earlier", () => {
-		const early = frames.filter(({ tick }) => tick > 30 && tick < lock - 10);
-		for (const { waiting } of early) expect(waiting.lift).toBeLessThan(0.001);
+	test("the preview sinks just before, and never rises", () => {
+		for (const { waiting, tick } of frames.filter(({ tick }) => tick < lock)) {
+			expect(waiting.lift).toBeLessThanOrEqual(0);
+			if (tick > 30 && tick < lock - 10)
+				expect(waiting.lift).toBeGreaterThan(-0.001);
+		}
 		const last = frames.filter(({ tick }) => tick < lock).at(-1)?.waiting;
-		expect(last?.lift).toBeGreaterThan(0.1);
-		expect(last?.height).toBeLessThan(0.85);
-		expect(last?.width).toBeGreaterThan(1.05);
+		expect(last?.lift).toBeLessThan(-0.05);
 	});
+
+	// Designer, 2026-12-17: "a bit of not super smooth movement when it's injected".
+	test.each(PIECE_TYPES)(
+		"%s goes from preview to grid in one movement",
+		(type) => {
+			const all = play(startGame(RULES, ["I", type]), lock + 16);
+			const ys = pieceCells(type, 0).map(({ y }) => y);
+			const span = Math.max(...ys) - Math.min(...ys) + 1 - GAP / 100;
+			const path = all
+				.filter(({ tick }) => tick >= lock - 8)
+				.map((frame) => {
+					if (frame.tick >= lock) {
+						const { top, bottom } = box(frame);
+						return { y: (top + bottom) / 2, tall: bottom - top };
+					}
+					const { lift, height } = frame.waiting;
+					return { y: SLOT.y - lift, tall: 0.5 * span * height };
+				});
+			const at = 2 * 8; // the frame it sets off
+			for (let i = 1; i <= at + 14; i++) {
+				const now = path[i];
+				const last = path[i - 1];
+				const before = path[i - 2];
+				if (!now || !last) throw new Error("a frame is missing");
+				expect(now.y - last.y, `frame ${i} goes back up`).toBeGreaterThan(
+					-0.01,
+				);
+				expect(
+					Math.abs(now.tall - last.tall),
+					`frame ${i} changes size at once`,
+				).toBeLessThan(0.07);
+				if (!before) continue;
+				const change = now.y - 2 * last.y + before.y;
+				expect(
+					Math.abs(change),
+					`frame ${i} changes speed at once`,
+				).toBeLessThan(0.05);
+			}
+			// It doesn't hang where it sets off.
+			const set = (i: number) => path[i]?.y ?? 0;
+			expect(set(at + 8) - set(at)).toBeGreaterThan(0.2);
+		},
+	);
 
 	test("the piece leaves as squished as the preview was", () => {
 		const after = frames.find(({ tick }) => tick === lock);

@@ -83,7 +83,8 @@ export function fallPose(
 	if (entering && sinceMs < arrival) {
 		// Long like a shot, until it arrives.
 		const done = Math.max(0, sinceMs) / arrival;
-		return stretched(most * (1 - done), 0);
+		// From no stretch to none: it sets off as the shape the preview had.
+		return stretched(most * Math.sin(Math.PI * done) ** 2, 0);
 	}
 	if (!entering && sinceMs < arrival) {
 		// Let go: it sets off exactly as stretched as it was.

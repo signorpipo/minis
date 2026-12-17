@@ -37,7 +37,7 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 ## Board
 - **10 columns × 14 rows** to start (decided 2026-12-14). Not the classic tall, thin 10×20 well: the tank should look like an incubator, close to the concept images.
 - At 1080p this gives cells of about 51 px and Minis of about 41 px. The intakes sit at **row 11** (3/4 height).
-- **2 hidden rows** above the board, so a piece can always turn at the top. New pieces still **appear in view**, on the top visible row, since there is no ghost piece. Only the picture **is injected from the next-piece preview**: just before, the preview squishes a little up, then it shoots down and grows into that row, in about 0.25 s (designer, 2026-12-17; replaces falling in from behind the edge).
+- **2 hidden rows** above the board, so a piece can always turn at the top. New pieces still **appear in view**, on the top visible row, since there is no ghost piece. Only the picture **is injected from the next-piece preview**: just before, the preview squishes and starts to sink, then in one movement it disappears behind the board's top padding and comes out under it, growing into that row, in about 0.25 s (designer, 2026-12-17; replaces falling in from behind the edge).
 - Prototype 1 also tries **10×12** (bigger Minis, shorter stairs, tops out faster) and **10×16** (more room, smaller Minis). The playtest decides.
 
 ## Pieces
