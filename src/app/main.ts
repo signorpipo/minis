@@ -140,6 +140,13 @@ async function start(): Promise<void> {
 			motion: { ...motion, runStretch: { ...motion.runStretch, value } },
 		};
 	};
+	const setTurnTime = (value: number): void => {
+		const { motion } = current;
+		current = {
+			...current,
+			motion: { ...motion, turnTime: { ...motion.turnTime, value } },
+		};
+	};
 	const tab =
 		import.meta.env.MODE === "production"
 			? null
@@ -149,6 +156,7 @@ async function start(): Promise<void> {
 					{ setting: config.motion.stretch, change: setStretch },
 					{ setting: config.motion.sideSquish, change: setSideSquish },
 					{ setting: config.motion.runStretch, change: setRunStretch },
+					{ setting: config.motion.turnTime, change: setTurnTime },
 					{ setting: config.motion.pileSquash, change: setPileSquash },
 					{ setting: config.motion.landTime, change: setLandTime },
 					{ setting: config.motion.smoothing, change: setSmoothing },
@@ -176,6 +184,13 @@ async function start(): Promise<void> {
 		});
 		pile.pose(game.bodies, drawn.gives, drawn.press, layout, current);
 		if (!game.piece) return;
+		falling.spin(
+			{
+				x: layout.cells.x + drawn.about.x * layout.cell,
+				y: layout.cells.y + drawn.about.y * layout.cell,
+			},
+			drawn.angle,
+		);
 		falling.pose(
 			bottomMiddle(pieceOnBoard(game.piece), layout, current),
 			drawn.lift * layout.cell,

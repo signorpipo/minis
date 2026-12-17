@@ -8,14 +8,16 @@ import {
 	pieceOnBoard,
 	type Shift,
 } from "../../core/game";
-import type { Cell } from "../../core/pieces";
-import { isClear, type Placed } from "./clearance";
+import { type Cell, TURNS, turnMiddle } from "../../core/pieces";
+import { isClear, type Placed, type Point } from "./clearance";
 import { entryLift } from "./entry";
 import { fallPose, stillAbove } from "./fall-pose";
-import { glideLift } from "./glide";
+import { glideLength, glideLift } from "./glide";
 import { type Give, reaction } from "./reaction";
 import { RunStretch } from "./run-stretch";
 import { sideSquash } from "./sideways";
+import { stepSquish } from "./squish";
+import { type Swing, swingHasRoom, swingLeft, swingStart } from "./swing";
 
 const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 const NEVER = Number.POSITIVE_INFINITY;
@@ -23,6 +25,8 @@ const STILL: Placed = { aside: 0, lift: 0, width: 1, height: 1 };
 
 /** The piece and the pile, as they are to be drawn now. */
 export interface Drawn extends Placed {
+	readonly angle: number;
+	readonly about: Point;
 	readonly gives: readonly Give[];
 	/** How far into their give the bodies are, from 0 to 1. */
 	readonly press: number;
@@ -48,6 +52,7 @@ function toward(ms: number, timeMs: number): number {
  * All of the piece's motion, as one. It watches each tick and never changes
  * the game.
  *
+ * - A turn swings round where there's room, then squashes once (swing.ts).
  * - A held arrow stretches it out behind while it runs (run-stretch.ts).
  * - Quick moves are one movement: while it's on the move it neither squishes
  *   nor stretches, and it squashes once, where it stops or lands.
@@ -70,6 +75,11 @@ export class PieceMotion {
 	private heldFor = 0; // ticks, for that side
 	private running = false; // a held arrow is repeating
 	private readonly runStretch = new RunStretch();
+	private sinceTurn = NEVER;
+	private swing: Swing | null = null;
+	private turnSeries = false; // the last turn followed another closely
+	private turnSquashFor = NEVER;
+	private turnSquashDue = false;
 	private squashFor = NEVER; // ticks into the side squash
 	private squashDue = false;
 	private appearedAt: readonly Cell[] = [];
@@ -96,6 +106,11 @@ export class PieceMotion {
 		this.series = false;
 		this.squashFor = NEVER;
 		this.squashDue = false;
+		this.sinceTurn = NEVER;
+		this.swing = null;
+		this.turnSeries = false;
+		this.turnSquashFor = NEVER;
+		this.turnSquashDue = false;
 		this.running = false;
 		this.runStretch.reset();
 		this.calm = 1;
@@ -112,8 +127,9 @@ export class PieceMotion {
 		game: Game,
 		down: Down,
 		held: Shift,
-		{ motion }: Config,
+		config: Config,
 	): void {
+		const { motion } = config;
 		// A held arrow carries into the next piece, so count it first.
 		this.heldFor = held !== 0 && held === this.heldSide ? this.heldFor + 1 : 0;
 		this.heldSide = held;
@@ -131,8 +147,12 @@ export class PieceMotion {
 		this.sinceRush++;
 		this.sinceSide++;
 		this.squashFor++;
+		this.sinceTurn++;
+		this.turnSquashFor++;
 
-		if (to.x !== from.x) {
+		const turned = to.turn !== from.turn;
+		if (turned) this.turn(before, game, config);
+		if (to.x !== from.x && !turned) {
 			const step = to.x - from.x;
 			const ms = this.sinceSide * MS_PER_TICK;
 			const left = this.glideFrom * glideLift(ms, motion.sideGlideTime.value);
@@ -153,7 +173,8 @@ export class PieceMotion {
 				this.toPress = true;
 			}
 		}
-		if (to.y !== from.y) {
+		// Lifted to turn is no drop.
+		if (to.y > from.y) {
 			this.sinceDrop = 0;
 			this.toPress = true;
 			this.entering = false;
@@ -164,6 +185,13 @@ export class PieceMotion {
 		const falls = canFall(game);
 		// Going down, or landing, takes the place of a squash sideways.
 		if (down || (!falls && this.squashLanding(motion))) this.squashDue = false;
+		if (down || (!falls && this.squashLanding(motion)))
+			this.turnSquashDue = false;
+		const turnWait = this.turnSeries ? motion.seriesWait : motion.sideWait;
+		if (this.turnSquashDue && this.sinceTurn * MS_PER_TICK >= turnWait.value) {
+			this.turnSquashDue = false;
+			this.turnSquashFor = 0;
+		}
 		this.sliding = held !== 0 && canShift(game, held);
 		const wait = this.series ? motion.seriesWait : motion.sideWait;
 		if (
@@ -176,6 +204,62 @@ export class PieceMotion {
 		}
 	}
 
+	/** The piece turned: swing it there if there's room, else change it at once. */
+	private turn(before: Game, game: Game, { look, motion }: Config): void {
+		const from = before.piece;
+		const to = game.piece;
+		if (!from || !to) return;
+		const { rules, bodies } = game;
+		const ms = this.sinceTurn * MS_PER_TICK;
+		const spin =
+			(to.turn - from.turn + TURNS.length) % TURNS.length === 1 ? 1 : -1;
+		const angleNow = this.swing ? this.swing.angle * swingLeft(ms, motion) : 0;
+		const shown = this.shown ?? { ...STILL, x: from.x, y: from.y };
+		const swing: Swing = {
+			angle: swingStart(spin, angleNow),
+			aside: shown.x + shown.aside - to.x,
+			// Still coming in from above, that carries on by itself.
+			lift: this.entering ? 0 : shown.lift + to.y - shown.y,
+		};
+		const middle = turnMiddle(to.type);
+		const room = swingHasRoom(
+			pieceOnBoard(to),
+			bodies,
+			{ x: to.x + middle, y: to.y + middle },
+			swing,
+			look.pieceGap.value,
+			rules,
+		);
+		this.swing = room ? swing : null;
+		// With no room it's the new shape at once, with nothing left to ease.
+		if (!room) this.shown = null;
+		this.turnSeries = ms < motion.calmFor.value;
+		this.sinceTurn = 0;
+		this.turnSquashFor = NEVER;
+		this.turnSquashDue = true;
+		// The swing takes over from any glide, and from a squash sideways.
+		this.glideFrom = 0;
+		this.squashFor = NEVER;
+		this.squashDue = false;
+		this.appearedAt = this.appearedAt.map(({ x, y }) => ({
+			x: x + to.x - from.x,
+			y,
+		}));
+		const stepMs = rules.ticksPerRow * MS_PER_TICK;
+		if (canFall(before) && !canFall(game)) {
+			// Onto ground: it lands here, once it's round.
+			const arrived = Math.max(
+				motion.turnTime.value,
+				glideLength(stepMs, motion),
+			);
+			this.sinceDrop = Math.ceil(arrived / MS_PER_TICK);
+			this.entering = false;
+			this.toPress = true;
+		} else if (!this.entering) {
+			this.sinceDrop = NEVER;
+		}
+	}
+
 	private squashLanding(motion: Config["motion"]): boolean {
 		return this.sinceDrop * MS_PER_TICK < motion.landTime.value;
 	}
@@ -185,7 +269,8 @@ export class PieceMotion {
 		const { piece, rules, bodies } = game;
 		if (!piece || lessMotion) {
 			this.shown = null;
-			return { ...STILL, gives: [], press: 0 };
+			this.swing = null;
+			return { ...STILL, angle: 0, about: { x: 0, y: 0 }, gives: [], press: 0 };
 		}
 		const { look, motion } = config;
 		const cells = pieceOnBoard(piece);
@@ -194,7 +279,9 @@ export class PieceMotion {
 		const stepMs = rules.ticksPerRow * MS_PER_TICK;
 
 		const sideways =
-			this.sliding || time(this.sinceSide) < motion.calmFor.value;
+			this.sliding ||
+			time(this.sinceSide) < motion.calmFor.value ||
+			time(this.sinceTurn) < motion.calmFor.value;
 		this.calm +=
 			((sideways ? 0 : 1) - this.calm) *
 			toward(elapsedMs, motion.calmEase.value);
@@ -234,12 +321,24 @@ export class PieceMotion {
 			: stillAbove(time(this.inPlay), stepMs, from, motion);
 		const squash = sideSquash(time(this.squashFor), this.side, cells, values);
 		const glide = glideLift(time(this.sinceSide), motion.sideGlideTime.value);
+		// After a turn, the same small squash as a step.
+		const settle = stepSquish(
+			time(this.turnSquashFor),
+			motion.squishTime.value,
+			cells,
+			config,
+		);
+		const left = this.swing ? swingLeft(time(this.sinceTurn), motion) : 0;
 		const wanted: Placed = {
-			aside: this.glideFrom * glide + squash.aside,
-			lift: fall.lift + above,
+			aside:
+				this.glideFrom * glide + squash.aside + (this.swing?.aside ?? 0) * left,
+			lift: fall.lift + above + (this.swing?.lift ?? 0) * left,
 			// Squashed sideways, it has that much less room to widen.
-			width: (1 + (fall.width - 1) * (1 - squash.strength)) * squash.width,
-			height: fall.height * squash.height,
+			width:
+				(1 + (fall.width - 1) * (1 - squash.strength)) *
+				squash.width *
+				settle.width,
+			height: fall.height * squash.height * settle.height,
 		};
 
 		// Eased in the board's cells, so a move or a drop is no jump.
@@ -268,20 +367,37 @@ export class PieceMotion {
 			{ ...STILL, lift: eased.lift },
 			wanted,
 		];
-		const settled =
-			choices.find((choice) =>
-				isClear(cells, bodies, choice, look.pieceGap.value),
-			) ?? STILL;
+		const middle = turnMiddle(piece.type);
+		const about = { x: piece.x + middle, y: piece.y + middle };
+		const clear = (choice: Placed): boolean =>
+			isClear(cells, bodies, choice, look.pieceGap.value, rules);
+		let angle = left > 0 && this.swing ? this.swing.angle * left : 0;
+		let settled: Placed | undefined;
+		if (angle !== 0) {
+			const round = [
+				eased,
+				{ ...eased, width: 1, height: 1 },
+				{ ...STILL, aside: wanted.aside, lift: wanted.lift },
+			];
+			settled = round.find((choice) => clear({ ...choice, angle, about }));
+			// Something moved into the swing's way: the new shape at once.
+			if (!settled) {
+				this.swing = null;
+				angle = 0;
+			}
+		}
+		settled ??= choices.find(clear) ?? STILL;
 		this.shown = { ...settled, x: piece.x, y: piece.y };
 		// Not while it presses on the pile: what's round it is moving then.
-		const runs = this.running && this.sliding && (fall.hit ?? 0) === 0;
+		const runs =
+			this.running && this.sliding && angle === 0 && (fall.hit ?? 0) === 0;
 		const placed = this.runStretch.apply(
 			cells,
 			bodies,
-			settled,
+			angle === 0 ? settled : { ...settled, angle, about },
 			runs ? this.side : 0,
 			hurried,
-			rules.columns,
+			rules,
 			elapsedMs,
 			config,
 		);
@@ -300,13 +416,15 @@ export class PieceMotion {
 			: this.press +
 				(0 - this.press) * toward(elapsedMs, motion.calmEase.value);
 		if (this.press === 0 || this.pressed.length === 0)
-			return { ...placed, gives: [], press: 0 };
+			return { ...placed, angle, about, gives: [], press: 0 };
 		const gives = reaction(this.pressed, bodies, rules.rows, config);
 		// The piece goes down with what it stands on.
 		const sink = here ? gives.piece.sink * this.press : 0;
 		return {
 			...placed,
 			lift: placed.lift - sink,
+			angle,
+			about,
 			gives: gives.pile,
 			press: this.press,
 		};

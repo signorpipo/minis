@@ -25,6 +25,11 @@ const APPEARS: Record<PieceType, readonly string[]> = {
 	L: ["..X", "XXX", "..."],
 };
 
+/** The middle of the square box a piece turns in, from the box's corner. */
+export function turnMiddle(type: PieceType): number {
+	return APPEARS[type].length / 2;
+}
+
 function rotations(box: readonly string[]): readonly (readonly Cell[])[] {
 	let cells: readonly Cell[] = box.flatMap((row, y) =>
 		[...row].flatMap((mark, x) => (mark === "X" ? [{ x, y }] : [])),

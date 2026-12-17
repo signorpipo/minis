@@ -166,7 +166,7 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - **Steps:** (1) the core working, (2) motion and squish, (3) sounds. Playable after each, at both links.
 - **Timebox:** those three steps, with a stop after each for the designer to play.
 - **Rules:** as written above (Controls, Board, Pieces, Resolving a placement, Score and game over), with no merging, eggs or Minis.
-- **Feel, starting values:** pieces glide between cells; about 10% squish on each step, which is also the landing squash (slower there, and round), and the same squash sideways when moved, but **quick moves are one smooth movement** with one squash where it stops or lands, and a held arrow stretches it out behind (20%) to give the idea of moving, never covering a neighbour; a smaller jiggle in the bodies it hit; a few particles; **no screen shake**; less motion when the system asks for it.
+- **Feel, starting values:** pieces glide between cells; about 10% squish on each step, which is also the landing squash (slower there, and round), and the same squash sideways when moved, but **quick moves are one smooth movement** with one squash where it stops or lands, and a held arrow stretches it out behind (20%) to give the idea of moving, a turn swings round quickly where there's room (0.09 s), never covering a neighbour; a smaller jiggle in the bodies it hit; a few particles; **no screen shake**; less motion when the system asks for it.
 - **Sound:** a volume slider and mute, like Breakout Orbit. No music.
 - **Readouts:** lines, best lines, next piece, time. No score (points only come from Minis).
 - **Platform:** PC keyboard, tested in Chrome and Edge. No touch or gamepad.

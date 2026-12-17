@@ -6,6 +6,7 @@ import {
 	type Game,
 	pieceOnBoard,
 	type Shift,
+	type Spin,
 	startGame,
 	stepGame,
 } from "../../src/core/game";
@@ -27,6 +28,7 @@ interface Keys {
 	readonly down?: Down;
 	readonly shift?: Shift;
 	readonly held?: Shift;
+	readonly spin?: Spin;
 }
 
 /** Plays at 120 frames a second and gives every picture. */
@@ -40,9 +42,14 @@ function play(
 	const motion = new PieceMotion(game);
 	const frames = [];
 	for (let tick = -settled; tick < ticks; tick++) {
-		const { down = null, shift = 0, held = 0 } = tick < 0 ? {} : keys(tick);
+		const {
+			down = null,
+			shift = 0,
+			held = 0,
+			spin = 0,
+		} = tick < 0 ? {} : keys(tick);
 		const before = game;
-		game = stepGame(game, down, shift);
+		game = stepGame(game, down, shift, spin);
 		motion.tick(before, game, down, held, config);
 		for (const part of [0, 0.5]) {
 			const drawn = motion.draw(game, {
@@ -318,5 +325,93 @@ describe("a held arrow stretches it (designer: the idea of moving)", () => {
 			if (!a || !b) continue;
 			expect(Math.abs(b.drawn.width - a.drawn.width)).toBeLessThan(0.04);
 		}
+	});
+});
+
+describe("turning swings round", () => {
+	const once = () =>
+		play(start(), 30, (tick) => ({ spin: tick === 0 ? 1 : 0 }));
+
+	test("it starts as the old shape and ends exactly as the new", () => {
+		const frames = once();
+		expect(frames[0]?.drawn.angle).toBeCloseTo(-Math.PI / 2, 1);
+		expect(frames.at(-1)?.drawn.angle).toBe(0);
+		for (let i = 1; i < frames.length; i++) {
+			const turn =
+				(frames[i]?.drawn.angle ?? 0) - (frames[i - 1]?.drawn.angle ?? 0);
+			expect(turn).toBeGreaterThanOrEqual(0); // one way only
+			expect(turn).toBeLessThan(0.4); // and no jump, at 120 frames a second
+		}
+	});
+
+	test("then one small squash", () => {
+		const lowest = Math.min(...once().map(({ drawn }) => drawn.height));
+		expect(lowest).toBeLessThan(0.95);
+	});
+
+	test("quick turns squash once, at the end", () => {
+		const frames = play(start(), 45, (tick) => ({
+			spin: [0, 7, 14].includes(tick) ? 1 : 0,
+		}));
+		const during = frames.filter(({ tick }) => tick >= 2 && tick < 22);
+		for (const { drawn } of during)
+			expect(Math.abs(drawn.height - 1)).toBeLessThan(0.05);
+		expect(Math.min(...frames.map(({ drawn }) => drawn.height))).toBeLessThan(
+			0.95,
+		);
+	});
+
+	test("with no room it's the new shape at once", () => {
+		let game = startGame(RULES, ["I"]);
+		if (!game.piece) throw new Error("no piece in play");
+		// The corner it would swing through is full.
+		game = {
+			...game,
+			bodies: [[{ x: 3, y: 4 }], [{ x: 6, y: 4 }]],
+			piece: { ...game.piece, y: 4 },
+		};
+		const frames = play(game, 10, (tick) => ({ spin: tick === 0 ? 1 : 0 }), 0);
+		expect(frames[0]?.game.piece?.turn).toBe(1);
+		for (const { drawn } of frames) expect(drawn.angle).toBe(0);
+	});
+
+	test("in 100 random games with turns it covers no body, wall or floor", () => {
+		let seed = 13;
+		const next = (below: number): number => {
+			seed = (seed * 16807) % 2147483647;
+			return seed % below;
+		};
+		let wrong = "";
+		let swings = 0;
+		for (let run = 0; run < 100 && !wrong; run++) {
+			let down: Down = null;
+			let held: Shift = 0;
+			const frames = play(
+				startGame(RULES),
+				900,
+				(tick) => {
+					if (tick % 20 === 0) {
+						down = next(3) ? null : "held";
+						held = ([-1, 0, 1] as const)[next(3)] ?? 0;
+					}
+					const spin = next(9) ? 0 : next(2) ? 1 : -1;
+					return { down, held, spin, shift: next(4) ? 0 : held };
+				},
+				0,
+			);
+			for (const { drawn, game, tick } of frames) {
+				if (!game.piece || drawn.press > 0) continue;
+				if (drawn.angle !== 0) swings++;
+				const cells = pieceOnBoard(game.piece);
+				const gap = config.look.pieceGap.value;
+				if (!isClear(cells, game.bodies, drawn, gap))
+					wrong = `over a body: run ${run}, tick ${tick}`;
+				// A stretch may reach a little into the card's padding, a swing may not.
+				if (drawn.angle !== 0 && !isClear(cells, [], drawn, gap, game.rules))
+					wrong = `past an edge: run ${run}, tick ${tick}`;
+			}
+		}
+		expect(wrong).toBe("");
+		expect(swings).toBeGreaterThan(500);
 	});
 });

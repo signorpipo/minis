@@ -1,6 +1,6 @@
 import type { Config } from "../../config";
 import type { Cell } from "../../core/pieces";
-import { isClear, type Placed } from "./clearance";
+import { type Edges, isClear, type Placed } from "./clearance";
 
 const PERCENT = 100;
 const SEARCH = 8; // halvings, to under 1% of the stretch
@@ -49,7 +49,7 @@ export class RunStretch {
 		placed: Placed,
 		running: number,
 		goingDown: boolean,
-		columns: number,
+		edges: Edges,
 		elapsedMs: number,
 		{ look, motion }: Pick<Config, "look" | "motion">,
 	): Placed {
@@ -78,7 +78,9 @@ export class RunStretch {
 		const long = (right - left - gap) * placed.width;
 		// The room behind: up to the wall, and less than a cell.
 		const back =
-			this.side > 0 ? left + placed.aside : columns - right - placed.aside;
+			this.side > 0
+				? left + placed.aside
+				: edges.columns - right - placed.aside;
 		const room = Math.max(0, Math.min(motion.runReach.value / PERCENT, back));
 		let fits = Math.min(this.amount, room / long);
 
@@ -89,6 +91,8 @@ export class RunStretch {
 				bodies,
 				stretched(cells, placed, this.side, amount, gap, thin),
 				look.pieceGap.value,
+				// Mid-swing it may not poke past a wall or the floor.
+				placed.angle ? edges : undefined,
 			);
 		if (!clear(fits)) {
 			let low = 0;

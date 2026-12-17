@@ -19,6 +19,7 @@ export const motion = {
   sideGlideTime: slider("Sideways glide time", 50, { min: 0, max: 150, step: 10, unit: "ms" }),
   sideSquish: slider("Side squash", 10, { min: 0, max: 30, step: 1, unit: "%" }),
   sideSquishTime: slider("Side squash time", 200, { min: 0, max: 500, step: 10, unit: "ms" }),
+  turnTime: slider("Turn time", 90, { min: 0, max: 250, step: 10, unit: "ms" }),
   runStretch: slider("Held stretch", 20, { min: 0, max: 40, step: 1, unit: "%" }),
   runThin: slider("Held stretch, thinner by", 25, { min: 0, max: 100, step: 5, unit: "% of stretch" }),
   runGrow: slider("Held stretch grows over", 120, { min: 20, max: 500, step: 10, unit: "ms" }),

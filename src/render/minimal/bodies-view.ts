@@ -47,6 +47,15 @@ export class BodiesView extends Container {
 		this.scale.set(width, height);
 	}
 
+	/** Turns what's drawn about `centre`, inside any squash. */
+	spin(centre: Point, angle: number): void {
+		for (const part of [this.shapes, this.seamLines]) {
+			part.pivot.set(centre.x, centre.y);
+			part.position.set(centre.x, centre.y);
+			part.rotation = angle;
+		}
+	}
+
 	redraw(
 		bodies: readonly (readonly Cell[])[],
 		{ cell, cells, scale }: BoardLayout,
