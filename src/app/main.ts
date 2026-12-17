@@ -22,7 +22,7 @@ import { entryLift } from "../render/motion/entry";
 import { fallPose, type Pose, stillAbove } from "../render/motion/fall-pose";
 import { glideLength } from "../render/motion/glide";
 import { reaction } from "../render/motion/reaction";
-import { sideGlide } from "../render/motion/sideways";
+import { sideGlide, sidePose, sideStrength } from "../render/motion/sideways";
 import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
 import { StartAgain } from "./start-again";
@@ -130,6 +130,13 @@ async function start(): Promise<void> {
 			motion: { ...motion, landTime: { ...motion.landTime, value } },
 		};
 	};
+	const setSideSquish = (value: number): void => {
+		const { motion } = current;
+		current = {
+			...current,
+			motion: { ...motion, sideSquish: { ...motion.sideSquish, value } },
+		};
+	};
 	const tab =
 		import.meta.env.MODE === "production"
 			? null
@@ -137,6 +144,7 @@ async function start(): Promise<void> {
 					{ setting: config.look.pieceGap, change: setPieceGap },
 					{ setting: config.motion.squish, change: setSquish },
 					{ setting: config.motion.stretch, change: setStretch },
+					{ setting: config.motion.sideSquish, change: setSideSquish },
 					{ setting: config.motion.pileSquash, change: setPileSquash },
 					{ setting: config.motion.landTime, change: setLandTime },
 				]);
@@ -149,6 +157,7 @@ async function start(): Promise<void> {
 	let rushed = false; // down made the last drop
 	let side = 0; // the last move's, since the piece appeared
 	let ticksSinceSide = Number.POSITIVE_INFINITY;
+	let carried = 0; // the side squash left over from the move before
 	let movedSinceDrop = false;
 	let entering = true; // until the piece first drops a cell
 	let layout: BoardLayout;
@@ -216,12 +225,17 @@ async function start(): Promise<void> {
 			pile.pose(game.bodies, gives.pile, hit, layout, current);
 			sink = gives.piece.sink * hit;
 		} else pile.pose(game.bodies, [], 0, layout, current);
+		const across = lessMotion.matches
+			? { aside: 0, width: 1, height: 1, strength: 0 }
+			: sidePose(sinceSide, side, carried, cells, current);
+		// Squashed sideways, it has that much less room to widen.
+		const wide = 1 + (width - 1) * (1 - across.strength);
 		falling.pose(
 			bottomMiddle(cells, layout, current),
 			(lift + above - sink) * layout.cell,
-			width,
-			height,
-			behind * layout.cell,
+			wide * across.width,
+			height * across.height,
+			across.aside * layout.cell,
 		);
 	};
 
@@ -233,7 +247,19 @@ async function start(): Promise<void> {
 		if (!from || !to) return;
 		const stepMs = game.rules.ticksPerRow * MS_PER_TICK;
 		if (to.x !== from.x) {
-			side = to.x - from.x;
+			const toward = to.x - from.x;
+			carried =
+				toward === side
+					? Math.max(
+							0,
+							sideStrength(
+								ticksSinceSide * MS_PER_TICK,
+								carried,
+								current.motion,
+							),
+						)
+					: 0;
+			side = toward;
 			ticksSinceSide = 0;
 			movedSinceDrop = true;
 			appearedAt = appearedAt.map(({ x, y }) => ({ x: x + side, y }));
@@ -302,6 +328,7 @@ async function start(): Promise<void> {
 				appearedAt = game.piece ? pieceOnBoard(game.piece) : [];
 				ticksSinceDrop = 0;
 				side = 0;
+				carried = 0;
 				ticksSinceSide = Number.POSITIVE_INFINITY;
 				movedSinceDrop = false;
 			} else follow(before);

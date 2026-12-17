@@ -89,6 +89,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 - [ ] **18. Stretch and squish.** Pieces stretch as they fall and squish as they land, without covering each other.
   - Checked by: they spring back exactly to their shape.
   - With it: widens only into the gap.
+  - Asked for by the designer 2026-12-17, waiting for them to try it: the squash also sideways (10%, 0.2 s, against the edge it heads for, its own Side squash slider). A held arrow lets go of it on the way and squashes where it stops.
   - Built early and liked by the designer, 2026-12-17 ("I like the squish"): a squish into each new cell while falling (10%, 0.24 s, 0.28 s when it lands (the designer's number), round, with a tiny bounce back), with a Squish slider in the panel (0 turns it off). S and Z squish no deeper than the gap under their overhang.
   - Built early and kept by the designer, 2026-12-17 ("I really love this"): a spring-like stretch before each drop (12% over 0.2 s, top held, at most half a cell down, only where it can fall). Faster steps stretch less, down to none. A Stretch slider is in the panel. With the arrow keys, a sideways move must end a stretch at once, like a glide.
   - The step's squish is also the landing squash, with no bigger one on touching down (designer, 2026-12-17).
