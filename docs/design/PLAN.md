@@ -33,7 +33,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - To settle when we reach it: the order of several inputs in the same tick.
 - [x] **4. Land, stack, restart.** Pieces land and pile up. When it is full, it waits a second and starts again.
   - Checked by: whole runs on every board size and speed: no overlaps, nothing floating, always ends.
-  - Built 2026-12-17 as the smallest version the designer approved, and approved the same day ("The rest seems to be okay"), not merged yet. A piece locks when its next drop fails, the seven shapes take turns, and it starts again by itself (`src/app/start-again.ts`, delete when R restarts).
+  - Built 2026-12-17 as the smallest version the designer approved, and approved the same day ("The rest seems to be okay"), merged 2026-12-17. A piece locks when its next drop fails, the seven shapes take turns, and it starts again by itself (`src/app/start-again.ts`, delete when R restarts).
   - With it: plain locking, the next piece, game over with no room to appear; `test:runs`.
   - Added later, only when we need it (designer, 2026-12-17): a seeded next piece, R to restart; the rules that must always hold, checked every tick; a bot that chooses where to place pieces (`test:bot`).
   - To settle when we reach it: whether a body poking into the hidden rows needs a visible sign.
@@ -45,7 +45,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - With it: slide first, then lift; a slide can't jump over a block.
 - [x] **7. Soft drop.** Holding down makes it 20 times faster, up to 60 rows a second.
   - Checked by: the right speed at every level.
-  - Built early, 2026-12-17, at the designer's request ("just quickly implement the down button"), and approved the same day, not merged yet. A press drops a cell at once, down does nothing on the ground, and the piece stays stretched while it rushes.
+  - Built early, 2026-12-17, at the designer's request ("just quickly implement the down button"), and approved and merged the same day. A press drops a cell at once, down does nothing on the ground, and the piece stays stretched while it rushes.
   - With it: fractions of a row are carried in whole numbers, so every level gets its exact speed; a new press for each piece.
 - [ ] **8. Hard drop.** Space slams the piece down and locks it at once.
   - Checked by: it always lands in the right cell.
