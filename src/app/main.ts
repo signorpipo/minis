@@ -182,7 +182,14 @@ async function start(): Promise<void> {
 			elapsedMs,
 			lessMotion: lessMotion.matches,
 		});
-		pile.pose(game.bodies, drawn.gives, drawn.press, layout, current);
+		pile.pose(
+			game.bodies,
+			drawn.gives,
+			drawn.press,
+			layout,
+			current,
+			drawn.finishing,
+		);
 		if (!game.piece) return;
 		falling.spin(
 			{

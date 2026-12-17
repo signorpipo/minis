@@ -21,6 +21,7 @@ import {
 	chooseSwing,
 	nearestClear,
 	offEdges,
+	type Room,
 	type Swing,
 	swingAt,
 	swingLeft,
@@ -30,6 +31,14 @@ const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 const NEVER = Number.POSITIVE_INFINITY;
 const STILL: Placed = { aside: 0, lift: 0, width: 1, height: 1 };
 
+/** A body that locked mid-turn, still finishing it on screen. */
+export interface Finishing extends Placed {
+	/** Which body it is. */
+	readonly index: number;
+	readonly angle: number;
+	readonly about: Point;
+}
+
 /** The piece and the pile, as they are to be drawn now. */
 export interface Drawn extends Placed {
 	readonly angle: number;
@@ -37,6 +46,7 @@ export interface Drawn extends Placed {
 	readonly gives: readonly Give[];
 	/** How far into their give the bodies are, from 0 to 1. */
 	readonly press: number;
+	readonly finishing: Finishing | null;
 }
 
 interface View {
@@ -84,6 +94,14 @@ export class PieceMotion {
 	private readonly runStretch = new RunStretch();
 	private sinceTurn = NEVER;
 	private swing: Swing | null = null;
+	private angle = 0; // as last drawn
+	/** The body that locked mid-turn, as it was drawn then. */
+	private finish: {
+		readonly from: Finishing;
+		readonly room: Room;
+		readonly lengthMs: number;
+		ticks: number;
+	} | null = null;
 	private turnSeries = false; // the last turn followed another closely
 	private turnSquashFor = NEVER;
 	private turnSquashDue = false;
@@ -115,6 +133,7 @@ export class PieceMotion {
 		this.squashDue = false;
 		this.sinceTurn = NEVER;
 		this.swing = null;
+		this.angle = 0;
 		this.turnSeries = false;
 		this.turnSquashFor = NEVER;
 		this.turnSquashDue = false;
@@ -141,7 +160,9 @@ export class PieceMotion {
 		this.heldFor = held !== 0 && held === this.heldSide ? this.heldFor + 1 : 0;
 		this.heldSide = held;
 		if (this.heldFor === 0) this.running = false;
+		if (this.finish) this.finish.ticks++;
 		if (game.bodies !== before.bodies) {
+			this.lockedMidTurn(before, game, motion);
 			this.restart(game);
 			return;
 		}
@@ -279,6 +300,67 @@ export class PieceMotion {
 		}
 	}
 
+	/** The rules have locked it: the picture still finishes the turn. */
+	private lockedMidTurn(
+		before: Game,
+		game: Game,
+		motion: Config["motion"],
+	): void {
+		this.finish = null;
+		const piece = before.piece;
+		if (game.bodies.length !== before.bodies.length + 1) return;
+		if (!piece || !this.shown || !this.swing) return;
+		const left = motion.turnTime.value - this.sinceTurn * MS_PER_TICK;
+		if (left <= 0) return;
+		const middle = turnMiddle(piece.type);
+		this.finish = {
+			from: {
+				index: game.bodies.length - 1,
+				angle: this.angle,
+				about: { x: piece.x + middle, y: piece.y + middle },
+				aside: this.shown.x + this.shown.aside - piece.x,
+				lift: this.shown.lift + piece.y - this.shown.y,
+				width: this.shown.width,
+				height: this.shown.height,
+			},
+			room: this.swing.room,
+			lengthMs: Math.max(left, motion.turnFinish.value),
+			ticks: 0,
+		};
+	}
+
+	/** Where that body is drawn now. */
+	private finished(
+		game: Game,
+		part: number,
+		{ look, motion }: Config,
+	): Finishing | null {
+		if (!this.finish) return null;
+		const { from, room, lengthMs, ticks } = this.finish;
+		const body = game.bodies[from.index];
+		const done = ((ticks + part) * MS_PER_TICK) / lengthMs;
+		if (!body || done >= 1) {
+			this.finish = null;
+			return null;
+		}
+		const left = (1 + Math.cos(Math.PI * done)) / 2;
+		const turning = {
+			about: from.about,
+			angle: from.angle * left,
+			aside: from.aside * left,
+			lift: from.lift * left,
+			width: 1 + (from.width - 1) * left,
+			height: 1 + (from.height - 1) * left,
+		};
+		const gap = look.pieceGap.value;
+		const pushed = offEdges(body, turning, gap, room, motion);
+		const others = game.bodies.filter((_, i) => i !== from.index);
+		const found = nearestClear({ ...pushed, angle: turning.angle }, (it) =>
+			isClear(body, others, { ...it, about: from.about }, gap, game.rules),
+		);
+		return { ...found, about: from.about, index: from.index };
+	}
+
 	private squashLanding(motion: Config["motion"]): boolean {
 		return this.sinceDrop * MS_PER_TICK < motion.landTime.value;
 	}
@@ -286,10 +368,19 @@ export class PieceMotion {
 	/** What to draw now. */
 	draw(game: Game, { config, edge, part, elapsedMs, lessMotion }: View): Drawn {
 		const { piece, rules, bodies } = game;
+		if (lessMotion) this.finish = null;
+		const finishing = this.finished(game, part, config);
 		if (!piece || lessMotion) {
 			this.shown = null;
 			this.swing = null;
-			return { ...STILL, angle: 0, about: { x: 0, y: 0 }, gives: [], press: 0 };
+			return {
+				...STILL,
+				angle: 0,
+				about: { x: 0, y: 0 },
+				gives: [],
+				press: 0,
+				finishing,
+			};
 		}
 		const { look, motion } = config;
 		const cells = pieceOnBoard(piece);
@@ -410,6 +501,7 @@ export class PieceMotion {
 			};
 		}
 		settled ??= choices.find(clear) ?? STILL;
+		this.angle = angle;
 		this.shown = { ...settled, x: piece.x, y: piece.y };
 		// Not while it presses on the pile: what's round it is moving then.
 		const runs =
@@ -439,7 +531,7 @@ export class PieceMotion {
 			: this.press +
 				(0 - this.press) * toward(elapsedMs, motion.calmEase.value);
 		if (this.press === 0 || this.pressed.length === 0)
-			return { ...placed, angle, about, gives: [], press: 0 };
+			return { ...placed, angle, about, gives: [], press: 0, finishing };
 		const gives = reaction(this.pressed, bodies, rules.rows, config);
 		// The piece goes down with what it stands on.
 		const sink = here ? gives.piece.sink * this.press : 0;
@@ -450,6 +542,7 @@ export class PieceMotion {
 			about,
 			gives: gives.pile,
 			press: this.press,
+			finishing,
 		};
 	}
 }

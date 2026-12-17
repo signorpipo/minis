@@ -3,6 +3,7 @@ import type { Config } from "../../config";
 import type { Cell } from "../../core/pieces";
 import type { Theme } from "./board-view";
 import { BodiesView, bottomMiddle } from "./bodies-view";
+import type { Point } from "./grid";
 import type { BoardLayout } from "./layout";
 
 const PERCENT = 100;
@@ -35,13 +36,25 @@ export class PileView extends Container {
 		});
 	}
 
-	/** Shows each body sunk and squashed, `strength` of the way. */
+	/**
+	 * Shows each body sunk and squashed, `strength` of the way, and the one
+	 * that is still finishing a turn where that is.
+	 */
 	pose(
 		bodies: readonly (readonly Cell[])[],
 		gives: readonly { readonly sink: number; readonly squash: number }[],
 		strength: number,
 		layout: BoardLayout,
 		config: Config,
+		turning: {
+			readonly index: number;
+			readonly angle: number;
+			readonly about: Point;
+			readonly aside: number;
+			readonly lift: number;
+			readonly width: number;
+			readonly height: number;
+		} | null,
 	): void {
 		const gap = config.look.pieceGap.value / PERCENT;
 		bodies.forEach((body, i) => {
@@ -49,7 +62,23 @@ export class PileView extends Container {
 			const xs = body.map(({ x }) => x);
 			const across = Math.max(...xs) - Math.min(...xs) + 1 - gap;
 			// It widens no further than its own half of the gap.
-			this.views[i]?.pose(
+			const view = this.views[i];
+			if (turning?.index === i) {
+				const { cell, cells } = layout;
+				const x = cells.x + turning.about.x * cell;
+				const y = cells.y + turning.about.y * cell;
+				view?.spin({ x, y }, turning.angle);
+				view?.pose(
+					bottomMiddle(body, layout, config),
+					turning.lift * cell,
+					turning.width,
+					turning.height,
+					turning.aside * cell,
+				);
+				return;
+			}
+			view?.spin({ x: 0, y: 0 }, 0);
+			view?.pose(
 				bottomMiddle(body, layout, config),
 				-sink * strength * layout.cell,
 				1 + Math.min(squash, gap / across) * strength,

@@ -513,4 +513,93 @@ describe("a turn near an edge doesn't pop", () => {
 		// In cells, in one frame at 120 a second. A pop is 1 to 3.
 		expect(jump).toBeLessThan(0.75);
 	});
+
+	test.each(
+		(["I", "T", "S", "Z", "J", "L"] as const).flatMap((type) =>
+			TURNS.flatMap((turn) =>
+				(["left wall", "right wall", "middle"] as const).flatMap((edge) =>
+					([5, 8] as const).map((every) => [type, turn, edge, every] as const),
+				),
+			),
+		),
+	)(
+		"%s turned %i at the %s, tapped every %i ticks",
+		(type, turn, edge, every) => {
+			let game = startGame(RULES, [type]);
+			if (!game.piece) throw new Error("no piece in play");
+			const cells = pieceCells(type, turn);
+			let x = 3;
+			if (edge === "left wall") x = -Math.min(...cells.map((cell) => cell.x));
+			if (edge === "right wall")
+				x = 9 - Math.max(...cells.map((cell) => cell.x));
+			game = { ...game, piece: { ...game.piece, turn, x, y: 5 } };
+			const frames = play(game, 4 * every + 16, (tick) => ({
+				spin:
+					tick >= 2 && tick < 2 + 4 * every && (tick - 2) % every === 0 ? 1 : 0,
+			}));
+			let jump = 0;
+			for (let i = 1; i < frames.length; i++) {
+				const a = frames[i - 1];
+				const b = frames[i];
+				if (!a || !b) continue;
+				const now = outline(b);
+				outline(a).forEach((value, k) => {
+					jump = Math.max(jump, Math.abs((now[k] ?? 0) - value));
+				});
+			}
+			expect(jump).toBeLessThan(0.75);
+		},
+	);
+});
+
+// Designer, 2026-12-17: "a little bit slow, even if the piece is already turned".
+describe("the turn looks slower than it is", () => {
+	test("the rules turn at once, the picture follows", () => {
+		const frames = play(start(), 24, (tick) => ({ spin: tick === 0 ? 1 : 0 }));
+		expect(frames[0]?.game.piece?.turn).toBe(1);
+		const later = frames.find(({ tick }) => tick === 6); // a tenth of a second
+		expect(Math.abs(later?.drawn.angle ?? 0)).toBeGreaterThan(0.3);
+		expect(frames.at(-1)?.drawn.angle).toBe(0);
+	});
+
+	test("it squashes once it's round, not on the way", () => {
+		for (const { drawn } of play(start(), 24, (tick) => ({
+			spin: tick === 0 ? 1 : 0,
+		}))) {
+			if (Math.abs(drawn.angle) > 0.15)
+				expect(Math.abs(drawn.height - 1)).toBeLessThan(0.05);
+		}
+	});
+
+	test("locked while it turns, it still finishes turning", () => {
+		let game = startGame(RULES, ["T"]);
+		if (!game.piece) throw new Error("no piece in play");
+		game = { ...game, piece: { ...game.piece, turn: 1, x: 3, y: 11 } };
+		const motion = new PieceMotion(game);
+		const angles: number[] = [];
+		for (let tick = -20; tick < 20; tick++) {
+			if (tick === 0) game = { ...game, untilFall: 5 }; // about to lock
+			const before = game;
+			game = stepGame(game, null, 0, tick === 0 ? 1 : 0);
+			motion.tick(before, game, null, 0, config);
+			for (const part of [0, 0.5]) {
+				const drawn = motion.draw(game, {
+					config,
+					edge: 0.3,
+					part,
+					elapsedMs: TICK / 2,
+					lessMotion: false,
+				});
+				if (tick < 0) continue;
+				const landed = game.bodies.length > 0;
+				angles.push(landed ? (drawn.finishing?.angle ?? 0) : drawn.angle);
+			}
+		}
+		expect(game.bodies).toHaveLength(1);
+		for (let i = 1; i < angles.length; i++)
+			expect(Math.abs((angles[i] ?? 0) - (angles[i - 1] ?? 0))).toBeLessThan(
+				0.4,
+			);
+		expect(angles.at(-1)).toBe(0);
+	});
 });
