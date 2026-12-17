@@ -14,6 +14,7 @@ import { entryLift } from "./entry";
 import { fallPose, stillAbove } from "./fall-pose";
 import { glideLift } from "./glide";
 import { type Give, reaction } from "./reaction";
+import { RunStretch } from "./run-stretch";
 import { sideSquash } from "./sideways";
 
 const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
@@ -47,6 +48,7 @@ function toward(ms: number, timeMs: number): number {
  * All of the piece's motion, as one. It watches each tick and never changes
  * the game.
  *
+ * - A held arrow stretches it out behind while it runs (run-stretch.ts).
  * - Quick moves are one movement: while it's on the move it neither squishes
  *   nor stretches, and it squashes once, where it stops or lands.
  * - Whatever it should look like, it eases there, so nothing pops.
@@ -64,6 +66,10 @@ export class PieceMotion {
 	private glideFrom = 0;
 	private series = false; // the last move followed another closely
 	private sliding = false; // an arrow is held and it has room to go
+	private heldSide: Shift = 0;
+	private heldFor = 0; // ticks, for that side
+	private running = false; // a held arrow is repeating
+	private readonly runStretch = new RunStretch();
 	private squashFor = NEVER; // ticks into the side squash
 	private squashDue = false;
 	private appearedAt: readonly Cell[] = [];
@@ -90,6 +96,8 @@ export class PieceMotion {
 		this.series = false;
 		this.squashFor = NEVER;
 		this.squashDue = false;
+		this.running = false;
+		this.runStretch.reset();
 		this.calm = 1;
 		this.shown = null;
 		this.press = 0;
@@ -106,6 +114,10 @@ export class PieceMotion {
 		held: Shift,
 		{ motion }: Config,
 	): void {
+		// A held arrow carries into the next piece, so count it first.
+		this.heldFor = held !== 0 && held === this.heldSide ? this.heldFor + 1 : 0;
+		this.heldSide = held;
+		if (this.heldFor === 0) this.running = false;
 		if (game.bodies !== before.bodies) {
 			this.restart(game);
 			return;
@@ -128,6 +140,8 @@ export class PieceMotion {
 			this.glideFrom = left - step;
 			this.series = ms < motion.calmFor.value;
 			this.side = step;
+			// The press moves once. Any move after that is the repeat.
+			if (step === held && this.heldFor > 0) this.running = true;
 			this.sinceSide = 0;
 			this.squashFor = NEVER;
 			this.squashDue = true;
@@ -254,11 +268,23 @@ export class PieceMotion {
 			{ ...STILL, lift: eased.lift },
 			wanted,
 		];
-		const placed =
+		const settled =
 			choices.find((choice) =>
 				isClear(cells, bodies, choice, look.pieceGap.value),
 			) ?? STILL;
-		this.shown = { ...placed, x: piece.x, y: piece.y };
+		this.shown = { ...settled, x: piece.x, y: piece.y };
+		// Not while it presses on the pile: what's round it is moving then.
+		const runs = this.running && this.sliding && (fall.hit ?? 0) === 0;
+		const placed = this.runStretch.apply(
+			cells,
+			bodies,
+			settled,
+			runs ? this.side : 0,
+			hurried,
+			rules.columns,
+			elapsedMs,
+			config,
+		);
 
 		// What's below gives where it landed, also if the piece then slides on.
 		const hit = fall.hit ?? 0;

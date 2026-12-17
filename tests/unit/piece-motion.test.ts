@@ -244,3 +244,72 @@ describe("every touchdown presses on what's below (#22)", () => {
 		expect(stiff).toEqual([]);
 	});
 });
+
+describe("a held arrow stretches it (designer: the idea of moving)", () => {
+	// An I against the left wall, then right held: a move, a wait, then repeats.
+	const run = (released = 999) => {
+		let game = startGame({ ...RULES, columns: 14 }, ["I"]);
+		if (!game.piece) throw new Error("no piece in play");
+		game = { ...game, piece: { ...game.piece, x: 0 } };
+		return play(
+			game,
+			70,
+			(tick) => ({
+				held: tick < released ? 1 : 0,
+				shift:
+					tick < released &&
+					(tick === 0 || (tick >= 10 && (tick - 10) % 3 === 0))
+						? 1
+						: 0,
+			}),
+			0,
+		);
+	};
+
+	test("long while it runs", () => {
+		const running = run().filter(({ tick }) => tick >= 10 && tick < 34);
+		expect(
+			Math.max(...running.map(({ drawn }) => drawn.width)),
+		).toBeGreaterThan(1.12);
+	});
+
+	test("it grows behind, never ahead or through a wall", () => {
+		for (const { drawn, game } of run()) {
+			if (!game.piece) continue;
+			const xs = pieceOnBoard(game.piece).map(({ x }) => x);
+			const left = Math.min(...xs);
+			const right = Math.max(...xs) + 1;
+			const half = ((right - left - 0.125) * drawn.width) / 2;
+			const middle = (left + right) / 2 + drawn.aside;
+			expect(middle - half).toBeGreaterThan(-0.07);
+			expect(middle + half).toBeLessThan(right + 0.07);
+		}
+	});
+
+	test("let go, it's back to its shape", () => {
+		const after = run(22).filter(({ tick }) => tick >= 66);
+		for (const { drawn } of after) expect(drawn.width).toBeCloseTo(1, 1);
+		expect(after.at(-1)?.drawn.width).toBeLessThan(1.03);
+	});
+
+	test("a tap, or a hold shorter than the wait, doesn't stretch", () => {
+		for (const released of [2, 9]) {
+			const widest = Math.max(
+				...run(released)
+					.filter(({ tick }) => tick < 40)
+					.map(({ drawn }) => drawn.width),
+			);
+			expect(widest).toBeLessThan(1.05);
+		}
+	});
+
+	test("it comes and goes with no pop", () => {
+		const frames = run(22);
+		for (let i = 1; i < frames.length; i++) {
+			const a = frames[i - 1];
+			const b = frames[i];
+			if (!a || !b) continue;
+			expect(Math.abs(b.drawn.width - a.drawn.width)).toBeLessThan(0.04);
+		}
+	});
+});

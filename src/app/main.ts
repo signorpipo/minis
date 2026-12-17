@@ -131,6 +131,13 @@ async function start(): Promise<void> {
 			motion: { ...motion, smoothing: { ...motion.smoothing, value } },
 		};
 	};
+	const setRunStretch = (value: number): void => {
+		const { motion } = current;
+		current = {
+			...current,
+			motion: { ...motion, runStretch: { ...motion.runStretch, value } },
+		};
+	};
 	const tab =
 		import.meta.env.MODE === "production"
 			? null
@@ -139,6 +146,7 @@ async function start(): Promise<void> {
 					{ setting: config.motion.squish, change: setSquish },
 					{ setting: config.motion.stretch, change: setStretch },
 					{ setting: config.motion.sideSquish, change: setSideSquish },
+					{ setting: config.motion.runStretch, change: setRunStretch },
 					{ setting: config.motion.pileSquash, change: setPileSquash },
 					{ setting: config.motion.landTime, change: setLandTime },
 					{ setting: config.motion.smoothing, change: setSmoothing },
