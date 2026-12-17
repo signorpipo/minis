@@ -28,6 +28,10 @@
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	row-gap: calc(2 * var(--row-gap));
+	/* With no room for every row, it scrolls inside the board. */
+	overflow-y: auto;
+	scrollbar-width: thin;
+	scrollbar-color: var(--soft) transparent;
 	width: max-content;
 	color: var(--ink);
 	font-family: Nunito, system-ui, sans-serif;

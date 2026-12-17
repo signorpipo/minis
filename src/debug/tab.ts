@@ -125,7 +125,11 @@ export class DebugTab {
 		const left = beside ? tab.x - gap - width : card.x + gap;
 		style.width = `${width}px`;
 		style.left = `${left}px`;
-		style.top = `${tab.y + (tab.height - this.panel.offsetHeight) / 2}px`;
+		// No taller than the board, less the same gap.
+		style.maxHeight = `${card.height - 2 * gap}px`;
+		const middle = tab.y + (tab.height - this.panel.offsetHeight) / 2;
+		const lowest = card.y + card.height - gap - this.panel.offsetHeight;
+		style.top = `${Math.max(card.y + gap, Math.min(middle, lowest))}px`;
 		// It grows out of the tab.
 		const from = beside ? tab.x : tab.x + tab.width;
 		style.transformOrigin = `${from - left}px 50%`;

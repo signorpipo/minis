@@ -115,6 +115,12 @@ describe.each(["no-preference", "reduce"] as const)(
 					if (beside) {
 						expect(tab.x - (box.x + box.width), at).toBeCloseTo(gap, 0);
 					} else {
+						expect(box.y, `${at}, top`).toBeGreaterThanOrEqual(
+							card.y + gap - 0.5,
+						);
+						expect(box.y + box.height, `${at}, bottom`).toBeLessThanOrEqual(
+							card.y + card.height - gap + 0.5,
+						);
 						expect(box.x - card.x, at).toBeCloseTo(gap, 0);
 						expect(box.x + box.width, at).toBeLessThanOrEqual(
 							card.x + card.width - gap + 0.5,
