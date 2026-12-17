@@ -71,6 +71,7 @@ Next number: **#22**
   - 2026-12-17: **Squish trial built** in its own commit, easy to drop: 12% on each step, on a second panel slider. Waiting for the designer to try it.
   - 2026-12-17: Designer: **"I like the squish"**, and the piece should fall again after a second on the floor, to watch without reloading. Built (`src/app/fall-again.ts`, until feature 4).
   - 2026-12-17: Designer asked to test a stretch before each drop, "like a sort of spring". Built as a trial on a third slider. Merging was asked and not answered, so nothing is merged.
+  - 2026-12-17: Designer on the stretch: **"I really love this. So let's keep it."** They asked what is next: feature 4, proposed as pictures with "build it?", and merging asked again now that the motion is approved.
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
