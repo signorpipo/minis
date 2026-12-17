@@ -5,6 +5,20 @@ import type { BoardLayout } from "../render/minimal/layout";
 import "./tab.css";
 
 const PERCENT = 100;
+const MOST_STEP = 4; // css px: enough for Windows' 125, 150 and 175% scales
+const WHOLE = 1e-6;
+
+/**
+ * The smallest distance that is whole in css px and in screen px. Rows that
+ * are that far apart are all drawn alike. At an odd zoom: one screen px.
+ */
+function rowStep(ratio: number): number {
+	for (let step = 1; step <= MOST_STEP; step++) {
+		const screen = step * ratio;
+		if (Math.abs(screen - Math.round(screen)) < WHOLE) return step;
+	}
+	return 1 / ratio;
+}
 
 interface Row {
 	readonly setting: Slider;
@@ -76,6 +90,25 @@ export class DebugTab {
 		const spaced = (size: number): string =>
 			`${(size * ui.tabLetterSpacing.value) / PERCENT}px`;
 		const panelFontSize = ui.panelTextSize.value * uiScale;
+		// Every row starts in the same place within a pixel, or some lines come
+		// out thicker than others.
+		const ratio = window.devicePixelRatio;
+		const snap = (size: number): number => Math.round(size * ratio) / ratio;
+		const pixels = (size: number): number =>
+			Math.max(1, Math.round(size * ratio));
+		const track = pixels(ui.sliderTrackHeight.value * uiScale);
+		const step = rowStep(ratio);
+		const inSteps = (size: number): number =>
+			step * Math.max(1, Math.round(size / step));
+		const rowGap = ui.panelRowGap.value * uiScale;
+		const betweenRows = inSteps(2 * rowGap);
+		const nameGap = betweenRows / 2;
+		const slider = inSteps(nameGap + ui.sliderHeight.value * uiScale) - nameGap;
+		// Centred on the line, with whole pixels left on both sides.
+		const thumb =
+			track +
+			2 * Math.round((ui.sliderThumb.value * uiScale * ratio - track) / 2);
+		const line = (panelFontSize * ui.panelLineHeight.value) / PERCENT;
 		for (const part of [this.element, this.panel]) {
 			part.style.setProperty("--ink", look.ink[theme]);
 			part.style.setProperty("--soft", look.label[theme]);
@@ -99,7 +132,8 @@ export class DebugTab {
 		Object.assign(this.panel.style, {
 			width: "",
 			maxWidth: `${card.width - 2 * gap}px`,
-			padding: `${ui.panelPaddingY.value * uiScale}px ${ui.panelPaddingX.value * uiScale}px`,
+			padding: `${snap(ui.panelPaddingY.value * uiScale)}px ${snap(ui.panelPaddingX.value * uiScale)}px`,
+			lineHeight: `${inSteps(line)}px`,
 			borderRadius: `${ui.panelCorner.value * uiScale}px`,
 			background: `color-mix(in srgb, ${tint} ${look.panelSolidness.value}%, transparent)`,
 			backdropFilter: `blur(${look.panelBlur.value}px)`,
@@ -109,12 +143,13 @@ export class DebugTab {
 		const { style } = this.panel;
 		style.setProperty("--rest", look.sliderTrack[theme]);
 		for (const [name, size] of [
-			["--row-gap", ui.panelRowGap],
-			["--slider", ui.sliderHeight],
-			["--track", ui.sliderTrackHeight],
-			["--thumb", ui.sliderThumb],
+			["--between-rows", betweenRows],
+			["--row-gap", nameGap],
+			["--slider", slider],
+			["--track", track / ratio],
+			["--thumb", thumb / ratio],
 		] as const) {
-			style.setProperty(name, `${size.value * uiScale}px`);
+			style.setProperty(name, `${size}px`);
 		}
 
 		// Beside the board, left of the tab, a bit narrower if needed.
@@ -131,7 +166,7 @@ export class DebugTab {
 		style.maxHeight = `${card.height - 2 * gap}px`;
 		const middle = tab.y + (tab.height - this.panel.offsetHeight) / 2;
 		const lowest = card.y + card.height - gap - this.panel.offsetHeight;
-		style.top = `${Math.max(card.y + gap, Math.min(middle, lowest))}px`;
+		style.top = `${snap(Math.max(card.y + gap, Math.min(middle, lowest)))}px`;
 		// It grows out of the tab.
 		const from = beside ? tab.x : tab.x + tab.width;
 		style.transformOrigin = `${from - left}px 50%`;

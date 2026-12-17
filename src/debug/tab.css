@@ -27,7 +27,7 @@
 	box-sizing: border-box;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	row-gap: calc(2 * var(--row-gap));
+	row-gap: var(--between-rows);
 	/* With no room for every row, it scrolls inside the board. */
 	overflow-y: auto;
 	scrollbar-width: thin;
@@ -42,7 +42,7 @@
 .debug-panel label {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
-	align-items: baseline;
+	align-items: start; /* one font and line height: baselines would add part pixels */
 	gap: var(--row-gap) 1ch;
 }
 

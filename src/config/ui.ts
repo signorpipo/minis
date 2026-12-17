@@ -23,6 +23,7 @@ export const ui = {
   tabLetterSpacing: slider("Debug tab letters", 10, { min: 0, max: 40, step: 1, unit: "% of text" }),
   // Breakout Orbit's proportions, at half the size (not the tab): it's only for debugging (designer, 2026-12-17).
   panelTextSize: slider("Debug panel text", 9, { min: 8, max: 20, step: 1, unit: "px" }),
+  panelLineHeight: slider("Debug panel line height", 140, { min: 100, max: 200, step: 5, unit: "% of text" }),
   panelPaddingX: slider("Debug panel padding, sides", 14, { min: 0, max: 48, step: 1, unit: "px" }),
   panelPaddingY: slider("Debug panel padding, top", 11, { min: 0, max: 48, step: 1, unit: "px" }),
   panelCorner: slider("Debug panel corners", 9, { min: 0, max: 40, step: 1, unit: "px" }),
