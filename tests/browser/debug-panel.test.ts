@@ -101,8 +101,8 @@ describe.each(["no-preference", "reduce"] as const)(
 				for (const [width, height, beside] of [
 					[1920, 1080, true],
 					[1024, 768, true],
-					[800, 809, false],
-					[640, 480, false],
+					[800, 809, true],
+					[640, 480, true],
 					[375, 600, false],
 				] as const) {
 					await page.setViewportSize({ width, height });

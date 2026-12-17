@@ -63,13 +63,14 @@ describe.each(["light", "dark"] as const)("readable in %s", (theme) => {
 describe("text size on a 1080p screen", () => {
 	const { uiScale } = layoutBoard(1920, 1080, config);
 
-	test.each([
-		["readouts", ui.textSize],
-		["Debug tab", ui.tabTextSize],
-	])("%s are at least 18 px", (_name, size) => {
-		// The board snaps to whole-pixel cells, which can take a fraction of a px off.
-		expect(Math.round(size.value * uiScale)).toBeGreaterThanOrEqual(
-			TEXT_PX_AT_1080P,
-		);
-	});
+	// Debug is exempt: "it's only for debugging" (designer, 2026-12-17).
+	test.each([["readouts", ui.textSize]] as const)(
+		"%s are at least 18 px",
+		(_name, size) => {
+			// The board snaps to whole-pixel cells, which can take a fraction of a px off.
+			expect(Math.round(size.value * uiScale)).toBeGreaterThanOrEqual(
+				TEXT_PX_AT_1080P,
+			);
+		},
+	);
 });
