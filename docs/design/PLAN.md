@@ -31,9 +31,9 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - With it: the 60-tick loop; `src/app/sample-shapes.ts` deleted.
   - Added later, only when we need it (designer, 2026-12-17): seeds and recorded commands; lint that keeps clock, randomness, browser APIs and other packages out of `core`, plus import limits for `input` and `audio`; pause when the window loses focus; the `/tests` index and its first page; slow motion and step one tick.
   - To settle when we reach it: the order of several inputs in the same tick.
-- [ ] **4. Land, stack, restart.** Pieces land and pile up. When it is full, it waits a second and starts again.
+- [x] **4. Land, stack, restart.** Pieces land and pile up. When it is full, it waits a second and starts again.
   - Checked by: whole runs on every board size and speed: no overlaps, nothing floating, always ends.
-  - Built 2026-12-17 as the smallest version the designer approved, waiting for them to try it. A piece locks when its next drop fails, the seven shapes take turns, and it starts again by itself (`src/app/start-again.ts`, delete when R restarts).
+  - Built 2026-12-17 as the smallest version the designer approved, and approved the same day ("The rest seems to be okay"), not merged yet. A piece locks when its next drop fails, the seven shapes take turns, and it starts again by itself (`src/app/start-again.ts`, delete when R restarts).
   - With it: plain locking, the next piece, game over with no room to appear; `test:runs`.
   - Added later, only when we need it (designer, 2026-12-17): a seeded next piece, R to restart; the rules that must always hold, checked every tick; a bot that chooses where to place pieces (`test:bot`).
   - To settle when we reach it: whether a body poking into the hidden rows needs a visible sign.
@@ -43,9 +43,9 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 - [ ] **6. Turn.** Up and Z turn it. With no room it slides aside, or lifts just enough to turn.
   - Checked by: every turn on floors, walls, stacks and at the top.
   - With it: slide first, then lift; a slide can't jump over a block.
-- [ ] **7. Soft drop.** Holding down makes it 20 times faster, up to 60 rows a second.
+- [x] **7. Soft drop.** Holding down makes it 20 times faster, up to 60 rows a second.
   - Checked by: the right speed at every level.
-  - Built early, 2026-12-17, at the designer's request ("just quickly implement the down button"), and "seems to work" for them. A press drops a cell at once, down does nothing on the ground, and the piece stays stretched while it rushes.
+  - Built early, 2026-12-17, at the designer's request ("just quickly implement the down button"), and approved the same day, not merged yet. A press drops a cell at once, down does nothing on the ground, and the piece stays stretched while it rushes.
   - With it: fractions of a row are carried in whole numbers, so every level gets its exact speed; a new press for each piece.
 - [ ] **8. Hard drop.** Space slams the piece down and locks it at once.
   - Checked by: it always lands in the right cell.
@@ -88,13 +88,13 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 - [ ] **18. Stretch and squish.** Pieces stretch as they fall and squish as they land, without covering each other.
   - Checked by: they spring back exactly to their shape.
   - With it: widens only into the gap.
-  - Built early and liked by the designer, 2026-12-17 ("I like the squish"): a squish into each new cell while falling (10%, 0.24 s, 0.36 s when it lands, round, with a tiny bounce back), with a Squish slider in the panel (0 turns it off). S and Z squish no deeper than the gap under their overhang.
+  - Built early and liked by the designer, 2026-12-17 ("I like the squish"): a squish into each new cell while falling (10%, 0.24 s, 0.28 s when it lands (the designer's number), round, with a tiny bounce back), with a Squish slider in the panel (0 turns it off). S and Z squish no deeper than the gap under their overhang.
   - Built early and kept by the designer, 2026-12-17 ("I really love this"): a spring-like stretch before each drop (12% over 0.2 s, top held, at most half a cell down, only where it can fall). Faster steps stretch less, down to none. A Stretch slider is in the panel. With the arrow keys, a sideways move must end a stretch at once, like a glide.
   - The step's squish is also the landing squash, with no bigger one on touching down (designer, 2026-12-17).
   - Built then, and "seems to work" for the designer: a new piece falls in from behind the top edge (0.25 s, speeding up), with the rules unchanged. The board clips what is past its edge. No fall-in where a body is in the way.
 - [ ] **19. Jiggle.** What you hit wobbles, and a neighbor gives way a little to make room for the squish.
   - Checked by: it fades with distance, then stops. Nothing overlaps.
-  - A trial since 2026-12-17, not approved: when a piece lands, all the pieces under it squash a little (6%, 70% of that for each piece further down) and what stands on them sinks along, in time with its squish. A Pile squash slider is in the panel. Neighbours at the side don't give way yet.
+  - Built early and approved by the designer, 2026-12-17: when a piece lands, all the pieces under it squash a little (6%, 70% of that for each piece further down) and what stands on them sinks along, in time with its squish. A Pile squash slider is in the panel. Neighbours at the side don't give way yet.
   - With it: how much the neighbour gives way is a slider that goes down to zero.
 - [ ] **20. Line peel.** A cleared line peels away quickly, and faster again in a chain.
   - Checked by: the right length, and it never makes you wait.

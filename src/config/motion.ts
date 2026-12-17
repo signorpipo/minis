@@ -7,7 +7,7 @@ export const motion = {
   glideShare: slider("Glide, most of a step", 50, { min: 10, max: 100, step: 5, unit: "% of step" }),
   squish: slider("Squish", 10, { min: 0, max: 30, step: 1, unit: "%" }),
   squishTime: slider("Squish time", 240, { min: 0, max: 500, step: 10, unit: "ms" }),
-  landTime: slider("Landing time", 360, { min: 100, max: 700, step: 10, unit: "ms" }),
+  landTime: slider("Landing time", 280, { min: 100, max: 700, step: 10, unit: "ms" }),
   squishPeak: slider("Squish moment", 35, { min: 10, max: 60, step: 5, unit: "% of squish" }),
   squishBounce: slider("Squish bounce", 6, { min: 0, max: 20, step: 1, unit: "% of squish" }),
   squishBounceAt: slider("Squish bounce moment", 65, { min: 30, max: 90, step: 5, unit: "% of return" }),
