@@ -5,7 +5,7 @@ import { config } from "../../src/config";
 import { layoutBoard } from "../../src/render/minimal/layout";
 import { holdGameTime, playGameTime } from "./game-time";
 
-// PLAN.md feature 3, in the built game: what is on screen while a piece falls.
+// PLAN.md features 3 and 4, in the built game: what is on screen while pieces fall and pile up.
 const OUT_DIR = "node_modules/.cache/minis-browser-fall";
 const SIZE = { width: 800, height: 809 };
 let server: PreviewServer;
@@ -72,20 +72,24 @@ async function filledCells(page: Page, dark: boolean): Promise<string[]> {
 	);
 }
 
-/** The T as it appears, `down` rows lower. */
-const tee = (down: number): string[] => [
-	`4,${down}`,
-	`3,${down + 1}`,
-	`4,${down + 1}`,
-	`5,${down + 1}`,
-];
+type At = readonly [x: number, y: number];
+// biome-ignore format: one piece per line.
+const I = (y: number): At[] => [[3, y], [4, y], [5, y], [6, y]];
+// biome-ignore format: one piece per line.
+const O = (y: number): At[] => [[4, y], [5, y], [4, y + 1], [5, y + 1]];
+/** As filledCells reads them: row by row. */
+const cellsOf = (...shapes: At[][]): string[] =>
+	shapes
+		.flat()
+		.sort((a, b) => a[1] - b[1] || a[0] - b[0])
+		.map(([x, y]) => `${x},${y}`);
 
 describe.each(["chrome", "msedge"])("in %s", (channel) => {
 	test.each([
 		["/", "light"],
 		["/prototype", "dark"],
 	] as const)(
-		"%s, %s: one T falls, rests and falls again",
+		"%s, %s: pieces fall, pile up and start again",
 		async (path, colorScheme) => {
 			const browser = await chromium.launch({ channel });
 			try {
@@ -98,21 +102,23 @@ describe.each(["chrome", "msedge"])("in %s", (channel) => {
 				const seen = () => filledCells(page, colorScheme === "dark");
 
 				await playGameTime(page, 0);
-				expect(await seen()).toEqual(tee(0));
+				expect(await seen()).toEqual(cellsOf(I(0)));
 				await playGameTime(page, 700);
-				expect(await seen()).toEqual(tee(0));
+				expect(await seen()).toEqual(cellsOf(I(0)));
 				await playGameTime(page, 200);
-				expect(await seen()).toEqual(tee(1));
+				expect(await seen()).toEqual(cellsOf(I(1)));
 				await playGameTime(page, 30_000, 30_000); // away for 30 seconds
-				expect(await seen()).toEqual(tee(1));
+				expect(await seen()).toEqual(cellsOf(I(1)));
 				await playGameTime(page, 700);
-				expect(await seen()).toEqual(tee(2));
-				await playGameTime(page, 8000);
-				expect(await seen()).toEqual(tee(12));
-				await playGameTime(page, 600); // 0.85 s on the floor
-				expect(await seen()).toEqual(tee(12));
-				await playGameTime(page, 300); // over a second
-				expect(await seen()).toEqual(tee(0));
+				expect(await seen()).toEqual(cellsOf(I(2)));
+				await playGameTime(page, 9300); // 11.15 s: down, not locked
+				expect(await seen()).toEqual(cellsOf(I(13)));
+				await playGameTime(page, 250);
+				expect(await seen()).toEqual(cellsOf(O(0), I(13)));
+				await playGameTime(page, 34_600, 250); // 46 s: full
+				expect(await seen()).toHaveLength(8 * 4);
+				await playGameTime(page, 700); // 46.7 s: over a second full
+				expect(await seen()).toEqual(cellsOf(I(0)));
 				expect(errors).toEqual([]);
 			} finally {
 				await browser.close();

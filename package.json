@@ -16,6 +16,7 @@
 		"format": "biome check --write",
 		"test": "vitest run",
 		"test:unit": "vitest run tests/unit",
+		"test:runs": "vitest run tests/runs",
 		"test:watch": "vitest",
 		"test:browser": "vitest run --config vitest.browser.config.ts",
 		"check": "npm run typecheck && npm run lint && npm test"

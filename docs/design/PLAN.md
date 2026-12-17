@@ -29,12 +29,13 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - Checked by: exact timing, and the cells on screen in Chrome and Edge.
   - Built 2026-12-17 as the smallest version the designer approved, approved the same day ("It does feel right") and merged 2026-12-17. It waits a full 0.8 s before its first step. After a stall it makes up at most 0.25 s, so it never jumps down.
   - With it: the 60-tick loop; `src/app/sample-shapes.ts` deleted.
-  - For watching (designer, 2026-12-17): after 1 s on the floor the piece falls again (`src/app/fall-again.ts`, delete at feature 4).
   - Added later, only when we need it (designer, 2026-12-17): seeds and recorded commands; lint that keeps clock, randomness, browser APIs and other packages out of `core`, plus import limits for `input` and `audio`; pause when the window loses focus; clip the hidden rows; the `/tests` index and its first page; slow motion and step one tick.
   - To settle when we reach it: the order of several inputs in the same tick.
-- [ ] **4. Land, stack, restart.** Pieces land and pile up. When it is full the game ends, and R restarts it.
-  - Checked by: a bot plays many games: no overlaps, nothing stuck.
-  - With it: plain locking, a seeded next piece, game over, R to restart; the rules that must always hold, checked every tick; a bot that chooses where to place pieces (`test:runs`, `test:bot`).
+- [ ] **4. Land, stack, restart.** Pieces land and pile up. When it is full, it waits a second and starts again.
+  - Checked by: whole runs on every board size and speed: no overlaps, nothing floating, always ends.
+  - Built 2026-12-17 as the smallest version the designer approved, waiting for them to try it. A piece locks when its next drop fails, the seven shapes take turns, and it starts again by itself (`src/app/start-again.ts`, delete when R restarts).
+  - With it: plain locking, the next piece, game over with no room to appear; `test:runs`.
+  - Added later, only when we need it (designer, 2026-12-17): a seeded next piece, R to restart; the rules that must always hold, checked every tick; a bot that chooses where to place pieces (`test:bot`).
   - To settle when we reach it: whether a body poking into the hidden rows needs a visible sign.
 - [ ] **5. Move.** Left and right move the piece. Holding moves once, waits a moment, then repeats.
   - Checked by: walls and pieces block it. Repeat timing is exact.

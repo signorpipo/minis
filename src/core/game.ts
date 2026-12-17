@@ -1,6 +1,12 @@
-// One piece falling, cell by cell, to the floor (PLAN.md, feature 3).
+// Pieces fall cell by cell, land and pile up (PLAN.md, features 3 and 4).
 
-import { type Cell, type PieceType, pieceCells, type Turn } from "./pieces";
+import {
+	type Cell,
+	PIECE_TYPES,
+	type PieceType,
+	pieceCells,
+	type Turn,
+} from "./pieces";
 
 /** The values a game runs on, all whole numbers. */
 export interface Rules {
@@ -19,8 +25,13 @@ export interface Piece {
 
 export interface Game {
 	readonly rules: Rules;
-	readonly piece: Piece;
-	/** Ticks until the piece drops a cell. */
+	/** The shapes take turns, until the order is random (PLAN.md, feature 10). */
+	readonly order: readonly PieceType[];
+	/** What has landed, oldest first. */
+	readonly bodies: readonly (readonly Cell[])[];
+	/** The piece in play. None once the board is full: game over. */
+	readonly piece: Piece | null;
+	/** Ticks until the piece drops a cell, or locks if it can't. */
 	readonly untilFall: number;
 }
 
@@ -46,26 +57,64 @@ function appear(type: PieceType, columns: number): Piece {
 	};
 }
 
-export function startGame(rules: Rules, type: PieceType): Game {
-	return {
+/** Whether cells are all on the board and clear of every body. */
+function fits(
+	cells: readonly Cell[],
+	bodies: Game["bodies"],
+	{ columns, rows }: Rules,
+): boolean {
+	return cells.every(
+		({ x, y }) =>
+			x >= 0 &&
+			x < columns &&
+			y < rows &&
+			!bodies.some((body) => body.some((cell) => cell.x === x && cell.y === y)),
+	);
+}
+
+export function startGame(
+	rules: Rules,
+	order: readonly PieceType[] = PIECE_TYPES,
+): Game {
+	return nextPiece({
 		rules,
-		piece: appear(type, rules.columns),
+		order,
+		bodies: [],
+		piece: null,
+		untilFall: rules.ticksPerRow,
+	});
+}
+
+/** Brings in the next piece, or none if it has no room to appear. */
+function nextPiece(game: Game): Game {
+	const { rules, order, bodies } = game;
+	const type = order[bodies.length % order.length] as PieceType;
+	const piece = appear(type, rules.columns);
+	const room = fits(pieceOnBoard(piece), bodies, rules);
+	return {
+		...game,
+		piece: room ? piece : null,
 		untilFall: rules.ticksPerRow,
 	};
 }
 
 /** Whether the piece has room to drop a cell. */
-export function canFall({ piece, rules }: Game): boolean {
-	return pieceOnBoard(piece).every(({ y }) => y + 1 < rules.rows);
+export function canFall({ piece, bodies, rules }: Game): boolean {
+	if (!piece) return false;
+	return fits(pieceOnBoard({ ...piece, y: piece.y + 1 }), bodies, rules);
 }
 
-/** The game one tick later. The same game, if nothing can change any more. */
+/** The game one tick later. The same game, once it is over. */
 export function stepGame(game: Game): Game {
-	const { rules, piece, untilFall } = game;
-	if (!canFall(game)) return game;
+	const { rules, piece, bodies, untilFall } = game;
+	if (!piece) return game;
 	if (untilFall > 1) return { ...game, untilFall: untilFall - 1 };
+	if (!canFall(game)) {
+		// It locks: a body now, and ground for the next one, in the same tick.
+		return nextPiece({ ...game, bodies: [...bodies, pieceOnBoard(piece)] });
+	}
 	return {
-		rules,
+		...game,
 		piece: { ...piece, y: piece.y + 1 },
 		untilFall: rules.ticksPerRow,
 	};

@@ -4,15 +4,14 @@ import { Application } from "pixi.js";
 import { type Config, config } from "../config";
 import { TICKS_PER_SECOND, toTicks } from "../config/ticks";
 import { canFall, pieceOnBoard, startGame } from "../core/game";
-import type { PieceType } from "../core/pieces";
 import { BoardView, type Theme } from "../render/minimal/board-view";
 import { BodiesView } from "../render/minimal/bodies-view";
 import { type BoardLayout, layoutBoard } from "../render/minimal/layout";
 import { ReadoutsView } from "../render/minimal/readouts-view";
 import { fallPose, type Pose } from "../render/motion/fall-pose";
-import { FallAgain } from "./fall-again";
 import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
+import { StartAgain } from "./start-again";
 import { startUiMotion } from "./ui-motion";
 import "./style.css";
 
@@ -21,7 +20,6 @@ const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 const PERCENT = 100;
 const STILL: Pose = { lift: 0, width: 1, height: 1 };
 const FONT_WEIGHTS = [700, 800];
-const ONLY_PIECE: PieceType = "T"; // until pieces follow each other (PLAN.md, feature 4)
 
 function pixelRatio(): number {
 	return Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
@@ -57,19 +55,17 @@ async function start(): Promise<void> {
 	document.body.append(app.canvas);
 
 	const board = new BoardView(app.renderer);
-	const bodies = new BodiesView();
+	const pile = new BodiesView();
+	const falling = new BodiesView(); // on its own, so only it moves and squishes
 	const readouts = new ReadoutsView();
-	let game = startGame(
-		{
-			columns: config.board.columns.value,
-			rows: config.board.rows.value,
-			ticksPerRow: toTicks(config.speed.fallTime.value),
-		},
-		ONLY_PIECE,
-	);
-	const fallAgain = new FallAgain(toTicks(config.speed.againAfter.value));
+	let game = startGame({
+		columns: config.board.columns.value,
+		rows: config.board.rows.value,
+		ticksPerRow: toTicks(config.speed.fallTime.value),
+	});
+	const startAgain = new StartAgain(toTicks(config.speed.againAfter.value));
 	const clock = new FixedStep(config.speed.catchUp.value);
-	app.stage.addChild(board, bodies, readouts);
+	app.stage.addChild(board, pile, falling, readouts);
 
 	// Left out of release builds: players don't get the debug panel.
 	let current: Config = config;
@@ -107,12 +103,17 @@ async function start(): Promise<void> {
 	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
 	let ticksSinceDrop = Number.POSITIVE_INFINITY; // none yet
 	let layout: BoardLayout;
-	const drawPieces = (): void => {
-		bodies.redraw([pieceOnBoard(game.piece)], layout, current, theme());
+	const drawPile = (): void => {
+		pile.redraw(game.bodies, layout, current, theme());
+	};
+	const drawPiece = (): void => {
+		const shapes = game.piece ? [pieceOnBoard(game.piece)] : [];
+		falling.redraw(shapes, layout, current, theme());
 	};
 
 	// Only the picture moves between cells: the game is always on one.
-	const movePieces = (): void => {
+	const movePiece = (): void => {
+		if (!game.piece) return;
 		const since = (ticksSinceDrop + clock.part) * MS_PER_TICK;
 		const stepMs = game.rules.ticksPerRow * MS_PER_TICK;
 		const cells = pieceOnBoard(game.piece);
@@ -132,7 +133,7 @@ async function start(): Promise<void> {
 		const middle = (Math.min(...xs) + Math.max(...xs) + 1) / 2;
 		const halfGap = current.look.pieceGap.value / PERCENT / 2;
 		const bottom = Math.max(...cells.map(({ y }) => y + 1)) - halfGap;
-		bodies.pose(
+		falling.pose(
 			{
 				x: layout.cells.x + middle * layout.cell,
 				y: layout.cells.y + bottom * layout.cell,
@@ -153,8 +154,9 @@ async function start(): Promise<void> {
 
 		layout = layoutBoard(width, height, current);
 		board.redraw(layout, current, theme());
-		drawPieces();
-		movePieces();
+		drawPile();
+		drawPiece();
+		movePiece();
 		readouts.redraw(layout, current, theme(), SAMPLE_READOUTS);
 		tab?.redraw(layout, current, theme());
 		app.render();
@@ -168,20 +170,22 @@ async function start(): Promise<void> {
 	redraw();
 
 	app.ticker.add((ticker) => {
-		const shown = game.piece;
+		const shown = game;
 		// elapsedMS is the real time: deltaMS is already capped by PixiJS.
 		const ticks = clock.advance(ticker.elapsedMS);
 		for (let i = 0; i < ticks; i++) {
-			const before = game.piece;
-			game = fallAgain.step(game);
-			if (game.piece === before) ticksSinceDrop++;
-			else if (game.piece.y > before.y) ticksSinceDrop = 0;
-			// Back at the top it just appears: no glide in from above the board.
-			else ticksSinceDrop = Number.POSITIVE_INFINITY;
+			const before = game;
+			game = startAgain.step(game);
+			// A new piece just appears: no glide in from above the board.
+			if (game.bodies !== before.bodies)
+				ticksSinceDrop = Number.POSITIVE_INFINITY;
+			else if (game.piece !== before.piece) ticksSinceDrop = 0;
+			else ticksSinceDrop++;
 		}
-		// The app draws every frame, so only a move needs new shapes.
-		if (game.piece !== shown) drawPieces();
-		movePieces();
+		// The app draws every frame, so only what changed needs new shapes.
+		if (game.bodies !== shown.bodies) drawPile();
+		if (game.piece !== shown.piece) drawPiece();
+		movePiece();
 	});
 }
 

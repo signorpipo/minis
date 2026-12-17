@@ -1,0 +1,19 @@
+import { type Game, startGame, stepGame } from "../core/game";
+
+// So the pile can be watched without reloading.
+// Delete this file when R restarts the run (PLAN.md, feature 4).
+
+/** Steps the game, and empties the board once it has been full for `waitTicks`. */
+export class StartAgain {
+	private waited = 0;
+
+	constructor(private readonly waitTicks: number) {}
+
+	step(game: Game): Game {
+		if (game.piece) return stepGame(game);
+		this.waited++;
+		if (this.waited < this.waitTicks) return game;
+		this.waited = 0;
+		return startGame(game.rules, game.order);
+	}
+}
