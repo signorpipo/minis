@@ -261,8 +261,12 @@ describe.each(PIECE_TYPES)("test 1, %s", (type) => {
 	});
 
 	test("it vanishes above the board, smoothly, with nothing cut off", () => {
-		const above = flies.filter(({ shows }) => typeof shows !== "string");
+		const above = flies.filter(
+			({ shows }) => typeof shows !== "string" && "above" in shows,
+		);
 		const line = above[0]?.shows as { above: number };
+		// Higher than before (designer, 2026-12-17: "a little bit higher").
+		expect(line.above).toBeLessThan(TOP - 0.6);
 		expect(line.above).toBeLessThan(TOP);
 		const last = box(above.at(-1) as (typeof flies)[number]);
 		// Nearly all past the line by the time it's nowhere.
@@ -277,8 +281,10 @@ describe.each(PIECE_TYPES)("test 1, %s", (type) => {
 
 	test("out of sight for a little while, then out from under the padding", () => {
 		const hidden = flies.filter(({ shows }) => shows === "nowhere");
-		expect(hidden.length * (TICK / 2)).toBeGreaterThanOrEqual(90);
-		const inside = flies.filter(({ shows }) => shows === "board");
+		expect(hidden.length * (TICK / 2)).toBeGreaterThanOrEqual(140);
+		const inside = flies.filter(
+			({ shows }) => typeof shows !== "string" && "below" in shows,
+		);
 		expect(box(inside[0] as (typeof flies)[number]).bottom).toBeLessThan(0.3);
 		for (let i = 1; i < inside.length; i++) {
 			const now = box(inside[i] as (typeof flies)[number]);
@@ -305,11 +311,42 @@ test.each([1, 2])("test %i never shows the piece over a body", (style) => {
 		for (const frame of play(startGame(rules), 1100, keys, way(style))) {
 			const { flight, shows, drawn, game, tick } = frame;
 			if (!flight || !game.piece) continue;
-			if (typeof shows !== "string" || shows === "nowhere") continue;
+			if (shows === "nowhere") continue;
+			if (typeof shows !== "string" && "above" in shows) continue;
 			const placed = { ...flight, about: drawn.about };
 			if (!isClear(pieceOnBoard(game.piece), game.bodies, placed, GAP))
 				covered = `run ${run}, tick ${tick}`;
 		}
 	}
 	expect(covered).toBe("");
+});
+
+test.each(PIECE_TYPES)("%s fades into hiding and back, with no pop", (type) => {
+	const lock = 14 * 48;
+	const frames = play(
+		startGame(RULES, ["I", type]),
+		lock + 30,
+		undefined,
+		UP_AND_HIDE,
+	)
+		.filter(({ tick, flight }) => tick >= lock && flight)
+		.map(({ shows }) => shows);
+	const going: number[] = [];
+	const coming: number[] = [];
+	for (const shows of frames) {
+		if (typeof shows === "string") continue;
+		if ("above" in shows) going.push(shows.fade);
+		else coming.push(shows.below);
+	}
+	// None as it sets off, soft where it vanishes and comes out, none as it's in.
+	expect(going[0]).toBeLessThan(0.05);
+	expect(Math.max(...going)).toBeGreaterThan(0.4);
+	expect(coming[0]).toBeGreaterThan(0.4);
+	expect(coming.at(-1)).toBeLessThan(0.06);
+	for (const fades of [going, coming]) {
+		for (let i = 1; i < fades.length; i++)
+			expect(Math.abs((fades[i] ?? 0) - (fades[i - 1] ?? 0))).toBeLessThan(
+				0.18,
+			);
+	}
 });

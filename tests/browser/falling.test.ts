@@ -113,11 +113,11 @@ describe.each(["chrome", "msedge"])("in %s", (channel) => {
 				expect(await seen()).toEqual(cellsOf(I(2)));
 				await playGameTime(page, 9300); // 11.15 s: down, not locked
 				expect(await seen()).toEqual(cellsOf(I(13)));
-				await playGameTime(page, 400);
+				await playGameTime(page, 500); // 11.65 s: the next one is in
 				expect(await seen()).toEqual(cellsOf(O(0), I(13)));
-				await playGameTime(page, 34_450, 250); // 46 s: full
+				await playGameTime(page, 34_350, 250); // 46 s: full
 				expect(await seen()).toHaveLength(8 * 4);
-				await playGameTime(page, 1000); // 47 s: started again, and fallen in
+				await playGameTime(page, 1100); // 47.1 s: started again, and injected
 				expect(await seen()).toEqual(cellsOf(I(0)));
 				expect(errors).toEqual([]);
 			} finally {

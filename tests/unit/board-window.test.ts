@@ -1,4 +1,9 @@
-import { Container, type Graphics } from "pixi.js";
+import {
+	type BufferImageSource,
+	Container,
+	type Graphics,
+	type Sprite,
+} from "pixi.js";
 import { describe, expect, test } from "vitest";
 import { config } from "../../src/config";
 import { BoardWindow } from "../../src/render/minimal/board-window";
@@ -48,19 +53,45 @@ describe("the tests to compare", () => {
 	window.redraw(layout, config, "light");
 	const edge = window.children[0] as Graphics;
 
-	test("test 1 vanishes at a line above the board", () => {
+	const soft = window.children[1] as Sprite;
+	/** How much of a piece shows at that height, as the mask has it. */
+	const strength = (y: number): number => {
+		const { source } = soft.texture;
+		const row = Math.floor((y - soft.y) / soft.scale.y);
+		if (row < 0 || row >= source.pixelHeight) return 0;
+		const pixels = (source as BufferImageSource).resource as Uint8Array;
+		return (pixels[row * source.pixelWidth * 4] ?? 0) / 255;
+	};
+
+	// Designer, 2026-12-17: "right now the padding is a line".
+	test("test 1 fades away toward a line above the board", () => {
 		const line = cells.y - cell;
-		window.show({ above: -1 });
-		expect(edge.containsPoint({ x, y: line - 2 })).toBe(true);
+		window.show({ above: -1, fade: 0.5 });
+		expect(window.mask).toBe(soft);
+		expect(strength(line - cell)).toBe(1);
+		expect(strength(line - cell / 4)).toBeGreaterThan(0.2);
+		expect(strength(line - cell / 4)).toBeLessThan(0.8);
 		for (const y of [line + 2, card.y - 1, cells.y + 2])
-			expect(edge.containsPoint({ x, y })).toBe(false);
+			expect(strength(y)).toBe(0);
+	});
+
+	test("and fades back in under the padding", () => {
+		window.show({ below: 0.5 });
+		expect(strength((card.y + cells.y) / 2)).toBe(0);
+		expect(strength(cells.y + cell / 4)).toBeGreaterThan(0.2);
+		expect(strength(cells.y + cell / 4)).toBeLessThan(0.8);
+		expect(strength(cells.y + cell)).toBe(1);
+		expect(strength(cells.y + 3 * cell)).toBe(1);
+		window.show("board");
+		expect(window.mask).toBe(edge);
+		expect(soft.visible).toBe(false);
 	});
 
 	test("then it's nowhere", () => {
 		window.show("nowhere");
-		expect(window.children[1]?.visible).toBe(false);
+		expect(window.children[2]?.visible).toBe(false);
 		window.show("board");
-		expect(window.children[1]?.visible).toBe(true);
+		expect(window.children[2]?.visible).toBe(true);
 	});
 
 	test("test 2 goes over the padding", () => {

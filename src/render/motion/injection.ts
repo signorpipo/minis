@@ -25,7 +25,10 @@ export type Shows =
 	| "behind" // also above the board, not in the padding
 	| "over" // all the way, over the padding
 	| "nowhere"
-	| { readonly above: number }; // only above this line, in cells
+	/** Only above this line, fading out toward it. In cells. */
+	| { readonly above: number; readonly fade: number }
+	/** Only under the padding, fading in over this many cells. */
+	| { readonly below: number };
 
 export interface Injected {
 	readonly shows: Shows;
@@ -131,10 +134,13 @@ export class Injection {
 		// The lock is known ahead, so the wind-up makes nobody wait.
 		const untilLock = (game.untilFall - part) * MS_PER_TICK;
 		const soon = !canFall(game) && nextType(game) !== null;
-		const wound = soon
-			? Math.min(1, Math.max(0, 1 - untilLock / motion.injectWindUp.value))
-			: 0;
 		const style = motion.injectStyle.value;
+		// Rising higher takes a little longer.
+		const windUp =
+			style === INJECTION.upAndHide
+				? motion.injectRiseTime.value
+				: motion.injectWindUp.value;
+		const wound = soon ? Math.min(1, Math.max(0, 1 - untilLock / windUp)) : 0;
 		const hides = style === INJECTION.upAndHide;
 		const over = style === INJECTION.over;
 		const ease = motion.smoothing.value;
@@ -201,12 +207,15 @@ export class Injection {
 			// When the steps are fast, all three parts shrink alike.
 			const vanished = going / whole;
 			const back = (going + motion.injectHidden.value) / whole;
+			const fade = motion.injectFade.value / PERCENT;
 			if (done < vanished) {
 				const part = done / vanished;
 				const middle = set + (line + half - set) * part * part;
 				atX = slot.x + this.offset.x * scaleX;
 				atY = middle + this.offset.y * scaleY;
-				shows = { above: line };
+				// The fade sets in as it goes, so nothing dims before it moves.
+				const settingIn = part / (motion.injectFadeIn.value / PERCENT);
+				shows = { above: line, fade: fade * round(settingIn) };
 			} else if (done < back) {
 				atY = this.offset.y * scaleY - half;
 				shows = "nowhere";
@@ -219,7 +228,9 @@ export class Injection {
 				const from = this.offset.y * startTall - half;
 				const speed = motion.injectOutSpeed.value / PERCENT;
 				atY = from + (endY - from) * carryOn(part, speed, arrive);
-				shows = "board";
+				// The fade is gone as it arrives, so its top is solid there.
+				const toGo = (1 - part) / (motion.injectFadeGone.value / PERCENT);
+				shows = { below: fade * round(toGo) };
 			}
 		} else {
 			const grown = over ? done * done : round(done);
@@ -251,7 +262,8 @@ export class Injection {
 			lift: base - atY - (base - about.y) * scaleY,
 		};
 		// Where that would cover a body, it's in.
-		const seen = typeof shows === "string" && shows !== "nowhere";
+		const seen =
+			typeof shows === "string" ? shows !== "nowhere" : "below" in shows;
 		if (seen && !isClear(cells, bodies, flight, look.pieceGap.value)) {
 			this.flying = false;
 			return { waiting, flight: null, shows: "board" };
