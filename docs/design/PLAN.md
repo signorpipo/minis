@@ -37,10 +37,10 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - With it: plain locking, the next piece, game over with no room to appear; `test:runs`.
   - Added later, only when we need it (designer, 2026-12-17): a seeded next piece, R to restart; the rules that must always hold, checked every tick; a bot that chooses where to place pieces (`test:bot`).
   - To settle when we reach it: whether a body poking into the hidden rows needs a visible sign.
-- [ ] **5. Move.** Left and right move the piece. Holding moves once, waits a moment, then repeats.
+- [x] **5. Move.** Left and right move the piece. Holding moves once, waits a moment, then repeats.
   - Checked by: walls and pieces block it. Repeat timing is exact.
   - With it: 0.17 s is 10 ticks, 0.05 s is 3.
-  - Built 2026-12-17 as approved on the card, waiting for the designer to try it. In a tick the move comes first, then the fall. The last arrow pressed wins. Sliding onto ground gives a whole step before the lock, once a row so it can't stall (feature 9 replaces this).
+  - Built 2026-12-17 as approved on the card, and approved the same day ("yes feels right"), not merged yet. In a tick the move comes first, then the fall. The last arrow pressed wins. Sliding onto ground gives a whole step before the lock, once a row so it can't stall (feature 9 replaces this).
 - [ ] **6. Turn.** Up and Z turn it. With no room it slides aside, or lifts just enough to turn.
   - Checked by: every turn on floors, walls, stacks and at the top.
   - With it: slide first, then lift; a slide can't jump over a block.
@@ -89,8 +89,8 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 - [ ] **18. Stretch and squish.** Pieces stretch as they fall and squish as they land, without covering each other.
   - Checked by: they spring back exactly to their shape.
   - With it: widens only into the gap.
-  - Asked for by the designer 2026-12-17, waiting for them to try it: the squash also sideways (10%, 0.2 s, against the edge it heads for, its own Side squash slider). Revised the same day, because fast moves squished and squashed a lot ("more streamlined, smooth"): on the move there is no squish or stretch, only one squash where it stops or lands, and everything eases (25 ms, a Smoothing slider). Glides no longer end at once: instead the picture is checked every frame and never covers a body (`src/render/motion/piece-motion.ts`).
-  - Asked for by the designer 2026-12-17, waiting for them to try it: while an arrow repeats, the piece stretches out behind itself, growing up to 20% in 0.12 s and a little thinner (not while down is held), only into empty room (`run-stretch.ts`, a Held stretch slider). A tap doesn't stretch.
+  - Asked for by the designer 2026-12-17 and approved the same day: the squash also sideways (10%, 0.2 s, against the edge it heads for, its own Side squash slider). Revised the same day, because fast moves squished and squashed a lot ("more streamlined, smooth"): on the move there is no squish or stretch, only one squash where it stops or lands, and everything eases (25 ms, a Smoothing slider). Glides no longer end at once: instead the picture is checked every frame and never covers a body (`src/render/motion/piece-motion.ts`).
+  - Asked for by the designer 2026-12-17 and approved the same day: while an arrow repeats, the piece stretches out behind itself, growing up to 20% in 0.12 s and a little thinner (not while down is held), only into empty room (`run-stretch.ts`, a Held stretch slider). A tap doesn't stretch.
   - Built early and liked by the designer, 2026-12-17 ("I like the squish"): a squish into each new cell while falling (10%, 0.24 s, 0.28 s when it lands (the designer's number), round, with a tiny bounce back), with a Squish slider in the panel (0 turns it off). S and Z squish no deeper than the gap under their overhang.
   - Built early and kept by the designer, 2026-12-17 ("I really love this"): a spring-like stretch before each drop (12% over 0.2 s, top held, at most half a cell down, only where it can fall). Faster steps stretch less, down to none. A Stretch slider is in the panel. On the move sideways there is no stretch.
   - The step's squish is also the landing squash, with no bigger one on touching down (designer, 2026-12-17).
