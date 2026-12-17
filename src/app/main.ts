@@ -158,6 +158,13 @@ async function start(): Promise<void> {
 			motion: { ...motion, enterTime: { ...motion.enterTime, value } },
 		};
 	};
+	const setInjectStyle = (value: number): void => {
+		const { motion } = current;
+		current = {
+			...current,
+			motion: { ...motion, injectStyle: { ...motion.injectStyle, value } },
+		};
+	};
 	const tab =
 		import.meta.env.MODE === "production"
 			? null
@@ -172,6 +179,7 @@ async function start(): Promise<void> {
 					{ setting: config.motion.landTime, change: setLandTime },
 					{ setting: config.motion.smoothing, change: setSmoothing },
 					{ setting: config.motion.enterTime, change: setEnterTime },
+					{ setting: config.motion.injectStyle, change: setInjectStyle },
 				]);
 
 	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -202,20 +210,21 @@ async function start(): Promise<void> {
 			current,
 			drawn.finishing,
 		);
-		const { header, cells, cell } = layout;
-		const { waiting, flight } = injection.draw(game, {
+		const { header, cells, card, cell } = layout;
+		const { waiting, flight, shows } = injection.draw(game, {
 			config: current,
 			drawn,
 			slot: {
 				x: (header.x + header.width / 2 - cells.x) / cell,
 				y: (header.y + header.height / 2 - cells.y) / cell,
 			},
+			top: (card.y - cells.y) / cell,
 			part: clock.part,
 			elapsedMs,
 			lessMotion: lessMotion.matches,
 		});
 		readouts.poseNext(layout, waiting);
-		pieceWindow.setOpen(flight !== null);
+		pieceWindow.show(shows);
 		if (!game.piece) return;
 		const pose = flight ?? drawn;
 		falling.spin(

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { config } from "../../src/config";
+import { type Config, config } from "../../src/config";
 import {
 	type Game,
 	pieceOnBoard,
@@ -26,11 +26,21 @@ const RULES = {
 const TICK = 1000 / 60;
 const SLOT = { x: 5, y: -1.1 }; // where the preview is, in cells
 const GAP = config.look.pieceGap.value;
+const TOP = -0.3; // the card's edge, in cells
+const { motion: defaults } = config;
+/** The config with one of the injections to compare. */
+const way = (value: number): Config => ({
+	...config,
+	motion: { ...defaults, injectStyle: { ...defaults.injectStyle, value } },
+});
+const UP_AND_HIDE = way(1);
+const SINK = way(3);
 
 function play(
 	start: Game,
 	ticks: number,
 	keys: (tick: number) => { shift?: Shift; spin?: Spin } = () => ({}),
+	used: Config = SINK,
 ) {
 	let game = start;
 	const motion = new PieceMotion(game);
@@ -38,15 +48,25 @@ function play(
 	const frames = [];
 	for (let tick = 0; tick < ticks; tick++) {
 		for (const part of [0, 0.5]) {
-			const view = { config, part, elapsedMs: TICK / 2, lessMotion: false };
+			const view = {
+				config: used,
+				part,
+				elapsedMs: TICK / 2,
+				lessMotion: false,
+			};
 			const drawn = motion.draw(game, view);
-			const injected = injection.draw(game, { ...view, drawn, slot: SLOT });
+			const injected = injection.draw(game, {
+				...view,
+				drawn,
+				slot: SLOT,
+				top: TOP,
+			});
 			frames.push({ ...injected, drawn, game, tick });
 		}
 		const { shift = 0, spin = 0 } = keys(tick);
 		const before = game;
 		game = stepGame(game, null, shift, spin);
-		motion.tick(before, game, null, shift, config);
+		motion.tick(before, game, null, shift, used);
 		injection.tick(before, game);
 	}
 	return frames;
@@ -205,4 +225,91 @@ describe("around the injection", () => {
 		expect(covered).toBe("");
 		expect(flights).toBeGreaterThan(500);
 	});
+});
+
+// Designer, 2026-12-17: "becoming smaller while going up, and then inserting behind an
+// invisible padding [...] more higher, so the piece disappears for a little bit more".
+describe.each(PIECE_TYPES)("test 1, %s", (type) => {
+	const lock = 14 * 48;
+	const frames = play(
+		startGame(RULES, ["I", type]),
+		lock + 30,
+		undefined,
+		UP_AND_HIDE,
+	);
+	const waits = frames.filter(({ tick }) => tick < lock);
+	const flies = frames.filter(({ tick, flight }) => tick >= lock && flight);
+
+	test("just before, it rises while getting smaller", () => {
+		const last = waits.at(-1)?.waiting;
+		expect(last?.lift).toBeGreaterThan(0.2);
+		expect(last?.width).toBeLessThan(0.75);
+		expect(last?.height).toBeLessThan(0.75);
+	});
+
+	test("it sets off where and as small as it was", () => {
+		const first = flies[0];
+		const last = waits.at(-1)?.waiting;
+		if (!first || !last) throw new Error("no flight");
+		const { top, bottom, left, right } = box(first);
+		expect(Math.abs((top + bottom) / 2 - (SLOT.y - last.lift))).toBeLessThan(
+			0.1,
+		);
+		const xs = pieceCells(type, 0).map(({ x }) => x);
+		const span = Math.max(...xs) - Math.min(...xs) + 1 - GAP / 100;
+		expect((right - left) / span).toBeLessThan(0.5 * 0.8);
+	});
+
+	test("it vanishes above the board, smoothly, with nothing cut off", () => {
+		const above = flies.filter(({ shows }) => typeof shows !== "string");
+		const line = above[0]?.shows as { above: number };
+		expect(line.above).toBeLessThan(TOP);
+		const last = box(above.at(-1) as (typeof flies)[number]);
+		// Nearly all past the line by the time it's nowhere.
+		expect(line.above - last.top).toBeLessThan(0.3);
+		for (let i = 1; i < above.length; i++) {
+			const now = box(above[i] as (typeof flies)[number]).bottom;
+			const before = box(above[i - 1] as (typeof flies)[number]).bottom;
+			expect(now - before).toBeGreaterThan(-0.01);
+			expect(now - before).toBeLessThan(0.3);
+		}
+	});
+
+	test("out of sight for a little while, then out from under the padding", () => {
+		const hidden = flies.filter(({ shows }) => shows === "nowhere");
+		expect(hidden.length * (TICK / 2)).toBeGreaterThanOrEqual(90);
+		const inside = flies.filter(({ shows }) => shows === "board");
+		expect(box(inside[0] as (typeof flies)[number]).bottom).toBeLessThan(0.3);
+		for (let i = 1; i < inside.length; i++) {
+			const now = box(inside[i] as (typeof flies)[number]);
+			const before = box(inside[i - 1] as (typeof flies)[number]);
+			expect(now.bottom - before.bottom).toBeGreaterThan(-0.02);
+			expect(now.bottom - before.bottom).toBeLessThan(0.4);
+		}
+	});
+});
+
+test.each([1, 2])("test %i never shows the piece over a body", (style) => {
+	let seed = 19;
+	const next = (below: number): number => {
+		seed = (seed * 16807) % 2147483647;
+		return seed % below;
+	};
+	let covered = "";
+	for (let run = 0; run < 60 && !covered; run++) {
+		const rules = { ...RULES, ticksPerRow: 10, softDrop: 10 };
+		const keys = () => ({
+			shift: (next(5) ? 0 : next(2) ? 1 : -1) as Shift,
+			spin: (next(11) ? 0 : 1) as Spin,
+		});
+		for (const frame of play(startGame(rules), 1100, keys, way(style))) {
+			const { flight, shows, drawn, game, tick } = frame;
+			if (!flight || !game.piece) continue;
+			if (typeof shows !== "string" || shows === "nowhere") continue;
+			const placed = { ...flight, about: drawn.about };
+			if (!isClear(pieceOnBoard(game.piece), game.bodies, placed, GAP))
+				covered = `run ${run}, tick ${tick}`;
+		}
+	}
+	expect(covered).toBe("");
 });

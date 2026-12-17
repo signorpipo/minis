@@ -48,6 +48,13 @@ describe.each([1, 1.25, 1.5, 1.75, 2])("at pixel ratio %s", (ratio) => {
 				await page.waitForTimeout(100);
 				const panel = page.locator(".debug-panel");
 				const count = await panel.locator("input").count();
+				// All full, or a knob at the left end would be measured instead of its line.
+				await panel.locator("input").evaluateAll((inputs) => {
+					for (const input of inputs as HTMLInputElement[]) {
+						input.value = input.max;
+						input.dispatchEvent(new Event("input", { bubbles: true }));
+					}
+				});
 				const lines: number[][] = [];
 				// When the rows don't all fit it scrolls: measure at both ends, whole rows only.
 				for (const end of [false, true]) {
