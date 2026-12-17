@@ -67,6 +67,7 @@ Next number: **#22**
   - 2026-12-17: **Feature 3 built, smallest version:** one T falls a cell every 0.8 s and stops. The example shapes and their test are gone. Also found and fixed: the Debug panel browser test passed with the gap slider broken, because it compared the whole window with the knob in it. Waiting for the designer to try it.
   - 2026-12-17: Designer: **less testing on small features, quicker turns.** Small features now get the logic tests, `npm run check` and one look. The slow checks move to check-ins (CLAUDE.md, "Checking work").
   - 2026-12-17: Designer on feature 3: **"It does feel right."** Ticked, not merged. They wondered about a smooth fall instead of steps: asked with moving pictures, nothing decided.
+  - 2026-12-17: Designer: **"let's do the quick glide"**, then a small test where it squishes into each new cell and springs back. They didn't answer about merging, so nothing is merged. The glide is built.
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11

@@ -2,19 +2,21 @@ import "@fontsource/nunito/latin-700.css";
 import "@fontsource/nunito/latin-800.css";
 import { Application } from "pixi.js";
 import { type Config, config } from "../config";
-import { toTicks } from "../config/ticks";
+import { TICKS_PER_SECOND, toTicks } from "../config/ticks";
 import { pieceOnBoard, startGame, stepGame } from "../core/game";
 import type { PieceType } from "../core/pieces";
 import { BoardView, type Theme } from "../render/minimal/board-view";
 import { BodiesView } from "../render/minimal/bodies-view";
 import { type BoardLayout, layoutBoard } from "../render/minimal/layout";
 import { ReadoutsView } from "../render/minimal/readouts-view";
+import { glideLength, glideLift } from "../render/motion/glide";
 import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
 import { startUiMotion } from "./ui-motion";
 import "./style.css";
 
 const MAX_PIXEL_RATIO = 2; // TECH.md, Performance
+const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 const FONT_WEIGHTS = [700, 800];
 const ONLY_PIECE: PieceType = "T"; // until pieces follow each other (PLAN.md, feature 4)
 
@@ -83,9 +85,19 @@ async function start(): Promise<void> {
 					setPieceGap,
 				);
 
+	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
+	let ticksSinceDrop = Number.POSITIVE_INFINITY; // none yet
 	let layout: BoardLayout;
 	const drawPieces = (): void => {
 		bodies.redraw([pieceOnBoard(game.piece)], layout, current, theme());
+	};
+
+	// Only the picture moves between cells: the game is always on one.
+	const movePieces = (): void => {
+		const since = (ticksSinceDrop + clock.part) * MS_PER_TICK;
+		const stepMs = game.rules.ticksPerRow * MS_PER_TICK;
+		const glide = lessMotion.matches ? 0 : glideLength(stepMs, current.motion);
+		bodies.y = -glideLift(since, glide) * layout.cell;
 	};
 
 	const redraw = (): void => {
@@ -99,6 +111,7 @@ async function start(): Promise<void> {
 		layout = layoutBoard(width, height, current);
 		board.redraw(layout, current, theme());
 		drawPieces();
+		movePieces();
 		readouts.redraw(layout, current, theme(), SAMPLE_READOUTS);
 		tab?.redraw(layout, current, theme());
 		app.render();
@@ -115,9 +128,14 @@ async function start(): Promise<void> {
 		const shown = game.piece;
 		// elapsedMS is the real time: deltaMS is already capped by PixiJS.
 		const ticks = clock.advance(ticker.elapsedMS);
-		for (let i = 0; i < ticks; i++) game = stepGame(game);
+		for (let i = 0; i < ticks; i++) {
+			const before = game.piece;
+			game = stepGame(game);
+			ticksSinceDrop = game.piece === before ? ticksSinceDrop + 1 : 0;
+		}
 		// The app draws every frame, so only a move needs new shapes.
 		if (game.piece !== shown) drawPieces();
+		movePieces();
 	});
 }
 

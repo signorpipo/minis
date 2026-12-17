@@ -1,8 +1,10 @@
 import { slider } from "./define";
 
-// How buttons, panels and pages move: Breakout Orbit's values.
+// How pieces move, and buttons, panels and pages (those are Breakout Orbit's values).
 // biome-ignore format: one value per line, so it reads like a settings list.
 export const motion = {
+  glideTime: slider("Glide time", 100, { min: 0, max: 400, step: 10, unit: "ms" }),
+  glideShare: slider("Glide, most of a step", 50, { min: 10, max: 100, step: 5, unit: "% of step" }),
   hoverSize: slider("Button size under the mouse", 105, { min: 100, max: 120, step: 1, unit: "%" }),
   hoverTime: slider("Button grow time", 180, { min: 0, max: 600, step: 10, unit: "ms" }),
   pressWidth: slider("Press squish, width", 106, { min: 100, max: 130, step: 1, unit: "%" }),

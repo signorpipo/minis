@@ -13,6 +13,11 @@ export class FixedStep {
 		this.mostMs = catchUp * MS_PER_SECOND;
 	}
 
+	/** How far the screen is into the next tick, from 0 to 1. */
+	get part(): number {
+		return Math.max(0, this.waiting);
+	}
+
 	/** How many ticks to play for a frame that took `elapsedMs`. */
 	advance(elapsedMs: number): number {
 		this.waiting +=

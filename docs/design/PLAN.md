@@ -80,6 +80,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 
 - [ ] **17. Glide.** Pieces slide between cells instead of jumping. A setting reduces all motion.
   - Checked by: it always ends exactly on its cell.
+  - The falling part was built early, 2026-12-17, at the designer's request: 0.1 s a step, at most half a step, none when the system asks for less motion. Sideways glides come with the arrow keys, and a sideways move must finish a fall glide at once (or it can overlap an overhang).
   - With it: less motion arrives here, and every later effect obeys it.
 - [ ] **18. Stretch and squish.** Pieces stretch as they fall and squish as they land, without covering each other.
   - Checked by: they spring back exactly to their shape.
