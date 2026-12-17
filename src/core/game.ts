@@ -120,6 +120,20 @@ export function nextType({ piece, order, bodies }: Game): PieceType | null {
 	return piece ? typeInTurn(order, bodies.length + 1) : null;
 }
 
+/**
+ * The piece that will appear if the one in play locks where it is. None if it
+ * would be game over.
+ */
+export function nextAppears(game: Game): Piece | null {
+	const { piece, bodies, rules } = game;
+	const type = nextType(game);
+	if (!piece || !type) return null;
+	const body = pieceOnBoard(piece);
+	if (body.every(({ y }) => y < 0)) return null;
+	const coming = appear(type, rules.columns);
+	return fits(pieceOnBoard(coming), [...bodies, body], rules) ? coming : null;
+}
+
 /** Brings in the next piece, or none if it has no room to appear. */
 function nextPiece(game: Game): Game {
 	const { rules, order, bodies } = game;

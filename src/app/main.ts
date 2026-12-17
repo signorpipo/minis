@@ -4,7 +4,7 @@ import { Application } from "pixi.js";
 import { type Config, config } from "../config";
 import { softDropUnits, toTicks } from "../config/ticks";
 import { nextType, pieceOnBoard, startGame } from "../core/game";
-import { type Cell, pieceCells } from "../core/pieces";
+import { type Cell, type PieceType, pieceCells } from "../core/pieces";
 import { Keys } from "../input/keys";
 import { BoardView, type Theme } from "../render/minimal/board-view";
 import { BoardWindow } from "../render/minimal/board-window";
@@ -158,13 +158,6 @@ async function start(): Promise<void> {
 			motion: { ...motion, enterTime: { ...motion.enterTime, value } },
 		};
 	};
-	const setInjectStyle = (value: number): void => {
-		const { motion } = current;
-		current = {
-			...current,
-			motion: { ...motion, injectStyle: { ...motion.injectStyle, value } },
-		};
-	};
 	const tab =
 		import.meta.env.MODE === "production"
 			? null
@@ -179,12 +172,12 @@ async function start(): Promise<void> {
 					{ setting: config.motion.landTime, change: setLandTime },
 					{ setting: config.motion.smoothing, change: setSmoothing },
 					{ setting: config.motion.enterTime, change: setEnterTime },
-					{ setting: config.motion.injectStyle, change: setInjectStyle },
 				]);
 
 	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
 	const motion = new PieceMotion(game);
 	const injection = new Injection(game);
+	let previewed: PieceType | null = nextType(game); // the shape above the board
 	let layout: BoardLayout;
 	const drawPile = (): void => {
 		pile.redraw(game.bodies, layout, current, theme());
@@ -201,6 +194,7 @@ async function start(): Promise<void> {
 			part: clock.part,
 			elapsedMs,
 			lessMotion: lessMotion.matches,
+			wayInMs: injection.wayInMs(game, current),
 		});
 		pile.pose(
 			game.bodies,
@@ -223,6 +217,10 @@ async function start(): Promise<void> {
 			elapsedMs,
 			lessMotion: lessMotion.matches,
 		});
+		if (waiting.type !== previewed) {
+			previewed = waiting.type;
+			readouts.showNext(previewCells(), layout, current, theme());
+		}
 		readouts.poseNext(layout, waiting);
 		pieceWindow.show(shows);
 		if (!game.piece) return;
@@ -243,11 +241,9 @@ async function start(): Promise<void> {
 		);
 	};
 
-	// The next piece, as it will appear.
-	const nextCells = (): readonly Cell[] => {
-		const type = nextType(game);
-		return type ? pieceCells(type, 0) : [];
-	};
+	// The piece above the board, as it will appear.
+	const previewCells = (): readonly Cell[] =>
+		previewed ? pieceCells(previewed, 0) : [];
 
 	const redraw = (): void => {
 		const width = window.innerWidth;
@@ -264,7 +260,7 @@ async function start(): Promise<void> {
 		drawPile();
 		drawPiece();
 		movePiece(0);
-		const values = { ...SAMPLE_READOUTS, next: nextCells() };
+		const values = { ...SAMPLE_READOUTS, next: previewCells() };
 		readouts.redraw(layout, current, theme(), values, pixelRatio());
 		tab?.redraw(layout, current, theme());
 		app.render();
@@ -290,10 +286,7 @@ async function start(): Promise<void> {
 			motion.tick(before, game, down, keys.heldSide(), current);
 		}
 		// The app draws every frame, so only what changed needs new shapes.
-		if (game.bodies !== shown.bodies) {
-			drawPile();
-			readouts.showNext(nextCells(), layout, current, theme());
-		}
+		if (game.bodies !== shown.bodies) drawPile();
 		if (game.piece !== shown.piece) drawPiece();
 		movePiece(ticker.elapsedMS);
 	});

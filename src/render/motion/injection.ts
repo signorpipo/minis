@@ -1,40 +1,40 @@
 import type { Config } from "../../config";
 import { TICKS_PER_SECOND } from "../../config/ticks";
-import { canFall, type Game, nextType, pieceOnBoard } from "../../core/game";
-import { pieceCells, turnMiddle } from "../../core/pieces";
+import {
+	canFall,
+	type Game,
+	nextAppears,
+	nextType,
+	pieceOnBoard,
+} from "../../core/game";
+import { type PieceType, pieceCells, turnMiddle } from "../../core/pieces";
 import { isClear, type Placed, type Point } from "./clearance";
-import { entryTime, hasWayIn, INJECTION } from "./entry";
+import { entryTime, hasWayIn } from "./entry";
 
 const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 const PERCENT = 100;
-const FASTEST_START = 2.5; // times the average: faster would overshoot
 
 /** The preview above the board: scaled about its middle, then lifted. */
 export interface Waiting {
+	/** The shape in it. */
+	readonly type: PieceType | null;
 	readonly width: number;
 	readonly height: number;
 	/** In cells of the board. */
 	readonly lift: number;
+	/** All of it, none of it, or fading out toward a line above the board. */
+	readonly shows:
+		| "all"
+		| "nowhere"
+		| { readonly line: number; readonly fade: number };
 }
 
-const WAITING: Waiting = { width: 1, height: 1, lift: 0 };
-
-/** Where the piece shows while it comes in. */
-export type Shows =
-	| "board" // only under the padding, as always
-	| "behind" // also above the board, not in the padding
-	| "over" // all the way, over the padding
-	| "nowhere"
-	/** Only above this line, fading out toward it. In cells. */
-	| { readonly above: number; readonly fade: number }
-	/** Only under the padding, fading in over this many cells. */
-	| { readonly below: number };
-
 export interface Injected {
-	readonly shows: Shows;
 	readonly waiting: Waiting;
-	/** The piece on its way in. None once it's in. */
+	/** The piece coming out into the board. None once it's in. */
 	readonly flight: (Placed & { readonly angle: number }) | null;
+	/** Where the piece in play shows. */
+	readonly shows: "board" | "nowhere" | { readonly fade: number };
 }
 
 interface View {
@@ -66,19 +66,28 @@ function round(done: number): number {
 	return (1 - Math.cos(Math.PI * clamped)) / 2;
 }
 
+/** The parts of getting out of sight, as they'd like to be. */
+function parts({ injectRiseTime, injectGoIn, injectHidden }: Config["motion"]) {
+	const rise = injectRiseTime.value;
+	const vanish = injectGoIn.value;
+	const whole = Math.max(1, rise + vanish + injectHidden.value);
+	return { whole, risen: rise / whole, gone: (rise + vanish) / whole };
+}
+
 /**
- * The next piece is injected: it winds up just before, then comes down into
- * the grid, growing. Three ways to compare for now (INJECTION). Only the
- * picture: the rules have it on the top row at once.
+ * The next piece is injected. Once the piece in play has landed and settled,
+ * the next one already starts: it rises while shrinking, fades out of sight
+ * above the board, and at the lock fades back in from the board's top line,
+ * growing. The lock is known ahead, so nobody waits for it. If the lock is put
+ * off, it winds back.
+ *
+ * Only the picture: the rules have it on the top row at the lock.
  */
 export class Injection {
 	private since = 0; // ticks since the piece in play appeared
 	private flying = false;
-	private squished = 0; // how squished the preview is, from 0 to 1
-	private sunk = 0; // how far down it has wound, in cells: above zero is up
-	private speed = 0; // of the sinking, in cells a ms
-	/** The preview as it was when this piece set off. */
-	private setOff = { squished: 0, sunk: 0, speed: 0 };
+	private progress = 0; // of getting the next one out of sight, from 0 to 1
+	private setOff = 0; // how far it had got when this piece appeared
 	/** Where the turning middle is, from the middle of the shape as it appears. */
 	private offset: Point = { x: 0, y: 0 };
 
@@ -88,14 +97,8 @@ export class Injection {
 
 	private launch({ piece, bodies }: Game): void {
 		this.since = 0;
-		this.setOff = {
-			squished: this.squished,
-			sunk: this.sunk,
-			speed: this.speed,
-		};
-		this.squished = 0;
-		this.sunk = 0;
-		this.speed = 0;
+		this.setOff = this.progress;
+		this.progress = 0;
 		this.flying = piece !== null && hasWayIn(pieceOnBoard(piece), bodies);
 		if (!piece) return;
 		const cells = pieceCells(piece.type, 0);
@@ -114,141 +117,135 @@ export class Injection {
 		if (game.bodies !== before.bodies) this.launch(game);
 	}
 
+	/**
+	 * What was still to do above the board when the piece appeared. Nothing,
+	 * unless there was no warning, as for the first piece of a game.
+	 */
+	private leftAbove(stepMs: number, motion: Config["motion"]): number {
+		const { whole, gone } = parts(motion);
+		if (this.setOff >= gone) return 0;
+		const room =
+			(stepMs * motion.glideShare.value) / PERCENT - entryTime(stepMs, motion);
+		const lead = Math.min(whole, Math.max(0, room));
+		return (1 - this.setOff) * lead;
+	}
+
+	/** How long until the piece in play is all in, from when it appeared. */
+	wayInMs({ rules }: Game, { motion }: Config): number {
+		if (!this.flying) return 0;
+		const stepMs = rules.ticksPerRow * MS_PER_TICK;
+		return this.leftAbove(stepMs, motion) + entryTime(stepMs, motion);
+	}
+
 	draw(
 		game: Game,
 		{ config, drawn, slot, top, part, elapsedMs, lessMotion }: View,
 	): Injected {
 		const { piece, rules, bodies } = game;
+		const next = nextType(game);
+		const still: Injected = {
+			waiting: { type: next, width: 1, height: 1, lift: 0, shows: "all" },
+			flight: null,
+			shows: "board",
+		};
 		if (!piece || lessMotion) {
 			this.flying = false;
-			this.squished = 0;
-			this.sunk = 0;
-			this.speed = 0;
-			return { waiting: WAITING, flight: null, shows: "board" };
+			this.progress = 0;
+			return still;
 		}
 		const { look, motion, ui } = config;
-		const ms = (this.since + part) * MS_PER_TICK;
-		const length = entryTime(rules.ticksPerRow * MS_PER_TICK, motion);
-		if (ms >= length) this.flying = false;
-
-		// The lock is known ahead, so the wind-up makes nobody wait.
-		const untilLock = (game.untilFall - part) * MS_PER_TICK;
-		const soon = !canFall(game) && nextType(game) !== null;
-		const style = motion.injectStyle.value;
-		// Rising higher takes a little longer.
-		const windUp =
-			style === INJECTION.upAndHide
-				? motion.injectRiseTime.value
-				: motion.injectWindUp.value;
-		const wound = soon ? Math.min(1, Math.max(0, 1 - untilLock / windUp)) : 0;
-		const hides = style === INJECTION.upAndHide;
-		const over = style === INJECTION.over;
-		const ease = motion.smoothing.value;
-		const share = ease > 0 ? 1 - Math.exp(-elapsedMs / ease) : 1;
-		const sunk = this.sunk;
-		// Sinking only gathers speed. Rising slows to the top, to turn there.
-		let target = (motion.injectSink.value / PERCENT) * wound * wound;
-		if (hides) target = (-motion.injectRise.value / PERCENT) * round(wound);
-		if (over) target = (-motion.injectUp.value / PERCENT) * round(wound);
-		this.sunk += (target - this.sunk) * share;
-		if (elapsedMs > 0) this.speed = (this.sunk - sunk) / elapsedMs;
-		this.squished += (round(wound) - this.squished) * share;
-
-		let taller = -motion.injectSquish.value / PERCENT;
-		let wider = motion.injectWiden.value / PERCENT;
-		if (hides) {
-			taller = -motion.injectShrink.value / PERCENT; // just smaller
-			wider = taller;
-		} else if (over) {
-			taller = -motion.injectUpSquish.value / PERCENT;
-			wider = motion.injectUpWiden.value / PERCENT;
-		}
-
-		// The one after it grows in once this one has left.
-		const left = (length * motion.injectRefillAt.value) / PERCENT;
-		const grown = round((ms - left) / motion.injectRefill.value);
-		const waiting = {
-			width: grown * (1 + wider * this.squished),
-			height: grown * (1 + taller * this.squished),
-			lift: 0 - this.sunk,
-		};
-		if (!this.flying) return { waiting, flight: null, shows: "board" };
-
-		const done = Math.max(0, ms) / length;
 		const size = ui.nextSize.value / PERCENT;
-		const startWide = size * (1 + wider * this.setOff.squished);
-		const startTall = size * (1 + taller * this.setOff.squished);
-		const arrive = motion.injectArrive.value / PERCENT;
-		const cells = pieceOnBoard(piece);
+		const small = 1 - motion.injectShrink.value / PERCENT;
+		const fade = motion.injectFade.value / PERCENT;
+		const { whole, risen, gone } = parts(motion);
+		const stepMs = rules.ticksPerRow * MS_PER_TICK;
+		const ms = (this.since + part) * MS_PER_TICK;
 
-		// Its turning middle goes from the preview to where it's drawn, also if
-		// it's moved or turned on the way.
-		const { about, aside, lift, width, height, angle } = drawn;
-		const endX = about.x + aside;
-		const endY = about.y - lift;
-		let scaleX = startWide;
-		let scaleY = startTall;
-		let atX = endX;
-		let atY = endY;
-		let shows: Shows = over ? "over" : "behind";
-		if (hides) {
-			const ys = pieceCells(piece.type, 0).map(({ y }) => y);
+		// It starts as the landed piece settles, and is out of sight by the lock.
+		const lead = Math.min(whole, (stepMs * motion.injectLead.value) / PERCENT);
+		const untilLock = (game.untilFall - part) * MS_PER_TICK;
+		let wanted = 0;
+		if (!canFall(game) && untilLock < lead) {
+			const coming = nextAppears(game);
+			const all = [...bodies, pieceOnBoard(piece)];
+			if (coming && hasWayIn(pieceOnBoard(coming), all))
+				wanted = 1 - untilLock / lead;
+		}
+		// Put off or brought near, it hurries there, with no jump.
+		const most = (elapsedMs * motion.injectCatchUp.value) / PERCENT / lead;
+		this.progress += Math.min(most, Math.max(-most, wanted - this.progress));
+
+		const leftAbove = this.flying ? this.leftAbove(stepMs, motion) : 0;
+		const above = ms < leftAbove;
+		const done = above
+			? this.setOff + (1 - this.setOff) * (ms / leftAbove)
+			: this.progress;
+		// The preview holds the piece in play until that one is out of sight.
+		const type = above ? piece.type : next;
+		let waiting: Waiting = { ...still.waiting, type };
+		if (type && done > 0) {
+			const ys = pieceCells(type, 0).map(({ y }) => y);
 			const span = Math.max(...ys) - Math.min(...ys) + 1;
-			const half = (span * startTall) / 2;
-			const set = slot.y + this.setOff.sunk;
-			// The line it vanishes at, never above where it sets off.
+			const half = (span * size * small) / 2;
+			const rise = motion.injectRise.value / PERCENT;
+			const turnsAt = slot.y - rise;
+			// The line it vanishes at, never above where it turns to go.
 			const line = Math.max(
 				top - motion.injectHideAbove.value / PERCENT,
-				set + half,
+				turnsAt + half,
 			);
-			const going =
-				(motion.enterTime.value * motion.injectGoIn.value) / PERCENT;
-			const whole = motion.enterTime.value + motion.injectHidden.value;
-			// When the steps are fast, all three parts shrink alike.
-			const vanished = going / whole;
-			const back = (going + motion.injectHidden.value) / whole;
-			const fade = motion.injectFade.value / PERCENT;
-			if (done < vanished) {
-				const part = done / vanished;
-				const middle = set + (line + half - set) * part * part;
-				atX = slot.x + this.offset.x * scaleX;
-				atY = middle + this.offset.y * scaleY;
-				// The fade sets in as it goes, so nothing dims before it moves.
-				const settingIn = part / (motion.injectFadeIn.value / PERCENT);
-				shows = { above: line, fade: fade * round(settingIn) };
-			} else if (done < back) {
-				atY = this.offset.y * scaleY - half;
-				shows = "nowhere";
+			if (done < risen) {
+				const up = round(done / risen);
+				const scale = 1 - (1 - small) * up;
+				waiting = { ...waiting, width: scale, height: scale, lift: rise * up };
 			} else {
-				// Out from under the padding, straight over its column.
-				const part = (done - back) / (1 - back);
-				const grown = round(part);
-				scaleX += (1 - scaleX) * grown;
-				scaleY += (1 - scaleY) * grown;
-				const from = this.offset.y * startTall - half;
-				const speed = motion.injectOutSpeed.value / PERCENT;
-				atY = from + (endY - from) * carryOn(part, speed, arrive);
-				// The fade is gone as it arrives, so its top is solid there.
-				const toGo = (1 - part) / (motion.injectFadeGone.value / PERCENT);
-				shows = { below: fade * round(toGo) };
+				const going = Math.min(1, (done - risen) / (gone - risen));
+				const middle = turnsAt + (line + half - turnsAt) * going * going;
+				// The fade sets in as it goes, so nothing dims before it moves.
+				const settingIn = going / (motion.injectFadeIn.value / PERCENT);
+				waiting = {
+					type,
+					width: small,
+					height: small,
+					lift: slot.y - middle,
+					shows:
+						going < 1 ? { line, fade: fade * round(settingIn) } : "nowhere",
+				};
 			}
-		} else {
-			const grown = over ? done * done : round(done);
-			scaleX += (1 - scaleX) * grown;
-			scaleY += (1 - scaleY) * grown;
-			const startX = slot.x + this.offset.x * scaleX;
-			const startY = slot.y + this.setOff.sunk + this.offset.y * scaleY;
-			// At the speed it was sinking, so it's all one movement.
-			const average = Math.max(Number.EPSILON, endY - startY) / length;
-			const speed = Math.max(0, this.setOff.speed) / average;
-			const go = over
-				? done * done
-				: carryOn(done, Math.min(FASTEST_START, speed), arrive);
-			atX = startX + (endX - startX) * go;
-			atY = startY + (endY - startY) * go;
+		} else if (!above) {
+			// The one after grows in once this one is on its way out.
+			const refillAt = motion.injectRefillAt.value / PERCENT;
+			const from = leftAbove + entryTime(stepMs, motion) * refillAt;
+			const grown = round((ms - from) / motion.injectRefill.value);
+			waiting = { ...waiting, width: grown, height: grown };
 		}
 
+		if (!this.flying) return { waiting, flight: null, shows: "board" };
+		if (above) return { waiting, flight: null, shows: "nowhere" };
+		const out = (ms - leftAbove) / entryTime(stepMs, motion);
+		if (out >= 1) {
+			this.flying = false;
+			return { waiting, flight: null, shows: "board" };
+		}
+
+		// Out from the top line, straight over its column, also if it's moved or
+		// turned on the way: its turning middle heads for where it's drawn.
+		const { about, aside, lift, width, height, angle } = drawn;
+		const ys = pieceCells(piece.type, 0).map(({ y }) => y);
+		const span = Math.max(...ys) - Math.min(...ys) + 1;
+		const setOut = size * small;
+		const scale = setOut + (1 - setOut) * round(out);
+		const startY = top + (this.offset.y - span / 2) * setOut;
+		const go = carryOn(
+			out,
+			motion.injectOutSpeed.value / PERCENT,
+			motion.injectArrive.value / PERCENT,
+		);
+		const atX = about.x + aside;
+		const atY = startY + (about.y - lift - startY) * go;
+
 		// All of it written as one squash about the piece's bottom middle.
+		const cells = pieceOnBoard(piece);
 		const xs = cells.map(({ x }) => x);
 		const middle = (Math.min(...xs) + Math.max(...xs) + 1) / 2;
 		const halfGap = look.pieceGap.value / PERCENT / 2;
@@ -256,18 +253,18 @@ export class Injection {
 		const flight = {
 			angle,
 			about,
-			width: width * scaleX,
-			height: height * scaleY,
-			aside: atX + (middle - about.x) * scaleX - middle,
-			lift: base - atY - (base - about.y) * scaleY,
+			width: width * scale,
+			height: height * scale,
+			aside: atX + (middle - about.x) * scale - middle,
+			lift: base - atY - (base - about.y) * scale,
 		};
 		// Where that would cover a body, it's in.
-		const seen =
-			typeof shows === "string" ? shows !== "nowhere" : "below" in shows;
-		if (seen && !isClear(cells, bodies, flight, look.pieceGap.value)) {
+		if (!isClear(cells, bodies, flight, look.pieceGap.value)) {
 			this.flying = false;
 			return { waiting, flight: null, shows: "board" };
 		}
-		return { waiting, flight, shows };
+		// The fade is gone as it arrives, so its top is solid there.
+		const toGo = (1 - out) / (motion.injectFadeGone.value / PERCENT);
+		return { waiting, flight, shows: { fade: fade * round(toGo) } };
 	}
 }

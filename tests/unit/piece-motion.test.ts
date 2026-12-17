@@ -32,13 +32,6 @@ interface Keys {
 	readonly spin?: Spin;
 }
 
-// They start half a second in, with the piece injected and settled: a quarter second's way in.
-const { injectHidden } = config.motion;
-const SETTLED = {
-	...config,
-	motion: { ...config.motion, injectHidden: { ...injectHidden, value: 0 } },
-};
-
 /** Plays at 120 frames a second and gives every picture. */
 function play(
 	start: Game,
@@ -58,10 +51,10 @@ function play(
 		} = tick < 0 ? {} : keys(tick);
 		const before = game;
 		game = stepGame(game, down, shift, spin);
-		motion.tick(before, game, down, held, SETTLED);
+		motion.tick(before, game, down, held, config);
 		for (const part of [0, 0.5]) {
 			const drawn = motion.draw(game, {
-				config: SETTLED,
+				config,
 				part,
 				elapsedMs: TICK / 2,
 				lessMotion: false,

@@ -56,6 +56,8 @@ interface View {
 	/** Since the last picture. */
 	readonly elapsedMs: number;
 	readonly lessMotion: boolean;
+	/** How long the injection takes, if it knows. */
+	readonly wayInMs?: number;
 }
 
 /** How much of the way a value goes in `ms`, easing toward where it should be. */
@@ -356,7 +358,10 @@ export class PieceMotion {
 	}
 
 	/** What to draw now. */
-	draw(game: Game, { config, part, elapsedMs, lessMotion }: View): Drawn {
+	draw(
+		game: Game,
+		{ config, part, elapsedMs, lessMotion, wayInMs }: View,
+	): Drawn {
 		const { piece, rules, bodies } = game;
 		if (lessMotion) this.finish = null;
 		const finishing = this.finished(game, part, config);
@@ -397,7 +402,7 @@ export class PieceMotion {
 			},
 		};
 
-		const enterMs = this.wayIn ? entryTime(stepMs, motion) : 0;
+		const enterMs = this.wayIn ? (wayInMs ?? entryTime(stepMs, motion)) : 0;
 		const rushing =
 			this.down && !this.entering
 				? Math.max(0, game.untilFall - rules.softDrop * part) /
