@@ -60,7 +60,8 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 - [ ] **10. Piece order.** Random pieces, where a shape that keeps coming back gets less likely. The next one shows on top.
   - Checked by: the odds match our simulation.
   - With it: the fade rounds down; the real next piece replaces the fake one.
-  - The real next piece was built early, 2026-12-17, at the designer's request ("I think it will be useful"), waiting for them to try it. It shows the order as it is for now, the seven shapes in turn, flat side down, and none when the board is full. It is exactly half the size of a real piece, also in small windows (designer, 2026-12-17). The random order is still to do.
+  - The real next piece was built early, 2026-12-17, at the designer's request ("I think it will be useful"), waiting for them to try it. It shows the order as it is for now, the seven shapes in turn, flat side down, and none when the board is full. It is exactly half the size of a real piece, also in small windows (designer, 2026-12-17).
+  - The injection (designer, 2026-12-17), waiting for them to try it: the preview winds up in the last 0.14 s before the lock, so nobody waits, then the piece shoots down and grows in 0.25 s, and the one after grows into the preview. It replaces the fall-in from behind the edge (`src/render/motion/injection.ts`, an Injection time slider). The random order is still to do.
 - [ ] **11. Lines clear, pieces drop.** A full line goes and whole pieces drop into the holes, which can clear another line.
   - Checked by: whole sequences of play, written as small text boards.
   - With it: clear, split and fall as one feature, so nothing ever hangs in the air; the real line count replaces the fake one.

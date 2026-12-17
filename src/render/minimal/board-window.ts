@@ -13,6 +13,15 @@ export class BoardWindow extends Container {
 		this.mask = this.edge; // a Graphics mask is never drawn itself
 	}
 
+	/** Open while a piece is injected from outside the board. */
+	setOpen(open: boolean): void {
+		if (open !== (this.mask === null || this.mask === undefined)) {
+			// Not a mask, it would be drawn over the board.
+			this.edge.visible = !open;
+			this.mask = open ? null : this.edge;
+		}
+	}
+
 	redraw({ card, scale }: BoardLayout, { look }: Config, theme: Theme): void {
 		const { x, y, width, height } = card;
 		this.edge

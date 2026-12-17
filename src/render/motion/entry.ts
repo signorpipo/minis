@@ -4,20 +4,22 @@ import type { Cell } from "../../core/pieces";
 const PERCENT = 100;
 
 /**
- * How many cells higher a new piece is first drawn, so that it falls in from
- * behind the board's top edge, `edge` cells above the first row. None if a
- * body is in the way: the picture never passes over one.
+ * Whether a new piece can be injected: no body is in its way from the board's
+ * top edge down to its cells.
  */
-export function entryLift(
+export function hasWayIn(
 	cells: readonly Cell[],
 	bodies: readonly (readonly Cell[])[],
-	edge: number,
-	look: Config["look"],
-): number {
-	const blocked = bodies.some((body) =>
+): boolean {
+	return !bodies.some((body) =>
 		body.some(({ x, y }) => cells.some((cell) => cell.x === x && y < cell.y)),
 	);
-	if (blocked) return 0;
-	const halfGap = look.pieceGap.value / PERCENT / 2;
-	return Math.max(...cells.map(({ y }) => y + 1)) - halfGap + edge;
+}
+
+/** How long the injection takes, when a step takes `stepMs`. */
+export function entryTime(
+	stepMs: number,
+	{ enterTime, glideShare }: Config["motion"],
+): number {
+	return Math.min(enterTime.value, (stepMs * glideShare.value) / PERCENT);
 }

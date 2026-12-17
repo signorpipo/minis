@@ -55,7 +55,6 @@ function play(
 		for (const part of [0, 0.5]) {
 			const drawn = motion.draw(game, {
 				config,
-				edge: 0.3,
 				part,
 				elapsedMs: TICK / 2,
 				lessMotion: false,
@@ -234,7 +233,6 @@ describe("every touchdown presses on what's below (#22)", () => {
 				motion.tick(before, game, down, 0, config);
 				const drawn = motion.draw(game, {
 					config,
-					edge: 0.3,
 					part: 0,
 					elapsedMs: TICK,
 					lessMotion: false,
@@ -585,7 +583,6 @@ describe("the turn looks slower than it is", () => {
 			for (const part of [0, 0.5]) {
 				const drawn = motion.draw(game, {
 					config,
-					edge: 0.3,
 					part,
 					elapsedMs: TICK / 2,
 					lessMotion: false,

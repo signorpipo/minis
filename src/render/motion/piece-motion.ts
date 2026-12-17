@@ -10,8 +10,8 @@ import {
 } from "../../core/game";
 import { type Cell, TURNS, turnMiddle } from "../../core/pieces";
 import { isClear, type Placed, type Point } from "./clearance";
-import { entryLift } from "./entry";
-import { fallPose, stillAbove } from "./fall-pose";
+import { entryTime, hasWayIn } from "./entry";
+import { fallPose } from "./fall-pose";
 import { glideLength, glideLift } from "./glide";
 import { type Give, reaction } from "./reaction";
 import { RunStretch } from "./run-stretch";
@@ -51,8 +51,6 @@ export interface Drawn extends Placed {
 
 interface View {
 	readonly config: Config;
-	/** The board's edge, in cells above the first row. */
-	readonly edge: number;
 	/** How far into the next tick, from 0 to 1. */
 	readonly part: number;
 	/** Since the last picture. */
@@ -80,7 +78,6 @@ export class PieceMotion {
 	private sinceDrop = 0;
 	private sinceRush = NEVER; // since down last dropped it
 	private sinceSide = NEVER;
-	private inPlay = 0;
 	private entering = true; // until it first drops a cell
 	private rushed = false; // down made the last drop
 	private down: Down = null;
@@ -107,7 +104,7 @@ export class PieceMotion {
 	private turnSquashDue = false;
 	private squashFor = NEVER; // ticks into the side squash
 	private squashDue = false;
-	private appearedAt: readonly Cell[] = [];
+	private wayIn = false; // it has room to be injected
 	private calm = 1; // how much it may squish and stretch while falling
 	private shown: (Placed & { x: number; y: number }) | null = null;
 	private press = 0;
@@ -122,7 +119,6 @@ export class PieceMotion {
 		this.sinceDrop = 0;
 		this.sinceRush = NEVER;
 		this.sinceSide = NEVER;
-		this.inPlay = 0;
 		this.entering = true;
 		this.rushed = false;
 		this.down = null;
@@ -144,7 +140,8 @@ export class PieceMotion {
 		this.press = 0;
 		this.pressed = [];
 		this.toPress = true;
-		this.appearedAt = game.piece ? pieceOnBoard(game.piece) : [];
+		this.wayIn =
+			game.piece !== null && hasWayIn(pieceOnBoard(game.piece), game.bodies);
 	}
 
 	/** One tick of the game, with that tick's keys. */
@@ -170,7 +167,6 @@ export class PieceMotion {
 		const to = game.piece;
 		if (!from || !to) return;
 		this.down = down;
-		this.inPlay++;
 		this.sinceDrop++;
 		this.sinceRush++;
 		this.sinceSide++;
@@ -193,7 +189,6 @@ export class PieceMotion {
 			this.sinceSide = 0;
 			this.squashFor = NEVER;
 			this.squashDue = true;
-			this.appearedAt = this.appearedAt.map(({ x, y }) => ({ x: x + step, y }));
 			if (to.y === from.y && canFall(before) && !canFall(game)) {
 				// Onto ground: it lands here.
 				this.sinceDrop = Math.ceil(motion.sideGlideTime.value / MS_PER_TICK);
@@ -262,8 +257,7 @@ export class PieceMotion {
 			rules,
 			motion,
 		);
-		// Still coming in from above, that carries on by itself.
-		this.swing = this.entering ? { ...swing, lift: 0 } : swing;
+		this.swing = swing;
 		// Easing goes on from the old shape, seen as the new one.
 		this.shown = {
 			x: to.x,
@@ -281,10 +275,6 @@ export class PieceMotion {
 		this.glideFrom = 0;
 		this.squashFor = NEVER;
 		this.squashDue = false;
-		this.appearedAt = this.appearedAt.map(({ x, y }) => ({
-			x: x + to.x - from.x,
-			y,
-		}));
 		const stepMs = rules.ticksPerRow * MS_PER_TICK;
 		if (canFall(before) && !canFall(game)) {
 			// Onto ground: it lands here, once it's round.
@@ -366,7 +356,7 @@ export class PieceMotion {
 	}
 
 	/** What to draw now. */
-	draw(game: Game, { config, edge, part, elapsedMs, lessMotion }: View): Drawn {
+	draw(game: Game, { config, part, elapsedMs, lessMotion }: View): Drawn {
 		const { piece, rules, bodies } = game;
 		if (lessMotion) this.finish = null;
 		const finishing = this.finished(game, part, config);
@@ -407,7 +397,7 @@ export class PieceMotion {
 			},
 		};
 
-		const from = entryLift(this.appearedAt, bodies, edge, look);
+		const enterMs = this.wayIn ? entryTime(stepMs, motion) : 0;
 		const rushing =
 			this.down && !this.entering
 				? Math.max(0, game.untilFall - rules.softDrop * part) /
@@ -419,16 +409,13 @@ export class PieceMotion {
 				untilMs: (game.untilFall - part) * MS_PER_TICK,
 				stepMs,
 				canFall: falls,
-				enterFrom: this.entering ? from : undefined,
+				enterMs: this.entering ? enterMs : undefined,
 				rushing,
 				rushedMs: this.rushed ? stepMs / rules.softDrop : undefined,
 			},
 			cells,
 			values,
 		);
-		const above = this.entering
-			? 0
-			: stillAbove(time(this.inPlay), stepMs, from, motion);
 		const squash = sideSquash(time(this.squashFor), this.side, cells, values);
 		const glide = glideLift(time(this.sinceSide), motion.sideGlideTime.value);
 		// After a turn, the same small squash as a step.
@@ -442,7 +429,7 @@ export class PieceMotion {
 		const round = this.swing && left > 0 ? swingAt(this.swing, left) : null;
 		const wanted: Placed = {
 			aside: this.glideFrom * glide + squash.aside + (round?.aside ?? 0),
-			lift: fall.lift + above + (round?.lift ?? 0),
+			lift: fall.lift + (round?.lift ?? 0),
 			// Squashed sideways, it has that much less room to widen.
 			width:
 				(1 + (fall.width - 1) * (1 - squash.strength)) *

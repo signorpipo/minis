@@ -12,6 +12,7 @@ import { BodiesView, bottomMiddle } from "../render/minimal/bodies-view";
 import { type BoardLayout, layoutBoard } from "../render/minimal/layout";
 import { PileView } from "../render/minimal/pile-view";
 import { ReadoutsView } from "../render/minimal/readouts-view";
+import { Injection } from "../render/motion/injection";
 import { PieceMotion } from "../render/motion/piece-motion";
 import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
@@ -79,8 +80,10 @@ async function start(): Promise<void> {
 	});
 	const startAgain = new StartAgain(toTicks(config.speed.againAfter.value));
 	const clock = new FixedStep(config.speed.catchUp.value);
-	const inBoard = new BoardWindow([pile, falling]);
-	app.stage.addChild(board, inBoard, readouts);
+	const inBoard = new BoardWindow([pile]);
+	const pieceWindow = new BoardWindow([falling]);
+	// The piece last: it comes out of the preview.
+	app.stage.addChild(board, inBoard, readouts, pieceWindow);
 
 	// Left out of release builds: players don't get the debug panel.
 	let current: Config = config;
@@ -148,6 +151,13 @@ async function start(): Promise<void> {
 			motion: { ...motion, turnTime: { ...motion.turnTime, value } },
 		};
 	};
+	const setEnterTime = (value: number): void => {
+		const { motion } = current;
+		current = {
+			...current,
+			motion: { ...motion, enterTime: { ...motion.enterTime, value } },
+		};
+	};
 	const tab =
 		import.meta.env.MODE === "production"
 			? null
@@ -161,10 +171,12 @@ async function start(): Promise<void> {
 					{ setting: config.motion.pileSquash, change: setPileSquash },
 					{ setting: config.motion.landTime, change: setLandTime },
 					{ setting: config.motion.smoothing, change: setSmoothing },
+					{ setting: config.motion.enterTime, change: setEnterTime },
 				]);
 
 	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
 	const motion = new PieceMotion(game);
+	const injection = new Injection(game);
 	let layout: BoardLayout;
 	const drawPile = (): void => {
 		pile.redraw(game.bodies, layout, current, theme());
@@ -178,7 +190,6 @@ async function start(): Promise<void> {
 	const movePiece = (elapsedMs: number): void => {
 		const drawn = motion.draw(game, {
 			config: current,
-			edge: (layout.cells.y - layout.card.y) / layout.cell,
 			part: clock.part,
 			elapsedMs,
 			lessMotion: lessMotion.matches,
@@ -191,7 +202,22 @@ async function start(): Promise<void> {
 			current,
 			drawn.finishing,
 		);
+		const { header, cells, cell } = layout;
+		const { waiting, flight } = injection.draw(game, {
+			config: current,
+			drawn,
+			slot: {
+				x: (header.x + header.width / 2 - cells.x) / cell,
+				y: (header.y + header.height / 2 - cells.y) / cell,
+			},
+			part: clock.part,
+			elapsedMs,
+			lessMotion: lessMotion.matches,
+		});
+		readouts.poseNext(layout, waiting);
+		pieceWindow.setOpen(flight !== null);
 		if (!game.piece) return;
+		const pose = flight ?? drawn;
 		falling.spin(
 			{
 				x: layout.cells.x + drawn.about.x * layout.cell,
@@ -201,10 +227,10 @@ async function start(): Promise<void> {
 		);
 		falling.pose(
 			bottomMiddle(pieceOnBoard(game.piece), layout, current),
-			drawn.lift * layout.cell,
-			drawn.width,
-			drawn.height,
-			drawn.aside * layout.cell,
+			pose.lift * layout.cell,
+			pose.width,
+			pose.height,
+			pose.aside * layout.cell,
 		);
 	};
 
@@ -225,6 +251,7 @@ async function start(): Promise<void> {
 		layout = layoutBoard(width, height, current);
 		board.redraw(layout, current, theme());
 		inBoard.redraw(layout, current, theme());
+		pieceWindow.redraw(layout, current, theme());
 		drawPile();
 		drawPiece();
 		movePiece(0);
@@ -250,6 +277,7 @@ async function start(): Promise<void> {
 			const down = keys.softDrop();
 			game = startAgain.step(game, down, keys.shift(), keys.spin());
 			if (game.bodies !== before.bodies) keys.newPressNeeded();
+			injection.tick(before, game);
 			motion.tick(before, game, down, keys.heldSide(), current);
 		}
 		// The app draws every frame, so only what changed needs new shapes.

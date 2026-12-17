@@ -75,6 +75,20 @@ export class ReadoutsView extends Container {
 		this.addChild(this.lines, this.next, this.nextMarks, this.time, this.best);
 	}
 
+	/** Squishes or lifts the next piece, about its middle. */
+	poseNext(
+		{ header, cell }: BoardLayout,
+		{ width, height, lift }: { width: number; height: number; lift: number },
+	): void {
+		const x = header.x + header.width / 2;
+		const y = header.y + header.height / 2;
+		for (const part of [this.next, this.nextMarks]) {
+			part.pivot.set(x, y);
+			part.position.set(x, y - lift * cell);
+			part.scale.set(width, height);
+		}
+	}
+
 	/** Only the next piece: it changes with every piece, the texts don't. */
 	showNext(
 		cells: readonly Cell[],

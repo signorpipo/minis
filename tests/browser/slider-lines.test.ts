@@ -46,38 +46,56 @@ describe.each([1, 1.25, 1.5, 1.75, 2])("at pixel ratio %s", (ratio) => {
 				await page.locator(".debug-tab").click();
 				await page.mouse.move(1, 1);
 				await page.waitForTimeout(100);
-				const png = (await page.screenshot()).toString("base64");
-				// Down the filled end of each slider: how dark each pixel is.
-				const lines = await page.evaluate(
-					async ({ png, ratio }) => {
-						const image = new Image();
-						image.src = `data:image/png;base64,${png}`;
-						await image.decode();
-						const canvas = new OffscreenCanvas(image.width, image.height);
-						const context = canvas.getContext("2d");
-						if (!context) throw new Error("can't read the screenshot");
-						context.drawImage(image, 0, 0);
-						const found: number[][] = [];
-						for (const input of document.querySelectorAll(
-							".debug-panel input",
-						)) {
-							const box = input.getBoundingClientRect();
-							const x = Math.round((box.left + box.width * 0.06) * ratio);
-							const top = Math.round(box.top * ratio);
-							const tall = Math.round(box.height * ratio);
-							const { data } = context.getImageData(x, top, 1, tall);
-							const page = data[0] ?? 0;
-							const ink: number[] = [];
-							for (let i = 0; i < tall; i++) {
-								const change = Math.abs((data[i * 4] ?? 0) - page);
-								if (change > 10) ink.push(change);
+				const panel = page.locator(".debug-panel");
+				const count = await panel.locator("input").count();
+				const lines: number[][] = [];
+				// When the rows don't all fit it scrolls: measure at both ends, whole rows only.
+				for (const end of [false, true]) {
+					await panel.evaluate((element, toEnd) => {
+						element.scrollTop = toEnd ? element.scrollHeight : 0;
+					}, end);
+					await page.waitForTimeout(100);
+					const png = (await page.screenshot()).toString("base64");
+					// Down the filled end of each slider: how dark each pixel is.
+					const seen = await page.evaluate(
+						async ({ png, ratio }) => {
+							const image = new Image();
+							image.src = `data:image/png;base64,${png}`;
+							await image.decode();
+							const canvas = new OffscreenCanvas(image.width, image.height);
+							const context = canvas.getContext("2d");
+							if (!context) throw new Error("can't read the screenshot");
+							context.drawImage(image, 0, 0);
+							const panel = document.querySelector(".debug-panel");
+							if (!panel) throw new Error("no panel");
+							const view = panel.getBoundingClientRect();
+							const found: [number, number[]][] = [];
+							for (const [i, input] of [
+								...panel.querySelectorAll("input"),
+							].entries()) {
+								const box = input.getBoundingClientRect();
+								// Within a pixel of the edge, the edge would be measured too.
+								if (box.top < view.top + 1 || box.bottom > view.bottom - 1)
+									continue;
+								const x = Math.round((box.left + box.width * 0.06) * ratio);
+								const top = Math.round(box.top * ratio);
+								const tall = Math.round(box.height * ratio);
+								const { data } = context.getImageData(x, top, 1, tall);
+								const back = data[0] ?? 0;
+								const ink: number[] = [];
+								for (let y = 0; y < tall; y++) {
+									const change = Math.abs((data[y * 4] ?? 0) - back);
+									if (change > 10) ink.push(change);
+								}
+								found.push([i, ink]);
 							}
-							found.push(ink);
-						}
-						return found;
-					},
-					{ png, ratio },
-				);
+							return found;
+						},
+						{ png, ratio },
+					);
+					for (const [i, ink] of seen) lines[i] ??= ink;
+				}
+				expect(Object.keys(lines), "a row wasn't measured").toHaveLength(count);
 				const [first = []] = lines;
 				expect(first.length, "no line found").toBeGreaterThan(0);
 				for (const [i, line] of lines.entries()) {
