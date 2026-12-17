@@ -13,6 +13,8 @@ export interface FallTime {
 	readonly untilMs: number;
 	readonly stepMs: number;
 	readonly canFall: boolean;
+	/** What it would land on: the cells of every body. */
+	readonly ground: readonly Cell[];
 }
 
 /** How a piece is drawn: scaled about the middle of its bottom edge, then lifted. */
@@ -28,7 +30,7 @@ export interface Pose {
  * lets go and glides into the cell, squishes, then rests.
  */
 export function fallPose(
-	{ sinceMs, untilMs, stepMs, canFall }: FallTime,
+	{ sinceMs, untilMs, stepMs, canFall, ground }: FallTime,
 	cells: readonly Cell[],
 	values: Pick<Config, "look" | "motion">,
 ): Pose {
@@ -70,5 +72,12 @@ export function fallPose(
 		const amount = most * pull;
 		return stretched(amount, -amount * tall);
 	}
-	return { lift: 0, ...stepSquish(sinceMs - glide, squish, cells, values) };
+	if (canFall)
+		return { lift: 0, ...stepSquish(sinceMs - glide, squish, cells, values) };
+	// Touched down: a bigger squash, so it stops on what it hit.
+	const landing = Math.min(motion.landSquishTime.value, stepMs - glide);
+	return {
+		lift: 0,
+		...stepSquish(sinceMs - glide, landing, cells, values, ground),
+	};
 }

@@ -19,6 +19,8 @@ const values = (stretch: number) => ({
 		stretch: set(config.motion.stretch, stretch),
 		stretchTime: set(config.motion.stretchTime, 200),
 		stretchReach: set(config.motion.stretchReach, 50),
+		landSquish: set(config.motion.landSquish, 25),
+		landSquishTime: set(config.motion.landSquishTime, 280),
 	},
 });
 const T = pieceCells("T", 0);
@@ -27,6 +29,7 @@ const at = (sinceMs: number, stepMs = 800, canFall = true) => ({
 	untilMs: stepMs - sinceMs,
 	stepMs,
 	canFall,
+	ground: [],
 });
 const REST = { lift: 0, width: 1, height: 1 };
 
@@ -75,4 +78,22 @@ describe("the stretch before a drop", () => {
 			}
 		},
 	);
+});
+
+describe("touching down", () => {
+	test("squashes more than a step, then ends exactly at rest", () => {
+		const step = fallPose(at(100 + 0.3 * 180), T, values(12));
+		const landing = fallPose(at(100 + 0.3 * 280, 800, false), T, values(12));
+		expect(step.height).toBeCloseTo(0.88);
+		expect(landing.height).toBeCloseTo(0.75);
+		expect(fallPose(at(380, 800, false), T, values(12))).toEqual(REST);
+	});
+
+	test("an overhang sinks only where nothing is under it", () => {
+		const S = pieceCells("S", 0); // its right cell hangs over x 2, y 1
+		const peak = at(100 + 0.3 * 280, 800, false);
+		expect(fallPose(peak, S, values(12)).height).toBeCloseTo(0.75);
+		const held = { ...peak, ground: [{ x: 2, y: 1 }] };
+		expect(fallPose(held, S, values(12)).height).toBeCloseTo(0.875);
+	});
 });
