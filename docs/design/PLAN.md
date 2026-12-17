@@ -25,9 +25,9 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - Checked by: it opens, the slider changes the pieces, it closes.
   - Built, approved and merged 2026-12-16, with the fused next piece and Breakout Orbit's UI motion. It isn't saved: a reload brings the default back.
   - Added later, only when we need it (designer, 2026-12-16: "we can start adding stuff as we go and as we need it"): more values, sections, switches and colours, saving, a rule set per link, Copy changes, reset, fps and draw calls. Don't build these ahead.
-- [ ] **3. A piece falls.** One T falls by itself, cell by cell, and stops at the floor.
+- [x] **3. A piece falls.** One T falls by itself, cell by cell, and stops at the floor.
   - Checked by: exact timing, and the cells on screen in Chrome and Edge.
-  - Built 2026-12-17 as the smallest version the designer approved, waiting for them to try it. It waits a full 0.8 s before its first step. After a stall it makes up at most 0.25 s, so it never jumps down.
+  - Built 2026-12-17 as the smallest version the designer approved, approved the same day ("It does feel right"), not merged yet. It waits a full 0.8 s before its first step. After a stall it makes up at most 0.25 s, so it never jumps down.
   - With it: the 60-tick loop; `src/app/sample-shapes.ts` deleted.
   - Added later, only when we need it (designer, 2026-12-17): seeds and recorded commands; lint that keeps clock, randomness, browser APIs and other packages out of `core`, plus import limits for `input` and `audio`; pause when the window loses focus; clip the hidden rows; the `/tests` index and its first page; slow motion and step one tick.
   - To settle when we reach it: the order of several inputs in the same tick.
