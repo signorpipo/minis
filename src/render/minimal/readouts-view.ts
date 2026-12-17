@@ -12,6 +12,7 @@ const FONT = ["Nunito", "system-ui", "sans-serif"];
 class Readout extends Container {
 	private readonly caption: Text;
 	private readonly number = new Text({ text: "" });
+	private numberX = 0;
 
 	constructor(label: string) {
 		super();
@@ -38,10 +39,21 @@ class Readout extends Container {
 		this.number.style = { ...base, fontWeight: "800", fill: look.ink[theme] };
 		this.number.text = value;
 
-		this.caption.position.set(0, -this.caption.height / 2);
-		const numberX = this.caption.width + ui.valueGap.value * scale;
-		this.number.position.set(numberX, -this.number.height / 2);
-		return numberX + this.number.width;
+		this.numberX = this.caption.width + ui.valueGap.value * scale;
+		return this.numberX + this.number.width;
+	}
+
+	/**
+	 * Puts it at x, centred on y. Each text starts on a whole screen pixel:
+	 * between two, its picture is smeared over both.
+	 */
+	place(x: number, y: number, ratio: number): void {
+		const snap = (value: number): number => Math.round(value * ratio) / ratio;
+		this.caption.position.set(snap(x), snap(y - this.caption.height / 2));
+		this.number.position.set(
+			snap(x + this.numberX),
+			snap(y - this.number.height / 2),
+		);
 	}
 }
 
@@ -63,6 +75,7 @@ export class ReadoutsView extends Container {
 		config: Config,
 		theme: Theme,
 		values: ReadoutValues,
+		ratio: number,
 	): void {
 		const { header, footer, uiScale } = layout;
 		const { ui } = config;
@@ -109,17 +122,19 @@ export class ReadoutsView extends Container {
 			config,
 			theme,
 		);
-		for (const readout of [this.lines, this.time, this.best]) {
-			readout.scale.set(shrink);
-		}
-		this.lines.position.set(Math.round(header.x + inset * shrink), middleY);
-		this.time.position.set(
-			Math.round(header.x + header.width - (inset + timeWidth) * shrink),
-			middleY,
-		);
-		this.best.position.set(
-			Math.round(centreX - (bestWidth * shrink) / 2),
-			Math.round(footer.y + footer.height / 2),
+		// A row that must shrink is written smaller, not scaled: that blurs it too.
+		const written = (readout: Readout, value: string, width: number): number =>
+			shrink < 1 ? readout.update(value, config, theme, nextScale) : width;
+		written(this.lines, String(values.lines), linesWidth);
+		const timeWide = written(this.time, formatTime(values.seconds), timeWidth);
+		const bestWide = written(this.best, String(values.bestLines), bestWidth);
+		const right = header.x + header.width - inset * shrink;
+		this.lines.place(header.x + inset * shrink, middleY, ratio);
+		this.time.place(right - timeWide, middleY, ratio);
+		this.best.place(
+			centreX - bestWide / 2,
+			footer.y + footer.height / 2,
+			ratio,
 		);
 	}
 }

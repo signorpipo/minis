@@ -221,7 +221,7 @@ async function start(): Promise<void> {
 		drawPile();
 		drawPiece();
 		movePiece(0);
-		readouts.redraw(layout, current, theme(), SAMPLE_READOUTS);
+		readouts.redraw(layout, current, theme(), SAMPLE_READOUTS, pixelRatio());
 		tab?.redraw(layout, current, theme());
 		app.render();
 	};

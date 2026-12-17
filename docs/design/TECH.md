@@ -135,6 +135,7 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
 - Built from a few vector parts (body, outline, shading, border, eyes, tuft, feet, blush, tag, signs) so poses can **squash, stretch, lean and blink** without redrawing. Shared parts are cached textures.
 
 **Text**
+- **Each text starts on a whole screen pixel, and is written at its size, never scaled:** otherwise its texture is smeared and looks blurry (`tests/browser/sharp-text.test.ts`).
 - Modak lettering: each letter is its own text sprite, rotated and offset, with an outline and offset shadow; curved labels place letters along an arc. Outfit for longer text.
 
 **Texture overlays**
