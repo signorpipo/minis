@@ -17,7 +17,14 @@ import { type Give, reaction } from "./reaction";
 import { RunStretch } from "./run-stretch";
 import { sideSquash } from "./sideways";
 import { stepSquish } from "./squish";
-import { type Swing, swingHasRoom, swingLeft, swingStart } from "./swing";
+import {
+	chooseSwing,
+	nearestClear,
+	offEdges,
+	type Swing,
+	swingAt,
+	swingLeft,
+} from "./swing";
 
 const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 const NEVER = Number.POSITIVE_INFINITY;
@@ -52,7 +59,7 @@ function toward(ms: number, timeMs: number): number {
  * All of the piece's motion, as one. It watches each tick and never changes
  * the game.
  *
- * - A turn swings round where there's room, then squashes once (swing.ts).
+ * - A turn swings round, pushed and squashed off any edge, then squashes once (swing.ts).
  * - A held arrow stretches it out behind while it runs (run-stretch.ts).
  * - Quick moves are one movement: while it's on the move it neither squishes
  *   nor stretches, and it squashes once, where it stops or lands.
@@ -204,7 +211,7 @@ export class PieceMotion {
 		}
 	}
 
-	/** The piece turned: swing it there if there's room, else change it at once. */
+	/** The piece turned: it swings, squeezes or flows there, and never pops. */
 	private turn(before: Game, game: Game, { look, motion }: Config): void {
 		const from = before.piece;
 		const to = game.piece;
@@ -213,26 +220,38 @@ export class PieceMotion {
 		const ms = this.sinceTurn * MS_PER_TICK;
 		const spin =
 			(to.turn - from.turn + TURNS.length) % TURNS.length === 1 ? 1 : -1;
-		const angleNow = this.swing ? this.swing.angle * swingLeft(ms, motion) : 0;
 		const shown = this.shown ?? { ...STILL, x: from.x, y: from.y };
-		const swing: Swing = {
-			angle: swingStart(spin, angleNow),
+		const drawn = {
+			width: shown.width,
+			height: shown.height,
+			angle: this.swing ? swingAt(this.swing, swingLeft(ms, motion)).angle : 0,
 			aside: shown.x + shown.aside - to.x,
-			// Still coming in from above, that carries on by itself.
-			lift: this.entering ? 0 : shown.lift + to.y - shown.y,
+			lift: shown.lift + to.y - shown.y,
 		};
 		const middle = turnMiddle(to.type);
-		const room = swingHasRoom(
+		const swing = chooseSwing(
+			// The old shape, seen from where the new one is.
+			pieceOnBoard({ ...to, turn: from.turn }),
 			pieceOnBoard(to),
 			bodies,
 			{ x: to.x + middle, y: to.y + middle },
-			swing,
+			spin,
+			drawn,
 			look.pieceGap.value,
 			rules,
+			motion,
 		);
-		this.swing = room ? swing : null;
-		// With no room it's the new shape at once, with nothing left to ease.
-		if (!room) this.shown = null;
+		// Still coming in from above, that carries on by itself.
+		this.swing = this.entering ? { ...swing, lift: 0 } : swing;
+		// Easing goes on from the old shape, seen as the new one.
+		this.shown = {
+			x: to.x,
+			y: to.y,
+			aside: swing.aside,
+			lift: swing.lift,
+			width: swing.width,
+			height: swing.height,
+		};
 		this.turnSeries = ms < motion.calmFor.value;
 		this.sinceTurn = 0;
 		this.turnSquashFor = NEVER;
@@ -329,16 +348,18 @@ export class PieceMotion {
 			config,
 		);
 		const left = this.swing ? swingLeft(time(this.sinceTurn), motion) : 0;
+		const round = this.swing && left > 0 ? swingAt(this.swing, left) : null;
 		const wanted: Placed = {
-			aside:
-				this.glideFrom * glide + squash.aside + (this.swing?.aside ?? 0) * left,
-			lift: fall.lift + above + (this.swing?.lift ?? 0) * left,
+			aside: this.glideFrom * glide + squash.aside + (round?.aside ?? 0),
+			lift: fall.lift + above + (round?.lift ?? 0),
 			// Squashed sideways, it has that much less room to widen.
 			width:
 				(1 + (fall.width - 1) * (1 - squash.strength)) *
 				squash.width *
-				settle.width,
-			height: fall.height * squash.height * settle.height,
+				settle.width *
+				(round?.width ?? 1),
+			height:
+				fall.height * squash.height * settle.height * (round?.height ?? 1),
 		};
 
 		// Eased in the board's cells, so a move or a drop is no jump.
@@ -371,20 +392,20 @@ export class PieceMotion {
 		const about = { x: piece.x + middle, y: piece.y + middle };
 		const clear = (choice: Placed): boolean =>
 			isClear(cells, bodies, choice, look.pieceGap.value, rules);
-		let angle = left > 0 && this.swing ? this.swing.angle * left : 0;
+		let angle = 0;
 		let settled: Placed | undefined;
-		if (angle !== 0) {
-			const round = [
-				eased,
-				{ ...eased, width: 1, height: 1 },
-				{ ...STILL, aside: wanted.aside, lift: wanted.lift },
-			];
-			settled = round.find((choice) => clear({ ...choice, angle, about }));
-			// Something moved into the swing's way: the new shape at once.
-			if (!settled) {
-				this.swing = null;
-				angle = 0;
-			}
+		if (round) {
+			const gap = look.pieceGap.value;
+			const turning = { ...eased, angle: round.angle, about };
+			const pushed = offEdges(cells, turning, gap, rules, motion);
+			const found = nearestClear({ ...pushed, angle: round.angle }, clear);
+			angle = found.angle;
+			settled = {
+				aside: found.aside,
+				lift: found.lift,
+				width: found.width,
+				height: found.height,
+			};
 		}
 		settled ??= choices.find(clear) ?? STILL;
 		this.shown = { ...settled, x: piece.x, y: piece.y };

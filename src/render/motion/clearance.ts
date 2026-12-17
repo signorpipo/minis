@@ -27,7 +27,7 @@ export interface Edges {
 	readonly rows: number;
 }
 
-interface Box {
+export interface Box {
 	readonly left: number;
 	readonly top: number;
 	readonly right: number;
@@ -115,18 +115,12 @@ function apart(shape: readonly Point[], it: Box): boolean {
 	return false;
 }
 
-/**
- * Whether the piece, drawn like this, stays off every body, and inside the
- * walls and floor if `edges` are given.
- */
-export function isClear(
+/** The piece's parts as drawn: their corners, and the box round each. */
+function drawnShapes(
 	piece: readonly Cell[],
-	bodies: readonly (readonly Cell[])[],
 	{ aside, lift, width, height, angle = 0, about }: Placed,
-	gapPercent: number,
-	edges?: Edges,
-): boolean {
-	const half = gapPercent / PERCENT / 2;
+	half: number,
+): { corners: Point[]; round: Box }[] {
 	const xs = piece.map(({ x }) => x);
 	const middle = (Math.min(...xs) + Math.max(...xs) + 1) / 2;
 	const base = Math.max(...piece.map(({ y }) => y + 1)) - half;
@@ -141,7 +135,7 @@ export function isClear(
 			y: base + (turnedY - base) * height - lift,
 		};
 	};
-	const shapes = boxes(piece, half).map((box) => {
+	return boxes(piece, half).map((box) => {
 		const a = drawn(box.left, box.top);
 		const b = drawn(box.right, box.top);
 		const c = drawn(box.right, box.bottom);
@@ -154,6 +148,32 @@ export function isClear(
 		};
 		return { corners: [a, b, c, d], round };
 	});
+}
+
+/** The box round the piece as drawn. */
+export function drawnBox(
+	piece: readonly Cell[],
+	placed: Placed,
+	gapPercent: number,
+): Box {
+	const shapes = drawnShapes(piece, placed, gapPercent / PERCENT / 2);
+	return around(shapes.map(({ round }) => round));
+}
+
+/**
+ * Whether the piece, drawn like this, stays off every body, and inside the
+ * walls and floor if `edges` are given.
+ */
+export function isClear(
+	piece: readonly Cell[],
+	bodies: readonly (readonly Cell[])[],
+	placed: Placed,
+	gapPercent: number,
+	edges?: Edges,
+): boolean {
+	const { angle = 0 } = placed;
+	const half = gapPercent / PERCENT / 2;
+	const shapes = drawnShapes(piece, placed, half);
 	const all = around(shapes.map(({ round }) => round));
 	if (edges) {
 		// A squash may use its half of the gap at an edge, and no more.

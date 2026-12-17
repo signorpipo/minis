@@ -10,6 +10,7 @@ import {
 	startGame,
 	stepGame,
 } from "../../src/core/game";
+import { pieceCells, TURNS } from "../../src/core/pieces";
 import { isClear } from "../../src/render/motion/clearance";
 import { PieceMotion } from "../../src/render/motion/piece-motion";
 
@@ -361,10 +362,10 @@ describe("turning swings round", () => {
 		);
 	});
 
-	test("with no room it's the new shape at once", () => {
+	test("boxed in, it flows into the new shape", () => {
 		let game = startGame(RULES, ["I"]);
 		if (!game.piece) throw new Error("no piece in play");
-		// The corner it would swing through is full.
+		// The corners it would swing through are full.
 		game = {
 			...game,
 			bodies: [[{ x: 3, y: 4 }], [{ x: 6, y: 4 }]],
@@ -372,7 +373,13 @@ describe("turning swings round", () => {
 		};
 		const frames = play(game, 10, (tick) => ({ spin: tick === 0 ? 1 : 0 }), 0);
 		expect(frames[0]?.game.piece?.turn).toBe(1);
-		for (const { drawn } of frames) expect(drawn.angle).toBe(0);
+		for (const { drawn, game } of frames) {
+			if (!game.piece) continue;
+			const gap = config.look.pieceGap.value;
+			expect(isClear(pieceOnBoard(game.piece), game.bodies, drawn, gap)).toBe(
+				true,
+			);
+		}
 	});
 
 	test("in 100 random games with turns it covers no body, wall or floor", () => {
@@ -413,5 +420,77 @@ describe("turning swings round", () => {
 		}
 		expect(wrong).toBe("");
 		expect(swings).toBeGreaterThan(500);
+	});
+});
+
+// Designer, 2026-12-17: "if you are close to the edge, it just pops".
+describe("a turn near an edge doesn't pop", () => {
+	/** The outside of what's drawn, on the board. */
+	function outline({ drawn, game }: ReturnType<typeof play>[number]) {
+		if (!game.piece) throw new Error("no piece in play");
+		const cells = pieceOnBoard(game.piece);
+		const xs = cells.map(({ x }) => x);
+		const middle = (Math.min(...xs) + Math.max(...xs) + 1) / 2;
+		const half = config.look.pieceGap.value / 200;
+		const base = Math.max(...cells.map(({ y }) => y + 1)) - half;
+		const { about, angle, aside, height, lift, width } = drawn;
+		const points = cells.flatMap(({ x, y }) =>
+			[x + half, x + 1 - half].flatMap((cornerX) =>
+				[y + half, y + 1 - half].map((cornerY) => {
+					const dx = cornerX - about.x;
+					const dy = cornerY - about.y;
+					const turnedX = about.x + dx * Math.cos(angle) - dy * Math.sin(angle);
+					const turnedY = about.y + dx * Math.sin(angle) + dy * Math.cos(angle);
+					return {
+						x: middle + (turnedX - middle) * width + aside,
+						y: base + (turnedY - base) * height - lift,
+					};
+				}),
+			),
+		);
+		return [
+			Math.min(...points.map(({ x }) => x)),
+			Math.max(...points.map(({ x }) => x)),
+			Math.min(...points.map(({ y }) => y)),
+			Math.max(...points.map(({ y }) => y)),
+		];
+	}
+
+	test.each(
+		(["I", "T", "S", "Z", "J", "L"] as const).flatMap((type) =>
+			TURNS.flatMap((turn) =>
+				(["left wall", "right wall", "floor"] as const).flatMap((edge) =>
+					([1, -1] as const).map((spin) => [type, turn, edge, spin] as const),
+				),
+			),
+		),
+	)("%s turned %i at the %s, toward %i", (type, turn, edge, spin) => {
+		let game = startGame(RULES, [type]);
+		if (!game.piece) throw new Error("no piece in play");
+		const cells = pieceCells(type, turn);
+		let x = 3;
+		let y = 5;
+		if (edge === "left wall") x = -Math.min(...cells.map((cell) => cell.x));
+		if (edge === "right wall") x = 9 - Math.max(...cells.map((cell) => cell.x));
+		if (edge === "floor") y = 13 - Math.max(...cells.map((cell) => cell.y));
+		game = { ...game, piece: { ...game.piece, turn, x, y } };
+		const frames = play(
+			game,
+			14,
+			(tick) => ({ spin: tick === 2 ? spin : 0 }),
+			30, // settled
+		);
+		let jump = 0;
+		for (let i = 1; i < frames.length; i++) {
+			const a = frames[i - 1];
+			const b = frames[i];
+			if (!a || !b) continue;
+			const now = outline(b);
+			outline(a).forEach((value, k) => {
+				jump = Math.max(jump, Math.abs((now[k] ?? 0) - value));
+			});
+		}
+		// In cells, in one frame at 120 a second. A pop is 1 to 3.
+		expect(jump).toBeLessThan(0.75);
 	});
 });

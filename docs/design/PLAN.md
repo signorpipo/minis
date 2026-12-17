@@ -45,7 +45,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - Checked by: every turn on floors, walls, stacks and at the top.
   - With it: slide first, then lift; a slide can't jump over a block.
   - Built 2026-12-17 as decided ("build it as we already decided"), waiting for the designer to try it. In a tick: move, turn, fall. 15 lifts a piece until feature 9. A wall is no block to jump, so the I slides 2 off a wall. A piece may turn into the 2 hidden rows, and locking wholly there is game over.
-  - With it, as drawn on the card: a swing of 0.09 s where there's room (else the new shape at once), then one small squash, also after quick turns (`src/render/motion/swing.ts`, a Turn time slider).
+  - With it, as drawn on the card: a swing of 0.09 s, then one small squash, also after quick turns (`src/render/motion/swing.ts`, a Turn time slider). Near an edge it doesn't pop (designer, 2026-12-17: "squish and do it in a smooth way"): it is pushed off walls and floor and squashes against them (up to 15%), squeezes past pieces (up to 30%), and with no room at all the old outline flows into the new one.
 - [x] **7. Soft drop.** Holding down makes it 20 times faster, up to 60 rows a second.
   - Checked by: the right speed at every level.
   - Built early, 2026-12-17, at the designer's request ("just quickly implement the down button"), and approved and merged the same day. A press drops a cell at once, down does nothing on the ground, and the piece stays stretched while it rushes.

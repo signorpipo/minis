@@ -1,50 +1,164 @@
 import type { Config } from "../../config";
 import type { Cell } from "../../core/pieces";
-import { type Edges, isClear, type Point } from "./clearance";
+import {
+	drawnBox,
+	type Edges,
+	isClear,
+	type Placed,
+	type Point,
+} from "./clearance";
 
+const PERCENT = 100;
 const QUARTER = Math.PI / 2;
-const SAMPLES = 8; // along the swing, to see that all of it has room
+const SAMPLES = 10; // along a way round, to see that all of it has room
+const SEARCH = 8; // halvings, to under 1% of the way
 
-/** A turn on screen: it starts as the old shape, where that was drawn. */
+/**
+ * A turn on screen. It starts as the old shape, where and as squashed as that
+ * was drawn, and `left` of it remains as it goes.
+ */
 export interface Swing {
-	/** Radians, clockwise, against the new shape. */
+	/** Radians, clockwise, against the new shape. None for a morph. */
 	readonly angle: number;
 	/** In cells, against the new place. */
 	readonly aside: number;
 	readonly lift: number;
+	readonly width: number;
+	readonly height: number;
+	/** How much it squeezes halfway, to get through. */
+	readonly squeeze: number;
+	/** Above 1 it gets to its new place early, and finishes turning there. */
+	readonly early: number;
 }
 
-/** How much of the swing is left, `ms` in: quick at first, gentle at the end. */
+/** How much of the swing is left, `ms` in: gentle at both ends, so it's round. */
 export function swingLeft(ms: number, { turnTime }: Config["motion"]): number {
 	const length = turnTime.value;
-	return ms >= length ? 0 : (1 - Math.max(0, ms) / length) ** 2;
+	if (ms >= length) return 0;
+	return (1 + Math.cos((Math.PI * Math.max(0, ms)) / length)) / 2;
 }
 
-/** The angle to start from, so that a turn begins as the shape it was. */
-export function swingStart(spin: number, angleNow: number): number {
-	return angleNow - spin * QUARTER;
+/** The swing with `left` of it to go. */
+export function swingAt(
+	swing: Swing,
+	left: number,
+): Placed & { angle: number } {
+	const place = left ** swing.early;
+	const narrow = 1 - swing.squeeze * 4 * left * (1 - left);
+	return {
+		angle: left > 0 ? swing.angle * left : 0,
+		aside: swing.aside * place,
+		lift: swing.lift * place,
+		width: (1 + (swing.width - 1) * left) * narrow,
+		height: (1 + (swing.height - 1) * left) * narrow,
+	};
 }
 
-/** Whether the whole swing has room. If not, the shape changes at once. */
-export function swingHasRoom(
+/**
+ * Pushed in off the walls and the floor, squashed against them by how hard
+ * it's pushed. Both follow smoothly from how far over it would be.
+ */
+export function offEdges(
+	cells: readonly Cell[],
+	placed: Placed,
+	gapPercent: number,
+	edges: Edges,
+	{ turnEdgeSquash }: Config["motion"],
+): Placed {
+	const over = (it: Placed) => {
+		const box = drawnBox(cells, it, gapPercent);
+		return {
+			left: Math.max(0, -box.left),
+			right: Math.max(0, box.right - edges.columns),
+			floor: Math.max(0, box.bottom - edges.rows),
+		};
+	};
+	const { left, right, floor } = over(placed);
+	if (left === 0 && right === 0 && floor === 0) return placed;
+	const most = turnEdgeSquash.value / PERCENT;
+	// A cell over is the whole squash.
+	const squashed = {
+		...placed,
+		width: placed.width * (1 - most * Math.min(1, left + right)),
+		height: placed.height * (1 - most * Math.min(1, floor)),
+	};
+	const still = over(squashed);
+	return {
+		...squashed,
+		aside: squashed.aside + still.left - still.right,
+		lift: squashed.lift + still.floor,
+	};
+}
+
+/**
+ * The way round, the nicest that has room: a swing, pushed off any edge, then
+ * one that gets out of the way early or squeezes through. With no room for
+ * any, the old shape's outline flows into the new one.
+ */
+export function chooseSwing(
+	old: readonly Cell[],
 	cells: readonly Cell[],
 	bodies: readonly (readonly Cell[])[],
 	about: Point,
-	from: Swing,
+	spin: number,
+	from: Placed & { angle: number },
 	gapPercent: number,
 	edges: Edges,
-): boolean {
-	for (let i = 0; i <= SAMPLES; i++) {
-		const left = i / SAMPLES;
-		const placed = {
-			aside: from.aside * left,
-			lift: from.lift * left,
-			width: 1,
-			height: 1,
-			angle: from.angle * left,
-			about,
-		};
-		if (!isClear(cells, bodies, placed, gapPercent, edges)) return false;
+	motion: Config["motion"],
+): Swing {
+	const round = { ...from, angle: from.angle - spin * QUARTER };
+	const most = motion.turnSqueeze.value / PERCENT;
+	const ways: Swing[] = [];
+	for (const squeeze of [0, most / 2, most]) {
+		for (const early of [1, 3]) ways.push({ ...round, squeeze, early });
 	}
-	return true;
+	for (const way of ways) {
+		let room = true;
+		for (let i = 0; i <= SAMPLES && room; i++) {
+			const at = { ...swingAt(way, i / SAMPLES), about };
+			const placed = offEdges(cells, at, gapPercent, edges, motion);
+			room = isClear(cells, bodies, placed, gapPercent, edges);
+		}
+		if (room) return way;
+	}
+
+	const was = drawnBox(old, { ...from, angle: 0 }, gapPercent);
+	const will = drawnBox(
+		cells,
+		{ aside: 0, lift: 0, width: 1, height: 1 },
+		gapPercent,
+	);
+	return {
+		angle: 0,
+		aside: (was.left + was.right - will.left - will.right) / 2,
+		lift: will.bottom - was.bottom,
+		width: (was.right - was.left) / (will.right - will.left),
+		height: (was.bottom - was.top) / (will.bottom - will.top),
+		squeeze: 0,
+		early: 1,
+	};
+}
+
+/** As much of the way back toward the old shape as there's room for. */
+export function nearestClear(
+	placed: Placed & { angle: number },
+	clear: (it: Placed & { angle: number }) => boolean,
+): Placed & { angle: number } {
+	const part = (share: number) => ({
+		...placed,
+		angle: placed.angle * share,
+		aside: placed.aside * share,
+		lift: placed.lift * share,
+		width: 1 + (placed.width - 1) * share,
+		height: 1 + (placed.height - 1) * share,
+	});
+	if (clear(placed)) return placed;
+	let low = 0; // the new shape on its cells always has room
+	let high = 1;
+	for (let i = 0; i < SEARCH; i++) {
+		const half = (low + high) / 2;
+		if (clear(part(half))) low = half;
+		else high = half;
+	}
+	return part(low);
 }
