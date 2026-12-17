@@ -2,7 +2,6 @@ import type { Config } from "../../config";
 import type { Cell } from "../../core/pieces";
 
 const PERCENT = 100;
-const BACK = 1.70158; // the usual "back" curve: about 10% past, then settles
 
 export interface Size {
 	readonly width: number;
@@ -11,8 +10,35 @@ export interface Size {
 
 const REST: Size = { width: 1, height: 1 };
 
+/** Eases from one value to another, at no speed at both ends: no corner. */
+function swing(from: number, to: number, done: number): number {
+	return from + ((to - from) * (1 - Math.cos(Math.PI * done))) / 2;
+}
+
+/** Down into the squash, giving way as it goes: slowest at the deepest point. */
+function sinkIn(done: number): number {
+	return Math.sin((Math.PI * done) / 2);
+}
+
 /** How squashed it is `ms` in: 1 at the peak, a little under 0 as it springs back. */
 export function squishStrength(
+	ms: number,
+	lengthMs: number,
+	{ squishPeak, squishBounce, squishBounceAt }: Config["motion"],
+): number {
+	if (ms <= 0 || ms >= lengthMs) return 0;
+	const peak = squishPeak.value / PERCENT;
+	const at = ms / lengthMs;
+	if (at < peak) return sinkIn(at / peak);
+	const back = (at - peak) / (1 - peak);
+	const past = -squishBounce.value / PERCENT;
+	const turn = squishBounceAt.value / PERCENT;
+	if (back < turn) return swing(1, past, back / turn);
+	return swing(past, 0, (back - turn) / (1 - turn));
+}
+
+/** The same for what is pressed on: it comes back without going past. */
+export function pressStrength(
 	ms: number,
 	lengthMs: number,
 	{ squishPeak }: Config["motion"],
@@ -20,9 +46,8 @@ export function squishStrength(
 	if (ms <= 0 || ms >= lengthMs) return 0;
 	const peak = squishPeak.value / PERCENT;
 	const at = ms / lengthMs;
-	if (at < peak) return 1 - (1 - at / peak) ** 2;
-	const back = (at - peak) / (1 - peak) - 1;
-	return -((BACK + 1) * back ** 3 + BACK * back ** 2);
+	if (at < peak) return sinkIn(at / peak);
+	return swing(1, 0, (at - peak) / (1 - peak));
 }
 
 /**

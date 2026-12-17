@@ -111,6 +111,13 @@ async function start(): Promise<void> {
 			motion: { ...motion, pileSquash: { ...motion.pileSquash, value } },
 		};
 	};
+	const setLandTime = (value: number): void => {
+		const { motion } = current;
+		current = {
+			...current,
+			motion: { ...motion, landTime: { ...motion.landTime, value } },
+		};
+	};
 	const tab =
 		import.meta.env.MODE === "production"
 			? null
@@ -119,6 +126,7 @@ async function start(): Promise<void> {
 					{ setting: config.motion.squish, change: setSquish },
 					{ setting: config.motion.stretch, change: setStretch },
 					{ setting: config.motion.pileSquash, change: setPileSquash },
+					{ setting: config.motion.landTime, change: setLandTime },
 				]);
 
 	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");

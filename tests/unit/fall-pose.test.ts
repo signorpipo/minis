@@ -17,6 +17,8 @@ const values = (stretch: number) => ({
 		glideShare: set(config.motion.glideShare, 50),
 		squish: set(config.motion.squish, 12),
 		squishTime: set(config.motion.squishTime, 180),
+		landTime: set(config.motion.landTime, 180),
+		squishPeak: set(config.motion.squishPeak, 30),
 		enterTime: set(config.motion.enterTime, 250),
 		stretch: set(config.motion.stretch, stretch),
 		stretchTime: set(config.motion.stretchTime, 200),

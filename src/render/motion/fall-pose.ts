@@ -1,7 +1,7 @@
 import type { Config } from "../../config";
 import type { Cell } from "../../core/pieces";
 import { glideLength, glideLift } from "./glide";
-import { squishStrength, stepSquish } from "./squish";
+import { pressStrength, stepSquish } from "./squish";
 
 const PERCENT = 100;
 
@@ -121,11 +121,12 @@ export function fallPose(
 		};
 	}
 	// On the ground there's no stretch to leave time for.
-	const length = Math.min(squish, stepMs - arrival);
+	// So it has time to land softly.
+	const length = Math.min(motion.landTime.value, stepMs - arrival);
 	return {
 		lift: 0,
 		...stepSquish(sinceMs - arrival, length, cells, values),
 		// The pile gives with the squish, but doesn't bounce past its place.
-		hit: Math.max(0, squishStrength(sinceMs - arrival, length, motion)),
+		hit: pressStrength(sinceMs - arrival, length, motion),
 	};
 }
