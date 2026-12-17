@@ -20,14 +20,16 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 - [x] **1. Seven shapes.** You see all seven pieces standing still, to judge their gaps, corners and the single shade.
   - Checked by: every shape in every rotation.
   - With it: T, J and L appear flat side down. Corners and gaps go into `config`.
-  - Built, approved and merged 2026-12-16. The standing shapes are examples in `src/app/sample-shapes.ts`.
+  - Built, approved and merged 2026-12-16. The standing shapes were examples, removed with feature 3.
 - [x] **2. Debug panel, small for now.** The tab opens a panel with one value that works: the gap between pieces.
   - Checked by: it opens, the slider changes the pieces, it closes.
   - Built, approved and merged 2026-12-16, with the fused next piece and Breakout Orbit's UI motion. It isn't saved: a reload brings the default back.
   - Added later, only when we need it (designer, 2026-12-16: "we can start adding stuff as we go and as we need it"): more values, sections, switches and colours, saving, a rule set per link, Copy changes, reset, fps and draw calls. Don't build these ahead.
-- [ ] **3. A piece falls.** A piece falls by itself, cell by cell. You can slow it down or step through it.
-  - Checked by: exact timing. The same seed gives the same fall.
-  - With it: the 60-tick loop, seeds and recorded commands; lint that keeps clock, randomness, browser APIs and other packages out of `core`, plus import limits for `input` and `audio`; pause when the window loses focus; clip the hidden rows; the `/tests` index and its first page; slow motion and step one tick; delete `src/app/sample-shapes.ts`.
+- [ ] **3. A piece falls.** One T falls by itself, cell by cell, and stops at the floor.
+  - Checked by: exact timing, and the cells on screen in Chrome and Edge.
+  - Built 2026-12-17 as the smallest version the designer approved, waiting for them to try it. It waits a full 0.8 s before its first step. After a stall it makes up at most 0.25 s, so it never jumps down.
+  - With it: the 60-tick loop; `src/app/sample-shapes.ts` deleted.
+  - Added later, only when we need it (designer, 2026-12-17): seeds and recorded commands; lint that keeps clock, randomness, browser APIs and other packages out of `core`, plus import limits for `input` and `audio`; pause when the window loses focus; clip the hidden rows; the `/tests` index and its first page; slow motion and step one tick.
   - To settle when we reach it: the order of several inputs in the same tick.
 - [ ] **4. Land, stack, restart.** Pieces land and pile up. When it is full the game ends, and R restarts it.
   - Checked by: a bot plays many games: no overlaps, nothing stuck.

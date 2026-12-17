@@ -2,17 +2,21 @@ import "@fontsource/nunito/latin-700.css";
 import "@fontsource/nunito/latin-800.css";
 import { Application } from "pixi.js";
 import { type Config, config } from "../config";
+import { toTicks } from "../config/ticks";
+import { pieceOnBoard, startGame, stepGame } from "../core/game";
+import type { PieceType } from "../core/pieces";
 import { BoardView, type Theme } from "../render/minimal/board-view";
 import { BodiesView } from "../render/minimal/bodies-view";
-import { layoutBoard } from "../render/minimal/layout";
+import { type BoardLayout, layoutBoard } from "../render/minimal/layout";
 import { ReadoutsView } from "../render/minimal/readouts-view";
+import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
-import { sampleBodies } from "./sample-shapes";
 import { startUiMotion } from "./ui-motion";
 import "./style.css";
 
 const MAX_PIXEL_RATIO = 2; // TECH.md, Performance
 const FONT_WEIGHTS = [700, 800];
+const ONLY_PIECE: PieceType = "T"; // until pieces follow each other (PLAN.md, feature 4)
 
 function pixelRatio(): number {
 	return Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
@@ -50,7 +54,15 @@ async function start(): Promise<void> {
 	const board = new BoardView(app.renderer);
 	const bodies = new BodiesView();
 	const readouts = new ReadoutsView();
-	const standingShapes = sampleBodies();
+	let game = startGame(
+		{
+			columns: config.board.columns.value,
+			rows: config.board.rows.value,
+			ticksPerRow: toTicks(config.speed.fallTime.value),
+		},
+		ONLY_PIECE,
+	);
+	const clock = new FixedStep(config.speed.catchUp.value);
 	app.stage.addChild(board, bodies, readouts);
 
 	// Left out of release builds: players don't get the debug panel.
@@ -71,6 +83,11 @@ async function start(): Promise<void> {
 					setPieceGap,
 				);
 
+	let layout: BoardLayout;
+	const drawPieces = (): void => {
+		bodies.redraw([pieceOnBoard(game.piece)], layout, current, theme());
+	};
+
 	const redraw = (): void => {
 		const width = window.innerWidth;
 		const height = window.innerHeight;
@@ -79,9 +96,9 @@ async function start(): Promise<void> {
 		app.renderer.background.color = page;
 		app.renderer.resize(width, height, pixelRatio());
 
-		const layout = layoutBoard(width, height, current);
+		layout = layoutBoard(width, height, current);
 		board.redraw(layout, current, theme());
-		bodies.redraw(standingShapes, layout, current, theme());
+		drawPieces();
 		readouts.redraw(layout, current, theme(), SAMPLE_READOUTS);
 		tab?.redraw(layout, current, theme());
 		app.render();
@@ -93,6 +110,15 @@ async function start(): Promise<void> {
 	// PixiJS restores its own state first: its listener was added during init.
 	app.canvas.addEventListener("webglcontextrestored", redraw);
 	redraw();
+
+	app.ticker.add((ticker) => {
+		const shown = game.piece;
+		// elapsedMS is the real time: deltaMS is already capped by PixiJS.
+		const ticks = clock.advance(ticker.elapsedMS);
+		for (let i = 0; i < ticks; i++) game = stepGame(game);
+		// The app draws every frame, so only a move needs new shapes.
+		if (game.piece !== shown) drawPieces();
+	});
 }
 
 await start();

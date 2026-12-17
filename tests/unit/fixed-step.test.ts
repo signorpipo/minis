@@ -1,0 +1,35 @@
+import { expect, test } from "vitest";
+import { FixedStep } from "../../src/app/fixed-step";
+
+const LIMIT = 0.25;
+
+test.each([24, 30, 50, 60, 75, 90, 120, 144, 165, 240])(
+	"60 ticks a second on a %i Hz screen",
+	(hz) => {
+		const clock = new FixedStep(LIMIT);
+		let ticks = 0;
+		for (let frame = 1; frame <= hz * 10; frame++) {
+			ticks += clock.advance(1000 / hz);
+			expect(ticks).toBe(Math.floor((frame * 60) / hz + 1e-6));
+		}
+	},
+);
+
+test("uneven frames don't lose time", () => {
+	const clock = new FixedStep(LIMIT);
+	let ticks = 0;
+	for (let i = 0; i < 100; i++) {
+		for (const ms of [3, 41, 9, 27, 20]) ticks += clock.advance(ms);
+	}
+	expect(ticks).toBe(600); // 10 seconds
+});
+
+test("time away doesn't become a jump", () => {
+	for (const ms of [250, 1000, 30_000, 3_600_000]) {
+		expect(new FixedStep(LIMIT).advance(ms)).toBe(15);
+	}
+});
+
+test("no time, no ticks", () => {
+	expect(new FixedStep(LIMIT).advance(0)).toBe(0);
+});

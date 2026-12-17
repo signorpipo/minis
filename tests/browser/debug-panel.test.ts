@@ -3,6 +3,7 @@ import { build, type PreviewServer, preview } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { config } from "../../src/config";
 import { layoutBoard } from "../../src/render/minimal/layout";
+import { holdGameTime } from "./game-time";
 
 const OUT_DIR = "node_modules/.cache/minis-browser-panel";
 let server: PreviewServer;
@@ -46,6 +47,7 @@ describe.each(["no-preference", "reduce"] as const)(
 			const browser = await chromium.launch({ channel: "chrome" });
 			try {
 				const page = await browser.newPage({ reducedMotion });
+				await holdGameTime(page); // so only the slider can change the picture
 				await page.goto(server.resolvedUrls?.local[0] ?? "");
 				const panel = page.locator(".debug-panel");
 				const tab = page.locator(".debug-tab");
@@ -80,10 +82,18 @@ describe.each(["no-preference", "reduce"] as const)(
 					expect(rest[1]).toMatch(/^none$|^1$/);
 				}
 
-				const before = await page.screenshot();
+				// Only the cells: the slider's own knob and number change anyway.
+				const start = page.viewportSize();
+				if (!start) throw new Error("no window size");
+				const clip = layoutBoard(start.width, start.height, config).cells;
+				const before = await page.screenshot({ clip });
 				await panel.locator("input").fill("30");
 				expect(await panel.locator("output").textContent()).toBe("30");
-				expect((await page.screenshot()).equals(before)).toBe(false);
+				await atRest(page);
+				expect(
+					(await page.screenshot({ clip })).equals(before),
+					"the pieces didn't change",
+				).toBe(false);
 
 				// The same gap as the tab has to the board, wherever it opens.
 				for (const [width, height, beside] of [

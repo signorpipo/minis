@@ -83,12 +83,13 @@ src/
 assets/     fonts; textures only if an artist provides them
 ```
 
-**Not enforced yet (plan feature 3):** lint doesn't stop `Math.random`, the clock, browser APIs or other packages inside `core`, and has no limits for `input` and `audio`.
+**Not enforced yet (set aside until needed, see plan feature 3):** lint doesn't stop `Math.random`, the clock, browser APIs or other packages inside `core`, and has no limits for `input` and `audio`.
 
 **Import rules** (enforced by lint): `core` imports only `config`. `render`, `audio` and `input` may import `core` and `config`, never each other. `app` wires everything. `debug` may import everything, nothing in a release build imports it.
 
 ## Game loop and determinism
 - **Fixed step: 60 ticks per second.** `core` advances one tick at a time; rendering runs at the screen's rate and interpolates between ticks.
+- **After a stall** (a frozen or hidden tab) at most 0.25 s is made up at once (in `config`), so a piece never jumps down the board.
 - In `core`, **time is counted in ticks, with whole numbers**. No seconds as decimals, no system clock, no `Math.random`.
 - **One seeded random generator** inside `core`. Same seed + same inputs = same game, every time.
 - Inputs reach `core` as commands stamped with a tick number. A run can be saved as seed + rule set (its values) + command list and replayed exactly.

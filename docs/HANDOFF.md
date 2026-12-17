@@ -6,7 +6,7 @@ It holds what the other docs don't, plus a map to them. It is a snapshot: **if i
 ## 1. In one minute
 
 - **Features 1 (seven shapes) and 2 (small Debug panel) are approved, ticked and merged** into `main` at `bfb6f7d`, with the fused next piece and the UI motion.
-- **Feature 3, a piece falls, is next. It is not started, not scoped and not approved.**
+- **Update 2026-12-17: the smallest feature 3 is built (one T falls) and waits for the designer to try it.** The rest of this file describes 2026-12-16, so ISSUES.md #4 and PLAN.md are newer.
 - Work is on branch `prototype-1`. This handoff and issue #21 were committed there after the merge, so they are **not in `main`** until the designer approves a merge.
 - No remote, nothing pushed. The game isn't published (#18).
 - On screen today: the board, standing example shapes, fake readouts, and a Debug tab that opens a panel with one slider. Nothing falls and there are no game keys.
