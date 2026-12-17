@@ -30,7 +30,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - Built 2026-12-17 as the smallest version the designer approved, approved the same day ("It does feel right") and merged 2026-12-17. It waits a full 0.8 s before its first step. After a stall it makes up at most 0.25 s, so it never jumps down.
   - With it: the 60-tick loop; `src/app/sample-shapes.ts` deleted.
   - Added later, only when we need it (designer, 2026-12-17): seeds and recorded commands; lint that keeps clock, randomness, browser APIs and other packages out of `core`, plus import limits for `input` and `audio`; pause when the window loses focus; the `/tests` index and its first page; slow motion and step one tick.
-  - To settle when we reach it: the order of several inputs in the same tick.
+  - Settled with features 5 and 6, 2026-12-17: in one tick the piece moves, then turns, then falls.
 - [x] **4. Land, stack, restart.** Pieces land and pile up. When it is full, it waits a second and starts again.
   - Checked by: whole runs on every board size and speed: no overlaps, nothing floating, always ends.
   - Built 2026-12-17 as the smallest version the designer approved, and approved the same day ("The rest seems to be okay"), merged 2026-12-17. A piece locks when its next drop fails, the seven shapes take turns, and it starts again by itself (`src/app/start-again.ts`, delete when R restarts).
@@ -53,6 +53,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 - [ ] **8. Hard drop.** Space slams the piece down and locks it at once.
   - Checked by: it always lands in the right cell.
   - With it: a held Space never drops a second piece.
+  - Proposed on a card 2026-12-17 and never answered, then set aside for the next-piece preview. Not approved (#28). Settle with it what happens to the injection, which needs warning of a lock (#25).
 - [ ] **9. Landing grace.** After touching down you have 0.4 seconds to slide or turn it into place.
   - Checked by: you cannot stall forever.
   - With it: at most 15 restarts of the grace per piece; after that the timer just runs out.
@@ -60,8 +61,8 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 - [ ] **10. Piece order.** Random pieces, where a shape that keeps coming back gets less likely. The next one shows on top.
   - Checked by: the odds match our simulation.
   - With it: the fade rounds down; the real next piece replaces the fake one.
-  - The real next piece was built early, 2026-12-17, at the designer's request ("I think it will be useful"), waiting for them to try it. It shows the order as it is for now, the seven shapes in turn, flat side down, and none when the board is full. It is exactly half the size of a real piece, also in small windows (designer, 2026-12-17).
-  - The injection (designer, 2026-12-17), picture only, picked from three tries ("I like it this way"; the other two are deleted): as soon as the landed piece has settled, the next one rises while shrinking (0.7 of a cell), fades out toward a line 1.1 cells above the board and is out of sight 0.15 s. At the lock it fades in from the board's top line, growing, in 0.17 s. If the lock is put off, it winds back. It replaces the fall-in from behind the edge (`src/render/motion/injection.ts`, an Injection time slider). The early start and the top line wait for them to try.
+  - The real next piece was built early, 2026-12-17, at the designer's request ("I think it will be useful"), and accepted ("it's okay"), not merged yet (#27). It shows the order as it is for now, the seven shapes in turn, flat side down, and none when the board is full. It is exactly half the size of a real piece, also in small windows (designer, 2026-12-17).
+  - The injection (designer, 2026-12-17), picture only, picked from three tries ("I like it this way"; the other two are deleted): as soon as the landed piece has settled, the next one rises while shrinking (0.7 of a cell), fades out toward a line 1.1 cells above the board and is out of sight 0.15 s. At the lock it fades in from the board's top line, growing, in 0.17 s. If the lock is put off, it winds back. It replaces the fall-in from behind the edge (`src/render/motion/injection.ts`, an Injection time slider). The early start and the top line were accepted the same day ("mostly fine like this, so no need to work much on this for now, maybe later on"), not merged yet. Known problems: #25, #26.
 - [ ] **11. Lines clear, pieces drop.** A full line goes and whole pieces drop into the holes, which can clear another line.
   - Checked by: whole sequences of play, written as small text boards.
   - With it: clear, split and fall as one feature, so nothing ever hangs in the air; the real line count replaces the fake one.
@@ -98,10 +99,11 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - Built early and liked by the designer, 2026-12-17 ("I like the squish"): a squish into each new cell while falling (10%, 0.24 s, 0.28 s when it lands (the designer's number), round, with a tiny bounce back), with a Squish slider in the panel (0 turns it off). S and Z squish no deeper than the gap under their overhang.
   - Built early and kept by the designer, 2026-12-17 ("I really love this"): a spring-like stretch before each drop (12% over 0.2 s, top held, at most half a cell down, only where it can fall). Faster steps stretch less, down to none. A Stretch slider is in the panel. On the move sideways there is no stretch.
   - The step's squish is also the landing squash, with no bigger one on touching down (designer, 2026-12-17).
-  - Built then, and "seems to work" for the designer: a new piece falls in from behind the top edge (0.25 s, speeding up), with the rules unchanged. The board clips what is past its edge. No fall-in where a body is in the way.
+  - Built then, and "seems to work" for the designer: a new piece fell in from behind the top edge. The injection replaced it the same day (feature 10).
+  - Known problem: with fast, mixed keys the piece sometimes pops (#23).
 - [ ] **19. Jiggle.** What you hit wobbles, and a neighbor gives way a little to make room for the squish.
   - Checked by: it fades with distance, then stops. Nothing overlaps.
-  - Built early and approved by the designer, 2026-12-17: when a piece lands, all the pieces under it squash a little (6%, 70% of that for each piece further down) and what stands on them sinks along, in time with its squish. A Pile squash slider is in the panel. Neighbours at the side don't give way yet.
+  - Built early and approved by the designer, 2026-12-17: when a piece lands, all the pieces under it squash a little (6%, 70% of that for each piece further down) and what stands on them sinks along, in time with its squish. A Pile squash slider is in the panel. Neighbours at the side don't give way yet. Known problem: while the pile gives, the piece can overlap it (#24).
   - With it: how much the neighbour gives way is a slider that goes down to zero.
 - [ ] **20. Line peel.** A cleared line peels away quickly, and faster again in a chain.
   - Checked by: the right length, and it never makes you wait.

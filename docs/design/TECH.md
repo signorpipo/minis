@@ -105,7 +105,7 @@ assets/     fonts; textures only if an artist provides them
 
 ## Tuning
 **Everything is easy to fine-tune (decided 2026-12-16):** speeds, drops, chances, and visual values like the squash, in both games.
-- **The panel starts small (decided 2026-12-16):** it opens and has one value. The rest of this section is where it is heading: add each part only when we need it, not ahead.
+- **The panel starts small (decided 2026-12-16):** it opened with one value and has ten sliders since 2026-12-17, each wired by hand (#29) and none saved. The rest of this section is where it is heading: add each part only when we need it, not ahead.
 - **Each value is described once** in `config`: value, unit, range, step and a plain-language label. The debug panel and the test pages build their sliders, switches and colour pickers from that, so a new value needs no panel code.
 - **Trial rules are only the differences** from the approved values, so promoting a rule means moving one line. Motion, effects, sound and look are not rules: each look has its own values, whichever rules are running.
 - **Changes apply live.** The few that can't (board size, seed) say "restarts the run".
@@ -172,7 +172,7 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
   | `npm run test:bot` | the bot's thousands of games | before each check-in |
   | `npm run test:watch` | reruns the affected tests on each save | while coding |
   | `npm run check` | typecheck, lint and `npm test` | before each commit |
-  | `npm run test:browser` | the built game in real Chrome and Edge (a graphics reset, later real key presses) | at a check-in, if drawing, textures or startup changed |
+  | `npm run test:browser` | the built game in real Chrome and Edge (graphics reset, falling and real keys, plus the panel, sharp text and lines in Chrome only; 36 s on 2026-12-17) | at a check-in, if drawing, textures or startup changed |
   | `npm run test:look` | screenshot tests of the approved look; also needs a browser | once the look is approved |
 
 - **Scenario runs (broad, logic only):** play part of a game or a whole one through normal commands, using only `core` and `config`, and check what a player would expect, with the expected result written by hand from GAME_DESIGN.md. They test rules working together, for example: fill a row, it clears, the cut bodies fall, that completes a second row, all in the tick of the lock, and the next piece appears on that final board. Boards are written as small text pictures, so the designer can read them.

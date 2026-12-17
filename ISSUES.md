@@ -20,7 +20,7 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#23**
+Next number: **#31**
 
 ## Open
 
@@ -58,6 +58,24 @@ Next number: **#23**
   - 2026-12-16: Designer: **"Yes, merge"**. The cell lines, readable readouts, plan and rule changes are in main.
   - 2026-12-16: **Feature 1 built:** the seven shapes standing still (`src/core/pieces.ts`, drawn as fused shapes with gaps and seams), as they appear and in a touching pile. Designer: **right, tick it and merge**, and **the next-piece preview becomes fused** like the pieces. They asked to confirm the direction first, so that change and feature 2 wait for their answer.
   - 2026-12-16: The next piece is fused, with cell marks (2279908). A full Debug panel was started and **the designer stopped it as over-engineered: "Just remove everything. I just want the panel to show, to be there, and we can start adding stuff as we go and as we need it."** It was removed before any commit. Feature 2 is now a panel that opens with one working value (gap between pieces). Waiting for the designer to try both.
+  - 2026-12-16: Designer: the panel was hard to see over the board; use Breakout Orbit's padding, colour and slight transparency. Done (TECH.md, "First step"). Its exact transparency failed over our pieces, so ours is 80% solid. Waiting for the designer to look.
+  - 2026-12-16: Designer: the gap to the board was double, so it now equals the tab's gap; the menu and slider take Breakout Orbit's style; and **its button and panel animation is now the rule for all the UI**, buttons and pages (TECH.md, "UI motion"). Waiting for the designer to look.
+  - 2026-12-16: Designer: **"Yes, merge"**. Feature 2, the fused next piece and the UI motion are in main. Next: feature 3, a piece falls, when the designer asks.
+  - 2026-12-16: End of session. Handoff written in [docs/HANDOFF.md](docs/HANDOFF.md). Asked and not answered: "Shall I show you the smallest version of feature 3, a piece falls, before building it?" Feature 3 is not started or approved.
+  - 2026-12-17: Designer: **"Yes, show me first"** to seeing the smallest feature 3 as pictures. That approves the pictures only, not building. Also **"Yes, save it"** to an ELI5 recap at the end of replies, now in CLAUDE.md ("Explaining").
+  - 2026-12-17: Designer: **"Yes, build these four cards"** (one piece falls, stops at the floor, the example shapes go, the rest waits). Also asked for the ELI5 to have lines between its parts and bigger text, as it read like a book: the rule is updated.
+  - 2026-12-17: **Feature 3 built, smallest version:** one T falls a cell every 0.8 s and stops. The example shapes and their test are gone. Also found and fixed: the Debug panel browser test passed with the gap slider broken, because it compared the whole window with the knob in it. Waiting for the designer to try it.
+  - 2026-12-17: Designer: **less testing on small features, quicker turns.** Small features now get the logic tests, `npm run check` and one look. The slow checks move to check-ins (CLAUDE.md, "Checking work").
+  - 2026-12-17: Designer on feature 3: **"It does feel right."** Ticked, not merged. They wondered about a smooth fall instead of steps: asked with moving pictures, nothing decided.
+  - 2026-12-17: Designer: **"let's do the quick glide"**, then a small test where it squishes into each new cell and springs back. They didn't answer about merging, so nothing is merged. The glide is built.
+  - 2026-12-17: **Squish trial built** in its own commit, easy to drop: 12% on each step, on a second panel slider. Waiting for the designer to try it.
+  - 2026-12-17: Designer: **"I like the squish"**, and the piece should fall again after a second on the floor, to watch without reloading. Built (`src/app/fall-again.ts`, until feature 4).
+  - 2026-12-17: Designer asked to test a stretch before each drop, "like a sort of spring". Built as a trial on a third slider. Merging was asked and not answered, so nothing is merged.
+  - 2026-12-17: Designer on the stretch: **"I really love this. So let's keep it."** They asked what is next: feature 4, proposed as pictures with "build it?", and merging asked again now that the motion is approved.
+  - 2026-12-17: Designer: **"Yes, build it"** to the smallest feature 4 and **"Yes, merge prototype-1 into main"**. The check-in passed (tests, Chrome and Edge, both themes, 375 px to 1080p, 120 fps with 3 to 4 draw calls). Feature 3, the glide, squish and stretch, and the new working rules are in main.
+  - 2026-12-17: **Feature 4 built, smallest version:** pieces land and pile up, the seven shapes take turns, and a full board starts again after a second. Waiting for the designer to try it.
+  - 2026-12-17: Designer, after watching it stack: a squash when it touches, "so it does feel like it stops on the piece", and new pieces should **fall in from above** instead of just appearing. The touchdown squash is built: 25%, against 12% on a step.
+  - 2026-12-17: The fall-in from above is built, picture only: a piece still appears on the top row in the rules. Waiting for the designer to try both.
   - 2026-12-17: Designer: **"just quickly implement the down button"**, with a squash when it reaches the end. Feature 7 built early, and #21 fixed with it.
   - 2026-12-17: Designer: **no landing squash**, "the squash, when the piece goes down, is already the landy squash". Claude had misread them: they meant that **the pieces below react a little**, all of them, to try. The fall-in and the down key "seem to work". The bigger squash is removed.
   - 2026-12-17: **The pile reaction is built as a trial** on a Pile squash slider. Waiting for the designer to try it.
@@ -88,24 +106,8 @@ Next number: **#23**
   - 2026-12-17: Designer: done as asked, but **"it does not work as well as I expected. Maybe it was better as you did it before"**, and test one more: smaller while going up, then in behind a higher invisible padding, gone a little longer, then appearing inside. All three are on an Injection test slider. Waiting for their pick.
   - 2026-12-17: Designer on test 1: **"I like the idea"**. Higher, both the jump and the hiding line, gone for longer, and **faded where it goes in and out**, "right now the padding is a line". Built. Tests 2 and 3 stay until they say 1 is the one.
   - 2026-12-17: Designer: **"I think I like it this way"**: test 1 is picked, the other two are deleted. Two changes: no more waiting once the pieces have stabilized, so **it already starts to animate then**, and **the fade starts at the board's top line**, not under the padding. Built.
-  - 2026-12-16: Designer: the panel was hard to see over the board; use Breakout Orbit's padding, colour and slight transparency. Done (TECH.md, "First step"). Its exact transparency failed over our pieces, so ours is 80% solid. Waiting for the designer to look.
-  - 2026-12-16: Designer: the gap to the board was double, so it now equals the tab's gap; the menu and slider take Breakout Orbit's style; and **its button and panel animation is now the rule for all the UI**, buttons and pages (TECH.md, "UI motion"). Waiting for the designer to look.
-  - 2026-12-16: Designer: **"Yes, merge"**. Feature 2, the fused next piece and the UI motion are in main. Next: feature 3, a piece falls, when the designer asks.
-  - 2026-12-16: End of session. Handoff written in [docs/HANDOFF.md](docs/HANDOFF.md). Asked and not answered: "Shall I show you the smallest version of feature 3, a piece falls, before building it?" Feature 3 is not started or approved.
-  - 2026-12-17: Designer: **"Yes, show me first"** to seeing the smallest feature 3 as pictures. That approves the pictures only, not building. Also **"Yes, save it"** to an ELI5 recap at the end of replies, now in CLAUDE.md ("Explaining").
-  - 2026-12-17: Designer: **"Yes, build these four cards"** (one piece falls, stops at the floor, the example shapes go, the rest waits). Also asked for the ELI5 to have lines between its parts and bigger text, as it read like a book: the rule is updated.
-  - 2026-12-17: **Feature 3 built, smallest version:** one T falls a cell every 0.8 s and stops. The example shapes and their test are gone. Also found and fixed: the Debug panel browser test passed with the gap slider broken, because it compared the whole window with the knob in it. Waiting for the designer to try it.
-  - 2026-12-17: Designer: **less testing on small features, quicker turns.** Small features now get the logic tests, `npm run check` and one look. The slow checks move to check-ins (CLAUDE.md, "Checking work").
-  - 2026-12-17: Designer on feature 3: **"It does feel right."** Ticked, not merged. They wondered about a smooth fall instead of steps: asked with moving pictures, nothing decided.
-  - 2026-12-17: Designer: **"let's do the quick glide"**, then a small test where it squishes into each new cell and springs back. They didn't answer about merging, so nothing is merged. The glide is built.
-  - 2026-12-17: **Squish trial built** in its own commit, easy to drop: 12% on each step, on a second panel slider. Waiting for the designer to try it.
-  - 2026-12-17: Designer: **"I like the squish"**, and the piece should fall again after a second on the floor, to watch without reloading. Built (`src/app/fall-again.ts`, until feature 4).
-  - 2026-12-17: Designer asked to test a stretch before each drop, "like a sort of spring". Built as a trial on a third slider. Merging was asked and not answered, so nothing is merged.
-  - 2026-12-17: Designer on the stretch: **"I really love this. So let's keep it."** They asked what is next: feature 4, proposed as pictures with "build it?", and merging asked again now that the motion is approved.
-  - 2026-12-17: Designer: **"Yes, build it"** to the smallest feature 4 and **"Yes, merge prototype-1 into main"**. The check-in passed (tests, Chrome and Edge, both themes, 375 px to 1080p, 120 fps with 3 to 4 draw calls). Feature 3, the glide, squish and stretch, and the new working rules are in main.
-  - 2026-12-17: **Feature 4 built, smallest version:** pieces land and pile up, the seven shapes take turns, and a full board starts again after a second. Waiting for the designer to try it.
-  - 2026-12-17: Designer, after watching it stack: a squash when it touches, "so it does feel like it stops on the piece", and new pieces should **fall in from above** instead of just appearing. The touchdown squash is built: 25%, against 12% on a step.
-  - 2026-12-17: The fall-in from above is built, picture only: a piece still appears on the top row in the rules. Waiting for the designer to try both.
+  - 2026-12-17: Designer: **"Okay, it's mostly fine like this, so no need to work much on this for now, maybe later on."** The preview and the injection are accepted as they are. More polish only if they ask.
+  - 2026-12-17: **End of session.** An audit (random keys, logic only) found #23 to #26, none fixed. It also showed that Claude's "you no longer steer it blind, only the first piece of a game still has to" was **wrong** (#25). Waiting on the designer: merging (#27), and hard drop with the wait before a lock (#28). Nothing after 0685320 is merged. Handoff rewritten in [docs/HANDOFF.md](docs/HANDOFF.md).
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
@@ -177,10 +179,70 @@ Next number: **#23**
 - **Notes:** The bare falling-block core is close to Tetris. In [Tetris Holding v. Xio Interactive](https://en.wikipedia.org/wiki/Tetris_Holding,_LLC_v._Xio_Interactive,_Inc.) (D.N.J., 30 May 2012) a look-alike lost on copyright and trade dress; the claimed trade dress included brightly coloured four-block pieces and a playfield higher than wide. Not legal advice. Claude's recommendation: testers only until merging, eggs and Minis are in. Also check the seven-colour sticker pieces and the 10×14 board against this.
   - 2026-12-16: Designer: "Decide later, publish nothing meanwhile."
 
+### #23 · The moving piece sometimes pops over most of a cell
+- **Type:** bug · **Status:** todo · **Opened:** 2026-12-17
+- **What:** With fast, mixed keys the piece's picture sometimes jumps more than 0.9 cell in one frame. The rules are right, only the motion breaks.
+- **Done when:** the cause is known and a random-key motion test finds no unexplained jump, after being seen failing first.
+- **Notes:** Measured by a throwaway script on the motion's numbers, not seen on screen. Cause unknown. `nearestClear` and the turn's morph are only suspects.
+  - 2026-12-17: 50 games at 48 ticks a row: **542 of 219,880 frames** (0.25%), 343 of them while turning, 43 over 2 cells. Without the turn keys 133, turn keys only 93, sideways only 1, down only and no keys 0. So it isn't only turning. Faster levels pop too (60 games each: 723 at 24 ticks a row, 552 at 12, 337 at 6).
+  - Repro: `seed = 149`, `rnd(n)`: `seed = seed * 16807 % 2147483647; return seed % n`. Level 0, default config, 50 games of 2,200 ticks on that one seed stream. Each tick: if `rnd(7) === 0`, toggle `[ArrowLeft, ArrowRight, ArrowDown, ArrowUp, KeyZ][rnd(5)]` through a real `Keys` (one per game). Then do what `main.ts` does (`StartAgain(60)`), draw at parts 0 and 0.5 with 8.33 ms, and compare `drawnBox` with the frame before. First hit: game 0, tick 297, a T in turn 3.
+  - With only the first three keys (`rnd(3)`): game 0, tick 1250, an O jumps 1.26 cells sideways with no input.
+
+### #24 · A piece can overlap the pile while the pile gives
+- **Type:** bug · **Status:** todo · **Opened:** 2026-12-17
+- **What:** While the pile squashes under a landing, the piece can be drawn over a body in it. This breaks "a squish never covers a neighbour".
+- **Done when:** the motion tests also check the frames where `press > 0`, turning ones included, seen failing first.
+- **Notes:** The safety tests in `tests/unit/piece-motion.test.ts` skip those frames (`drawn.press > 0`), which is why they pass.
+  - 2026-12-17: The audit of #23 compared boxes: **72 of 58,359** pressing frames overlap by over 0.02 cell, 4 by over 0.1. 13,596 more frames, turning while pressing, weren't measured. None with Pile squash at 0. Not seen on screen.
+
+### #25 · Some pieces still start out of sight, steered blind
+- **Type:** bug · **Status:** todo · **Opened:** 2026-12-17
+- **What:** When a lock comes with little warning, the next piece obeys the keys before it shows, for up to 0.23 s at level 0 with the default sliders.
+- **Done when:** no piece after a game's first can be steered unseen, or the designer accepts it.
+- **Notes:** Claude told the designer only a game's first piece still did this. **That was wrong.**
+  - 2026-12-17: 19 of 796 pieces at 48 ticks a row (2.4%), 31 of 1,335 at 24, none at 12 and 6 (no time to wind up there). Nearly always the piece before had under 0.3 s on the ground. With only turn keys pressed it was 52 of 225.
+  - With Injection time at 0 the unseen part grows to 0.4 s.
+  - A hard drop gives no warning at all, so **every hard drop would cause this** (#28). A shorter wait before the lock (feature 9) squeezes the 0.44 s wind-up too.
+  - The designer on the injection: "mostly fine like this, so no need to work much on this for now, maybe later on".
+
+### #26 · Injection time at 0 can give not-a-number for a frame
+- **Type:** bug · **Status:** todo · **Opened:** 2026-12-17
+- **What:** At the bottom of the Injection time slider, `Injection.draw` returns NaN for position and size on a frame that falls exactly as the piece starts to come out.
+- **Done when:** every value it returns is a number at both ends of the slider, with a test seen failing first.
+- **Notes:** `src/render/motion/injection.ts`: `out = (ms - leftAbove) / entryTime(...)` is 0/0.
+  - 2026-12-17: Reproduced: a new game, `enterTime` 0, `part` 0, tick 24. None at `part` 0.001 or at 10 ms. The default (170) is safe. Not seen on screen.
+
+### #27 · Merge the work since 0685320 into main
+- **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-17
+- **What:** Features 5 and 6, their motion, the sharp text, the next piece and the injection are only on `prototype-1` (25 commits up to 877de75, plus the end-of-session docs).
+- **Done when:** the designer says yes to this merge, the check-in passes and `main` has it.
+- **Notes:** Liking the work wasn't a yes to merge, and neither was the end-of-session cleanup. Tell them about #23 to #26 when asking.
+
+### #28 · Hard drop, and the wait before a lock
+- **Type:** task · **Status:** waiting on designer · **Opened:** 2026-12-17
+- **What:** Two next steps were left open: feature 8, hard drop, and whether to cut the 0.8 s wait before a lock (feature 9's grace is 0.4 s).
+- **Done when:** the designer says what to build and when, or sets them aside for good.
+- **Notes:** The hard drop card was never answered. Then they chose the preview: "for now, the next step will be the preview of the next piece". Not approved, not built.
+  - The card proposed: lock at once, also on the ground; a 0.03 to 0.08 s stretched streak, then the round squash and the pile gives; a held Space drops one piece; it works while a piece comes in; a new drop hurries the last picture; no shake, particles or sound. Near a full board the new piece would meet the one still dropping in 1.6% of drops.
+  - New since the card: the injection needs warning of the lock (#25), so the card must say what happens to it.
+  - On the wait, the designer said "there should be not much more waiting after the pieces have stabilized" (the injection now starts early). Claude offered a shorter lock wait, not answered.
+
+### #29 · Tidy the motion and slider wiring
+- **Type:** chore · **Status:** todo · **Opened:** 2026-12-17
+- **What:** `src/render/motion/piece-motion.ts` is 540 lines, and `src/app/main.ts` has one near-copy setter for each of the ten Debug sliders.
+- **Done when:** the file is split by job and one setter serves the sliders, with the same picture and all tests passing.
+- **Notes:** No change of behaviour. Best before more sliders or motion are added.
+
+### #30 · Two outdated lines in CLAUDE.md
+- **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-17
+- **What:** "shows up in the debug panel by itself" isn't true (a slider is added when one is needed), and `test:browser` takes about 36 s, not "about 10 s".
+- **Done when:** the designer agrees to new wording and both lines are changed.
+- **Notes:** Left as they are: Claude said it would ask before rewording the first.
+
 ## Done
 
 ### #22 · A second touchdown doesn't squash what's below
-- **Type:** bug · **Opened:** 2026-12-17 · **Closed:** 2026-12-17, in the commit "Every touchdown presses on what's below"
+- **Type:** bug · **Opened:** 2026-12-17 · **Closed:** 2026-12-17, in d252abd "Every touchdown presses on what's below"
 - **What:** Reported as "a zeta piece falls down on the bottom, but the upper part touches something, it does not squash". When a piece touches down, slides off and lands again, the pieces under the second landing don't give. The piece itself still squashes.
 - **Done when:** every touchdown squashes what is under it, with a test seen failing first.
 - **Notes:** Came in with 03d27f0: `PieceMotion.pressed` keeps the first landing's cells until the piece locks.
@@ -189,7 +251,7 @@ Next number: **#23**
   - 2026-12-17: Designer: **"Yeah, fix it, of course."** Fixed: each touchdown presses again. The tests failed on the bug (0% on the Z case, 240 stiff random landings) and pass now. The unexplained rest is explained: over 1,500 random games 0 of 14,614 landings where the piece stayed were stiff, and all 812 stiff ones slid during the landing, when the pile lets go by design. A touch only at the side still waits for feature 19.
 
 ### #21 · The Debug panel can steal the game's keys
-- **Type:** bug · **Opened:** 2026-12-16 · **Closed:** 2026-12-17, in the commit "The down key: soft drop"
+- **Type:** bug · **Opened:** 2026-12-16 · **Closed:** 2026-12-17, in 728d234 "The down key: soft drop"
 - **What:** After a mouse click the Debug tab keeps focus, so Space closes the panel. After a click on the slider's name the slider has focus, so the arrow keys move it. Reproduced in Chrome and Edge. Harmless until the game has keys.
 - **Done when:** after any mouse use of the panel the keys go to the game, with a browser test seen failing first. Needed by PLAN.md feature 5.
 - **Notes:** dragging the slider already gives the keys back.
