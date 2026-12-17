@@ -72,6 +72,7 @@ Next number: **#22**
   - 2026-12-17: Designer: **"I like the squish"**, and the piece should fall again after a second on the floor, to watch without reloading. Built (`src/app/fall-again.ts`, until feature 4).
   - 2026-12-17: Designer asked to test a stretch before each drop, "like a sort of spring". Built as a trial on a third slider. Merging was asked and not answered, so nothing is merged.
   - 2026-12-17: Designer on the stretch: **"I really love this. So let's keep it."** They asked what is next: feature 4, proposed as pictures with "build it?", and merging asked again now that the motion is approved.
+  - 2026-12-17: Designer: **"Yes, build it"** to the smallest feature 4 and **"Yes, merge prototype-1 into main"**. The check-in passed (tests, Chrome and Edge, both themes, 375 px to 1080p, 120 fps with 3 to 4 draw calls). Feature 3, the glide, squish and stretch, and the new working rules are in main.
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
