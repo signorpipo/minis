@@ -12,7 +12,7 @@ export const ui = {
   letterSpacing: slider("Space between letters", 14, { min: 0, max: 30, step: 1, unit: "% of text" }),
   valueGap: slider("Label to number", 8, { min: 0, max: 20, step: 1, unit: "px" }),
 
-  nextCell: slider("Next piece cells", 17, { min: 8, max: 30, step: 1, unit: "px" }),
+  nextSize: slider("Next piece size", 50, { min: 25, max: 100, step: 5, unit: "% of a real piece" }),
   nextSpace: slider("Space around next piece", 10, { min: 0, max: 40, step: 1, unit: "px" }),
 
   tabWidth: slider("Debug tab width", 36, { min: 20, max: 60, step: 1, unit: "px" }),

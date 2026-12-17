@@ -69,7 +69,6 @@ export class ReadoutsView extends Container {
 	private readonly best = new Readout("Best");
 	private readonly next = new Graphics();
 	private readonly nextMarks = new Graphics();
-	private nextScale = 1; // as the row was last fitted
 
 	constructor() {
 		super({ eventMode: "none" });
@@ -79,7 +78,7 @@ export class ReadoutsView extends Container {
 	/** Only the next piece: it changes with every piece, the texts don't. */
 	showNext(
 		cells: readonly Cell[],
-		{ header }: BoardLayout,
+		{ header, nextCell, cell, scale }: BoardLayout,
 		config: Config,
 		theme: Theme,
 	): void {
@@ -88,8 +87,9 @@ export class ReadoutsView extends Container {
 			this.nextMarks,
 			cells,
 			header,
-			config.ui.nextCell.value * this.nextScale,
-			this.nextScale,
+			nextCell,
+			// Every line in it is that share of a real piece's.
+			(scale * nextCell) / cell,
 			config,
 			theme,
 		);
@@ -131,11 +131,10 @@ export class ReadoutsView extends Container {
 			inset,
 			side: Math.max(linesWidth, timeWidth),
 			space: ui.nextSpace.value * uiScale,
-			middle: WIDEST * ui.nextCell.value * uiScale,
+			middle: WIDEST * layout.nextCell,
 		});
 
 		const nextScale = uiScale * shrink;
-		this.nextScale = nextScale;
 		this.showNext(values.next, layout, config, theme);
 		// A row that must shrink is written smaller, not scaled: that blurs it too.
 		const written = (readout: Readout, value: string, width: number): number =>

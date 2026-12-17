@@ -20,10 +20,11 @@ describe("readouts", () => {
 		expect(rowScale(220, row)).toBe(1);
 	});
 
-	test("a row that doesn't fit shrinks as a whole to fill exactly its room", () => {
-		const scale = rowScale(110, row);
+	// The designer wants the next piece at half a real one, so it never shrinks.
+	test("a row that doesn't fit shrinks around the next piece", () => {
+		const scale = rowScale(130, row);
 		expect(scale).toBe(0.5);
-		expect(2 * (20 + 60 + 10) * scale + 40 * scale).toBe(110);
+		expect(2 * (20 + 60 + 10) * scale + 40).toBe(130);
 	});
 
 	test("the scale is never below zero", () => {

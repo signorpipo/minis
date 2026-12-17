@@ -17,7 +17,7 @@ export function formatTime(seconds: number): string {
 	return `${Math.floor(whole / SECONDS_PER_MINUTE)}:${rest}`;
 }
 
-/** The widths in the row above the board, at full size. */
+/** The widths in the row above the board, at full size. The middle doesn't shrink. */
 export interface RowWidths {
 	readonly inset: number;
 	/** The wider of the two sides. */
@@ -27,13 +27,14 @@ export interface RowWidths {
 }
 
 /**
- * How much to shrink the whole row so it fits: 1 when it already does.
- * Text and next piece shrink together, so neither looks out of size.
+ * How much to shrink what's beside the next piece so the row fits: 1 when it
+ * already does. The piece keeps its share of a real one.
  */
 export function rowScale(
 	room: number,
 	{ inset, side, space, middle }: RowWidths,
 ): number {
-	const needed = 2 * (inset + side + space) + middle;
-	return needed <= room ? 1 : Math.max(0, room) / needed;
+	const needed = 2 * (inset + side + space);
+	const left = Math.max(0, room - middle);
+	return needed <= left ? 1 : left / needed;
 }

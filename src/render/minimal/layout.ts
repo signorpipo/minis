@@ -2,6 +2,7 @@ import type { Config } from "../../config";
 
 const REFERENCE_HEIGHT = 1080; // the screen height that config's px sizes are written for
 const PERCENT = 100;
+const PREVIEW_ROWS = 2; // a piece is at most that tall as it appears
 
 export interface Rect {
 	readonly x: number;
@@ -21,6 +22,8 @@ export interface BoardLayout {
 	readonly card: Rect;
 	/** The cells, inside the card's padding. */
 	readonly cells: Rect;
+	/** A cell of the next piece: a set share of a real one. */
+	readonly nextCell: number;
 	/** The row of readouts above the board. */
 	readonly header: Rect;
 	/** The row below the board. */
@@ -48,6 +51,12 @@ export function layoutBoard(
 		const uiScale = Math.max(scale, ui.minScale.value / PERCENT);
 		const padding = Math.round(look.cardPadding.value * scale);
 		const readoutHeight = Math.round(ui.readoutHeight.value * uiScale);
+		const nextCell = (cell * ui.nextSize.value) / PERCENT;
+		// The row above is as tall as the next piece needs.
+		const headerHeight = Math.max(
+			readoutHeight,
+			Math.ceil(nextCell * PREVIEW_ROWS),
+		);
 		const readoutGap = Math.round(ui.readoutGap.value * uiScale);
 		const tabWidth = Math.round(ui.tabWidth.value * uiScale);
 		const tabGap = Math.round(ui.tabGap.value * uiScale);
@@ -56,13 +65,15 @@ export function layoutBoard(
 		// The room is the same on both sides, so the board stays centred.
 		const fits =
 			width + 2 * (tabWidth + tabGap + margin) <= screenWidth &&
-			height + 2 * (readoutHeight + readoutGap + margin) <= screenHeight;
+			height + 2 * (headerHeight + readoutGap + margin) <= screenHeight;
 		return {
 			cell,
 			scale,
 			uiScale,
 			padding,
 			readoutHeight,
+			headerHeight,
+			nextCell,
 			readoutGap,
 			tabWidth,
 			tabGap,
@@ -87,6 +98,7 @@ export function layoutBoard(
 		cell,
 		scale,
 		uiScale,
+		nextCell: size.nextCell,
 		card: { x, y, width, height },
 		cells: {
 			x: x + padding,
@@ -96,9 +108,9 @@ export function layoutBoard(
 		},
 		header: {
 			x,
-			y: y - size.readoutGap - size.readoutHeight,
+			y: y - size.readoutGap - size.headerHeight,
 			width,
-			height: size.readoutHeight,
+			height: size.headerHeight,
 		},
 		footer: {
 			x,

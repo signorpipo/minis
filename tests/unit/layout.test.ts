@@ -79,6 +79,20 @@ describe("board layout", () => {
 		expect(short).toBeGreaterThan(tall);
 	});
 
+	test.each(screens)(
+		"the next piece is half a real one, %i x %i",
+		(width, height) => {
+			const { ui } = config;
+			const half = {
+				...config,
+				ui: { ...ui, nextSize: { ...ui.nextSize, value: 50 } },
+			};
+			const { cell, nextCell, header } = layoutBoard(width, height, half);
+			expect(nextCell).toBe(cell / 2);
+			expect(header.height).toBeGreaterThanOrEqual(2 * nextCell);
+		},
+	);
+
 	describe.each(cases)(
 		"$columns x $rows on $width x $height",
 		({ width, height, columns, rows }) => {
