@@ -69,6 +69,7 @@ Next number: **#22**
   - 2026-12-17: Designer on feature 3: **"It does feel right."** Ticked, not merged. They wondered about a smooth fall instead of steps: asked with moving pictures, nothing decided.
   - 2026-12-17: Designer: **"let's do the quick glide"**, then a small test where it squishes into each new cell and springs back. They didn't answer about merging, so nothing is merged. The glide is built.
   - 2026-12-17: **Squish trial built** in its own commit, easy to drop: 12% on each step, on a second panel slider. Waiting for the designer to try it.
+  - 2026-12-17: Designer: **"I like the squish"**, and the piece should fall again after a second on the floor, to watch without reloading. Built (`src/app/fall-again.ts`, until feature 4).
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11

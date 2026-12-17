@@ -84,34 +84,39 @@ describe.each(["chrome", "msedge"])("in %s", (channel) => {
 	test.each([
 		["/", "light"],
 		["/prototype", "dark"],
-	] as const)("%s, %s: one T falls and stops", async (path, colorScheme) => {
-		const browser = await chromium.launch({ channel });
-		try {
-			const page = await browser.newPage({ viewport: SIZE, colorScheme });
-			const errors: string[] = [];
-			page.on("pageerror", (error) => errors.push(error.message));
-			await holdGameTime(page);
-			await page.goto(origin + path);
-			await page.locator("canvas").waitFor();
-			const seen = () => filledCells(page, colorScheme === "dark");
+	] as const)(
+		"%s, %s: one T falls, rests and falls again",
+		async (path, colorScheme) => {
+			const browser = await chromium.launch({ channel });
+			try {
+				const page = await browser.newPage({ viewport: SIZE, colorScheme });
+				const errors: string[] = [];
+				page.on("pageerror", (error) => errors.push(error.message));
+				await holdGameTime(page);
+				await page.goto(origin + path);
+				await page.locator("canvas").waitFor();
+				const seen = () => filledCells(page, colorScheme === "dark");
 
-			await playGameTime(page, 0);
-			expect(await seen()).toEqual(tee(0));
-			await playGameTime(page, 700);
-			expect(await seen()).toEqual(tee(0));
-			await playGameTime(page, 200);
-			expect(await seen()).toEqual(tee(1));
-			await playGameTime(page, 30_000, 30_000); // away for 30 seconds
-			expect(await seen()).toEqual(tee(1));
-			await playGameTime(page, 700);
-			expect(await seen()).toEqual(tee(2));
-			await playGameTime(page, 8000);
-			expect(await seen()).toEqual(tee(12));
-			await playGameTime(page, 1600);
-			expect(await seen()).toEqual(tee(12));
-			expect(errors).toEqual([]);
-		} finally {
-			await browser.close();
-		}
-	});
+				await playGameTime(page, 0);
+				expect(await seen()).toEqual(tee(0));
+				await playGameTime(page, 700);
+				expect(await seen()).toEqual(tee(0));
+				await playGameTime(page, 200);
+				expect(await seen()).toEqual(tee(1));
+				await playGameTime(page, 30_000, 30_000); // away for 30 seconds
+				expect(await seen()).toEqual(tee(1));
+				await playGameTime(page, 700);
+				expect(await seen()).toEqual(tee(2));
+				await playGameTime(page, 8000);
+				expect(await seen()).toEqual(tee(12));
+				await playGameTime(page, 600); // 0.85 s on the floor
+				expect(await seen()).toEqual(tee(12));
+				await playGameTime(page, 300); // over a second
+				expect(await seen()).toEqual(tee(0));
+				expect(errors).toEqual([]);
+			} finally {
+				await browser.close();
+			}
+		},
+	);
 });

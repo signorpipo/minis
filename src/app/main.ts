@@ -3,7 +3,7 @@ import "@fontsource/nunito/latin-800.css";
 import { Application } from "pixi.js";
 import { type Config, config } from "../config";
 import { TICKS_PER_SECOND, toTicks } from "../config/ticks";
-import { pieceOnBoard, startGame, stepGame } from "../core/game";
+import { pieceOnBoard, startGame } from "../core/game";
 import type { PieceType } from "../core/pieces";
 import { BoardView, type Theme } from "../render/minimal/board-view";
 import { BodiesView } from "../render/minimal/bodies-view";
@@ -11,6 +11,7 @@ import { type BoardLayout, layoutBoard } from "../render/minimal/layout";
 import { ReadoutsView } from "../render/minimal/readouts-view";
 import { glideLength, glideLift } from "../render/motion/glide";
 import { stepSquish } from "../render/motion/squish";
+import { FallAgain } from "./fall-again";
 import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
 import { startUiMotion } from "./ui-motion";
@@ -66,6 +67,7 @@ async function start(): Promise<void> {
 		},
 		ONLY_PIECE,
 	);
+	const fallAgain = new FallAgain(toTicks(config.speed.againAfter.value));
 	const clock = new FixedStep(config.speed.catchUp.value);
 	app.stage.addChild(board, bodies, readouts);
 
@@ -162,8 +164,11 @@ async function start(): Promise<void> {
 		const ticks = clock.advance(ticker.elapsedMS);
 		for (let i = 0; i < ticks; i++) {
 			const before = game.piece;
-			game = stepGame(game);
-			ticksSinceDrop = game.piece === before ? ticksSinceDrop + 1 : 0;
+			game = fallAgain.step(game);
+			if (game.piece === before) ticksSinceDrop++;
+			else if (game.piece.y > before.y) ticksSinceDrop = 0;
+			// Back at the top it just appears: no glide in from above the board.
+			else ticksSinceDrop = Number.POSITIVE_INFINITY;
 		}
 		// The app draws every frame, so only a move needs new shapes.
 		if (game.piece !== shown) drawPieces();
