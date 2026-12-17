@@ -3,7 +3,7 @@ import { build, type PreviewServer, preview } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { config } from "../../src/config";
 import { layoutBoard } from "../../src/render/minimal/layout";
-import { holdGameTime } from "./game-time";
+import { holdGameTime, playGameTime } from "./game-time";
 
 const OUT_DIR = "node_modules/.cache/minis-browser-panel";
 let server: PreviewServer;
@@ -49,6 +49,8 @@ describe.each(["no-preference", "reduce"] as const)(
 				const page = await browser.newPage({ reducedMotion });
 				await holdGameTime(page); // so only the slider can change the picture
 				await page.goto(server.resolvedUrls?.local[0] ?? "");
+				await page.locator("canvas").waitFor();
+				await playGameTime(page, 500); // so a piece has fallen in
 				const panel = page.locator(".debug-panel");
 				const tab = page.locator(".debug-tab");
 				expect(await panel.isHidden()).toBe(true);

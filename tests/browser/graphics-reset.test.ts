@@ -1,7 +1,7 @@
 import { type Browser, chromium, type Page } from "playwright";
 import { build, type PreviewServer, preview } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { holdGameTime } from "./game-time";
+import { holdGameTime, playGameTime } from "./game-time";
 
 // Regression for #20: the board lost its shadow after a WebGL context loss.
 // The built game runs in a real browser, with a fresh profile, on this PC only.
@@ -48,6 +48,7 @@ async function open(page: Page, path: string): Promise<void> {
 	await holdGameTime(page); // or the falling piece would change the picture
 	await page.goto(origin + path);
 	await page.locator("canvas").waitFor();
+	await playGameTime(page, 500); // so a piece has fallen in and is at rest
 	await settle(page);
 }
 

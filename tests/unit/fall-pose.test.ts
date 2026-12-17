@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { config } from "../../src/config";
 import { PIECE_TYPES, pieceCells, TURNS } from "../../src/core/pieces";
+import { entryLift } from "../../src/render/motion/entry";
 import { fallPose } from "../../src/render/motion/fall-pose";
 
 // The values these tests rely on.
@@ -16,6 +17,7 @@ const values = (stretch: number) => ({
 		glideShare: set(config.motion.glideShare, 50),
 		squish: set(config.motion.squish, 12),
 		squishTime: set(config.motion.squishTime, 180),
+		enterTime: set(config.motion.enterTime, 250),
 		stretch: set(config.motion.stretch, stretch),
 		stretchTime: set(config.motion.stretchTime, 200),
 		stretchReach: set(config.motion.stretchReach, 50),
@@ -96,4 +98,46 @@ describe("touching down", () => {
 		const held = { ...peak, ground: [{ x: 2, y: 1 }] };
 		expect(fallPose(held, S, values(12)).height).toBeCloseTo(0.875);
 	});
+});
+
+describe("a new piece falls in from above", () => {
+	test("starts wholly behind the top edge", () => {
+		const { look } = values(12);
+		const edge = 0.3;
+		for (const type of PIECE_TYPES) {
+			const cells = pieceCells(type, 0);
+			const from = entryLift(cells, [], edge, look);
+			const bottom = Math.max(...cells.map(({ y }) => y + 1)) - 0.0625;
+			expect(bottom - from).toBeLessThanOrEqual(-edge + 1e-9);
+		}
+	});
+
+	test("doesn't pass over a body in its way", () => {
+		const above = [[{ x: 0, y: 0 }]]; // the T's left cell comes in through it
+		expect(entryLift(T, above, 0.3, values(12).look)).toBe(0);
+	});
+
+	test.each([100, 250, 400, 500, 800])(
+		"only comes down, then joins the steps, at %i ms a step",
+		(step) => {
+			let last = Infinity;
+			for (let ms = 0; ms <= step / 2 && ms <= 250; ms++) {
+				const { lift } = fallPose(
+					{ ...at(ms, step), enterFrom: 2 },
+					T,
+					values(12),
+				);
+				expect(lift).toBeLessThanOrEqual(last);
+				last = lift;
+			}
+			expect(last).toBeLessThan(0.02);
+			let before = fallPose({ ...at(0, step), enterFrom: 2 }, T, values(12));
+			for (let ms = 1; ms < step; ms++) {
+				const pose = fallPose({ ...at(ms, step), enterFrom: 2 }, T, values(12));
+				// No pop between coming in, the squish and the first stretch.
+				expect(Math.abs(pose.height - before.height)).toBeLessThan(0.05);
+				before = pose;
+			}
+		},
+	);
 });

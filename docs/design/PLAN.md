@@ -29,7 +29,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - Checked by: exact timing, and the cells on screen in Chrome and Edge.
   - Built 2026-12-17 as the smallest version the designer approved, approved the same day ("It does feel right") and merged 2026-12-17. It waits a full 0.8 s before its first step. After a stall it makes up at most 0.25 s, so it never jumps down.
   - With it: the 60-tick loop; `src/app/sample-shapes.ts` deleted.
-  - Added later, only when we need it (designer, 2026-12-17): seeds and recorded commands; lint that keeps clock, randomness, browser APIs and other packages out of `core`, plus import limits for `input` and `audio`; pause when the window loses focus; clip the hidden rows; the `/tests` index and its first page; slow motion and step one tick.
+  - Added later, only when we need it (designer, 2026-12-17): seeds and recorded commands; lint that keeps clock, randomness, browser APIs and other packages out of `core`, plus import limits for `input` and `audio`; pause when the window loses focus; the `/tests` index and its first page; slow motion and step one tick.
   - To settle when we reach it: the order of several inputs in the same tick.
 - [ ] **4. Land, stack, restart.** Pieces land and pile up. When it is full, it waits a second and starts again.
   - Checked by: whole runs on every board size and speed: no overlaps, nothing floating, always ends.
@@ -90,6 +90,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - Built early and liked by the designer, 2026-12-17 ("I like the squish"): a squish into each new cell while falling (12%, 0.18 s, a tiny bounce back), with a Squish slider in the panel (0 turns it off). S and Z squish no deeper than the gap under their overhang.
   - Built early and kept by the designer, 2026-12-17 ("I really love this"): a spring-like stretch before each drop (12% over 0.2 s, top held, at most half a cell down, only where it can fall). Faster steps stretch less, down to none. A Stretch slider is in the panel. With the arrow keys, a sideways move must end a stretch at once, like a glide.
   - Asked for by the designer 2026-12-17, waiting for them to try it: a bigger squash on touching down (25%, 0.28 s, its own slider). An overhang sinks only where nothing is under it.
+  - Also asked for then, waiting for them to try it: a new piece falls in from behind the top edge (0.25 s, speeding up), with the rules unchanged. The board clips what is past its edge. No fall-in where a body is in the way.
 - [ ] **19. Jiggle.** What you hit wobbles, and a neighbor gives way a little to make room for the squish.
   - Checked by: it fades with distance, then stops. Nothing overlaps.
   - With it: how much the neighbour gives way is a slider that goes down to zero.

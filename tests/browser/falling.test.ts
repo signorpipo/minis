@@ -102,7 +102,7 @@ describe.each(["chrome", "msedge"])("in %s", (channel) => {
 				const seen = () => filledCells(page, colorScheme === "dark");
 
 				await playGameTime(page, 0);
-				expect(await seen()).toEqual(cellsOf(I(0)));
+				expect(await seen()).toEqual([]); // still behind the top edge
 				await playGameTime(page, 700);
 				expect(await seen()).toEqual(cellsOf(I(0)));
 				await playGameTime(page, 200);
@@ -113,11 +113,11 @@ describe.each(["chrome", "msedge"])("in %s", (channel) => {
 				expect(await seen()).toEqual(cellsOf(I(2)));
 				await playGameTime(page, 9300); // 11.15 s: down, not locked
 				expect(await seen()).toEqual(cellsOf(I(13)));
-				await playGameTime(page, 250);
+				await playGameTime(page, 400);
 				expect(await seen()).toEqual(cellsOf(O(0), I(13)));
-				await playGameTime(page, 34_600, 250); // 46 s: full
+				await playGameTime(page, 34_450, 250); // 46 s: full
 				expect(await seen()).toHaveLength(8 * 4);
-				await playGameTime(page, 700); // 46.7 s: over a second full
+				await playGameTime(page, 1000); // 47 s: started again, and fallen in
 				expect(await seen()).toEqual(cellsOf(I(0)));
 				expect(errors).toEqual([]);
 			} finally {

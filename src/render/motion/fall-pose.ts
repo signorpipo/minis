@@ -15,6 +15,8 @@ export interface FallTime {
 	readonly canFall: boolean;
 	/** What it would land on: the cells of every body. */
 	readonly ground: readonly Cell[];
+	/** For a piece that just appeared: how many cells higher it falls in from. */
+	readonly enterFrom?: number;
 }
 
 /** How a piece is drawn: scaled about the middle of its bottom edge, then lifted. */
@@ -27,10 +29,11 @@ export interface Pose {
 
 /**
  * One step of the fall, like a spring: it stretches down with its top held,
- * lets go and glides into the cell, squishes, then rests.
+ * lets go and glides into the cell, squishes, then rests. A new piece falls
+ * in from above instead of gliding.
  */
 export function fallPose(
-	{ sinceMs, untilMs, stepMs, canFall, ground }: FallTime,
+	{ sinceMs, untilMs, stepMs, canFall, ground, enterFrom }: FallTime,
 	cells: readonly Cell[],
 	values: Pick<Config, "look" | "motion">,
 ): Pose {
@@ -62,7 +65,19 @@ export function fallPose(
 		};
 	};
 
-	if (sinceMs < glide) {
+	const entering = enterFrom !== undefined;
+	// How long it took to get to this cell.
+	let arrival = glide;
+	if (entering) {
+		const share = (stepMs * motion.glideShare.value) / PERCENT;
+		arrival = enterFrom > 0 ? Math.min(motion.enterTime.value, share) : 0;
+	}
+	if (entering && sinceMs < arrival) {
+		// Speeding up, like a fall, and long until it arrives.
+		const done = Math.max(0, sinceMs) / arrival;
+		return stretched(most * (1 - done), enterFrom * (1 - done ** 2));
+	}
+	if (!entering && sinceMs < glide) {
 		// Let go: it sets off exactly as stretched as it was.
 		const left = glideLift(sinceMs, glide);
 		return stretched(most * left, (1 - most * tall) * left);
@@ -72,12 +87,20 @@ export function fallPose(
 		const amount = most * pull;
 		return stretched(amount, -amount * tall);
 	}
-	if (canFall)
-		return { lift: 0, ...stepSquish(sinceMs - glide, squish, cells, values) };
+	if (canFall) {
+		// A first squish is over before the first stretch starts.
+		const length = entering
+			? Math.min(squish, stepMs - arrival - (most > 0 ? time : 0))
+			: squish;
+		return {
+			lift: 0,
+			...stepSquish(sinceMs - arrival, length, cells, values),
+		};
+	}
 	// Touched down: a bigger squash, so it stops on what it hit.
-	const landing = Math.min(motion.landSquishTime.value, stepMs - glide);
+	const landing = Math.min(motion.landSquishTime.value, stepMs - arrival);
 	return {
 		lift: 0,
-		...stepSquish(sinceMs - glide, landing, cells, values, ground),
+		...stepSquish(sinceMs - arrival, landing, cells, values, ground),
 	};
 }

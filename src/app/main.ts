@@ -5,9 +5,11 @@ import { type Config, config } from "../config";
 import { TICKS_PER_SECOND, toTicks } from "../config/ticks";
 import { canFall, pieceOnBoard, startGame } from "../core/game";
 import { BoardView, type Theme } from "../render/minimal/board-view";
+import { BoardWindow } from "../render/minimal/board-window";
 import { BodiesView } from "../render/minimal/bodies-view";
 import { type BoardLayout, layoutBoard } from "../render/minimal/layout";
 import { ReadoutsView } from "../render/minimal/readouts-view";
+import { entryLift } from "../render/motion/entry";
 import { fallPose, type Pose } from "../render/motion/fall-pose";
 import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
@@ -65,7 +67,8 @@ async function start(): Promise<void> {
 	});
 	const startAgain = new StartAgain(toTicks(config.speed.againAfter.value));
 	const clock = new FixedStep(config.speed.catchUp.value);
-	app.stage.addChild(board, pile, falling, readouts);
+	const inBoard = new BoardWindow([pile, falling]);
+	app.stage.addChild(board, inBoard, readouts);
 
 	// Left out of release builds: players don't get the debug panel.
 	let current: Config = config;
@@ -109,7 +112,8 @@ async function start(): Promise<void> {
 				]);
 
 	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
-	let ticksSinceDrop = Number.POSITIVE_INFINITY; // none yet
+	let ticksSinceMove = 0;
+	let entering = true; // until the piece first drops a cell
 	let layout: BoardLayout;
 	const drawPile = (): void => {
 		pile.redraw(game.bodies, layout, current, theme());
@@ -122,9 +126,10 @@ async function start(): Promise<void> {
 	// Only the picture moves between cells: the game is always on one.
 	const movePiece = (): void => {
 		if (!game.piece) return;
-		const since = (ticksSinceDrop + clock.part) * MS_PER_TICK;
+		const since = (ticksSinceMove + clock.part) * MS_PER_TICK;
 		const stepMs = game.rules.ticksPerRow * MS_PER_TICK;
 		const cells = pieceOnBoard(game.piece);
+		const edge = (layout.cells.y - layout.card.y) / layout.cell;
 		const { lift, width, height } = lessMotion.matches
 			? STILL
 			: fallPose(
@@ -134,6 +139,9 @@ async function start(): Promise<void> {
 						stepMs,
 						canFall: canFall(game),
 						ground: game.bodies.flat(),
+						enterFrom: entering
+							? entryLift(cells, game.bodies, edge, current.look)
+							: undefined,
 					},
 					cells,
 					current,
@@ -163,6 +171,7 @@ async function start(): Promise<void> {
 
 		layout = layoutBoard(width, height, current);
 		board.redraw(layout, current, theme());
+		inBoard.redraw(layout, current, theme());
 		drawPile();
 		drawPiece();
 		movePiece();
@@ -185,11 +194,13 @@ async function start(): Promise<void> {
 		for (let i = 0; i < ticks; i++) {
 			const before = game;
 			game = startAgain.step(game);
-			// A new piece just appears: no glide in from above the board.
-			if (game.bodies !== before.bodies)
-				ticksSinceDrop = Number.POSITIVE_INFINITY;
-			else if (game.piece !== before.piece) ticksSinceDrop = 0;
-			else ticksSinceDrop++;
+			if (game.bodies !== before.bodies) {
+				entering = true;
+				ticksSinceMove = 0;
+			} else if (game.piece !== before.piece) {
+				entering = false;
+				ticksSinceMove = 0;
+			} else ticksSinceMove++;
 		}
 		// The app draws every frame, so only what changed needs new shapes.
 		if (game.bodies !== shown.bodies) drawPile();

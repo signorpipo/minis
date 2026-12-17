@@ -75,6 +75,7 @@ Next number: **#22**
   - 2026-12-17: Designer: **"Yes, build it"** to the smallest feature 4 and **"Yes, merge prototype-1 into main"**. The check-in passed (tests, Chrome and Edge, both themes, 375 px to 1080p, 120 fps with 3 to 4 draw calls). Feature 3, the glide, squish and stretch, and the new working rules are in main.
   - 2026-12-17: **Feature 4 built, smallest version:** pieces land and pile up, the seven shapes take turns, and a full board starts again after a second. Waiting for the designer to try it.
   - 2026-12-17: Designer, after watching it stack: a squash when it touches, "so it does feel like it stops on the piece", and new pieces should **fall in from above** instead of just appearing. The touchdown squash is built: 25%, against 12% on a step.
+  - 2026-12-17: The fall-in from above is built, picture only: a piece still appears on the top row in the rules. Waiting for the designer to try both.
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
