@@ -6,6 +6,21 @@ import { addBody, strokeSeams } from "./body-shape";
 import type { Point } from "./grid";
 import type { BoardLayout } from "./layout";
 
+const PERCENT = 100;
+
+/** The middle of a body's bottom edge on screen: it's squashed about there. */
+export function bottomMiddle(
+	body: readonly Cell[],
+	{ cell, cells }: BoardLayout,
+	{ look }: Config,
+): Point {
+	const xs = body.map(({ x }) => x);
+	const middle = (Math.min(...xs) + Math.max(...xs) + 1) / 2;
+	const halfGap = look.pieceGap.value / PERCENT / 2;
+	const bottom = Math.max(...body.map(({ y }) => y + 1)) - halfGap;
+	return { x: cells.x + middle * cell, y: cells.y + bottom * cell };
+}
+
 /**
  * Pieces and bodies, each as one rounded shape in the single shade. Gaps tell
  * bodies apart and faint seams show their cells.

@@ -43,7 +43,7 @@ describe("the stretch before a drop", () => {
 	});
 
 	test("on the floor there's none", () => {
-		expect(fallPose(at(799, 800, false), T, values(30))).toEqual(REST);
+		expect(fallPose(at(799, 800, false), T, values(30))).toMatchObject(REST);
 	});
 
 	test("at zero there's none", () => {
@@ -83,7 +83,9 @@ describe("touching down", () => {
 	test("squishes as on any step: that is the landing squash", () => {
 		const peak = 100 + 0.3 * 180;
 		const step = fallPose(at(peak), T, values(12));
-		expect(fallPose(at(peak, 800, false), T, values(12))).toEqual(step);
+		const landing = fallPose(at(peak, 800, false), T, values(12));
+		expect(landing).toMatchObject(step);
+		expect(landing.hit).toBeCloseTo(1); // and it presses on what is below
 	});
 });
 

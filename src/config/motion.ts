@@ -11,6 +11,8 @@ export const motion = {
   stretch: slider("Stretch", 12, { min: 0, max: 30, step: 1, unit: "%" }),
   stretchTime: slider("Stretch time", 200, { min: 0, max: 500, step: 10, unit: "ms" }),
   stretchReach: slider("Stretch, furthest down", 50, { min: 0, max: 100, step: 5, unit: "% of cell" }),
+  pileSquash: slider("Pile squash", 8, { min: 0, max: 20, step: 1, unit: "%" }),
+  pileFade: slider("Pile squash, kept per piece down", 70, { min: 0, max: 100, step: 5, unit: "%" }),
   enterTime: slider("Fall in from above", 250, { min: 0, max: 600, step: 10, unit: "ms" }),
   hoverSize: slider("Button size under the mouse", 105, { min: 100, max: 120, step: 1, unit: "%" }),
   hoverTime: slider("Button grow time", 180, { min: 0, max: 600, step: 10, unit: "ms" }),

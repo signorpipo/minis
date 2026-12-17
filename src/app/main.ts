@@ -8,11 +8,13 @@ import type { Cell } from "../core/pieces";
 import { Keys } from "../input/keys";
 import { BoardView, type Theme } from "../render/minimal/board-view";
 import { BoardWindow } from "../render/minimal/board-window";
-import { BodiesView } from "../render/minimal/bodies-view";
+import { BodiesView, bottomMiddle } from "../render/minimal/bodies-view";
 import { type BoardLayout, layoutBoard } from "../render/minimal/layout";
+import { PileView } from "../render/minimal/pile-view";
 import { ReadoutsView } from "../render/minimal/readouts-view";
 import { entryLift } from "../render/motion/entry";
 import { fallPose, type Pose, stillAbove } from "../render/motion/fall-pose";
+import { reaction } from "../render/motion/reaction";
 import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
 import { StartAgain } from "./start-again";
@@ -21,7 +23,6 @@ import "./style.css";
 
 const MAX_PIXEL_RATIO = 2; // TECH.md, Performance
 const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
-const PERCENT = 100;
 const STILL: Pose = { lift: 0, width: 1, height: 1 };
 const FONT_WEIGHTS = [700, 800];
 
@@ -59,7 +60,7 @@ async function start(): Promise<void> {
 	document.body.append(app.canvas);
 
 	const board = new BoardView(app.renderer);
-	const pile = new BodiesView();
+	const pile = new PileView();
 	const falling = new BodiesView(); // on its own, so only it moves and squishes
 	const readouts = new ReadoutsView();
 	const ticksPerRow = toTicks(config.speed.fallTime.value);
@@ -103,6 +104,13 @@ async function start(): Promise<void> {
 			motion: { ...motion, stretch: { ...motion.stretch, value } },
 		};
 	};
+	const setPileSquash = (value: number): void => {
+		const { motion } = current;
+		current = {
+			...current,
+			motion: { ...motion, pileSquash: { ...motion.pileSquash, value } },
+		};
+	};
 	const tab =
 		import.meta.env.MODE === "production"
 			? null
@@ -110,6 +118,7 @@ async function start(): Promise<void> {
 					{ setting: config.look.pieceGap, change: setPieceGap },
 					{ setting: config.motion.squish, change: setSquish },
 					{ setting: config.motion.stretch, change: setStretch },
+					{ setting: config.motion.pileSquash, change: setPileSquash },
 				]);
 
 	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -130,7 +139,10 @@ async function start(): Promise<void> {
 
 	// Only the picture moves between cells: the game is always on one.
 	const movePiece = (): void => {
-		if (!game.piece) return;
+		if (!game.piece) {
+			pile.pose(game.bodies, [], 0, layout, current);
+			return;
+		}
 		const since = (ticksSinceMove + clock.part) * MS_PER_TICK;
 		const stepMs = game.rules.ticksPerRow * MS_PER_TICK;
 		const cells = pieceOnBoard(game.piece);
@@ -142,7 +154,7 @@ async function start(): Promise<void> {
 				? Math.max(0, game.untilFall - speed * clock.part) /
 					game.rules.ticksPerRow
 				: undefined;
-		const { lift, width, height } = lessMotion.matches
+		const { lift, width, height, hit } = lessMotion.matches
 			? STILL
 			: fallPose(
 					{
@@ -167,16 +179,16 @@ async function start(): Promise<void> {
 						from,
 						current.motion,
 					);
-		const xs = cells.map(({ x }) => x);
-		const middle = (Math.min(...xs) + Math.max(...xs) + 1) / 2;
-		const halfGap = current.look.pieceGap.value / PERCENT / 2;
-		const bottom = Math.max(...cells.map(({ y }) => y + 1)) - halfGap;
+		// What's below gives, and the piece goes down with it.
+		let sink = 0;
+		if (hit) {
+			const gives = reaction(cells, game.bodies, game.rules.rows, current);
+			pile.pose(game.bodies, gives.pile, hit, layout, current);
+			sink = gives.piece.sink * hit;
+		} else pile.pose(game.bodies, [], 0, layout, current);
 		falling.pose(
-			{
-				x: layout.cells.x + middle * layout.cell,
-				y: layout.cells.y + bottom * layout.cell,
-			},
-			(lift + above) * layout.cell,
+			bottomMiddle(cells, layout, current),
+			(lift + above - sink) * layout.cell,
 			width,
 			height,
 		);

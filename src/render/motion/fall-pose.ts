@@ -1,7 +1,7 @@
 import type { Config } from "../../config";
 import type { Cell } from "../../core/pieces";
 import { glideLength, glideLift } from "./glide";
-import { stepSquish } from "./squish";
+import { squishStrength, stepSquish } from "./squish";
 
 const PERCENT = 100;
 
@@ -38,6 +38,8 @@ export interface Pose {
 	readonly lift: number;
 	readonly width: number;
 	readonly height: number;
+	/** While it lands: how hard it presses on what is below, from 0 to 1. */
+	readonly hit?: number;
 }
 
 /**
@@ -123,5 +125,7 @@ export function fallPose(
 	return {
 		lift: 0,
 		...stepSquish(sinceMs - arrival, length, cells, values),
+		// The pile gives with the squish, but doesn't bounce past its place.
+		hit: Math.max(0, squishStrength(sinceMs - arrival, length, motion)),
 	};
 }

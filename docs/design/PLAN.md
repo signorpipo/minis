@@ -94,6 +94,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - Built then, and "seems to work" for the designer: a new piece falls in from behind the top edge (0.25 s, speeding up), with the rules unchanged. The board clips what is past its edge. No fall-in where a body is in the way.
 - [ ] **19. Jiggle.** What you hit wobbles, and a neighbor gives way a little to make room for the squish.
   - Checked by: it fades with distance, then stops. Nothing overlaps.
+  - A trial since 2026-12-17, not approved: when a piece lands, all the pieces under it squash a little (8%, 70% of that for each piece further down) and what stands on them sinks along, in time with its squish. A Pile squash slider is in the panel. Neighbours at the side don't give way yet.
   - With it: how much the neighbour gives way is a slider that goes down to zero.
 - [ ] **20. Line peel.** A cleared line peels away quickly, and faster again in a chain.
   - Checked by: the right length, and it never makes you wait.
