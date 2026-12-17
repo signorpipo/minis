@@ -70,7 +70,8 @@ export class PieceMotion {
 	private calm = 1; // how much it may squish and stretch while falling
 	private shown: (Placed & { x: number; y: number }) | null = null;
 	private press = 0;
-	private pressed: readonly Cell[] = []; // where it landed
+	private pressed: readonly Cell[] = []; // where it last pressed on the pile
+	private toPress = true; // each touchdown presses where it is (#22)
 
 	constructor(game: Game) {
 		this.restart(game);
@@ -93,6 +94,7 @@ export class PieceMotion {
 		this.shown = null;
 		this.press = 0;
 		this.pressed = [];
+		this.toPress = true;
 		this.appearedAt = game.piece ? pieceOnBoard(game.piece) : [];
 	}
 
@@ -134,11 +136,12 @@ export class PieceMotion {
 				// Onto ground: it lands here.
 				this.sinceDrop = Math.ceil(motion.sideGlideTime.value / MS_PER_TICK);
 				this.entering = false;
-				this.pressed = [];
+				this.toPress = true;
 			}
 		}
 		if (to.y !== from.y) {
 			this.sinceDrop = 0;
+			this.toPress = true;
 			this.entering = false;
 			this.rushed = down !== null;
 			if (this.rushed) this.sinceRush = 0;
@@ -259,7 +262,11 @@ export class PieceMotion {
 
 		// What's below gives where it landed, also if the piece then slides on.
 		const hit = fall.hit ?? 0;
-		if (hit > 0 && this.pressed.length === 0) this.pressed = cells;
+		// Until it hits again, what it hit before goes on easing back.
+		if (hit > 0 && this.toPress) {
+			this.pressed = cells;
+			this.toPress = false;
+		}
 		const here =
 			this.pressed[0]?.x === cells[0]?.x && this.pressed[0]?.y === cells[0]?.y;
 		this.press = here

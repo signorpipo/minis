@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { config } from "../../src/config";
 import {
+	canFall,
 	type Down,
 	type Game,
 	pieceOnBoard,
@@ -166,5 +167,80 @@ describe("quick moves are one smooth movement", () => {
 			}
 		}
 		expect(covered).toBe("");
+	});
+});
+
+describe("every touchdown presses on what's below (#22)", () => {
+	test("a Z that catches, slides off and lands again", () => {
+		const under = [0, 1, 2, 3].map((x) => ({ x, y: 13 }));
+		const post = [12, 13].map((y) => ({ x: 6, y }));
+		let game = startGame(RULES, ["Z"]);
+		if (!game.piece) throw new Error("no piece in play");
+		game = { ...game, bodies: [under, post], piece: { ...game.piece, x: 4 } };
+		// It's on the post after 10 drops, and slides off half a second later.
+		const frames = play(
+			game,
+			700,
+			(tick) => ({ shift: tick === 510 ? -1 : 0 }),
+			0,
+		);
+		const second = frames.filter(
+			({ game }) => game.bodies.length === 2 && game.piece?.y === 12,
+		);
+		expect(second.length, "it never landed again").toBeGreaterThan(20);
+		const squash = second.map(
+			({ drawn }) => (drawn.gives[0]?.squash ?? 0) * drawn.press,
+		);
+		expect(Math.max(...squash)).toBeGreaterThan(0.05);
+	});
+
+	test("in random games: each landing the piece stays on", () => {
+		let seed = 11;
+		const next = (below: number): number => {
+			seed = (seed * 16807) % 2147483647;
+			return seed % below;
+		};
+		const stiff: string[] = [];
+		let landings = 0;
+		for (let run = 0; run < 150; run++) {
+			let game = startGame(RULES);
+			const motion = new PieceMotion(game);
+			let down: Down = null;
+			let side: Shift = 0;
+			let landed = -1;
+			let press = 0;
+			for (let tick = 0; tick < 3000 && game.piece; tick++) {
+				if (tick % 25 === 0) {
+					down = next(3) ? null : "held";
+					side = ([-1, 0, 0, 1] as const)[next(4)] ?? 0;
+				}
+				const before = game;
+				game = stepGame(game, down, tick % 25 === next(25) ? side : 0);
+				motion.tick(before, game, down, 0, config);
+				const drawn = motion.draw(game, {
+					config,
+					edge: 0.3,
+					part: 0,
+					elapsedMs: TICK,
+					lessMotion: false,
+				});
+				if (!game.piece || game.bodies !== before.bodies || canFall(game)) {
+					landed = -1;
+					continue;
+				}
+				if (game.piece.y !== before.piece?.y || canFall(before)) {
+					landed = tick;
+					press = 0;
+				} else if (game.piece.x !== before.piece.x) landed = -1; // it slid on
+				if (landed < 0) continue;
+				press = Math.max(press, drawn.press);
+				// 0.35 s is long after the deepest point of a landing.
+				if (tick - landed !== 21) continue;
+				landings++;
+				if (press < 0.9) stiff.push(`run ${run}, tick ${tick}: ${press}`);
+			}
+		}
+		expect(landings).toBeGreaterThan(300);
+		expect(stiff).toEqual([]);
 	});
 });

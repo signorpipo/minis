@@ -157,15 +157,16 @@ Next number: **#23**
 - **Notes:** The bare falling-block core is close to Tetris. In [Tetris Holding v. Xio Interactive](https://en.wikipedia.org/wiki/Tetris_Holding,_LLC_v._Xio_Interactive,_Inc.) (D.N.J., 30 May 2012) a look-alike lost on copyright and trade dress; the claimed trade dress included brightly coloured four-block pieces and a playfield higher than wide. Not legal advice. Claude's recommendation: testers only until merging, eggs and Minis are in. Also check the seven-colour sticker pieces and the 10×14 board against this.
   - 2026-12-16: Designer: "Decide later, publish nothing meanwhile."
 
+## Done
+
 ### #22 · A second touchdown doesn't squash what's below
-- **Type:** bug · **Status:** waiting on designer · **Opened:** 2026-12-17
+- **Type:** bug · **Opened:** 2026-12-17 · **Closed:** 2026-12-17, in the commit "Every touchdown presses on what's below"
 - **What:** Reported as "a zeta piece falls down on the bottom, but the upper part touches something, it does not squash". When a piece touches down, slides off and lands again, the pieces under the second landing don't give. The piece itself still squashes.
 - **Done when:** every touchdown squashes what is under it, with a test seen failing first.
 - **Notes:** Came in with 03d27f0: `PieceMotion.pressed` keeps the first landing's cells until the piece locks.
   - 2026-12-17: Reproduced in a logic-only script with random keys: the pile stayed still on 1129 of 1373 later touchdowns. Clearing `pressed` at each drop, tried on a throwaway copy only, brought that to 94, and the motion's safety test still passed. The other 94, and 132 of 4645 first touchdowns, are not explained yet.
   - 2026-12-17: A piece touched only at the side never reacts: not built yet (PLAN.md feature 19). Asked the designer which of the two they saw. They asked to be answered before anything else, so the code is untouched.
-
-## Done
+  - 2026-12-17: Designer: **"Yeah, fix it, of course."** Fixed: each touchdown presses again. The tests failed on the bug (0% on the Z case, 240 stiff random landings) and pass now. The unexplained rest is explained: over 1,500 random games 0 of 14,614 landings where the piece stayed were stiff, and all 812 stiff ones slid during the landing, when the pile lets go by design. A touch only at the side still waits for feature 19.
 
 ### #21 · The Debug panel can steal the game's keys
 - **Type:** bug · **Opened:** 2026-12-16 · **Closed:** 2026-12-17, in the commit "The down key: soft drop"
