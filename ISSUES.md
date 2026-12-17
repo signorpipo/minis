@@ -63,6 +63,7 @@ Next number: **#22**
   - 2026-12-16: Designer: **"Yes, merge"**. Feature 2, the fused next piece and the UI motion are in main. Next: feature 3, a piece falls, when the designer asks.
   - 2026-12-16: End of session. Handoff written in [docs/HANDOFF.md](docs/HANDOFF.md). Asked and not answered: "Shall I show you the smallest version of feature 3, a piece falls, before building it?" Feature 3 is not started or approved.
   - 2026-12-17: Designer: **"Yes, show me first"** to seeing the smallest feature 3 as pictures. That approves the pictures only, not building. Also **"Yes, save it"** to an ELI5 recap at the end of replies, now in CLAUDE.md ("Explaining").
+  - 2026-12-17: Designer: **"Yes, build these four cards"** (one piece falls, stops at the floor, the example shapes go, the rest waits). Also asked for the ELI5 to have lines between its parts and bigger text, as it read like a book: the rule is updated.
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
