@@ -87,6 +87,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - Checked by: they spring back exactly to their shape.
   - With it: widens only into the gap.
   - Built early and liked by the designer, 2026-12-17 ("I like the squish"): a squish into each new cell while falling (12%, 0.18 s, a tiny bounce back), with a Squish slider in the panel (0 turns it off). S and Z squish no deeper than the gap under their overhang.
+  - A trial since 2026-12-17, not approved: a spring-like stretch before each drop (12% over 0.2 s, top held, at most half a cell down, only where it can fall). Faster steps stretch less, down to none. A Stretch slider is in the panel. With the arrow keys, a sideways move must end a stretch at once, like a glide.
 - [ ] **19. Jiggle.** What you hit wobbles, and a neighbor gives way a little to make room for the squish.
   - Checked by: it fades with distance, then stops. Nothing overlaps.
   - With it: how much the neighbour gives way is a slider that goes down to zero.

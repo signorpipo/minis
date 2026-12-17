@@ -54,10 +54,15 @@ export function startGame(rules: Rules, type: PieceType): Game {
 	};
 }
 
+/** Whether the piece has room to drop a cell. */
+export function canFall({ piece, rules }: Game): boolean {
+	return pieceOnBoard(piece).every(({ y }) => y + 1 < rules.rows);
+}
+
 /** The game one tick later. The same game, if nothing can change any more. */
 export function stepGame(game: Game): Game {
 	const { rules, piece, untilFall } = game;
-	if (pieceOnBoard(piece).some(({ y }) => y + 1 >= rules.rows)) return game;
+	if (!canFall(game)) return game;
 	if (untilFall > 1) return { ...game, untilFall: untilFall - 1 };
 	return {
 		rules,

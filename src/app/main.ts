@@ -3,14 +3,13 @@ import "@fontsource/nunito/latin-800.css";
 import { Application } from "pixi.js";
 import { type Config, config } from "../config";
 import { TICKS_PER_SECOND, toTicks } from "../config/ticks";
-import { pieceOnBoard, startGame } from "../core/game";
+import { canFall, pieceOnBoard, startGame } from "../core/game";
 import type { PieceType } from "../core/pieces";
 import { BoardView, type Theme } from "../render/minimal/board-view";
 import { BodiesView } from "../render/minimal/bodies-view";
 import { type BoardLayout, layoutBoard } from "../render/minimal/layout";
 import { ReadoutsView } from "../render/minimal/readouts-view";
-import { glideLength, glideLift } from "../render/motion/glide";
-import { stepSquish } from "../render/motion/squish";
+import { fallPose, type Pose } from "../render/motion/fall-pose";
 import { FallAgain } from "./fall-again";
 import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
@@ -20,6 +19,7 @@ import "./style.css";
 const MAX_PIXEL_RATIO = 2; // TECH.md, Performance
 const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 const PERCENT = 100;
+const STILL: Pose = { lift: 0, width: 1, height: 1 };
 const FONT_WEIGHTS = [700, 800];
 const ONLY_PIECE: PieceType = "T"; // until pieces follow each other (PLAN.md, feature 4)
 
@@ -88,12 +88,20 @@ async function start(): Promise<void> {
 			motion: { ...motion, squish: { ...motion.squish, value } },
 		};
 	};
+	const setStretch = (value: number): void => {
+		const { motion } = current;
+		current = {
+			...current,
+			motion: { ...motion, stretch: { ...motion.stretch, value } },
+		};
+	};
 	const tab =
 		import.meta.env.MODE === "production"
 			? null
 			: new (await import("../debug/tab")).DebugTab([
 					{ setting: config.look.pieceGap, change: setPieceGap },
 					{ setting: config.motion.squish, change: setSquish },
+					{ setting: config.motion.stretch, change: setStretch },
 				]);
 
 	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -107,18 +115,19 @@ async function start(): Promise<void> {
 	const movePieces = (): void => {
 		const since = (ticksSinceDrop + clock.part) * MS_PER_TICK;
 		const stepMs = game.rules.ticksPerRow * MS_PER_TICK;
-		const glide = lessMotion.matches ? 0 : glideLength(stepMs, current.motion);
 		const cells = pieceOnBoard(game.piece);
-		// It squishes into the new cell once it gets there.
-		const squishTime = lessMotion.matches
-			? 0
-			: Math.min(current.motion.squishTime.value, stepMs - glide);
-		const { width, height } = stepSquish(
-			since - glide,
-			squishTime,
-			cells,
-			current,
-		);
+		const { lift, width, height } = lessMotion.matches
+			? STILL
+			: fallPose(
+					{
+						sinceMs: since,
+						untilMs: (game.untilFall - clock.part) * MS_PER_TICK,
+						stepMs,
+						canFall: canFall(game),
+					},
+					cells,
+					current,
+				);
 		const xs = cells.map(({ x }) => x);
 		const middle = (Math.min(...xs) + Math.max(...xs) + 1) / 2;
 		const halfGap = current.look.pieceGap.value / PERCENT / 2;
@@ -128,7 +137,7 @@ async function start(): Promise<void> {
 				x: layout.cells.x + middle * layout.cell,
 				y: layout.cells.y + bottom * layout.cell,
 			},
-			glideLift(since, glide) * layout.cell,
+			lift * layout.cell,
 			width,
 			height,
 		);
