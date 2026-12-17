@@ -397,7 +397,9 @@ export class PieceMotion {
 		if (round) {
 			const gap = look.pieceGap.value;
 			const turning = { ...eased, angle: round.angle, about };
-			const pushed = offEdges(cells, turning, gap, rules, motion);
+			const pushed = this.swing
+				? offEdges(cells, turning, gap, this.swing.room, motion)
+				: turning;
 			const found = nearestClear({ ...pushed, angle: round.angle }, clear);
 			angle = found.angle;
 			settled = {

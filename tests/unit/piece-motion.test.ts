@@ -459,7 +459,15 @@ describe("a turn near an edge doesn't pop", () => {
 	test.each(
 		(["I", "T", "S", "Z", "J", "L"] as const).flatMap((type) =>
 			TURNS.flatMap((turn) =>
-				(["left wall", "right wall", "floor"] as const).flatMap((edge) =>
+				(
+					[
+						"left wall",
+						"right wall",
+						"floor",
+						"pieces on the left",
+						"pieces on the right",
+					] as const
+				).flatMap((edge) =>
 					([1, -1] as const).map((spin) => [type, turn, edge, spin] as const),
 				),
 			),
@@ -474,6 +482,18 @@ describe("a turn near an edge doesn't pop", () => {
 		if (edge === "right wall") x = 9 - Math.max(...cells.map((cell) => cell.x));
 		if (edge === "floor") y = 13 - Math.max(...cells.map((cell) => cell.y));
 		game = { ...game, piece: { ...game.piece, turn, x, y } };
+		if (edge === "pieces on the left" || edge === "pieces on the right") {
+			const at = cells.map((cell) => cell.x + x);
+			const column =
+				edge === "pieces on the left"
+					? Math.min(...at) - 1
+					: Math.max(...at) + 1;
+			const wall = Array.from({ length: 12 }, (_, i) => ({
+				x: column,
+				y: i + 2,
+			}));
+			game = { ...game, bodies: [wall] };
+		}
 		const frames = play(
 			game,
 			14,

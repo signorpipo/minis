@@ -29,6 +29,40 @@ export interface Swing {
 	readonly squeeze: number;
 	/** Above 1 it gets to its new place early, and finishes turning there. */
 	readonly early: number;
+	/** What it's pushed off: walls, floor and the pieces that stand like them. */
+	readonly room: Room;
+}
+
+/** The lines a turn is pushed off. */
+export interface Room {
+	readonly left: number;
+	readonly right: number;
+	readonly floor: number;
+}
+
+/** The pieces beside and below a turn push it like walls and a floor. */
+function roomRound(
+	old: readonly Cell[],
+	cells: readonly Cell[],
+	bodies: readonly (readonly Cell[])[],
+	edges: Edges,
+): Room {
+	const both = [...old, ...cells];
+	const xs = both.map(({ x }) => x);
+	const ys = both.map(({ y }) => y);
+	const [first, last] = [Math.min(...xs), Math.max(...xs)];
+	const [top, low] = [Math.min(...ys), Math.max(...ys)];
+	let left = 0;
+	let right = edges.columns;
+	let floor = edges.rows;
+	for (const { x, y } of bodies.flat()) {
+		if (y >= top && y <= low) {
+			if (x < first) left = Math.max(left, x + 1);
+			if (x > last) right = Math.min(right, x);
+		}
+		if (y > low && x >= first && x <= last) floor = Math.min(floor, y);
+	}
+	return { left, right, floor };
 }
 
 /** How much of the swing is left, `ms` in: gentle at both ends, so it's round. */
@@ -62,15 +96,20 @@ export function offEdges(
 	cells: readonly Cell[],
 	placed: Placed,
 	gapPercent: number,
-	edges: Edges,
+	room: Room,
 	{ turnEdgeSquash }: Config["motion"],
 ): Placed {
+	// Moved on since the turn, it's never pushed off where it now is.
+	const xs = cells.map(({ x }) => x);
+	const leftmost = Math.min(room.left, ...xs);
+	const rightmost = Math.max(room.right, ...xs.map((x) => x + 1));
+	const lowest = Math.max(room.floor, ...cells.map(({ y }) => y + 1));
 	const over = (it: Placed) => {
 		const box = drawnBox(cells, it, gapPercent);
 		return {
-			left: Math.max(0, -box.left),
-			right: Math.max(0, box.right - edges.columns),
-			floor: Math.max(0, box.bottom - edges.rows),
+			left: Math.max(0, leftmost - box.left),
+			right: Math.max(0, box.right - rightmost),
+			floor: Math.max(0, box.bottom - lowest),
 		};
 	};
 	const { left, right, floor } = over(placed);
@@ -108,18 +147,19 @@ export function chooseSwing(
 ): Swing {
 	const round = { ...from, angle: from.angle - spin * QUARTER };
 	const most = motion.turnSqueeze.value / PERCENT;
+	const room = roomRound(old, cells, bodies, edges);
 	const ways: Swing[] = [];
 	for (const squeeze of [0, most / 2, most]) {
-		for (const early of [1, 3]) ways.push({ ...round, squeeze, early });
+		for (const early of [1, 3]) ways.push({ ...round, squeeze, early, room });
 	}
 	for (const way of ways) {
-		let room = true;
-		for (let i = 0; i <= SAMPLES && room; i++) {
+		let clear = true;
+		for (let i = 0; i <= SAMPLES && clear; i++) {
 			const at = { ...swingAt(way, i / SAMPLES), about };
-			const placed = offEdges(cells, at, gapPercent, edges, motion);
-			room = isClear(cells, bodies, placed, gapPercent, edges);
+			const placed = offEdges(cells, at, gapPercent, room, motion);
+			clear = isClear(cells, bodies, placed, gapPercent, edges);
 		}
-		if (room) return way;
+		if (clear) return way;
 	}
 
 	const was = drawnBox(old, { ...from, angle: 0 }, gapPercent);
@@ -136,6 +176,7 @@ export function chooseSwing(
 		height: (was.bottom - was.top) / (will.bottom - will.top),
 		squeeze: 0,
 		early: 1,
+		room,
 	};
 }
 
