@@ -103,13 +103,6 @@ async function start(): Promise<void> {
 			motion: { ...motion, stretch: { ...motion.stretch, value } },
 		};
 	};
-	const setLandSquish = (value: number): void => {
-		const { motion } = current;
-		current = {
-			...current,
-			motion: { ...motion, landSquish: { ...motion.landSquish, value } },
-		};
-	};
 	const tab =
 		import.meta.env.MODE === "production"
 			? null
@@ -117,7 +110,6 @@ async function start(): Promise<void> {
 					{ setting: config.look.pieceGap, change: setPieceGap },
 					{ setting: config.motion.squish, change: setSquish },
 					{ setting: config.motion.stretch, change: setStretch },
-					{ setting: config.motion.landSquish, change: setLandSquish },
 				]);
 
 	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -158,7 +150,6 @@ async function start(): Promise<void> {
 						untilMs: (game.untilFall - clock.part) * MS_PER_TICK,
 						stepMs,
 						canFall: canFall(game),
-						ground: game.bodies.flat(),
 						enterFrom: entering ? from : undefined,
 						rushing,
 						rushedMs: rushed ? stepMs / speed : undefined,

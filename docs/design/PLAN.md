@@ -45,7 +45,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - With it: slide first, then lift; a slide can't jump over a block.
 - [ ] **7. Soft drop.** Holding down makes it 20 times faster, up to 60 rows a second.
   - Checked by: the right speed at every level.
-  - Built early, 2026-12-17, at the designer's request ("just quickly implement the down button"), waiting for them to try it. A press drops a cell at once, down does nothing on the ground, and the piece stays stretched while it rushes.
+  - Built early, 2026-12-17, at the designer's request ("just quickly implement the down button"), and "seems to work" for them. A press drops a cell at once, down does nothing on the ground, and the piece stays stretched while it rushes.
   - With it: fractions of a row are carried in whole numbers, so every level gets its exact speed; a new press for each piece.
 - [ ] **8. Hard drop.** Space slams the piece down and locks it at once.
   - Checked by: it always lands in the right cell.
@@ -90,8 +90,8 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - With it: widens only into the gap.
   - Built early and liked by the designer, 2026-12-17 ("I like the squish"): a squish into each new cell while falling (12%, 0.18 s, a tiny bounce back), with a Squish slider in the panel (0 turns it off). S and Z squish no deeper than the gap under their overhang.
   - Built early and kept by the designer, 2026-12-17 ("I really love this"): a spring-like stretch before each drop (12% over 0.2 s, top held, at most half a cell down, only where it can fall). Faster steps stretch less, down to none. A Stretch slider is in the panel. With the arrow keys, a sideways move must end a stretch at once, like a glide.
-  - Asked for by the designer 2026-12-17, waiting for them to try it: a bigger squash on touching down (25%, 0.28 s, its own slider). An overhang sinks only where nothing is under it.
-  - Also asked for then, waiting for them to try it: a new piece falls in from behind the top edge (0.25 s, speeding up), with the rules unchanged. The board clips what is past its edge. No fall-in where a body is in the way.
+  - The step's squish is also the landing squash, with no bigger one on touching down (designer, 2026-12-17).
+  - Built then, and "seems to work" for the designer: a new piece falls in from behind the top edge (0.25 s, speeding up), with the rules unchanged. The board clips what is past its edge. No fall-in where a body is in the way.
 - [ ] **19. Jiggle.** What you hit wobbles, and a neighbor gives way a little to make room for the squish.
   - Checked by: it fades with distance, then stops. Nothing overlaps.
   - With it: how much the neighbour gives way is a slider that goes down to zero.

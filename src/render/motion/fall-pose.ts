@@ -13,8 +13,6 @@ export interface FallTime {
 	readonly untilMs: number;
 	readonly stepMs: number;
 	readonly canFall: boolean;
-	/** What it would land on: the cells of every body. */
-	readonly ground: readonly Cell[];
 	/** For a piece that just appeared: how many cells higher it falls in from. */
 	readonly enterFrom?: number;
 	/** With down held: how many cells the picture trails. */
@@ -48,16 +46,7 @@ export interface Pose {
  * in from above instead of gliding.
  */
 export function fallPose(
-	{
-		sinceMs,
-		untilMs,
-		stepMs,
-		canFall,
-		ground,
-		enterFrom,
-		rushing,
-		rushedMs,
-	}: FallTime,
+	{ sinceMs, untilMs, stepMs, canFall, enterFrom, rushing, rushedMs }: FallTime,
 	cells: readonly Cell[],
 	values: Pick<Config, "look" | "motion">,
 ): Pose {
@@ -129,10 +118,10 @@ export function fallPose(
 			...stepSquish(sinceMs - arrival, length, cells, values),
 		};
 	}
-	// Touched down: a bigger squash, so it stops on what it hit.
-	const landing = Math.min(motion.landSquishTime.value, stepMs - arrival);
+	// On the ground there's no stretch to leave time for.
+	const length = Math.min(squish, stepMs - arrival);
 	return {
 		lift: 0,
-		...stepSquish(sinceMs - arrival, landing, cells, values, ground),
+		...stepSquish(sinceMs - arrival, length, cells, values),
 	};
 }
