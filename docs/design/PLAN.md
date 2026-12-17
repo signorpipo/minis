@@ -41,10 +41,10 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - Checked by: walls and pieces block it. Repeat timing is exact.
   - With it: 0.17 s is 10 ticks, 0.05 s is 3.
   - Built 2026-12-17 as approved on the card, and approved the same day ("yes feels right"), not merged yet. In a tick the move comes first, then the fall. The last arrow pressed wins. Sliding onto ground gives a whole step before the lock, once a row so it can't stall (feature 9 replaces this).
-- [ ] **6. Turn.** Up and Z turn it. With no room it slides aside, or lifts just enough to turn.
+- [x] **6. Turn.** Up and Z turn it. With no room it slides aside, or lifts just enough to turn.
   - Checked by: every turn on floors, walls, stacks and at the top.
   - With it: slide first, then lift; a slide can't jump over a block.
-  - Built 2026-12-17 as decided ("build it as we already decided"), waiting for the designer to try it. In a tick: move, turn, fall. 15 lifts a piece until feature 9. A wall is no block to jump, so the I slides 2 off a wall. A piece may turn into the 2 hidden rows, and locking wholly there is game over.
+  - Built 2026-12-17 as decided ("build it as we already decided"), approved the same day ("it feels fine now"), not merged yet; only its slower look still waits for the designer. In a tick: move, turn, fall. 15 lifts a piece until feature 9. A wall is no block to jump, so the I slides 2 off a wall. A piece may turn into the 2 hidden rows, and locking wholly there is game over.
   - With it, as drawn on the card: a swing (0.09 s on the card, 0.18 s since the designer found it very fast; the rules still turn at once), then one small squash, also after quick turns (`src/render/motion/swing.ts`, a Turn time slider). Near an edge it doesn't pop (designer, 2026-12-17: "squish and do it in a smooth way"): it is pushed off walls and floor and squashes against them (up to 15%), squeezes past pieces (up to 30%), and with no room at all the old outline flows into the new one. A piece that locks mid-turn finishes turning on screen.
 - [x] **7. Soft drop.** Holding down makes it 20 times faster, up to 60 rows a second.
   - Checked by: the right speed at every level.
