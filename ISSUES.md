@@ -65,6 +65,7 @@ Next number: **#22**
   - 2026-12-17: Designer: **"Yes, show me first"** to seeing the smallest feature 3 as pictures. That approves the pictures only, not building. Also **"Yes, save it"** to an ELI5 recap at the end of replies, now in CLAUDE.md ("Explaining").
   - 2026-12-17: Designer: **"Yes, build these four cards"** (one piece falls, stops at the floor, the example shapes go, the rest waits). Also asked for the ELI5 to have lines between its parts and bigger text, as it read like a book: the rule is updated.
   - 2026-12-17: **Feature 3 built, smallest version:** one T falls a cell every 0.8 s and stops. The example shapes and their test are gone. Also found and fixed: the Debug panel browser test passed with the gap slider broken, because it compared the whole window with the knob in it. Waiting for the designer to try it.
+  - 2026-12-17: Designer: **less testing on small features, quicker turns.** Small features now get the logic tests, `npm run check` and one look. The slow checks move to check-ins (CLAUDE.md, "Checking work").
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11

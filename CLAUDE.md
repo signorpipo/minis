@@ -50,15 +50,19 @@ Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, W
 
 ## Checking work
 
+The designer wants quick turns (2026-12-17: "I don't want to wait 5 minutes every time for each new small feature"):
+- **Small feature (the default):** its logic tests, `npm run check` (seconds), and one look in the preview. Then hand it over and say what wasn't checked. No extra browser scripts, size sweeps, fps readings or putting bugs back.
+- **Check-in (before a merge into `main`, and at the three play stops):** the slower checks below marked "check-in".
+
 Before saying something is done:
 - **Tests are written as we go, for mostly everything:** the whole game, each mechanic, and motion (falling, landing, squish). Every feature lands in the same commit as its test. Besides unit tests, every mechanic gets broad logic-only scenario runs that play a sequence and check it against the rules (TECH.md, "Tests").
-- All tests run on their own from npm. Run `npm run check` (typecheck, lint, all tests) before each commit of code, and `npm run test:bot` before each check-in once it exists (PLAN.md feature 4).
-- Run `npm run test:browser` (installed Chrome and Edge, about 10 s) when drawing, textures or startup change. Anything cached in a texture must survive a graphics reset (#20).
+- All tests run on their own from npm. Run `npm run check` (typecheck, lint, all tests) before each commit of code, and at a check-in `npm run test:bot` once it exists (PLAN.md feature 4).
+- Check-in: run `npm run test:browser` (installed Chrome and Edge, about 10 s) if drawing, textures or startup changed. Anything cached in a texture must survive a graphics reset (#20).
 - A test for a bug must be seen failing with the bug put back. Never change an expected result just to make a test pass.
-- For visual changes, open the preview in the browser and **look at** screenshots: light and dark, a small window and 1080p, both links. Earlier bugs (a cut-off shadow, nearly invisible lines in dark mode, pictures breaking the rules) all passed the tests and showed only in screenshots.
+- Check-in, for visual changes: open the preview in the browser and **look at** screenshots: light and dark, a small window and 1080p, both links. Earlier bugs (a cut-off shadow, nearly invisible lines in dark mode, pictures breaking the rules) all passed the tests and showed only in screenshots.
 - Headless Chrome on Windows can't make a window narrower than about 500 px: test narrow layouts in the preview pane or with a fixed-width page.
 - The browser preview pane **may have no internet** (Google Fonts did load there in December 2026, so check). If pages that load three.js from a CDN (the pickers in `docs/art/`) stay blank there, test them with the `static` config in `.claude/launch.json` and a temporary copy whose import map points to `/lookdev/node_modules/three/` (same version, 0.170), then delete the copy.
-- For rendering changes, check fps and draw calls. Show the preview pane first and measure more than once: a single reading can be far off (31 fps once, where four repeats gave 120).
+- Check-in, for rendering changes: check fps and draw calls. Show the preview pane first and measure more than once: a single reading can be far off (31 fps once, where four repeats gave 120).
 Say plainly what was checked and what was not.
 
 Before recommending a rule or a number:
@@ -86,6 +90,7 @@ Before recommending a rule or a number:
 
 **Pace**
 - Very small steps. Do the piece that was asked, show it, stop. "Wait" means stop at once.
+- **Ask once:** put the picture of the smallest version and "build it?" on the same card, without first asking whether to show it.
 - Nothing is approved by silence: an unanswered question stays open. Don't build, merge or save a plan on a guess.
 - It's meant to be a fun game: when a question is about feel, propose a starting value on a slider and let the designer judge it by playing, instead of debating it further.
 

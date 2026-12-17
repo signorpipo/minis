@@ -143,7 +143,7 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
 **Performance**
 - Target **60 fps at 1080p** on a weak laptop, pixel ratio capped at 2.
 - Few draw calls: cached textures for static layers and bodies, shared textures for repeated things (fasteners, bulbs, egg stickers), object pools instead of creating and destroying during play.
-- Measure on every rendering change.
+- Measure at each check-in where rendering changed.
 
 ## Audio
 - **Every sound is generated in code** with Web Audio (noise, oscillators, filters, envelopes): sticker slaps and peels, paper rustle, squelchy pops, the slurp, rain, the fan, the iris clank, Mini squeaks.
@@ -168,7 +168,7 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
   | `npm run test:bot` | the bot's thousands of games | before each check-in |
   | `npm run test:watch` | reruns the affected tests on each save | while coding |
   | `npm run check` | typecheck, lint and `npm test` | before each commit |
-  | `npm run test:browser` | the built game in real Chrome and Edge (a graphics reset, later real key presses) | when drawing, textures or startup change |
+  | `npm run test:browser` | the built game in real Chrome and Edge (a graphics reset, later real key presses) | at a check-in, if drawing, textures or startup changed |
   | `npm run test:look` | screenshot tests of the approved look; also needs a browser | once the look is approved |
 
 - **Scenario runs (broad, logic only):** play part of a game or a whole one through normal commands, using only `core` and `config`, and check what a player would expect, with the expected result written by hand from GAME_DESIGN.md. They test rules working together, for example: fill a row, it clears, the cut bodies fall, that completes a second row, all in the tick of the lock, and the next piece appears on that final board. Boards are written as small text pictures, so the designer can read them.
