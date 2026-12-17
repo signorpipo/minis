@@ -45,6 +45,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - With it: slide first, then lift; a slide can't jump over a block.
 - [ ] **7. Soft drop.** Holding down makes it 20 times faster, up to 60 rows a second.
   - Checked by: the right speed at every level.
+  - Built early, 2026-12-17, at the designer's request ("just quickly implement the down button"), waiting for them to try it. A press drops a cell at once, down does nothing on the ground, and the piece stays stretched while it rushes.
   - With it: fractions of a row are carried in whole numbers, so every level gets its exact speed; a new press for each piece.
 - [ ] **8. Hard drop.** Space slams the piece down and locks it at once.
   - Checked by: it always lands in the right cell.

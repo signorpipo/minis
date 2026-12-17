@@ -58,6 +58,7 @@ Next number: **#22**
   - 2026-12-16: Designer: **"Yes, merge"**. The cell lines, readable readouts, plan and rule changes are in main.
   - 2026-12-16: **Feature 1 built:** the seven shapes standing still (`src/core/pieces.ts`, drawn as fused shapes with gaps and seams), as they appear and in a touching pile. Designer: **right, tick it and merge**, and **the next-piece preview becomes fused** like the pieces. They asked to confirm the direction first, so that change and feature 2 wait for their answer.
   - 2026-12-16: The next piece is fused, with cell marks (2279908). A full Debug panel was started and **the designer stopped it as over-engineered: "Just remove everything. I just want the panel to show, to be there, and we can start adding stuff as we go and as we need it."** It was removed before any commit. Feature 2 is now a panel that opens with one working value (gap between pieces). Waiting for the designer to try both.
+  - 2026-12-17: Designer: **"just quickly implement the down button"**, with a squash when it reaches the end. Feature 7 built early, and #21 fixed with it.
   - 2026-12-16: Designer: the panel was hard to see over the board; use Breakout Orbit's padding, colour and slight transparency. Done (TECH.md, "First step"). Its exact transparency failed over our pieces, so ours is 80% solid. Waiting for the designer to look.
   - 2026-12-16: Designer: the gap to the board was double, so it now equals the tab's gap; the menu and slider take Breakout Orbit's style; and **its button and panel animation is now the rule for all the UI**, buttons and pages (TECH.md, "UI motion"). Waiting for the designer to look.
   - 2026-12-16: Designer: **"Yes, merge"**. Feature 2, the fused next piece and the UI motion are in main. Next: feature 3, a piece falls, when the designer asks.
@@ -147,13 +148,14 @@ Next number: **#22**
 - **Notes:** The bare falling-block core is close to Tetris. In [Tetris Holding v. Xio Interactive](https://en.wikipedia.org/wiki/Tetris_Holding,_LLC_v._Xio_Interactive,_Inc.) (D.N.J., 30 May 2012) a look-alike lost on copyright and trade dress; the claimed trade dress included brightly coloured four-block pieces and a playfield higher than wide. Not legal advice. Claude's recommendation: testers only until merging, eggs and Minis are in. Also check the seven-colour sticker pieces and the 10×14 board against this.
   - 2026-12-16: Designer: "Decide later, publish nothing meanwhile."
 
+## Done
+
 ### #21 · The Debug panel can steal the game's keys
-- **Type:** bug · **Status:** todo · **Opened:** 2026-12-16
+- **Type:** bug · **Opened:** 2026-12-16 · **Closed:** 2026-12-17, in the commit "The down key: soft drop"
 - **What:** After a mouse click the Debug tab keeps focus, so Space closes the panel. After a click on the slider's name the slider has focus, so the arrow keys move it. Reproduced in Chrome and Edge. Harmless until the game has keys.
 - **Done when:** after any mouse use of the panel the keys go to the game, with a browser test seen failing first. Needed by PLAN.md feature 5.
 - **Notes:** dragging the slider already gives the keys back.
-
-## Done
+  - 2026-12-17: Fixed with the first key, down. A mouse click on the tab or a name gives the keys back to the game. `tests/browser/down-key.test.ts` failed on the tab and the name before the fix, in Chrome and Edge.
 
 ### #20 · The board's shadow disappears after a graphics reset
 - **Type:** bug · **Opened:** 2026-12-16 · **Closed:** 2026-12-16, in the commit "Keep the shadow after a graphics reset"

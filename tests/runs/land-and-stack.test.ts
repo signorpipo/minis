@@ -22,7 +22,7 @@ function picture({ bodies, rules, order }: Game): string[] {
 	);
 }
 
-const RULES = { columns: 10, rows: 14, ticksPerRow: 48 };
+const RULES = { columns: 10, rows: 14, ticksPerRow: 48, softDrop: 20 };
 
 test("the seven shapes take turns and make this tower", () => {
 	let game = startGame(RULES);
@@ -75,7 +75,7 @@ test.each(
 	"from shape %i, %i x %i at %i ticks a row: the rules always hold",
 	(first, columns, rows, ticksPerRow) => {
 		const order = [...PIECE_TYPES.slice(first), ...PIECE_TYPES.slice(0, first)];
-		let game = startGame({ columns, rows, ticksPerRow }, order);
+		let game = startGame({ columns, rows, ticksPerRow, softDrop: 1 }, order);
 		let broken = "";
 		let ticks = 0;
 		while (game.piece && !broken && ticks < 20_000) {

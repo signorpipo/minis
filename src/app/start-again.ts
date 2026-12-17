@@ -1,4 +1,4 @@
-import { type Game, startGame, stepGame } from "../core/game";
+import { type Down, type Game, startGame, stepGame } from "../core/game";
 
 // So the pile can be watched without reloading.
 // Delete this file when R restarts the run (PLAN.md, feature 4).
@@ -9,8 +9,8 @@ export class StartAgain {
 
 	constructor(private readonly waitTicks: number) {}
 
-	step(game: Game): Game {
-		if (game.piece) return stepGame(game);
+	step(game: Game, down: Down = null): Game {
+		if (game.piece) return stepGame(game, down);
 		this.waited++;
 		if (this.waited < this.waitTicks) return game;
 		this.waited = 0;

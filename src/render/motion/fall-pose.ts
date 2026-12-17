@@ -17,6 +17,21 @@ export interface FallTime {
 	readonly ground: readonly Cell[];
 	/** For a piece that just appeared: how many cells higher it falls in from. */
 	readonly enterFrom?: number;
+	/** With down held: how many cells the picture trails. */
+	readonly rushing?: number;
+	/** If down made the last drop: how long that step was. */
+	readonly rushedMs?: number;
+}
+
+/** How much higher a new piece still is, `ms` after it appeared. */
+export function stillAbove(
+	ms: number,
+	stepMs: number,
+	from: number,
+	{ enterTime, glideShare }: Config["motion"],
+): number {
+	const time = Math.min(enterTime.value, (stepMs * glideShare.value) / PERCENT);
+	return ms >= time ? 0 : from * (1 - (ms / time) ** 2);
 }
 
 /** How a piece is drawn: scaled about the middle of its bottom edge, then lifted. */
@@ -33,7 +48,16 @@ export interface Pose {
  * in from above instead of gliding.
  */
 export function fallPose(
-	{ sinceMs, untilMs, stepMs, canFall, ground, enterFrom }: FallTime,
+	{
+		sinceMs,
+		untilMs,
+		stepMs,
+		canFall,
+		ground,
+		enterFrom,
+		rushing,
+		rushedMs,
+	}: FallTime,
 	cells: readonly Cell[],
 	values: Pick<Config, "look" | "motion">,
 ): Pose {
@@ -65,9 +89,17 @@ export function fallPose(
 		};
 	};
 
+	// With down, it stays stretched as it goes.
+	const rush = Math.min(
+		motion.stretch.value / PERCENT,
+		motion.stretchReach.value / PERCENT / tall,
+	);
+	if (canFall && rushing !== undefined) return stretched(rush, rushing);
+	const pulled = rushedMs === undefined ? most : rush;
+
 	const entering = enterFrom !== undefined;
 	// How long it took to get to this cell.
-	let arrival = glide;
+	let arrival = Math.min(glide, rushedMs ?? glide);
 	if (entering) {
 		const share = (stepMs * motion.glideShare.value) / PERCENT;
 		arrival = enterFrom > 0 ? Math.min(motion.enterTime.value, share) : 0;
@@ -77,10 +109,10 @@ export function fallPose(
 		const done = Math.max(0, sinceMs) / arrival;
 		return stretched(most * (1 - done), enterFrom * (1 - done ** 2));
 	}
-	if (!entering && sinceMs < glide) {
+	if (!entering && sinceMs < arrival) {
 		// Let go: it sets off exactly as stretched as it was.
-		const left = glideLift(sinceMs, glide);
-		return stretched(most * left, (1 - most * tall) * left);
+		const left = glideLift(sinceMs, arrival);
+		return stretched(pulled * left, (1 - pulled * tall) * left);
 	}
 	if (canFall && most > 0 && untilMs < time) {
 		const pull = (1 - Math.max(0, untilMs) / time) ** 2; // ease in: a wind-up

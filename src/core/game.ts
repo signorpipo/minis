@@ -13,7 +13,12 @@ export interface Rules {
 	readonly columns: number;
 	readonly rows: number;
 	readonly ticksPerRow: number;
+	/** Soft drop: how many normal ticks go by in one. At most ticksPerRow. */
+	readonly softDrop: number;
 }
+
+/** The soft drop command, for one tick. */
+export type Down = "pressed" | "held" | null;
 
 export interface Piece {
 	readonly type: PieceType;
@@ -105,17 +110,23 @@ export function canFall({ piece, bodies, rules }: Game): boolean {
 }
 
 /** The game one tick later. The same game, once it is over. */
-export function stepGame(game: Game): Game {
+export function stepGame(game: Game, down: Down = null): Game {
 	const { rules, piece, bodies, untilFall } = game;
 	if (!piece) return game;
-	if (untilFall > 1) return { ...game, untilFall: untilFall - 1 };
-	if (!canFall(game)) {
+	const falls = canFall(game);
+	// On the ground down does nothing, so there's time to land.
+	const speed = falls && down ? rules.softDrop : 1;
+	// A press drops a cell at once.
+	const left = falls && down === "pressed" ? 0 : untilFall - speed;
+	if (left > 0) return { ...game, untilFall: left };
+	if (!falls) {
 		// It locks: a body now, and ground for the next one, in the same tick.
 		return nextPiece({ ...game, bodies: [...bodies, pieceOnBoard(piece)] });
 	}
+	const dropped = { ...game, piece: { ...piece, y: piece.y + 1 } };
 	return {
-		...game,
-		piece: { ...piece, y: piece.y + 1 },
-		untilFall: rules.ticksPerRow,
+		...dropped,
+		// What's left over carries, so every speed is exact, but not into a lock.
+		untilFall: rules.ticksPerRow + (canFall(dropped) ? left : 0),
 	};
 }

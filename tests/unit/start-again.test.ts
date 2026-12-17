@@ -3,7 +3,12 @@ import { StartAgain } from "../../src/app/start-again";
 import { startGame } from "../../src/core/game";
 
 test("a full board waits exactly a second, then empties, every time", () => {
-	const start = startGame({ columns: 10, rows: 14, ticksPerRow: 48 });
+	const start = startGame({
+		columns: 10,
+		rows: 14,
+		ticksPerRow: 48,
+		softDrop: 20,
+	});
 	const again = new StartAgain(60);
 	let game = start;
 	for (let round = 0; round < 3; round++) {

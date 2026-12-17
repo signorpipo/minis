@@ -2,15 +2,17 @@ import "@fontsource/nunito/latin-700.css";
 import "@fontsource/nunito/latin-800.css";
 import { Application } from "pixi.js";
 import { type Config, config } from "../config";
-import { TICKS_PER_SECOND, toTicks } from "../config/ticks";
-import { canFall, pieceOnBoard, startGame } from "../core/game";
+import { softDropUnits, TICKS_PER_SECOND, toTicks } from "../config/ticks";
+import { canFall, type Down, pieceOnBoard, startGame } from "../core/game";
+import type { Cell } from "../core/pieces";
+import { Keys } from "../input/keys";
 import { BoardView, type Theme } from "../render/minimal/board-view";
 import { BoardWindow } from "../render/minimal/board-window";
 import { BodiesView } from "../render/minimal/bodies-view";
 import { type BoardLayout, layoutBoard } from "../render/minimal/layout";
 import { ReadoutsView } from "../render/minimal/readouts-view";
 import { entryLift } from "../render/motion/entry";
-import { fallPose, type Pose } from "../render/motion/fall-pose";
+import { fallPose, type Pose, stillAbove } from "../render/motion/fall-pose";
 import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
 import { StartAgain } from "./start-again";
@@ -60,10 +62,17 @@ async function start(): Promise<void> {
 	const pile = new BodiesView();
 	const falling = new BodiesView(); // on its own, so only it moves and squishes
 	const readouts = new ReadoutsView();
+	const ticksPerRow = toTicks(config.speed.fallTime.value);
+	const keys = new Keys(window);
 	let game = startGame({
 		columns: config.board.columns.value,
 		rows: config.board.rows.value,
-		ticksPerRow: toTicks(config.speed.fallTime.value),
+		ticksPerRow,
+		softDrop: softDropUnits(
+			ticksPerRow,
+			config.speed.softDrop.value,
+			config.speed.softDropMost.value,
+		),
 	});
 	const startAgain = new StartAgain(toTicks(config.speed.againAfter.value));
 	const clock = new FixedStep(config.speed.catchUp.value);
@@ -113,6 +122,10 @@ async function start(): Promise<void> {
 
 	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
 	let ticksSinceMove = 0;
+	let ticksInPlay = 0; // since the piece appeared
+	let appearedAt: readonly Cell[] = game.piece ? pieceOnBoard(game.piece) : [];
+	let down: Down = null; // in the last tick
+	let rushed = false; // down made the last drop
 	let entering = true; // until the piece first drops a cell
 	let layout: BoardLayout;
 	const drawPile = (): void => {
@@ -130,6 +143,13 @@ async function start(): Promise<void> {
 		const stepMs = game.rules.ticksPerRow * MS_PER_TICK;
 		const cells = pieceOnBoard(game.piece);
 		const edge = (layout.cells.y - layout.card.y) / layout.cell;
+		const from = entryLift(appearedAt, game.bodies, edge, current.look);
+		const speed = game.rules.softDrop;
+		const rushing =
+			down && !entering
+				? Math.max(0, game.untilFall - speed * clock.part) /
+					game.rules.ticksPerRow
+				: undefined;
 		const { lift, width, height } = lessMotion.matches
 			? STILL
 			: fallPose(
@@ -139,13 +159,23 @@ async function start(): Promise<void> {
 						stepMs,
 						canFall: canFall(game),
 						ground: game.bodies.flat(),
-						enterFrom: entering
-							? entryLift(cells, game.bodies, edge, current.look)
-							: undefined,
+						enterFrom: entering ? from : undefined,
+						rushing,
+						rushedMs: rushed ? stepMs / speed : undefined,
 					},
 					cells,
 					current,
 				);
+		// If down hurries a piece that's still coming in, that carries on too.
+		const above =
+			entering || lessMotion.matches
+				? 0
+				: stillAbove(
+						(ticksInPlay + clock.part) * MS_PER_TICK,
+						stepMs,
+						from,
+						current.motion,
+					);
 		const xs = cells.map(({ x }) => x);
 		const middle = (Math.min(...xs) + Math.max(...xs) + 1) / 2;
 		const halfGap = current.look.pieceGap.value / PERCENT / 2;
@@ -155,7 +185,7 @@ async function start(): Promise<void> {
 				x: layout.cells.x + middle * layout.cell,
 				y: layout.cells.y + bottom * layout.cell,
 			},
-			lift * layout.cell,
+			(lift + above) * layout.cell,
 			width,
 			height,
 		);
@@ -193,12 +223,20 @@ async function start(): Promise<void> {
 		const ticks = clock.advance(ticker.elapsedMS);
 		for (let i = 0; i < ticks; i++) {
 			const before = game;
-			game = startAgain.step(game);
+			down = keys.softDrop();
+			game = startAgain.step(game, down);
+			ticksInPlay++;
 			if (game.bodies !== before.bodies) {
 				entering = true;
+				rushed = false;
+				down = null;
+				keys.newPressNeeded();
+				ticksInPlay = 0;
+				appearedAt = game.piece ? pieceOnBoard(game.piece) : [];
 				ticksSinceMove = 0;
 			} else if (game.piece !== before.piece) {
 				entering = false;
+				rushed = down !== null;
 				ticksSinceMove = 0;
 			} else ticksSinceMove++;
 		}
