@@ -10,6 +10,7 @@ import { BodiesView } from "../render/minimal/bodies-view";
 import { type BoardLayout, layoutBoard } from "../render/minimal/layout";
 import { ReadoutsView } from "../render/minimal/readouts-view";
 import { glideLength, glideLift } from "../render/motion/glide";
+import { stepSquish } from "../render/motion/squish";
 import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
 import { startUiMotion } from "./ui-motion";
@@ -17,6 +18,7 @@ import "./style.css";
 
 const MAX_PIXEL_RATIO = 2; // TECH.md, Performance
 const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
+const PERCENT = 100;
 const FONT_WEIGHTS = [700, 800];
 const ONLY_PIECE: PieceType = "T"; // until pieces follow each other (PLAN.md, feature 4)
 
@@ -77,13 +79,20 @@ async function start(): Promise<void> {
 		};
 		redraw();
 	};
+	const setSquish = (value: number): void => {
+		const { motion } = current;
+		current = {
+			...current,
+			motion: { ...motion, squish: { ...motion.squish, value } },
+		};
+	};
 	const tab =
 		import.meta.env.MODE === "production"
 			? null
-			: new (await import("../debug/tab")).DebugTab(
-					config.look.pieceGap,
-					setPieceGap,
-				);
+			: new (await import("../debug/tab")).DebugTab([
+					{ setting: config.look.pieceGap, change: setPieceGap },
+					{ setting: config.motion.squish, change: setSquish },
+				]);
 
 	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
 	let ticksSinceDrop = Number.POSITIVE_INFINITY; // none yet
@@ -97,7 +106,30 @@ async function start(): Promise<void> {
 		const since = (ticksSinceDrop + clock.part) * MS_PER_TICK;
 		const stepMs = game.rules.ticksPerRow * MS_PER_TICK;
 		const glide = lessMotion.matches ? 0 : glideLength(stepMs, current.motion);
-		bodies.y = -glideLift(since, glide) * layout.cell;
+		const cells = pieceOnBoard(game.piece);
+		// It squishes into the new cell once it gets there.
+		const squishTime = lessMotion.matches
+			? 0
+			: Math.min(current.motion.squishTime.value, stepMs - glide);
+		const { width, height } = stepSquish(
+			since - glide,
+			squishTime,
+			cells,
+			current,
+		);
+		const xs = cells.map(({ x }) => x);
+		const middle = (Math.min(...xs) + Math.max(...xs) + 1) / 2;
+		const halfGap = current.look.pieceGap.value / PERCENT / 2;
+		const bottom = Math.max(...cells.map(({ y }) => y + 1)) - halfGap;
+		bodies.pose(
+			{
+				x: layout.cells.x + middle * layout.cell,
+				y: layout.cells.y + bottom * layout.cell,
+			},
+			glideLift(since, glide) * layout.cell,
+			width,
+			height,
+		);
 	};
 
 	const redraw = (): void => {

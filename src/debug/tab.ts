@@ -6,12 +6,17 @@ import "./tab.css";
 
 const PERCENT = 100;
 
-/** The Debug tab and the panel it opens. One value for now: more as we need them. */
+interface Row {
+	readonly setting: Slider;
+	readonly change: (value: number) => void;
+}
+
+/** The Debug tab and the panel it opens. A few values: more as we need them. */
 export class DebugTab {
 	private readonly element = document.createElement("button");
-	private readonly panel = document.createElement("label");
+	private readonly panel = document.createElement("div");
 
-	constructor(setting: Slider, change: (value: number) => void) {
+	constructor(rows: readonly Row[]) {
 		this.element.type = "button";
 		this.element.className = "debug-tab";
 		this.element.setAttribute("aria-expanded", "false");
@@ -24,6 +29,12 @@ export class DebugTab {
 		});
 
 		this.panel.className = "debug-panel ui-pop is-closed";
+		for (const row of rows) this.addRow(row);
+		document.body.append(this.element, this.panel);
+	}
+
+	private addRow({ setting, change }: Row): void {
+		const line = document.createElement("label");
 		const name = document.createElement("span");
 		name.textContent = setting.label;
 		const input = document.createElement("input");
@@ -46,9 +57,8 @@ export class DebugTab {
 		});
 		// So the keys don't keep moving the slider after a drag.
 		input.addEventListener("pointerup", () => input.blur());
-		this.panel.append(name, input, number);
-
-		document.body.append(this.element, this.panel);
+		line.append(name, input, number);
+		this.panel.append(line);
 	}
 
 	redraw(

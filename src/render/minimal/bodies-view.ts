@@ -3,6 +3,7 @@ import type { Config } from "../../config";
 import type { Cell } from "../../core/pieces";
 import type { Theme } from "./board-view";
 import { addBody, strokeSeams } from "./body-shape";
+import type { Point } from "./grid";
 import type { BoardLayout } from "./layout";
 
 /**
@@ -16,6 +17,13 @@ export class BodiesView extends Container {
 	constructor() {
 		super({ eventMode: "none" });
 		this.addChild(this.shapes, this.seamLines);
+	}
+
+	/** Moves and squashes what's drawn, about `base`: the middle of its bottom edge. */
+	pose(base: Point, lift: number, width: number, height: number): void {
+		this.pivot.set(base.x, base.y);
+		this.position.set(base.x, base.y - lift);
+		this.scale.set(width, height);
 	}
 
 	redraw(

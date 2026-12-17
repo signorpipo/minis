@@ -87,8 +87,8 @@ describe.each(["no-preference", "reduce"] as const)(
 				if (!start) throw new Error("no window size");
 				const clip = layoutBoard(start.width, start.height, config).cells;
 				const before = await page.screenshot({ clip });
-				await panel.locator("input").fill("30");
-				expect(await panel.locator("output").textContent()).toBe("30");
+				await panel.locator("input").first().fill("30");
+				expect(await panel.locator("output").first().textContent()).toBe("30");
 				await atRest(page);
 				expect(
 					(await page.screenshot({ clip })).equals(before),

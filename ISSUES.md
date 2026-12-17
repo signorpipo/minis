@@ -68,6 +68,7 @@ Next number: **#22**
   - 2026-12-17: Designer: **less testing on small features, quicker turns.** Small features now get the logic tests, `npm run check` and one look. The slow checks move to check-ins (CLAUDE.md, "Checking work").
   - 2026-12-17: Designer on feature 3: **"It does feel right."** Ticked, not merged. They wondered about a smooth fall instead of steps: asked with moving pictures, nothing decided.
   - 2026-12-17: Designer: **"let's do the quick glide"**, then a small test where it squishes into each new cell and springs back. They didn't answer about merging, so nothing is merged. The glide is built.
+  - 2026-12-17: **Squish trial built** in its own commit, easy to drop: 12% on each step, on a second panel slider. Waiting for the designer to try it.
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
