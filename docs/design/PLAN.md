@@ -52,11 +52,11 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - Checked by: the right speed at every level.
   - Built early, 2026-12-17, at the designer's request ("just quickly implement the down button"), and approved and merged the same day. A press drops a cell at once, down does nothing on the ground, and the piece stays stretched while it rushes.
   - With it: fractions of a row are carried in whole numbers, so every level gets its exact speed; a new press for each piece.
-- [ ] **8. Hard drop.** Space slams the piece down and locks it at once.
+- [x] **8. Hard drop.** Space slams the piece down and locks it at once.
   - Checked by: it always lands in the right cell.
   - With it: a held Space never drops a second piece.
   - Proposed on a card 2026-12-17 and never answered, then set aside for the next-piece preview.
-  - Built 2026-12-18 ("go with a hard drop"), waiting for the designer to try it. Space drops and locks in the same tick, also on the ground; holding it drops once. Picture: 70 ms rushing down, a little stretched, then the landing squash and the pile gives (`src/render/motion/slam.ts`, two values in `config`). No streak, shake or sound.
+  - Built 2026-12-18 ("go with a hard drop"), and approved the same day ("this feels good"), not merged yet. Space drops and locks in the same tick, also on the ground; holding it drops once. Picture: 70 ms rushing down, a little stretched, then the landing squash and the pile gives (`src/render/motion/slam.ts`, two values in `config`). No streak, shake or sound.
   - Chosen by Claude, not answered by the designer: after a drop there was no warning, so the next piece doesn't fade in from above. It shows as soon as the dropped one is down, with only its bounce.
 - [ ] **9. Landing grace.** After touching down you have 0.4 seconds to slide or turn it into place.
   - Checked by: you cannot stall forever.
