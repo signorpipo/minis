@@ -205,7 +205,7 @@ async function start(): Promise<void> {
 			drawn.finishing,
 		);
 		const { cells, card, cell } = layout;
-		const { waiting, flight, opacity } = injection.draw(game, {
+		const { waiting, flight, opacity, soft } = injection.draw(game, {
 			config: current,
 			drawn,
 			top: (card.y - cells.y) / cell,
@@ -218,7 +218,7 @@ async function start(): Promise<void> {
 			readouts.showNext(previewCells(), layout, current, theme());
 		}
 		readouts.poseNext(layout, waiting);
-		pieceWindow.show(opacity, flight !== null);
+		pieceWindow.show(opacity, soft);
 		if (!game.piece) return;
 		const pose = flight ?? drawn;
 		falling.spin(

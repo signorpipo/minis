@@ -85,12 +85,18 @@ describe.each(PIECE_TYPES)("%s is injected", (type) => {
 		expect(Math.min(...waits.map(({ width }) => width))).toBeLessThan(0.7);
 	});
 
-	test("all of it fades away as it shrinks, with no jump", () => {
+	test("solid on the way up, it fades only as it goes back down, with no jump", () => {
 		const waits = between(LAND, LOCK).map(({ waiting }) => waiting);
 		expect(waits[0]?.opacity).toBe(1);
 		expect(waits.at(-1)?.opacity).toBe(0);
-		for (const { opacity, width } of waits)
-			if (opacity > 0.05 && opacity < 0.95) expect(width).toBeLessThan(1);
+		const top = Math.max(...waits.map(({ lift }) => lift));
+		const peak = waits.findIndex(({ lift }) => lift === top);
+		expect(top).toBeGreaterThan(0.6);
+		for (const { opacity } of waits.slice(0, peak))
+			expect(opacity).toBeCloseTo(1, 1);
+		for (let i = peak + 1; i < waits.length; i++)
+			if ((waits[i]?.opacity ?? 0) > 0)
+				expect(waits[i]?.lift).toBeLessThanOrEqual(waits[i - 1]?.lift ?? 0);
 		for (let i = 1; i < waits.length; i++) {
 			const now = waits[i];
 			const last = waits[i - 1];
@@ -123,6 +129,8 @@ describe.each(PIECE_TYPES)("%s is injected", (type) => {
 		const first = out[0];
 		if (!first) throw new Error("no flight");
 		expect(Math.abs(box(first).bottom - TOP)).toBeLessThan(0.25);
+		expect(out[0]?.soft).toBeGreaterThan(0.4);
+		expect(out.at(-1)?.soft).toBeLessThan(0.1);
 		const seen = out.map(({ opacity }) => opacity);
 		expect(seen[0]).toBeLessThan(0.1);
 		expect(seen.at(-1)).toBeGreaterThan(0.9);

@@ -32,6 +32,8 @@ export interface Injected {
 	readonly flight: (Placed & { readonly angle: number }) | null;
 	/** Of the piece in play: from 0, unseen, to 1. */
 	readonly opacity: number;
+	/** Cells of soft top line it comes in through. None: the board's edge cuts. */
+	readonly soft: number | null;
 }
 
 interface View {
@@ -62,17 +64,18 @@ function round(done: number): number {
 }
 
 /** The parts of getting out of sight, as they'd like to be. */
-function parts({ injectFadeAway, injectHidden }: Config["motion"]) {
-	const away = injectFadeAway.value;
-	const whole = Math.max(1, away + injectHidden.value);
-	return { whole, gone: away / whole };
+function parts({ injectRiseTime, injectGoIn, injectHidden }: Config["motion"]) {
+	const rise = injectRiseTime.value;
+	const vanish = injectGoIn.value;
+	const whole = Math.max(1, rise + vanish + injectHidden.value);
+	return { whole, risen: rise / whole, gone: (rise + vanish) / whole };
 }
 
 /**
  * The next piece is injected. Once the piece in play has landed and settled,
- * the next one already starts: all of it fades away as it rises and shrinks, as
- * into a fog, and at the lock it fades back in, growing, from the board's top
- * line. The lock is known ahead, so nobody waits for it. If the lock is put
+ * the next one already starts: it rises while shrinking, then goes down and all
+ * of it fades away, as into a fog. At the lock it fades back in through the
+ * board's top line, growing. The lock is known ahead, so nobody waits for it. If the lock is put
  * off, it winds back.
  *
  * Only the picture: the rules have it on the top row at the lock.
@@ -141,6 +144,7 @@ export class Injection {
 			waiting: { type: next, width: 1, height: 1, lift: 0, opacity: 1 },
 			flight: null,
 			opacity: 1,
+			soft: null,
 		};
 		if (!piece || lessMotion) {
 			this.flying = false;
@@ -150,7 +154,7 @@ export class Injection {
 		const { look, motion, ui } = config;
 		const size = ui.nextSize.value / PERCENT;
 		const small = 1 - motion.injectShrink.value / PERCENT;
-		const { whole, gone } = parts(motion);
+		const { whole, risen, gone } = parts(motion);
 		const stepMs = rules.ticksPerRow * MS_PER_TICK;
 		const ms = (this.since + part) * MS_PER_TICK;
 
@@ -177,14 +181,16 @@ export class Injection {
 		const type = above ? piece.type : next;
 		let waiting: Waiting = { ...still.waiting, type };
 		if (type && done > 0) {
-			const away = round(done / gone);
-			const scale = 1 - (1 - small) * away;
+			const up = round(done / risen);
+			const going = Math.min(1, Math.max(0, (done - risen) / (gone - risen)));
+			const scale = 1 - (1 - small) * up;
+			// Solid on the way up: it fades only as it comes back down.
 			waiting = {
 				type,
 				width: scale,
 				height: scale,
-				lift: (motion.injectRise.value / PERCENT) * away,
-				opacity: 1 - away,
+				lift: (motion.injectRise.value / PERCENT) * (up - round(going)),
+				opacity: 1 - round(going),
 			};
 		} else if (!above) {
 			// The one after grows in once this one is on its way out.
@@ -194,12 +200,12 @@ export class Injection {
 			waiting = { ...waiting, width: grown, height: grown };
 		}
 
-		if (!this.flying) return { waiting, flight: null, opacity: 1 };
-		if (above) return { waiting, flight: null, opacity: 0 };
+		if (!this.flying) return { waiting, flight: null, opacity: 1, soft: null };
+		if (above) return { waiting, flight: null, opacity: 0, soft: null };
 		const out = (ms - leftAbove) / entryTime(stepMs, motion);
 		if (out >= 1) {
 			this.flying = false;
-			return { waiting, flight: null, opacity: 1 };
+			return { waiting, flight: null, opacity: 1, soft: null };
 		}
 
 		// Out from the top line, straight over its column, also if it's moved or
@@ -235,8 +241,11 @@ export class Injection {
 		// Where that would cover a body, it's in.
 		if (!isClear(cells, bodies, flight, look.pieceGap.value)) {
 			this.flying = false;
-			return { waiting, flight: null, opacity: 1 };
+			return { waiting, flight: null, opacity: 1, soft: null };
 		}
-		return { waiting, flight, opacity: round(out) };
+		// The soft line is gone as it arrives, so its top is solid there.
+		const toGo = (1 - out) / (motion.injectFadeGone.value / PERCENT);
+		const soft = (motion.injectFade.value / PERCENT) * round(toGo);
+		return { waiting, flight, opacity: round(out), soft };
 	}
 }
