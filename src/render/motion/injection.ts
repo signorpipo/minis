@@ -22,27 +22,22 @@ export interface Waiting {
 	readonly height: number;
 	/** In cells of the board. */
 	readonly lift: number;
-	/** All of it, none of it, or fading out toward a line above the board. */
-	readonly shows:
-		| "all"
-		| "nowhere"
-		| { readonly line: number; readonly fade: number };
+	/** From 0, lost in the fog, to 1. */
+	readonly opacity: number;
 }
 
 export interface Injected {
 	readonly waiting: Waiting;
 	/** The piece coming out into the board. None once it's in. */
 	readonly flight: (Placed & { readonly angle: number }) | null;
-	/** Where the piece in play shows. */
-	readonly shows: "board" | "nowhere" | { readonly fade: number };
+	/** Of the piece in play: from 0, unseen, to 1. */
+	readonly opacity: number;
 }
 
 interface View {
 	readonly config: Config;
 	/** The piece as the rest of its motion draws it. */
 	readonly drawn: Placed & { readonly angle: number; readonly about: Point };
-	/** The middle of the preview, in the board's cells: y is above zero. */
-	readonly slot: Point;
 	/** The board's top edge, in cells: above zero. */
 	readonly top: number;
 	/** How far into the next tick, from 0 to 1. */
@@ -67,18 +62,17 @@ function round(done: number): number {
 }
 
 /** The parts of getting out of sight, as they'd like to be. */
-function parts({ injectRiseTime, injectGoIn, injectHidden }: Config["motion"]) {
-	const rise = injectRiseTime.value;
-	const vanish = injectGoIn.value;
-	const whole = Math.max(1, rise + vanish + injectHidden.value);
-	return { whole, risen: rise / whole, gone: (rise + vanish) / whole };
+function parts({ injectFadeAway, injectHidden }: Config["motion"]) {
+	const away = injectFadeAway.value;
+	const whole = Math.max(1, away + injectHidden.value);
+	return { whole, gone: away / whole };
 }
 
 /**
  * The next piece is injected. Once the piece in play has landed and settled,
- * the next one already starts: it rises while shrinking, fades out of sight
- * above the board, and at the lock fades back in from the board's top line,
- * growing. The lock is known ahead, so nobody waits for it. If the lock is put
+ * the next one already starts: all of it fades away as it rises and shrinks, as
+ * into a fog, and at the lock it fades back in, growing, from the board's top
+ * line. The lock is known ahead, so nobody waits for it. If the lock is put
  * off, it winds back.
  *
  * Only the picture: the rules have it on the top row at the lock.
@@ -139,14 +133,14 @@ export class Injection {
 
 	draw(
 		game: Game,
-		{ config, drawn, slot, top, part, elapsedMs, lessMotion }: View,
+		{ config, drawn, top, part, elapsedMs, lessMotion }: View,
 	): Injected {
 		const { piece, rules, bodies } = game;
 		const next = nextType(game);
 		const still: Injected = {
-			waiting: { type: next, width: 1, height: 1, lift: 0, shows: "all" },
+			waiting: { type: next, width: 1, height: 1, lift: 0, opacity: 1 },
 			flight: null,
-			shows: "board",
+			opacity: 1,
 		};
 		if (!piece || lessMotion) {
 			this.flying = false;
@@ -156,8 +150,7 @@ export class Injection {
 		const { look, motion, ui } = config;
 		const size = ui.nextSize.value / PERCENT;
 		const small = 1 - motion.injectShrink.value / PERCENT;
-		const fade = motion.injectFade.value / PERCENT;
-		const { whole, risen, gone } = parts(motion);
+		const { whole, gone } = parts(motion);
 		const stepMs = rules.ticksPerRow * MS_PER_TICK;
 		const ms = (this.since + part) * MS_PER_TICK;
 
@@ -184,34 +177,15 @@ export class Injection {
 		const type = above ? piece.type : next;
 		let waiting: Waiting = { ...still.waiting, type };
 		if (type && done > 0) {
-			const ys = pieceCells(type, 0).map(({ y }) => y);
-			const span = Math.max(...ys) - Math.min(...ys) + 1;
-			const half = (span * size * small) / 2;
-			const rise = motion.injectRise.value / PERCENT;
-			const turnsAt = slot.y - rise;
-			// The line it vanishes at, never above where it turns to go.
-			const line = Math.max(
-				top - motion.injectHideAbove.value / PERCENT,
-				turnsAt + half,
-			);
-			if (done < risen) {
-				const up = round(done / risen);
-				const scale = 1 - (1 - small) * up;
-				waiting = { ...waiting, width: scale, height: scale, lift: rise * up };
-			} else {
-				const going = Math.min(1, (done - risen) / (gone - risen));
-				const middle = turnsAt + (line + half - turnsAt) * going * going;
-				// The fade sets in as it goes, so nothing dims before it moves.
-				const settingIn = going / (motion.injectFadeIn.value / PERCENT);
-				waiting = {
-					type,
-					width: small,
-					height: small,
-					lift: slot.y - middle,
-					shows:
-						going < 1 ? { line, fade: fade * round(settingIn) } : "nowhere",
-				};
-			}
+			const away = round(done / gone);
+			const scale = 1 - (1 - small) * away;
+			waiting = {
+				type,
+				width: scale,
+				height: scale,
+				lift: (motion.injectRise.value / PERCENT) * away,
+				opacity: 1 - away,
+			};
 		} else if (!above) {
 			// The one after grows in once this one is on its way out.
 			const refillAt = motion.injectRefillAt.value / PERCENT;
@@ -220,12 +194,12 @@ export class Injection {
 			waiting = { ...waiting, width: grown, height: grown };
 		}
 
-		if (!this.flying) return { waiting, flight: null, shows: "board" };
-		if (above) return { waiting, flight: null, shows: "nowhere" };
+		if (!this.flying) return { waiting, flight: null, opacity: 1 };
+		if (above) return { waiting, flight: null, opacity: 0 };
 		const out = (ms - leftAbove) / entryTime(stepMs, motion);
 		if (out >= 1) {
 			this.flying = false;
-			return { waiting, flight: null, shows: "board" };
+			return { waiting, flight: null, opacity: 1 };
 		}
 
 		// Out from the top line, straight over its column, also if it's moved or
@@ -261,10 +235,8 @@ export class Injection {
 		// Where that would cover a body, it's in.
 		if (!isClear(cells, bodies, flight, look.pieceGap.value)) {
 			this.flying = false;
-			return { waiting, flight: null, shows: "board" };
+			return { waiting, flight: null, opacity: 1 };
 		}
-		// The fade is gone as it arrives, so its top is solid there.
-		const toGo = (1 - out) / (motion.injectFadeGone.value / PERCENT);
-		return { waiting, flight, shows: { fade: fade * round(toGo) } };
+		return { waiting, flight, opacity: round(out) };
 	}
 }

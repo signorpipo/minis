@@ -2,7 +2,6 @@ import { Container, Graphics, Text } from "pixi.js";
 import type { Config } from "../../config";
 import { type Cell, PIECE_TYPES, pieceCells } from "../../core/pieces";
 import type { Theme } from "./board-view";
-import { FadeMask } from "./fade-mask";
 import type { BoardLayout } from "./layout";
 import { drawNextPiece } from "./next-piece";
 import { formatTime, type ReadoutValues, rowScale } from "./readouts";
@@ -18,8 +17,8 @@ interface NextPose {
 	readonly width: number;
 	readonly height: number;
 	readonly lift: number;
-	/** All of it, none of it, or fading toward a line, in cells. */
-	readonly shows: "all" | "nowhere" | { line: number; fade: number };
+	/** From 0, unseen, to 1. */
+	readonly opacity: number;
 }
 
 /** A small grey label and its number. */
@@ -78,30 +77,22 @@ export class ReadoutsView extends Container {
 	private readonly best = new Readout("Best");
 	private readonly next = new Graphics();
 	private readonly nextMarks = new Graphics();
-	private readonly nextFade = new FadeMask();
 	private readonly nextPiece = new Container();
 
 	constructor() {
 		super({ eventMode: "none" });
-		this.nextPiece.addChild(this.nextFade, this.next, this.nextMarks);
+		this.nextPiece.addChild(this.next, this.nextMarks);
 		this.addChild(this.lines, this.nextPiece, this.time, this.best);
 	}
 
-	/** Squishes or lifts the next piece about its middle, and fades or hides it. */
+	/** Squishes or lifts the next piece about its middle, and fades it. */
 	poseNext(
 		layout: BoardLayout,
-		{ width, height, lift, shows }: NextPose,
+		{ width, height, lift, opacity }: NextPose,
 	): void {
-		const { header, cells, cell } = layout;
-		const fading = typeof shows !== "string";
-		this.nextPiece.visible = shows !== "nowhere";
-		this.nextFade.visible = fading;
-		if (fading) {
-			const line = cells.y + shows.line * cell;
-			this.nextFade.place("above", line, shows.fade, layout);
-		}
-		const mask = fading ? this.nextFade : null;
-		if ((this.nextPiece.mask ?? null) !== mask) this.nextPiece.mask = mask;
+		const { header, cell } = layout;
+		this.nextPiece.alpha = opacity;
+		this.nextPiece.visible = opacity > 0;
 		const x = header.x + header.width / 2;
 		const y = header.y + header.height / 2;
 		for (const part of [this.next, this.nextMarks]) {

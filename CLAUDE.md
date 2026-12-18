@@ -90,6 +90,7 @@ Before recommending a rule or a number:
 
 **Pace**
 - Very small steps. Do the piece that was asked, show it, stop. "Wait" means stop at once.
+- Fast turns, short replies. Split anything big into smaller blocks (designer, 2026-12-18).
 - **Ask once:** put the picture of the smallest version and "build it?" on the same card, without first asking whether to show it.
 - Nothing is approved by silence: an unanswered question stays open. Don't build, merge or save a plan on a guess.
 - It's meant to be a fun game: when a question is about feel, propose a starting value on a slider and let the designer judge it by playing, instead of debating it further.

@@ -204,14 +204,10 @@ async function start(): Promise<void> {
 			current,
 			drawn.finishing,
 		);
-		const { header, cells, card, cell } = layout;
-		const { waiting, flight, shows } = injection.draw(game, {
+		const { cells, card, cell } = layout;
+		const { waiting, flight, opacity } = injection.draw(game, {
 			config: current,
 			drawn,
-			slot: {
-				x: (header.x + header.width / 2 - cells.x) / cell,
-				y: (header.y + header.height / 2 - cells.y) / cell,
-			},
 			top: (card.y - cells.y) / cell,
 			part: clock.part,
 			elapsedMs,
@@ -222,7 +218,7 @@ async function start(): Promise<void> {
 			readouts.showNext(previewCells(), layout, current, theme());
 		}
 		readouts.poseNext(layout, waiting);
-		pieceWindow.show(shows);
+		pieceWindow.show(opacity, flight !== null);
 		if (!game.piece) return;
 		const pose = flight ?? drawn;
 		falling.spin(

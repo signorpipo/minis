@@ -15,9 +15,9 @@ import { drawnBox, isClear } from "../../src/render/motion/clearance";
 import { Injection } from "../../src/render/motion/injection";
 import { PieceMotion } from "../../src/render/motion/piece-motion";
 
-// Designer, 2026-12-17: smaller while going up, faded behind a higher line, then out
-// inside. "There should be not much more waiting after the pieces have stabilized. So
-// it should already start to animate", and "the fading should start from the top line".
+// Designer, 2026-12-18: all of it fades as it shrinks, "like it's going back into a
+// fog", and fades in as it grows: no line. 2026-12-17: "There should be not much more waiting after the pieces have stabilized. So
+// it should already start to animate".
 const RULES = {
 	columns: 10,
 	rows: 14,
@@ -27,7 +27,6 @@ const RULES = {
 	maxLifts: 15,
 };
 const HALF_TICK = 1000 / 120;
-const SLOT = { x: 5, y: -1.1 }; // where the preview is, in cells
 const TOP = -0.3; // the card's edge, in cells
 const GAP = config.look.pieceGap.value;
 const LAND = 13 * 48; // the first piece, an I, touches down
@@ -47,7 +46,7 @@ function play(
 			const view = { config, part, elapsedMs: HALF_TICK, lessMotion: false };
 			const wayInMs = injection.wayInMs(game, config);
 			const drawn = motion.draw(game, { ...view, wayInMs });
-			const place = { drawn, slot: SLOT, top: TOP };
+			const place = { drawn, top: TOP };
 			const injected = injection.draw(game, { ...view, ...place });
 			frames.push({ ...injected, drawn, game, tick, part });
 		}
@@ -86,24 +85,19 @@ describe.each(PIECE_TYPES)("%s is injected", (type) => {
 		expect(Math.min(...waits.map(({ width }) => width))).toBeLessThan(0.7);
 	});
 
-	test("it fades out of sight above the board, with no jump", () => {
+	test("all of it fades away as it shrinks, with no jump", () => {
 		const waits = between(LAND, LOCK).map(({ waiting }) => waiting);
-		const fades: number[] = [];
-		for (const { shows } of waits) {
-			if (typeof shows === "string") continue;
-			expect(shows.line).toBeLessThan(TOP - 0.6);
-			fades.push(shows.fade);
-		}
-		expect(fades[0]).toBeLessThan(0.1);
-		expect(Math.max(...fades)).toBeGreaterThan(0.4);
-		for (let i = 1; i < fades.length; i++) {
-			const change = (fades[i] ?? 0) - (fades[i - 1] ?? 0);
-			expect(Math.abs(change)).toBeLessThan(0.18);
-		}
+		expect(waits[0]?.opacity).toBe(1);
+		expect(waits.at(-1)?.opacity).toBe(0);
+		for (const { opacity, width } of waits)
+			if (opacity > 0.05 && opacity < 0.95) expect(width).toBeLessThan(1);
 		for (let i = 1; i < waits.length; i++) {
 			const now = waits[i];
 			const last = waits[i - 1];
-			if (!now || !last || now.shows === "nowhere") continue;
+			if (!now || !last) continue;
+			expect(now.opacity).toBeLessThanOrEqual(last.opacity);
+			expect(last.opacity - now.opacity).toBeLessThan(0.1);
+			if (now.opacity === 0) continue;
 			expect(Math.abs(now.lift - last.lift)).toBeLessThan(0.3);
 			expect(Math.abs(now.width - last.width)).toBeLessThan(0.05);
 		}
@@ -111,29 +105,32 @@ describe.each(PIECE_TYPES)("%s is injected", (type) => {
 
 	test("it's out of sight a little while before the lock", () => {
 		const hidden = between(LAND, LOCK).filter(
-			({ waiting }) => waiting.shows === "nowhere",
+			({ waiting }) => waiting.opacity === 0,
 		);
 		expect(hidden.length * HALF_TICK).toBeGreaterThanOrEqual(130);
 	});
 
 	test("at the lock it's coming out at once: no more waiting", () => {
-		for (const { shows } of between(LOCK, LOCK + 10))
-			expect(shows).not.toBe("nowhere");
+		for (const { opacity, tick, part } of between(LOCK, LOCK + 10))
+			if (tick > LOCK || part > 0) expect(opacity).toBeGreaterThan(0);
 		const inBy = between(LOCK + 11, LOCK + 12)[0];
 		expect(inBy?.flight).toBeNull();
-		expect(inBy?.shows).toBe("board");
+		expect(inBy?.opacity).toBe(1);
 	});
 
-	test("it comes out of the top line, fading in, with no pop", () => {
+	test("it comes in from the top line, fading in as it grows, with no pop", () => {
 		const out = frames.filter(({ tick, flight }) => tick >= LOCK && flight);
 		const first = out[0];
 		if (!first) throw new Error("no flight");
 		expect(Math.abs(box(first).bottom - TOP)).toBeLessThan(0.25);
-		const fades = out.map(({ shows }) =>
-			typeof shows === "string" ? 0 : shows.fade,
-		);
-		expect(fades[0]).toBeGreaterThan(0.4);
-		expect(fades.at(-1)).toBeLessThan(0.1);
+		const seen = out.map(({ opacity }) => opacity);
+		expect(seen[0]).toBeLessThan(0.1);
+		expect(seen.at(-1)).toBeGreaterThan(0.9);
+		for (let i = 1; i < seen.length; i++) {
+			const change = (seen[i] ?? 0) - (seen[i - 1] ?? 0);
+			expect(change).toBeGreaterThanOrEqual(0);
+			expect(change).toBeLessThan(0.15);
+		}
 		for (let i = 1; i < out.length; i++) {
 			const down =
 				box(out[i] as Frame).bottom - box(out[i - 1] as Frame).bottom;
@@ -152,10 +149,10 @@ describe("around the injection", () => {
 	test("the first piece of a game rises out of the preview too", () => {
 		const frames = play(startGame(RULES, ["T", "I"]), 30);
 		expect(frames[0]?.waiting.type).toBe("T");
-		expect(frames[0]?.shows).toBe("nowhere");
+		expect(frames[0]?.opacity).toBe(0);
 		expect(frames.some(({ waiting }) => waiting.lift > 0.2)).toBe(true);
 		expect(frames.at(-1)?.waiting.type).toBe("I");
-		expect(frames.at(-1)?.shows).toBe("board");
+		expect(frames.at(-1)?.opacity).toBe(1);
 	});
 
 	test("slid off, it winds back with no jump", () => {
@@ -179,7 +176,7 @@ describe("around the injection", () => {
 			);
 		}
 		expect(frames.at(-1)?.waiting.lift).toBe(0);
-		expect(frames.at(-1)?.waiting.shows).toBe("all");
+		expect(frames.at(-1)?.waiting.opacity).toBe(1);
 	});
 
 	test("if the board will be full, nothing winds up", () => {
