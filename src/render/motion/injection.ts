@@ -63,6 +63,14 @@ function round(done: number): number {
 	return (1 - Math.cos(Math.PI * clamped)) / 2;
 }
 
+/**
+ * How much too big it is, from 1 as it arrives to 0 at rest, `done` from 0 to 1:
+ * back through its own size, a little under, and still.
+ */
+function bounce(done: number): number {
+	return Math.cos(1.5 * Math.PI * done) * (1 - done);
+}
+
 /** The parts of getting out of sight, as they'd like to be. */
 function parts({ injectRiseTime, injectGoIn, injectHidden }: Config["motion"]) {
 	const rise = injectRiseTime.value;
@@ -75,7 +83,7 @@ function parts({ injectRiseTime, injectGoIn, injectHidden }: Config["motion"]) {
  * The next piece is injected. Once the piece in play has landed and settled,
  * the next one already starts: it rises while shrinking, then goes down and all
  * of it fades away, as into a fog. At the lock it fades back in through the
- * board's top line, growing. The lock is known ahead, so nobody waits for it. If the lock is put
+ * board's top line, growing a little too big, and settles back. The lock is known ahead, so nobody waits for it. If the lock is put
  * off, it winds back.
  *
  * Only the picture: the rules have it on the top row at the lock.
@@ -202,8 +210,12 @@ export class Injection {
 
 		if (!this.flying) return { waiting, flight: null, opacity: 1, soft: null };
 		if (above) return { waiting, flight: null, opacity: 0, soft: null };
-		const out = (ms - leftAbove) / entryTime(stepMs, motion);
-		if (out >= 1) {
+		const entry = entryTime(stepMs, motion);
+		const settle = motion.injectBounceTime.value;
+		const bulge = motion.injectBounce.value / PERCENT;
+		const out = Math.min(1, (ms - leftAbove) / entry);
+		const settled = bulge > 0 ? (ms - leftAbove - entry) / settle : out - 1;
+		if (out >= 1 && settled >= 1) {
 			this.flying = false;
 			return { waiting, flight: null, opacity: 1, soft: null };
 		}
@@ -214,7 +226,6 @@ export class Injection {
 		const ys = pieceCells(piece.type, 0).map(({ y }) => y);
 		const span = Math.max(...ys) - Math.min(...ys) + 1;
 		const setOut = size * small;
-		const scale = setOut + (1 - setOut) * round(out);
 		const startY = top + (this.offset.y - span / 2) * setOut;
 		const go = carryOn(
 			out,
@@ -230,19 +241,29 @@ export class Injection {
 		const middle = (Math.min(...xs) + Math.max(...xs) + 1) / 2;
 		const halfGap = look.pieceGap.value / PERCENT / 2;
 		const base = Math.max(...cells.map(({ y }) => y + 1)) - halfGap;
-		const flight = {
+		const sized = (scale: number) => ({
 			angle,
 			about,
 			width: width * scale,
 			height: height * scale,
 			aside: atX + (middle - about.x) * scale - middle,
 			lift: base - atY - (base - about.y) * scale,
-		};
+		});
+		const clear = (placed: Placed): boolean =>
+			isClear(cells, bodies, placed, look.pieceGap.value);
+		const size1 =
+			out < 1
+				? setOut + (1 + bulge - setOut) * round(out)
+				: 1 + bulge * bounce(Math.max(0, settled));
+		// Beside a body it grows no bigger than itself.
+		let flight = sized(size1);
+		if (size1 > 1 && !clear(flight)) flight = sized(1);
 		// Where that would cover a body, it's in.
-		if (!isClear(cells, bodies, flight, look.pieceGap.value)) {
+		if (!clear(flight)) {
 			this.flying = false;
 			return { waiting, flight: null, opacity: 1, soft: null };
 		}
+		if (out >= 1) return { waiting, flight, opacity: 1, soft: null };
 		// The soft line is gone as it arrives, so its top is solid there.
 		const toGo = (1 - out) / (motion.injectFadeGone.value / PERCENT);
 		const soft = (motion.injectFade.value / PERCENT) * round(toGo);

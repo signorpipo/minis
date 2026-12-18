@@ -158,6 +158,16 @@ async function start(): Promise<void> {
 			motion: { ...motion, enterTime: { ...motion.enterTime, value } },
 		};
 	};
+	const setBounce = (value: number): void => {
+		const { motion } = current;
+		current = {
+			...current,
+			motion: {
+				...motion,
+				injectBounce: { ...motion.injectBounce, value },
+			},
+		};
+	};
 	const tab =
 		import.meta.env.MODE === "production"
 			? null
@@ -172,6 +182,7 @@ async function start(): Promise<void> {
 					{ setting: config.motion.landTime, change: setLandTime },
 					{ setting: config.motion.smoothing, change: setSmoothing },
 					{ setting: config.motion.enterTime, change: setEnterTime },
+					{ setting: config.motion.injectBounce, change: setBounce },
 				]);
 
 	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");

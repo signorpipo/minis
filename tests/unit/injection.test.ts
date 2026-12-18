@@ -119,8 +119,10 @@ describe.each(PIECE_TYPES)("%s is injected", (type) => {
 	test("at the lock it's coming out at once: no more waiting", () => {
 		for (const { opacity, tick, part } of between(LOCK, LOCK + 10))
 			if (tick > LOCK || part > 0) expect(opacity).toBeGreaterThan(0);
-		// The first whole tick after the injection time.
-		const end = LOCK + Math.ceil((config.motion.enterTime.value * 60) / 1000);
+		// The first whole tick after it has come in and bounced.
+		const { enterTime, injectBounceTime } = config.motion;
+		const whole = enterTime.value + injectBounceTime.value;
+		const end = LOCK + Math.ceil((whole * 60) / 1000);
 		const inBy = between(end, end + 1)[0];
 		expect(inBy?.flight).toBeNull();
 		expect(inBy?.opacity).toBe(1);
@@ -132,7 +134,8 @@ describe.each(PIECE_TYPES)("%s is injected", (type) => {
 		if (!first) throw new Error("no flight");
 		expect(Math.abs(box(first).bottom - TOP)).toBeLessThan(0.25);
 		expect(out[0]?.soft).toBeGreaterThan(0.4);
-		expect(out.at(-1)?.soft).toBeLessThan(0.1);
+		const soft = out.flatMap((frame) => frame.soft ?? []);
+		expect(soft.at(-1)).toBeLessThan(0.1);
 		const seen = out.map(({ opacity }) => opacity);
 		expect(seen[0]).toBeLessThan(0.1);
 		expect(seen.at(-1)).toBeGreaterThan(0.9);
@@ -141,12 +144,26 @@ describe.each(PIECE_TYPES)("%s is injected", (type) => {
 			expect(change).toBeGreaterThanOrEqual(0);
 			expect(change).toBeLessThan(0.15);
 		}
-		for (let i = 1; i < out.length; i++) {
+		// On the way in: after it, the bounce takes its bottom back up.
+		for (let i = 1; i < soft.length; i++) {
 			const down =
 				box(out[i] as Frame).bottom - box(out[i - 1] as Frame).bottom;
 			expect(down).toBeGreaterThan(-0.02);
 			expect(down).toBeLessThan(0.45);
 		}
+	});
+
+	// Designer, 2026-12-18: "a little bit bigger and bounce back".
+	test("it gets a little too big and settles back, with no jump", () => {
+		const tall = frames.flatMap(({ tick, flight }) =>
+			tick >= LOCK && flight ? [flight.height] : [],
+		);
+		const most = Math.max(...tall);
+		expect(most).toBeGreaterThan(1.05);
+		expect(Math.min(...tall.slice(tall.indexOf(most)))).toBeLessThan(0.99);
+		expect(tall.at(-1)).toBeCloseTo(1, 1);
+		for (let i = 1; i < tall.length; i++)
+			expect(Math.abs((tall[i] ?? 0) - (tall[i - 1] ?? 0))).toBeLessThan(0.1);
 	});
 
 	test("the one after grows in once it's on its way", () => {
