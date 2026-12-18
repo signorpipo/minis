@@ -198,6 +198,25 @@ describe("around the injection", () => {
 			expect((flight?.height ?? 0) / drawn.height).toBeLessThanOrEqual(1.001);
 	});
 
+	// Designer, 2026-12-18: on the last piece the entry and the landing "need to
+	// properly combo together", not end in a sudden squash.
+	test("resting as it enters, one soft squash flows out of the entry", () => {
+		const start = startGame({ ...RULES, rows: 3 }, ["I", "O"]);
+		const frames = play(start, 3 * 48 + 45).filter(
+			({ game }) => game.bodies.length === 1,
+		);
+		const heights = frames.map(({ drawn }) => drawn.height);
+		expect(Math.max(...heights), "it stretches first").toBeLessThan(1.02);
+		expect(Math.min(...heights), "no squash").toBeLessThan(0.93);
+		for (let i = 1; i < heights.length; i++)
+			expect(Math.abs((heights[i] ?? 0) - (heights[i - 1] ?? 0))).toBeLessThan(
+				0.012,
+			);
+		const first = frames.find(({ drawn }) => drawn.height < 0.99);
+		expect(first?.flight, "it waits for the entry to end").not.toBeNull();
+		expect(heights.at(-1)).toBeCloseTo(1);
+	});
+
 	test("slid off, it winds back with no jump", () => {
 		// The O lands on a post. Slid off just before the lock, it falls on.
 		const post = [10, 11, 12, 13].map((y) => ({ x: 5, y }));

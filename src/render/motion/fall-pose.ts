@@ -1,7 +1,7 @@
 import type { Config } from "../../config";
 import type { Cell } from "../../core/pieces";
 import { glideLength, glideLift } from "./glide";
-import { pressStrength, stepSquish } from "./squish";
+import { pressStrength, squashed, stepSquish } from "./squish";
 
 const PERCENT = 100;
 
@@ -78,6 +78,19 @@ export function fallPose(
 	const pulled = rushedMs === undefined ? most : rush;
 
 	const entering = enterMs !== undefined;
+	// Resting as it enters: the entry and the landing are one movement. One soft
+	// squash, with no stretch first, that sets in before it has fully arrived.
+	if (enterMs !== undefined && !canFall) {
+		const from = (enterMs * motion.restSquashFrom.value) / PERCENT;
+		const length = Math.min(motion.restSquashTime.value, stepMs - from);
+		const done = Math.min(1, Math.max(0, (sinceMs - from) / length));
+		const strength = done < 1 ? Math.sin(Math.PI * done) ** 2 : 0;
+		return {
+			lift: 0,
+			...squashed(strength, cells, values),
+			hit: strength,
+		};
+	}
 	// How long it took to get to this cell.
 	const arrival = enterMs ?? Math.min(glide, rushedMs ?? glide);
 	if (entering && sinceMs < arrival) {

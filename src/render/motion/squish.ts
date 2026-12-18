@@ -62,8 +62,18 @@ export function stepSquish(
 ): Size {
 	if (ms <= 0 || ms >= lengthMs) return REST;
 
-	const strength = squishStrength(ms, lengthMs, motion);
+	return squashed(squishStrength(ms, lengthMs, motion), cells, {
+		look,
+		motion,
+	});
+}
 
+/** A piece's size at that strength of squash, 1 being the most. */
+export function squashed(
+	strength: number,
+	cells: readonly Cell[],
+	{ look, motion }: Pick<Config, "look" | "motion">,
+): Size {
 	// It never covers a neighbour (GAME_DESIGN.md). Squashing lowers an overhang,
 	// so that may use the gap under it, and no more. Widening may use the piece's
 	// own half of the gap on each side, and no more.
