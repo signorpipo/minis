@@ -274,8 +274,8 @@ export class DebugTab {
 			style.setProperty(name, `${size}px`);
 		}
 
-		// Beside the board, left of the tab, a bit narrower if needed.
-		// Inside the board only if there isn't room for that.
+		// Beside the board, left of the tab. It never gets narrower to stay there:
+		// with no room for all of it, it goes inside the board.
 		// Not getBoundingClientRect: that shrinks while the panel pops.
 		// As wide as its widest group, whichever is open: it only changes in height.
 		const open = this.sections.map((s) => s.classList.contains("is-open"));
@@ -293,10 +293,9 @@ export class DebugTab {
 			card.width - 2 * gap,
 		);
 		const room = tab.x - 2 * gap;
-		const beside = room >= Math.min(wanted, ui.panelMinWidth.value * uiScale);
-		const width = beside ? Math.min(wanted, room) : wanted;
-		const left = beside ? tab.x - gap - width : card.x + gap;
-		style.width = `${width}px`;
+		const beside = room >= wanted;
+		const left = beside ? tab.x - gap - wanted : card.x + gap;
+		style.width = `${wanted}px`;
 		style.left = `${left}px`;
 		// No taller than the board, less the same gap.
 		style.maxHeight = `${card.height - 2 * gap}px`;

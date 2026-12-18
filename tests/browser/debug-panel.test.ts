@@ -111,8 +111,8 @@ describe.each(["no-preference", "reduce"] as const)(
 				for (const [width, height, beside] of [
 					[1920, 1080, true],
 					[1024, 768, true],
-					[800, 809, true],
-					[640, 480, true],
+					[800, 809, false], // not room for all of it: it doesn't shrink
+					[640, 480, false],
 					[375, 600, false],
 				] as const) {
 					await page.setViewportSize({ width, height });
@@ -137,6 +137,22 @@ describe.each(["no-preference", "reduce"] as const)(
 						);
 					}
 				}
+
+				// Narrowing the window, it never gets narrower to stay outside.
+				const sides = new Set<boolean>();
+				const widths: number[] = [];
+				for (let width = 900; width >= 500; width -= 10) {
+					await page.setViewportSize({ width, height: 809 });
+					await atRest(page);
+					const { tab, uiScale } = layoutBoard(width, 809, config);
+					const box = await panel.boundingBox();
+					if (!box) throw new Error("no panel");
+					sides.add(box.x < tab.x);
+					widths.push(box.width / uiScale);
+				}
+				expect([...sides].sort()).toEqual([false, true]);
+				// Snapping text to the screen moves it by a few pixels at most.
+				expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(4);
 
 				// The board's size changes, and the game goes on there.
 				const errors: string[] = [];
