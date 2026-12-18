@@ -95,94 +95,42 @@ async function start(): Promise<void> {
 		};
 		redraw();
 	};
-	const setSquish = (value: number): void => {
-		const { motion } = current;
-		current = {
-			...current,
-			motion: { ...motion, squish: { ...motion.squish, value } },
-		};
-	};
-	const setStretch = (value: number): void => {
-		const { motion } = current;
-		current = {
-			...current,
-			motion: { ...motion, stretch: { ...motion.stretch, value } },
-		};
-	};
-	const setPileSquash = (value: number): void => {
-		const { motion } = current;
-		current = {
-			...current,
-			motion: { ...motion, pileSquash: { ...motion.pileSquash, value } },
-		};
-	};
-	const setLandTime = (value: number): void => {
-		const { motion } = current;
-		current = {
-			...current,
-			motion: { ...motion, landTime: { ...motion.landTime, value } },
-		};
-	};
-	const setSideSquish = (value: number): void => {
-		const { motion } = current;
-		current = {
-			...current,
-			motion: { ...motion, sideSquish: { ...motion.sideSquish, value } },
-		};
-	};
-	const setSmoothing = (value: number): void => {
-		const { motion } = current;
-		current = {
-			...current,
-			motion: { ...motion, smoothing: { ...motion.smoothing, value } },
-		};
-	};
-	const setRunStretch = (value: number): void => {
-		const { motion } = current;
-		current = {
-			...current,
-			motion: { ...motion, runStretch: { ...motion.runStretch, value } },
-		};
-	};
-	const setTurnTime = (value: number): void => {
-		const { motion } = current;
-		current = {
-			...current,
-			motion: { ...motion, turnTime: { ...motion.turnTime, value } },
-		};
-	};
-	const setEnterTime = (value: number): void => {
-		const { motion } = current;
-		current = {
-			...current,
-			motion: { ...motion, enterTime: { ...motion.enterTime, value } },
-		};
-	};
-	const setBounce = (value: number): void => {
-		const { motion } = current;
-		current = {
-			...current,
-			motion: {
-				...motion,
-				injectBounce: { ...motion.injectBounce, value },
-			},
-		};
-	};
+	/** A slider for one of the motion's values. */
+	const moving = (key: keyof Config["motion"]) => ({
+		setting: config.motion[key],
+		change: (value: number): void => {
+			const { motion } = current;
+			current = {
+				...current,
+				motion: { ...motion, [key]: { ...motion[key], value } },
+			};
+		},
+	});
 	const tab =
 		import.meta.env.MODE === "production"
 			? null
 			: new (await import("../debug/tab")).DebugTab([
-					{ setting: config.look.pieceGap, change: setPieceGap },
-					{ setting: config.motion.squish, change: setSquish },
-					{ setting: config.motion.stretch, change: setStretch },
-					{ setting: config.motion.sideSquish, change: setSideSquish },
-					{ setting: config.motion.runStretch, change: setRunStretch },
-					{ setting: config.motion.turnTime, change: setTurnTime },
-					{ setting: config.motion.pileSquash, change: setPileSquash },
-					{ setting: config.motion.landTime, change: setLandTime },
-					{ setting: config.motion.smoothing, change: setSmoothing },
-					{ setting: config.motion.enterTime, change: setEnterTime },
-					{ setting: config.motion.injectBounce, change: setBounce },
+					{
+						title: "Pieces",
+						rows: [{ setting: config.look.pieceGap, change: setPieceGap }],
+					},
+					{
+						title: "Falling and landing",
+						rows: [
+							moving("squish"),
+							moving("stretch"),
+							moving("landTime"),
+							moving("pileSquash"),
+						],
+					},
+					{
+						title: "Moving sideways",
+						rows: [moving("sideSquish"), moving("runStretch")],
+					},
+					{
+						title: "Next piece",
+						rows: [moving("enterTime"), moving("injectBounce")],
+					},
 				]);
 
 	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");

@@ -39,6 +39,13 @@
 	text-transform: uppercase;
 }
 
+.debug-panel h2 {
+	margin: 0;
+	font: inherit;
+	font-weight: 800;
+	color: var(--soft);
+}
+
 .debug-panel label {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;

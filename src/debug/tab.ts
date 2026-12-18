@@ -25,12 +25,17 @@ interface Row {
 	readonly change: (value: number) => void;
 }
 
+interface Group {
+	readonly title: string;
+	readonly rows: readonly Row[];
+}
+
 /** The Debug tab and the panel it opens. A few values: more as we need them. */
 export class DebugTab {
 	private readonly element = document.createElement("button");
 	private readonly panel = document.createElement("div");
 
-	constructor(rows: readonly Row[]) {
+	constructor(groups: readonly Group[]) {
 		this.element.type = "button";
 		this.element.className = "debug-tab";
 		this.element.setAttribute("aria-expanded", "false");
@@ -45,7 +50,12 @@ export class DebugTab {
 		});
 
 		this.panel.className = "debug-panel ui-pop is-closed";
-		for (const row of rows) this.addRow(row);
+		for (const { title, rows } of groups) {
+			const heading = document.createElement("h2");
+			heading.textContent = title;
+			this.panel.append(heading);
+			for (const row of rows) this.addRow(row);
+		}
 		document.body.append(this.element, this.panel);
 	}
 
