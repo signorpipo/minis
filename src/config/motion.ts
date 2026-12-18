@@ -65,7 +65,7 @@ export const motion = {
   groupTime: slider("Debug group unfold time", 460, { min: 0, max: 1000, step: 20, unit: "ms" }),
   groupBounce: slider("Debug group bounce", 24, { min: 0, max: 40, step: 1, unit: "%" }),
   groupSquash: slider("Debug menu squash", 6, { min: 0, max: 15, step: 1, unit: "%" }),
-	sideTime: slider("Debug menu, time to change sides", 420, { min: 0, max: 1000, step: 20, unit: "ms" }),
+	sideTime: slider("Debug menu, time to change sides", 600, { min: 0, max: 1000, step: 20, unit: "ms" }),
 	sideBounce: slider("Debug menu, bounce as it changes sides", 8, { min: 0, max: 30, step: 1, unit: "%" }),
 	sideSquash: slider("Debug menu, squish as it changes sides", 12, { min: 0, max: 30, step: 1, unit: "%" }),
   openFade: slider("Panel fade in", 200, { min: 0, max: 800, step: 10, unit: "ms" }),
