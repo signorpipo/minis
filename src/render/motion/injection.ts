@@ -1,6 +1,7 @@
 import type { Config } from "../../config";
 import { TICKS_PER_SECOND } from "../../config/ticks";
 import {
+	afterLock,
 	canFall,
 	type Game,
 	nextAppears,
@@ -182,7 +183,7 @@ export class Injection {
 		let wanted = 0;
 		if (!canFall(game) && untilLock < lead) {
 			const coming = nextAppears(game);
-			const all = [...bodies, pieceOnBoard(piece)];
+			const all = afterLock(bodies, pieceOnBoard(piece), rules).bodies;
 			if (coming && hasWayIn(pieceOnBoard(coming), all))
 				wanted = 1 - untilLock / lead;
 		}

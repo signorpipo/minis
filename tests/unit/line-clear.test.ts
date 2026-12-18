@@ -1,0 +1,198 @@
+import { describe, expect, test } from "vitest";
+import { config } from "../../src/config";
+import { clearLines } from "../../src/core/clear";
+import {
+	type Game,
+	nextAppears,
+	type Shift,
+	type Spin,
+	startGame,
+	stepGame,
+} from "../../src/core/game";
+import { type Cell, PIECE_TYPES } from "../../src/core/pieces";
+import { LineClear } from "../../src/render/motion/line-clear";
+
+// PLAN.md, feature 11. Whole boards written as pictures: a letter for each body.
+function board(...rows: string[]): Cell[][] {
+	const bodies = new Map<string, Cell[]>();
+	rows.forEach((row, y) => {
+		[...row].forEach((mark, x) => {
+			if (mark !== ".")
+				bodies.set(mark, [...(bodies.get(mark) ?? []), { x, y }]);
+		});
+	});
+	return [...bodies.values()];
+}
+
+function picture(bodies: readonly (readonly Cell[])[], rows: number): string[] {
+	const width = 4;
+	const marks = "ABCDEFGHIJ";
+	return Array.from({ length: rows }, (_, y) =>
+		Array.from({ length: width }, (_, x) => {
+			const i = bodies.findIndex((body) =>
+				body.some((cell) => cell.x === x && cell.y === y),
+			);
+			return i < 0 ? "." : marks[i];
+		}).join(""),
+	);
+}
+
+const resolve = (...rows: string[]) =>
+	clearLines(board(...rows), 4, rows.length);
+
+describe("line clears", () => {
+	test("nothing full, nothing happens", () => {
+		const bodies = board("A...", "AAA.");
+		expect(clearLines(bodies, 4, 2)).toEqual({ bodies, steps: [] });
+	});
+
+	test("a full line goes and what's above drops", () => {
+		const { bodies, steps } = resolve("A...", "A...", "BBBB");
+		expect(picture(bodies, 3)).toEqual(["....", "A...", "A..."]);
+		expect(steps.map(({ rows }) => rows)).toEqual([[2]]);
+	});
+
+	test("a cut body splits, and each part drops on its own", () => {
+		const { bodies } = resolve("AAA.", "ABBB", "A.C.");
+		// Row 1 is full: A's top and bottom come apart.
+		expect(picture(bodies, 3)).toEqual(["....", "AAA.", "B.C."]);
+	});
+
+	test("whole bodies drop into holes, so one clear sets off another", () => {
+		const { bodies, steps } = resolve("..A.", "..A.", "BBBB", "CC.D");
+		expect(steps.map(({ rows }) => rows)).toEqual([[2], [3]]);
+		expect(picture(bodies, 4)).toEqual(["....", "....", "....", "..A."]);
+	});
+
+	test("bodies hooked into each other fall together", () => {
+		const { bodies } = resolve("AAB.", "ABB.", "CCCC", "....");
+		expect(picture(bodies, 4)).toEqual(["....", "....", "AAB.", "ABB."]);
+	});
+});
+
+/** How good a board is for going on: few holes, low, and lines gone. */
+function score(game: Game): number {
+	const { columns, rows } = game.rules;
+	const used = new Set(game.bodies.flat().map(({ x, y }) => `${x},${y}`));
+	let cost = -100 * game.lines;
+	for (let x = 0; x < columns; x++) {
+		let covered = false;
+		for (let y = 0; y < rows; y++) {
+			if (used.has(`${x},${y}`)) {
+				covered = true;
+				cost += rows - y;
+			} else if (covered) cost += 20;
+		}
+	}
+	return game.piece ? cost : cost + 100_000;
+}
+
+/** The keys that put the piece in play in the best place. */
+function aim(game: Game): { spins: number; shift: Shift; moves: number } {
+	let best = { spins: 0, shift: 0 as Shift, moves: 0 };
+	let least = Number.POSITIVE_INFINITY;
+	for (let spins = 0; spins < 4; spins++) {
+		for (let by = -game.rules.columns; by <= game.rules.columns; by++) {
+			const keys = {
+				spins,
+				shift: Math.sign(by) as Shift,
+				moves: Math.abs(by),
+			};
+			let tried = game;
+			for (let i = 0; i < spins; i++) tried = stepGame(tried, null, 0, 1);
+			for (let i = 0; i < keys.moves; i++)
+				tried = stepGame(tried, null, keys.shift);
+			const cost = score(stepGame(tried, null, 0, 0, true));
+			if (cost < least) {
+				least = cost;
+				best = keys;
+			}
+		}
+	}
+	return best;
+}
+
+/** Whole games, aimed, dropping some pieces and letting others fall. */
+function* plays(columns: number): Generator<[Game, Game]> {
+	for (let run = 0; run < 3; run++) {
+		const order = [...PIECE_TYPES.slice(run), ...PIECE_TYPES.slice(0, run)];
+		let game = startGame(
+			{
+				columns,
+				rows: 14,
+				ticksPerRow: 6,
+				softDrop: 6,
+				hiddenRows: 2,
+				maxLifts: 15,
+			},
+			order,
+		);
+		for (let piece = 0; piece < 40 && game.piece; piece++) {
+			let { spins, shift, moves } = aim(game);
+			const drop = piece % 3 > 0;
+			const locks = game.locks;
+			while (game.locks === locks && game.piece) {
+				const before = game;
+				const spin: Spin = spins > 0 ? 1 : 0;
+				const side = spins === 0 && moves > 0 ? shift : 0;
+				const done = spins === 0 && moves === 0;
+				game = stepGame(game, null, side, spin, done && drop);
+				if (spin) spins--;
+				else if (side) moves--;
+				yield [before, game];
+			}
+		}
+	}
+}
+
+describe.each([4, 6, 8])("whole games, %i wide", (columns) => {
+	test("no line stays full, nothing floats or overlaps, and the next piece keeps its promise", () => {
+		let cleared = 0;
+		for (const [before, game] of plays(columns)) {
+			if (game.bodies === before.bodies) continue;
+			cleared += game.clears ? 1 : 0;
+			const cells = game.bodies.flat();
+			const used = new Set(cells.map(({ x, y }) => `${x},${y}`));
+			expect(used.size).toBe(cells.length);
+			for (let y = 0; y < 14; y++)
+				expect(cells.filter((cell) => cell.y === y).length).toBeLessThan(
+					columns,
+				);
+			// Clearing again changes nothing: all has fallen.
+			expect(clearLines(game.bodies, columns, 14).steps).toEqual([]);
+			const promised = nextAppears(before);
+			if (promised && game.piece && before.piece && !game.slam && game.clears)
+				expect(game.piece).toEqual(promised);
+		}
+		expect(cleared).toBeGreaterThan(5);
+	});
+
+	test("the picture starts from the locked board and ends on the real one", () => {
+		let shown = new LineClear();
+		let seen = 0;
+		for (const [before, game] of plays(columns)) {
+			if (!game.clears || game.bodies === before.bodies) continue;
+			if (seen++ > 20) break;
+			shown = new LineClear();
+			shown.tick(before, game);
+			const at = (part: number) =>
+				shown.draw(game, { config, part, lessMotion: false });
+			let last = at(0);
+			expect(last).not.toBeNull();
+			for (let tick = 0; tick < 200; tick++) {
+				shown.tick(game, game);
+				const drawn = at(0);
+				if (!drawn) break;
+				expect(drawn.gives).toHaveLength(drawn.bodies.length);
+				last = drawn;
+			}
+			expect(at(0)).toBeNull();
+			const cells = (bodies: readonly (readonly Cell[])[]) =>
+				bodies
+					.map((body) => body.map(({ x, y }) => `${x},${y}`).join(" "))
+					.sort();
+			expect(cells(last?.bodies ?? [])).toEqual(cells(game.bodies));
+		}
+		expect(seen).toBeGreaterThan(5);
+	});
+});

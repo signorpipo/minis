@@ -37,7 +37,9 @@ export class Slam {
 	/** One tick of the game. */
 	tick(game: Game): void {
 		this.ticks++;
-		if (game.slam === null) return;
+		// With lines to clear, the drop is part of that (line-clear.ts).
+		if (game.clears) this.body = null;
+		if (game.slam === null || game.clears) return;
 		this.body = game.bodies.at(-1) ?? null;
 		this.rows = game.slam;
 		this.ticks = 0;

@@ -1,5 +1,6 @@
 // Pieces fall cell by cell, land and pile up (PLAN.md, features 3 and 4).
 
+import { type Cleared, clearLines } from "./clear";
 import {
 	type Cell,
 	PIECE_TYPES,
@@ -45,6 +46,14 @@ export interface Game {
 	readonly rules: Rules;
 	/** The shapes take turns, until the order is random (PLAN.md, feature 10). */
 	readonly order: readonly PieceType[];
+	/** How many pieces have locked. */
+	readonly locks: number;
+	/** How many lines have cleared. */
+	readonly lines: number;
+	/** What the newest lock cleared, in this tick only. */
+	readonly clears:
+		| (Cleared & { readonly locked: readonly (readonly Cell[])[] })
+		| null;
 	/** What has landed, oldest first. */
 	readonly bodies: readonly (readonly Cell[])[];
 	/** The piece in play. None once the board is full: game over. */
@@ -104,6 +113,9 @@ export function startGame(
 	return nextPiece({
 		rules,
 		order,
+		locks: 0,
+		lines: 0,
+		clears: null,
 		bodies: [],
 		piece: null,
 		untilFall: rules.ticksPerRow,
@@ -119,8 +131,8 @@ function typeInTurn(order: readonly PieceType[], count: number): PieceType {
 }
 
 /** The shape that comes after the piece in play. None once it's game over. */
-export function nextType({ piece, order, bodies }: Game): PieceType | null {
-	return piece ? typeInTurn(order, bodies.length + 1) : null;
+export function nextType({ piece, order, locks }: Game): PieceType | null {
+	return piece ? typeInTurn(order, locks + 1) : null;
 }
 
 /**
@@ -133,7 +145,16 @@ export function nextAppears(game: Game): Piece | null {
 	if (!piece || !type) return null;
 	const body = pieceOnBoard(piece);
 	if (body.every(({ y }) => y < 0)) return null;
-	return spawn(type, rules, [...bodies, body]);
+	return spawn(type, rules, afterLock(bodies, body, rules).bodies);
+}
+
+/** The board once a piece has locked there, with what that clears. */
+export function afterLock(
+	bodies: Game["bodies"],
+	body: readonly Cell[],
+	{ columns, rows }: Rules,
+): Cleared {
+	return clearLines([...bodies, body], columns, rows);
 }
 
 /**
@@ -156,8 +177,8 @@ function spawn(
 
 /** Brings in the next piece, or none if it has no room to appear. */
 function nextPiece(game: Game): Game {
-	const { rules, order, bodies } = game;
-	const type = typeInTurn(order, bodies.length);
+	const { rules, order, bodies, locks } = game;
+	const type = typeInTurn(order, locks);
 	return {
 		...game,
 		piece: spawn(type, rules, bodies),
@@ -223,10 +244,20 @@ function turned(game: Game, spin: -1 | 1): Game {
 /** The piece is a body now, and ground for the next one, in the same tick. */
 function locked(game: Game, piece: Piece): Game {
 	const body = pieceOnBoard(piece);
-	const landed = { ...game, bodies: [...game.bodies, body] };
+	const locks = game.locks + 1;
 	// Wholly inside the hidden rows: game over.
-	if (body.every(({ y }) => y < 0)) return { ...landed, piece: null };
-	return nextPiece(landed);
+	if (body.every(({ y }) => y < 0))
+		return { ...game, locks, bodies: [...game.bodies, body], piece: null };
+	const { bodies, steps } = afterLock(game.bodies, body, game.rules);
+	const cleared = steps.reduce((sum, { rows }) => sum + rows.length, 0);
+	return nextPiece({
+		...game,
+		locks,
+		bodies,
+		lines: game.lines + cleared,
+		clears:
+			cleared > 0 ? { bodies, steps, locked: [...game.bodies, body] } : null,
+	});
 }
 
 /** A hard drop: as far down as it goes, and locked there. */
@@ -250,7 +281,10 @@ export function stepGame(
 ): Game {
 	if (!before.piece) return before;
 	// In a tick the move comes first, then the turn, then the drop or the fall.
-	const fresh = before.slam === null ? before : { ...before, slam: null };
+	const fresh =
+		before.slam === null && before.clears === null
+			? before
+			: { ...before, slam: null, clears: null };
 	const aside = shift ? moved(fresh, shift) : fresh;
 	const game = spin ? turned(aside, spin) : aside;
 	const { rules, piece, untilFall } = game;

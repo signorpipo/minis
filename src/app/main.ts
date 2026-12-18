@@ -13,6 +13,7 @@ import { type BoardLayout, layoutBoard } from "../render/minimal/layout";
 import { PileView } from "../render/minimal/pile-view";
 import { ReadoutsView } from "../render/minimal/readouts-view";
 import { Injection } from "../render/motion/injection";
+import { LineClear } from "../render/motion/line-clear";
 import { PieceMotion } from "../render/motion/piece-motion";
 import { Slam } from "../render/motion/slam";
 import { FixedStep } from "./fixed-step";
@@ -144,11 +145,14 @@ async function start(): Promise<void> {
 	let motion = new PieceMotion(game);
 	let injection = new Injection(game);
 	let slam = new Slam();
+	let clearing = new LineClear();
+	let piled: readonly (readonly Cell[])[] = []; // what the pile shows
 	let previewed: PieceType | null = nextType(game); // the shape above the board
 	let layout: BoardLayout;
-	const drawPile = (): void => {
-		inBoard.show(1, game.bodies.some(above) ? softTop() : null);
-		pile.redraw(game.bodies, layout, current, theme());
+	const drawPile = (bodies: readonly (readonly Cell[])[]): void => {
+		piled = bodies;
+		inBoard.show(1, bodies.some(above) ? softTop() : null);
+		pile.redraw(bodies, layout, current, theme());
 	};
 	// What reaches above the board keeps the soft top line, so it's never cut.
 	const above = (cells: readonly Cell[]): boolean =>
@@ -174,8 +178,17 @@ async function start(): Promise<void> {
 			part: clock.part,
 			lessMotion: lessMotion.matches,
 		});
-		const { gives, press, finishing } = slamming ?? drawn;
-		pile.pose(game.bodies, gives, press, layout, current, finishing);
+		const clear = clearing.draw(game, {
+			config: current,
+			part: clock.part,
+			lessMotion: lessMotion.matches,
+		});
+		const bodies = clear?.bodies ?? game.bodies;
+		if (bodies !== piled) drawPile(bodies);
+		const { gives, press, finishing } = clear
+			? { gives: clear.gives, press: 1, finishing: null }
+			: (slamming ?? drawn);
+		pile.pose(bodies, gives, press, layout, current, finishing);
 		const { cells, card, cell } = layout;
 		const { waiting, flight, opacity, soft } = injection.draw(game, {
 			config: current,
@@ -214,6 +227,15 @@ async function start(): Promise<void> {
 	const previewCells = (): readonly Cell[] =>
 		previewed ? pieceCells(previewed, 0) : [];
 
+	const drawReadouts = (): void => {
+		const values = {
+			...SAMPLE_READOUTS,
+			lines: game.lines,
+			next: previewCells(),
+		};
+		readouts.redraw(layout, current, theme(), values, pixelRatio());
+	};
+
 	const redraw = (): void => {
 		const width = window.innerWidth;
 		const height = window.innerHeight;
@@ -226,11 +248,10 @@ async function start(): Promise<void> {
 		board.redraw(layout, current, theme());
 		inBoard.redraw(layout, current, theme());
 		pieceWindow.redraw(layout, current, theme());
-		drawPile();
+		drawPile(game.bodies);
 		drawPiece();
 		movePiece(0);
-		const values = { ...SAMPLE_READOUTS, next: previewCells() };
-		readouts.redraw(layout, current, theme(), values, pixelRatio());
+		drawReadouts();
 		tab?.redraw(layout, current, theme());
 		app.render();
 	};
@@ -240,6 +261,7 @@ async function start(): Promise<void> {
 		motion = new PieceMotion(game);
 		injection = new Injection(game);
 		slam = new Slam();
+		clearing = new LineClear();
 		redraw();
 	};
 
@@ -268,9 +290,10 @@ async function start(): Promise<void> {
 			injection.tick(before, game);
 			motion.tick(before, game, down, keys.heldSide(), current);
 			slam.tick(game);
+			clearing.tick(before, game);
 		}
 		// The app draws every frame, so only what changed needs new shapes.
-		if (game.bodies !== shown.bodies) drawPile();
+		if (game.lines !== shown.lines) drawReadouts();
 		if (game.piece !== shown.piece) drawPiece();
 		movePiece(ticker.elapsedMS);
 	});
