@@ -23,6 +23,8 @@
 
 /* Breakout Orbit's menu row: the name and its number, the slider under both. */
 .debug-panel {
+	/* A whole even number, so its middle is on a whole pixel. */
+	--arrow: round(0.8em, 2px);
 	position: fixed;
 	box-sizing: border-box;
 	display: grid;
@@ -51,7 +53,8 @@
 
 /* Set in under the heading, beside a line, and a little quieter. */
 .debug-panel section div {
-	margin-left: 0.3ch;
+	/* Its middle under the arrow's tip. */
+	margin-left: calc(var(--arrow) / 2 - 1px);
 	border-left: 2px solid var(--soft);
 	padding-left: 1.4ch;
 	color: color-mix(in srgb, var(--ink) 40%, var(--soft));
@@ -102,15 +105,18 @@
 	}
 }
 
+/* Drawn, not typed: a letter's tip isn't in the same place in every font. */
 .debug-panel h2 button::before {
-	content: "\25B8";
-	width: 0.8em;
-	font-size: 1.4em;
-	letter-spacing: 0;
+	content: "";
+	align-self: center;
+	width: var(--arrow);
+	height: var(--arrow);
+	background: currentColor;
+	clip-path: polygon(20% 0, 85% 50%, 20% 100%);
 }
 
 .debug-panel section.is-open button::before {
-	content: "\25BE";
+	clip-path: polygon(0 20%, 100% 20%, 50% 85%);
 }
 
 .debug-panel label {
