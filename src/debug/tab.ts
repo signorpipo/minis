@@ -85,6 +85,9 @@ export class DebugTab {
 	/** Opens one and closes the others, or closes it if it was open. */
 	private open(wanted: HTMLElement): void {
 		const opening = !wanted.classList.contains("is-open");
+		// How it looks now, to move from there.
+		const top = this.panel.offsetTop;
+		const was = this.sections.map((section) => this.rowsHeight(section));
 		for (const section of this.sections) {
 			const open = opening && section === wanted;
 			section.classList.toggle("is-open", open);
@@ -92,27 +95,56 @@ export class DebugTab {
 				.querySelector("button")
 				?.setAttribute("aria-expanded", String(open));
 		}
-		this.grow();
+		this.unfold(top, was);
 	}
 
-	/** Places it again at its new height, and squashes into it. */
-	private grow(): void {
+	/** As tall as a group's rows are drawn now: 0 while folded. */
+	private rowsHeight(section: HTMLElement): number {
+		return section.querySelector("div")?.offsetHeight ?? 0;
+	}
+
+	/**
+	 * Places it again, and gets there smoothly: the rows unfold or fold, the
+	 * menu goes a little too far, squashes back and settles.
+	 */
+	private unfold(oldTop: number, was: readonly number[]): void {
 		if (!this.drawn) return;
-		const before = this.panel.offsetHeight;
 		this.redraw(...this.drawn);
-		const after = this.panel.offsetHeight;
-		const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-		if (still || before === after) return;
+		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 		const { motion } = this.drawn[1];
-		const past =
-			after > before ? motion.bounceHeight.value : motion.bounceWidth.value;
+		const top = this.panel.offsetTop;
+		const now = this.sections.map((section) => this.rowsHeight(section));
+		const timing = { duration: motion.openTime.value, easing: "ease-in-out" };
+		const past = motion.bounceHeight.value / PERCENT - 1;
+		this.sections.forEach((section, i) => {
+			const rows = section.querySelector("div");
+			const from = was[i] ?? 0;
+			const to = now[i] ?? 0;
+			if (!rows || from === to) return;
+			const gap = Number.parseFloat(getComputedStyle(section).rowGap) || 0;
+			const size = (height: number, above: number) => ({
+				height: `${height}px`,
+				marginTop: `${above}px`,
+				overflow: "hidden",
+				display: "grid",
+				alignContent: "start",
+			});
+			// Folded, it takes no room, not even the gap above it.
+			const start = size(from, from === 0 ? -gap : 0);
+			const end = size(to, to === 0 ? -gap : 0);
+			const beyond = to > from ? [size(to * (1 + past * 2), 0)] : [];
+			rows.animate([start, ...beyond, end], timing);
+		});
+		const squash = now.some((height, i) => height > (was[i] ?? 0))
+			? motion.bounceHeight.value
+			: motion.bounceWidth.value;
 		this.panel.animate(
 			[
-				{ transform: `scaleY(${before / after})` },
-				{ transform: `scaleY(${past / PERCENT})` },
-				{ transform: "scaleY(1)" },
+				{ top: `${oldTop}px`, transform: "scaleY(1)" },
+				{ transform: `scaleY(${squash / PERCENT})`, offset: 0.7 },
+				{ top: `${top}px`, transform: "scaleY(1)" },
 			],
-			{ duration: motion.pressTime.value, easing: "ease-out" },
+			timing,
 		);
 	}
 
