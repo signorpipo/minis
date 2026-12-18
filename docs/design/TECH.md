@@ -109,7 +109,7 @@ assets/     fonts; textures only if an artist provides them
 - **Each value is described once** in `config`: value, unit, range, step and a plain-language label. The debug panel and the test pages build their sliders, switches and colour pickers from that, so a new value needs no panel code.
 - **Trial rules are only the differences** from the approved values, so promoting a rule means moving one line. Motion, effects, sound and look are not rules: each look has its own values, whichever rules are running.
 - **Changes apply live.** The few that can't (board size, seed) say "restarts the run".
-- **The debug panel stays for good,** in the prototype and the real game, in development and playtest builds (players don't get it). Same design as Breakout Orbit's: a side tab, a frosted panel, folding sections.
+- **The debug panel stays for good,** in the prototype and the real game, in development and playtest builds (players don't get it). Same design as Breakout Orbit's: a side tab, a panel a little see-through, folding sections. Not frosted: the blur froze the first opening for 0.1 s (2026-12-18).
 - **In the panel:** changed values are marked; reset one, a section or everything; tuned values survive a reload; **Copy changes** gives a short text of only what changed, to paste to Claude, who saves it into `config`.
 - **Tuning never breaks replays:** a rule change during a run is recorded as a command with its tick. Such a run doesn't write the best score. Visual and sound changes never touch `core`.
 - **Tests:** every value sits inside its range and appears in the panel, the bot also plays at both ends of every rule slider, and tests of a mechanic state the values they rely on, so fine-tuning a default doesn't break them.
