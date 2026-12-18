@@ -19,6 +19,7 @@ import { Slam } from "../render/motion/slam";
 import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
 import { StartAgain } from "./start-again";
+import { withTestRow } from "./test-board";
 import { startUiMotion } from "./ui-motion";
 import "./style.css";
 
@@ -68,7 +69,7 @@ async function start(): Promise<void> {
 		toTicks(config.controls.repeatWait.value),
 		toTicks(config.controls.repeatEvery.value),
 	);
-	const newGame = ({ board, speed }: Config) =>
+	const emptyGame = ({ board, speed }: Config) =>
 		startGame({
 			columns: board.columns.value,
 			rows: board.rows.value,
@@ -82,6 +83,9 @@ async function start(): Promise<void> {
 				config.speed.softDropMost.value,
 			),
 		});
+	// On the dev server only: a row ready to be completed (test-board.ts).
+	const newGame = (values: Config) =>
+		import.meta.env.DEV ? withTestRow(emptyGame(values)) : emptyGame(values);
 	let game = newGame(config);
 	const startAgain = new StartAgain(toTicks(config.speed.againAfter.value));
 	const clock = new FixedStep(config.speed.catchUp.value);
