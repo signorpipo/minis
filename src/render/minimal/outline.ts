@@ -3,7 +3,7 @@ import type { Point } from "./grid";
 
 // A body is drawn as one fused shape, traced from its cells.
 
-interface Edge {
+export interface Edge {
 	readonly from: Point;
 	readonly to: Point;
 }

@@ -115,7 +115,11 @@ describe("how a full line goes", () => {
 		softDrop: 20,
 		hiddenRows: 2,
 		maxLifts: 15,
+		lineWait: 9,
 	};
+	const draw = (shown: LineClear, game: Game) =>
+		shown.draw(game, { config, part: 0, lessMotion: false });
+	const size = 1 - config.look.pieceGap.value / 100;
 	/** Every picture of the clear after an I is dropped onto an empty board. */
 	function frames() {
 		const before = startGame(RULES, ["I"]);
@@ -125,33 +129,54 @@ describe("how a full line goes", () => {
 		const seen = [];
 		for (let tick = 0; tick < 200; tick++) {
 			shown.tick(game, game);
-			const drawn = shown.draw(game, { config, part: 0, lessMotion: false });
+			const drawn = draw(shown, game);
 			if (!drawn) break;
 			seen.push(drawn);
 		}
 		return seen;
 	}
-	const size = 1 - config.look.pieceGap.value / 100;
+	/** The line squashing: boxes lower than a cell, square cornered ones too. */
+	const widest = (boxes: readonly { left: number; width: number }[]) =>
+		Math.max(...boxes.map(({ left, width }) => left + width)) -
+		Math.min(...boxes.map(({ left }) => left));
 
-	test("the piece squashes as it lands before anything goes", () => {
-		const landing = frames().filter(
-			({ bodies, vanishing }) => bodies.length === 1 && !vanishing.length,
+	test("the line squashes and widens, then all its squares go at once", () => {
+		const all = frames();
+		const squashing = all.filter(({ seams }) => seams.length > 0);
+		expect(
+			Math.max(...squashing.map(({ vanishing }) => widest(vanishing))),
+		).toBeGreaterThan(3 + size);
+		const pops = all.filter(
+			({ seams, vanishing }) => !seams.length && vanishing.length,
 		);
-		const squashes = landing.map(({ gives }) => gives[0]?.squash ?? 0);
-		expect(Math.max(...squashes)).toBeGreaterThan(0.02);
-		expect(landing.length).toBeGreaterThan(12);
+		expect(pops.length).toBeGreaterThan(8);
+		for (const { vanishing } of pops) {
+			expect(vanishing).toHaveLength(4);
+			expect(new Set(vanishing.map(({ width }) => width)).size).toBe(1);
+		}
+		expect(pops.at(-1)?.vanishing[0]?.width).toBeLessThan(0.3);
 	});
 
-	test("then the line squashes and widens, and its squares pop one by one", () => {
-		const lines = frames().filter(({ vanishing }) => vanishing.length === 1);
-		const flat = lines.at(-1)?.vanishing[0];
-		expect(flat?.width).toBeGreaterThan(3 + size);
-		expect(flat?.height).toBeLessThan(size);
-		const pops = frames().filter(({ vanishing }) => vanishing.length === 4);
-		const middle = pops[Math.floor(pops.length / 2)]?.vanishing ?? [];
-		expect(new Set(middle.map(({ width }) => width)).size).toBeGreaterThan(1);
-		for (const { width } of pops.at(-1)?.vanishing ?? [])
-			expect(width).toBeLessThan(0.2);
+	test("a piece that falls onto its line squashes it before the lock, and goes on", () => {
+		let game = startGame(RULES, ["I"]);
+		const shown = new LineClear();
+		const widths: number[] = [];
+		let hidden = 0;
+		while (game.locks === 0 || widths.length < 20) {
+			const before = game;
+			game = stepGame(game);
+			shown.tick(before, game);
+			const drawn = draw(shown, game);
+			if (!drawn) continue;
+			if (drawn.hidesPiece) hidden++;
+			widths.push(widest(drawn.vanishing));
+		}
+		expect(hidden).toBeGreaterThan(5);
+		// No jump back as it locks.
+		for (let i = 1; i < 12; i++)
+			expect(Math.abs((widths[i] ?? 0) - (widths[i - 1] ?? 0))).toBeLessThan(
+				0.1,
+			);
 	});
 });
 

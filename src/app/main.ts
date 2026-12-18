@@ -214,7 +214,13 @@ async function start(): Promise<void> {
 		});
 		const bodies = clear?.bodies ?? game.bodies;
 		if (bodies !== piled) drawPile(bodies);
-		vanishing.show(clear?.vanishing ?? [], layout, current, theme());
+		vanishing.show(
+			clear?.vanishing ?? [],
+			layout,
+			current,
+			theme(),
+			clear?.seams,
+		);
 		const { gives, press, finishing } = clear
 			? { gives: clear.gives, press: 1, finishing: null }
 			: (slamming ?? drawn);
@@ -234,7 +240,7 @@ async function start(): Promise<void> {
 		}
 		readouts.poseNext(layout, waiting);
 		const onTop = game.piece !== null && above(pieceOnBoard(game.piece));
-		pieceWindow.show(opacity, onTop ? softTop() : soft);
+		pieceWindow.show(clear?.hidesPiece ? 0 : opacity, onTop ? softTop() : soft);
 		if (!game.piece) return;
 		const pose = flight ?? drawn;
 		falling.spin(

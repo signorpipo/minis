@@ -3,6 +3,7 @@ import type { Config } from "../../config";
 import type { Theme } from "./board-view";
 import { strokeSeams } from "./body-shape";
 import type { BoardLayout } from "./layout";
+import type { Edge } from "./outline";
 
 const PERCENT = 100;
 
@@ -14,9 +15,10 @@ export interface Vanishing {
 	readonly height: number;
 	/** From 0, square, over 1, a piece's corners, to 2, round. */
 	readonly round: number;
-	/** Where the faint lines between its cells are, across. */
-	readonly seams?: readonly number[];
 }
+
+/** A faint line between two of its cells, in cells of the board. */
+export type Seam = Edge;
 
 /** The full lines while they squash, and their squares as they pop. */
 export class VanishView extends Container {
@@ -34,6 +36,7 @@ export class VanishView extends Container {
 		{ cell, cells, scale }: BoardLayout,
 		config: Config,
 		theme: Theme,
+		seams: readonly Seam[] = [],
 	): void {
 		if (boxes.length === 0 && this.empty) return;
 		this.empty = boxes.length === 0;
@@ -41,8 +44,6 @@ export class VanishView extends Container {
 		this.seamLines.clear();
 		const { look } = config;
 		const corner = (cell * look.pieceCorner.value) / PERCENT;
-		const inset = look.seamInset.value / PERCENT;
-		let seams = false;
 		for (const box of boxes) {
 			const width = box.width * cell;
 			const height = box.height * cell;
@@ -58,14 +59,13 @@ export class VanishView extends Container {
 			this.shapes
 				.roundRect(x, y, width, height, radius)
 				.fill(look.piece[theme]);
-			for (const at of box.seams ?? []) {
-				const across = cells.x + at * cell;
-				this.seamLines
-					.moveTo(across, y + inset * cell)
-					.lineTo(across, y + height - inset * cell);
-				seams = true;
-			}
 		}
-		if (seams) strokeSeams(this.seamLines, scale, config, theme);
+		if (seams.length === 0) return;
+		for (const { from, to } of seams) {
+			this.seamLines
+				.moveTo(cells.x + from.x * cell, cells.y + from.y * cell)
+				.lineTo(cells.x + to.x * cell, cells.y + to.y * cell);
+		}
+		strokeSeams(this.seamLines, scale, config, theme);
 	}
 }
