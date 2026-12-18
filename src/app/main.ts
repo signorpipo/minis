@@ -68,13 +68,14 @@ async function start(): Promise<void> {
 		toTicks(config.controls.repeatWait.value),
 		toTicks(config.controls.repeatEvery.value),
 	);
-	const newGame = ({ board }: Config) =>
+	const newGame = ({ board, speed }: Config) =>
 		startGame({
 			columns: board.columns.value,
 			rows: board.rows.value,
 			ticksPerRow,
 			hiddenRows: board.hiddenRows.value,
 			maxLifts: config.controls.maxLifts.value,
+			lineWait: toTicks(speed.lineWait.value),
 			softDrop: softDropUnits(
 				ticksPerRow,
 				config.speed.softDrop.value,
@@ -112,6 +113,19 @@ async function start(): Promise<void> {
 			startOver();
 		},
 	});
+	/** Also a rule of the game, so it starts a new one. */
+	const lineWait = {
+		setting: config.speed.lineWait,
+		onRelease: true,
+		change: (value: number): void => {
+			const { speed } = current;
+			current = {
+				...current,
+				speed: { ...speed, lineWait: { ...speed.lineWait, value } },
+			};
+			startOver();
+		},
+	};
 	/** A slider for one of the motion's values. */
 	const moving = (key: keyof Config["motion"]) => ({
 		setting: config.motion[key],
@@ -132,6 +146,7 @@ async function start(): Promise<void> {
 						rows: [
 							{ setting: config.look.pieceGap, change: setPieceGap },
 							moving("squish"),
+							lineWait,
 						],
 					},
 					{

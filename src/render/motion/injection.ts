@@ -3,6 +3,7 @@ import { TICKS_PER_SECOND } from "../../config/ticks";
 import {
 	afterLock,
 	canFall,
+	completesLine,
 	type Game,
 	nextAppears,
 	nextType,
@@ -95,7 +96,7 @@ export class Injection {
 	private resting = false; // it has ground under it as it appears
 	private progress = 0; // of getting the next one out of sight, from 0 to 1
 	private setOff = 0; // how far it had got when this piece appeared
-	/** It came after a hard drop, with no warning: it shows at once. */
+	/** It came with no warning, so it shows at once. */
 	private popping = false;
 	/** Where the turning middle is, from the middle of the shape as it appears. */
 	private offset: Point = { x: 0, y: 0 };
@@ -127,7 +128,9 @@ export class Injection {
 		this.since++;
 		if (game.bodies === before.bodies) return;
 		this.launch(game);
-		this.popping = game.slam !== null && game.piece !== null;
+		// After a drop or a line there was no warning: it shows at once.
+		this.popping =
+			(game.slam !== null || game.clears !== null) && game.piece !== null;
 		if (this.popping) this.flying = false;
 	}
 
@@ -181,7 +184,8 @@ export class Injection {
 		const lead = Math.min(whole, (stepMs * motion.injectLead.value) / PERCENT);
 		const untilLock = (game.untilFall - part) * MS_PER_TICK;
 		let wanted = 0;
-		if (!canFall(game) && untilLock < lead) {
+		// A line locks early, so the next one only starts then.
+		if (!canFall(game) && untilLock < lead && !completesLine(game)) {
 			const coming = nextAppears(game);
 			const all = afterLock(bodies, pieceOnBoard(piece), rules).bodies;
 			if (coming && hasWayIn(pieceOnBoard(coming), all))

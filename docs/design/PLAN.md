@@ -73,6 +73,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - With it: clear, split and fall as one feature, so nothing ever hangs in the air; the real line count replaces the fake one.
   - Built 2026-12-18, chosen by the designer on a card with "a quick fall", waiting for them to try it. Full lines clear in the lock's tick, cut bodies split, and bodies fall as solid units until nothing more clears (`src/core/clear.ts`). The line count is real.
   - Picture (`src/render/motion/line-clear.ts`): the line flattens away (0.14 s), the rest falls (0.15 s) with a small squash, a chain goes step by step; a new lock cuts it short. The quick fall was added here, ahead of features 12 and 20.
+  - The designer: "very slow", "like it's loading". The cause was the 0.8 s wait before the lock. A piece that completes a line now locks after 0.15 s (a slider under Pieces); waiting for them to try it.
 - [ ] **12. The picture catches up.** The rules finish instantly and you keep playing while the picture follows. Plain for now, so we test your idea early.
   - Checked by: the picture always ends on the real board, even if you drop fast.
   - With it: plain, with no juice: it exists to test "rules now, picture after" early.

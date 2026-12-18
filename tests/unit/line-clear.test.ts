@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { config } from "../../src/config";
 import { clearLines } from "../../src/core/clear";
 import {
+	canFall,
 	type Game,
 	nextAppears,
 	type Shift,
@@ -67,6 +68,42 @@ describe("line clears", () => {
 	test("bodies hooked into each other fall together", () => {
 		const { bodies } = resolve("AAB.", "ABB.", "CCCC", "....");
 		expect(picture(bodies, 4)).toEqual(["....", "....", "AAB.", "ABB."]);
+	});
+});
+
+describe("a piece that completes a line", () => {
+	const RULES = {
+		columns: 4,
+		rows: 14,
+		ticksPerRow: 48,
+		softDrop: 20,
+		hiddenRows: 2,
+		maxLifts: 15,
+		lineWait: 9,
+	};
+	/** Ticks from touching down to the lock. */
+	function waits(game: Game): number {
+		let now = game;
+		while (canFall(now)) now = stepGame(now);
+		let ticks = 0;
+		for (const { locks } = now; now.locks === locks; ticks++)
+			now = stepGame(now);
+		return ticks;
+	}
+
+	test("locks after the short wait, others after a whole step", () => {
+		expect(waits(startGame(RULES, ["I"]))).toBe(9);
+		expect(waits(startGame(RULES, ["O"]))).toBe(48);
+		expect(waits(startGame({ ...RULES, lineWait: 90 }, ["I"]))).toBe(48);
+	});
+
+	test("turned off the line in time, it has its whole time again", () => {
+		let game = startGame(RULES, ["I"]);
+		while (canFall(game)) game = stepGame(game);
+		game = stepGame(game, null, 0, 1); // upright: no line now
+		expect(game.locks).toBe(0);
+		for (let i = 0; i < 20; i++) game = stepGame(game);
+		expect(game.locks).toBe(0);
 	});
 });
 

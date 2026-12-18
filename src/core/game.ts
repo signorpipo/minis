@@ -23,6 +23,8 @@ export interface Rules {
 	readonly hiddenRows: number;
 	/** How many times turning may lift one piece, so it can't climb for ever. */
 	readonly maxLifts: number;
+	/** The shorter wait to lock of a piece that completes a line. */
+	readonly lineWait?: number;
 }
 
 /** The soft drop command, for one tick. */
@@ -203,6 +205,12 @@ export function canShift(
 	return fits(pieceOnBoard({ ...piece, x: piece.x + shift }), bodies, rules);
 }
 
+/** Whether the piece, locked where it is, would clear something. */
+export function completesLine({ piece, bodies, rules }: Game): boolean {
+	if (!piece) return false;
+	return afterLock(bodies, pieceOnBoard(piece), rules).steps.length > 0;
+}
+
 /** The piece a cell to the side, if nothing is in the way. */
 function moved(game: Game, shift: Shift): Game {
 	const { rules, piece, restedAt } = game;
@@ -295,7 +303,12 @@ export function stepGame(
 	const speed = falls && down ? rules.softDrop : 1;
 	// A press drops a cell at once.
 	const left = falls && down === "pressed" ? 0 : untilFall - speed;
-	if (left > 0) return { ...game, untilFall: left };
+	// A full line doesn't wait as long. Slid off it, the piece has its time again.
+	const sooner =
+		!falls &&
+		left <= rules.ticksPerRow - (rules.lineWait ?? rules.ticksPerRow) &&
+		completesLine(game);
+	if (left > 0 && !sooner) return { ...game, untilFall: left };
 	if (!falls) return locked(game, piece);
 	const dropped = { ...game, piece: { ...piece, y: piece.y + 1 } };
 	if (!canFall(dropped)) {
