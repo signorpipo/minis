@@ -39,11 +39,58 @@
 	text-transform: uppercase;
 }
 
+/* Breakout Orbit's sections: a heading with + or -, a thin line between. */
+.debug-panel section div {
+	display: none;
+}
+
+.debug-panel section,
+.debug-panel section.is-open div {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	row-gap: var(--between-rows);
+}
+
+.debug-panel section {
+	position: relative;
+}
+
+/* Takes no height, so the rows stay on whole pixels. */
+.debug-panel section + section::before {
+	content: "";
+	position: absolute;
+	inset: calc(var(--between-rows) / -2) 0 auto;
+	border-top: 1px solid var(--rest);
+}
+
 .debug-panel h2 {
 	margin: 0;
 	font: inherit;
+}
+
+.debug-panel h2 button {
+	display: flex;
+	justify-content: space-between;
+	width: 100%;
+	border: 0;
+	padding: 0;
+	background: none;
+	color: var(--ink);
+	font: inherit;
 	font-weight: 800;
+	letter-spacing: 0.2em;
+	text-transform: inherit;
+	cursor: pointer;
+}
+
+.debug-panel h2 button::after {
+	content: "+";
 	color: var(--soft);
+	letter-spacing: 0;
+}
+
+.debug-panel section.is-open button::after {
+	content: "\2212";
 }
 
 .debug-panel label {

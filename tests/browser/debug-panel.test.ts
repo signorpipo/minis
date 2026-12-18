@@ -88,6 +88,11 @@ describe.each(["no-preference", "reduce"] as const)(
 				const start = page.viewportSize();
 				if (!start) throw new Error("no window size");
 				const clip = layoutBoard(start.width, start.height, config).cells;
+				// Groups start closed.
+				expect(await panel.locator("input").first().isHidden()).toBe(true);
+				await panel.getByRole("button", { name: "Pieces" }).click();
+				await page.mouse.move(1, 1);
+				await atRest(page);
 				const before = await page.screenshot({ clip });
 				await panel.locator("input").first().fill("30");
 				expect(await panel.locator("output").first().textContent()).toBe("30");

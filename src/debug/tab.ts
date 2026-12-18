@@ -34,6 +34,8 @@ interface Group {
 export class DebugTab {
 	private readonly element = document.createElement("button");
 	private readonly panel = document.createElement("div");
+	private readonly sections: HTMLElement[] = [];
+	private drawn: Parameters<DebugTab["redraw"]> | null = null;
 
 	constructor(groups: readonly Group[]) {
 		this.element.type = "button";
@@ -50,16 +52,46 @@ export class DebugTab {
 		});
 
 		this.panel.className = "debug-panel ui-pop is-closed";
-		for (const { title, rows } of groups) {
-			const heading = document.createElement("h2");
-			heading.textContent = title;
-			this.panel.append(heading);
-			for (const row of rows) this.addRow(row);
-		}
+		for (const group of groups) this.addGroup(group);
 		document.body.append(this.element, this.panel);
 	}
 
-	private addRow({ setting, change }: Row): void {
+	/** A heading that folds its rows away, like Breakout Orbit's. Closed at first. */
+	private addGroup({ title, rows }: Group): void {
+		const section = document.createElement("section");
+		const heading = document.createElement("h2");
+		const button = document.createElement("button");
+		button.type = "button";
+		button.textContent = title;
+		button.setAttribute("aria-expanded", "false");
+		button.addEventListener("click", (event) => {
+			// After the mouse, the keys go back to the game (#21).
+			if (event.detail > 0) button.blur();
+			this.open(section);
+		});
+		heading.append(button);
+		const body = document.createElement("div");
+		for (const row of rows) this.addRow(body, row);
+		section.append(heading, body);
+		this.sections.push(section);
+		this.panel.append(section);
+	}
+
+	/** Opens one and closes the others, or closes it if it was open. */
+	private open(wanted: HTMLElement): void {
+		const opening = !wanted.classList.contains("is-open");
+		for (const section of this.sections) {
+			const open = opening && section === wanted;
+			section.classList.toggle("is-open", open);
+			section
+				.querySelector("button")
+				?.setAttribute("aria-expanded", String(open));
+		}
+		// Its height changed, so it's placed again.
+		if (this.drawn) this.redraw(...this.drawn);
+	}
+
+	private addRow(body: HTMLElement, { setting, change }: Row): void {
 		const line = document.createElement("label");
 		const name = document.createElement("span");
 		name.textContent = setting.label;
@@ -88,14 +120,13 @@ export class DebugTab {
 			if (event.target !== input) event.preventDefault();
 		});
 		line.append(name, input, number);
-		this.panel.append(line);
+		body.append(line);
 	}
 
-	redraw(
-		{ card, tab, uiScale }: BoardLayout,
-		{ look, ui }: Config,
-		theme: Theme,
-	): void {
+	redraw(layout: BoardLayout, config: Config, theme: Theme): void {
+		this.drawn = [layout, config, theme];
+		const { card, tab, uiScale } = layout;
+		const { look, ui } = config;
 		const fontSize = ui.tabTextSize.value * uiScale;
 		const spaced = (size: number): string =>
 			`${(size * ui.tabLetterSpacing.value) / PERCENT}px`;
@@ -165,7 +196,11 @@ export class DebugTab {
 		// Beside the board, left of the tab, a bit narrower if needed.
 		// Inside the board only if there isn't room for that.
 		// Not getBoundingClientRect: that shrinks while the panel pops.
-		const wanted = Math.min(this.panel.offsetWidth + 1, card.width - 2 * gap);
+		// Never narrower than its least, so closed groups don't make it thin.
+		const wanted = Math.min(
+			Math.max(this.panel.offsetWidth + 1, ui.panelMinWidth.value * uiScale),
+			card.width - 2 * gap,
+		);
 		const room = tab.x - 2 * gap;
 		const beside = room >= Math.min(wanted, ui.panelMinWidth.value * uiScale);
 		const width = beside ? Math.min(wanted, room) : wanted;

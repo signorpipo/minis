@@ -40,7 +40,10 @@ describe.each(["chrome", "msedge"])("in %s", (channel) => {
 				await playGameTime(page, 500);
 
 				const row = page.locator(".debug-panel label").nth(1);
-				if (clicked !== "nothing") await page.locator(".debug-tab").click();
+				if (clicked !== "nothing") {
+					await page.locator(".debug-tab").click();
+					await page.getByRole("button", { name: "Pieces" }).click();
+				}
 				if (clicked === "the slider's name") await row.locator("span").click();
 				if (clicked === "the slider") await row.locator("input").click();
 				const focused = await page.evaluate(

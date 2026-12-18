@@ -47,6 +47,10 @@ describe.each([1, 1.25, 1.5, 1.75, 2])("at pixel ratio %s", (ratio) => {
 				await page.mouse.move(1, 1);
 				await page.waitForTimeout(100);
 				const panel = page.locator(".debug-panel");
+				// Every group open, so every line is there to measure.
+				await panel.locator("section").evaluateAll((sections) => {
+					for (const section of sections) section.classList.add("is-open");
+				});
 				const count = await panel.locator("input").count();
 				// All full, or a knob at the left end would be measured instead of its line.
 				await panel.locator("input").evaluateAll((inputs) => {

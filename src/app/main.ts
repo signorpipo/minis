@@ -112,20 +112,10 @@ async function start(): Promise<void> {
 			: new (await import("../debug/tab")).DebugTab([
 					{
 						title: "Pieces",
-						rows: [{ setting: config.look.pieceGap, change: setPieceGap }],
-					},
-					{
-						title: "Falling and landing",
 						rows: [
+							{ setting: config.look.pieceGap, change: setPieceGap },
 							moving("squish"),
-							moving("stretch"),
-							moving("landTime"),
-							moving("pileSquash"),
 						],
-					},
-					{
-						title: "Moving sideways",
-						rows: [moving("sideSquish"), moving("runStretch")],
 					},
 					{
 						title: "Next piece",
