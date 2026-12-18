@@ -12,6 +12,7 @@ import { BodiesView, bottomMiddle } from "../render/minimal/bodies-view";
 import { type BoardLayout, layoutBoard } from "../render/minimal/layout";
 import { PileView } from "../render/minimal/pile-view";
 import { ReadoutsView } from "../render/minimal/readouts-view";
+import { VanishView } from "../render/minimal/vanish-view";
 import { Injection } from "../render/motion/injection";
 import { LineClear } from "../render/motion/line-clear";
 import { PieceMotion } from "../render/motion/piece-motion";
@@ -63,6 +64,7 @@ async function start(): Promise<void> {
 	const pile = new PileView();
 	const falling = new BodiesView(); // on its own, so only it moves and squishes
 	const readouts = new ReadoutsView();
+	const vanishing = new VanishView();
 	const ticksPerRow = toTicks(config.speed.fallTime.value);
 	const keys = new Keys(
 		window,
@@ -86,16 +88,16 @@ async function start(): Promise<void> {
 			},
 			order,
 		);
-	// On the dev server only: rows ready to be completed (test-board.ts).
+	// On the dev server only: rows ready to be completed (test-board.ts). Not
+	// `DEV`, which is also true in the builds the browser tests make.
+	const testRows = import.meta.hot !== undefined;
 	const newGame = (values: Config) =>
-		import.meta.env.DEV
-			? withTestRows(emptyGame(values, TEST_ORDER))
-			: emptyGame(values);
+		testRows ? withTestRows(emptyGame(values, TEST_ORDER)) : emptyGame(values);
 	let game = newGame(config);
 	let emptyFor = 0; // ticks, for the test rows to come back
 	const startAgain = new StartAgain(toTicks(config.speed.againAfter.value));
 	const clock = new FixedStep(config.speed.catchUp.value);
-	const inBoard = new BoardWindow([pile]);
+	const inBoard = new BoardWindow([pile, vanishing]);
 	const pieceWindow = new BoardWindow([falling]);
 	// The piece last: it comes out of the preview.
 	app.stage.addChild(board, inBoard, readouts, pieceWindow);
@@ -157,6 +159,8 @@ async function start(): Promise<void> {
 							{ setting: config.look.pieceGap, change: setPieceGap },
 							moving("squish"),
 							lineWait,
+							moving("clearSquish"),
+							moving("clearTime"),
 						],
 					},
 					{
@@ -210,6 +214,7 @@ async function start(): Promise<void> {
 		});
 		const bodies = clear?.bodies ?? game.bodies;
 		if (bodies !== piled) drawPile(bodies);
+		vanishing.show(clear?.vanishing ?? [], layout, current, theme());
 		const { gives, press, finishing } = clear
 			? { gives: clear.gives, press: 1, finishing: null }
 			: (slamming ?? drawn);
@@ -315,7 +320,7 @@ async function start(): Promise<void> {
 			injection.tick(before, game);
 			// Once all are cleared and seen to fall, the test rows come back.
 			const cleared = game.locks > 0 && game.bodies.length === 0;
-			emptyFor = import.meta.env.DEV && cleared ? emptyFor + 1 : 0;
+			emptyFor = testRows && cleared ? emptyFor + 1 : 0;
 			if (emptyFor === TICKS_PER_SECOND) game = withTestRows(game);
 			motion.tick(before, game, down, keys.heldSide(), current);
 			slam.tick(game);

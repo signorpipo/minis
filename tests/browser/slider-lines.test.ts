@@ -46,6 +46,8 @@ describe.each([1, 1.25, 1.5, 1.75, 2])("at pixel ratio %s", (ratio) => {
 				await page.locator(".debug-tab").click();
 				await page.mouse.move(1, 1);
 				await page.waitForTimeout(100);
+				// The panel is see-through: a piece behind it would be measured too.
+				await page.addStyleTag({ content: "canvas { visibility: hidden }" });
 				const panel = page.locator(".debug-panel");
 				// Every group open, so every line is there to measure.
 				await panel.locator("section").evaluateAll((sections) => {

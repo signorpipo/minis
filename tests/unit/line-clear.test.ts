@@ -107,6 +107,54 @@ describe("a piece that completes a line", () => {
 	});
 });
 
+describe("how a full line goes", () => {
+	const RULES = {
+		columns: 4,
+		rows: 14,
+		ticksPerRow: 48,
+		softDrop: 20,
+		hiddenRows: 2,
+		maxLifts: 15,
+	};
+	/** Every picture of the clear after an I is dropped onto an empty board. */
+	function frames() {
+		const before = startGame(RULES, ["I"]);
+		const game = stepGame(before, null, 0, 0, true);
+		const shown = new LineClear();
+		shown.tick(before, game);
+		const seen = [];
+		for (let tick = 0; tick < 200; tick++) {
+			shown.tick(game, game);
+			const drawn = shown.draw(game, { config, part: 0, lessMotion: false });
+			if (!drawn) break;
+			seen.push(drawn);
+		}
+		return seen;
+	}
+	const size = 1 - config.look.pieceGap.value / 100;
+
+	test("the piece squashes as it lands before anything goes", () => {
+		const landing = frames().filter(
+			({ bodies, vanishing }) => bodies.length === 1 && !vanishing.length,
+		);
+		const squashes = landing.map(({ gives }) => gives[0]?.squash ?? 0);
+		expect(Math.max(...squashes)).toBeGreaterThan(0.02);
+		expect(landing.length).toBeGreaterThan(12);
+	});
+
+	test("then the line squashes and widens, and its squares pop one by one", () => {
+		const lines = frames().filter(({ vanishing }) => vanishing.length === 1);
+		const flat = lines.at(-1)?.vanishing[0];
+		expect(flat?.width).toBeGreaterThan(3 + size);
+		expect(flat?.height).toBeLessThan(size);
+		const pops = frames().filter(({ vanishing }) => vanishing.length === 4);
+		const middle = pops[Math.floor(pops.length / 2)]?.vanishing ?? [];
+		expect(new Set(middle.map(({ width }) => width)).size).toBeGreaterThan(1);
+		for (const { width } of pops.at(-1)?.vanishing ?? [])
+			expect(width).toBeLessThan(0.2);
+	});
+});
+
 /** How good a board is for going on: few holes, low, and lines gone. */
 function score(game: Game): number {
 	const { columns, rows } = game.rules;

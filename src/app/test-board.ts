@@ -1,27 +1,37 @@
 import type { Game } from "../core/game";
 import type { Cell, PieceType } from "../core/pieces";
 
-// For trying line clears (designer, 2026-12-18): the dev server starts with rows
-// that each piece completes when dropped as it appears, so Space alone clears
-// one line twice, then two at once three times. Then the rows come back.
+// For trying line clears (designer, 2026-12-18): the dev server starts with
+// squares stacked at both sides and only long bars to come, so Space alone
+// clears one line each time. Then the squares come back.
 // Delete this file, and its use in main.ts, when the designer is done with it.
 
-export const TEST_ORDER: readonly PieceType[] = ["I", "I", "O", "O", "O"];
+export const TEST_ORDER: readonly PieceType[] = ["I"];
 
-/** How wide the hole in each row is, from the top. Narrower ones go below. */
-const HOLES = [4, 4, 2, 2, 2, 2, 2, 2];
+const HOLE = 4; // as wide as the I
+const ROOM = 4; // rows kept free above
 
-/** One row, on both sides of the hole the piece appears over. */
-function row(y: number, hole: number, columns: number): Cell[][] {
-	const left = Math.floor((columns - hole) / 2);
-	const run = (from: number, to: number): Cell[] =>
-		Array.from({ length: to - from }, (_, i) => ({ x: from + i, y }));
-	return [run(0, left), run(left + hole, columns)].filter((b) => b.length > 0);
+/** A block of cells, from its top left corner. */
+function block(x: number, y: number, width: number): Cell[] {
+	return Array.from({ length: width * 2 }, (_, i) => ({
+		x: x + (i % width),
+		y: y + Math.floor(i / width),
+	}));
+}
+
+/** Two rows of one side: squares, and an upright pair for an odd column. */
+function side(from: number, to: number, y: number): Cell[][] {
+	const blocks: Cell[][] = [];
+	for (let x = from; x < to; x += 2)
+		blocks.push(block(x, y, Math.min(2, to - x)));
+	return blocks;
 }
 
 export function withTestRows(game: Game): Game {
 	const { columns, rows } = game.rules;
-	const top = rows - HOLES.length;
-	const bodies = HOLES.flatMap((hole, i) => row(top + i, hole, columns));
+	const left = Math.floor((columns - HOLE) / 2);
+	const bodies: Cell[][] = [];
+	for (let y = rows - 2; y >= ROOM; y -= 2)
+		bodies.push(...side(0, left, y), ...side(left + HOLE, columns, y));
 	return { ...game, bodies };
 }
