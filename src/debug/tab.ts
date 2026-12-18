@@ -7,6 +7,7 @@ import "./tab.css";
 const PERCENT = 100;
 const MOST_STEP = 4; // css px: enough for Windows' 125, 150 and 175% scales
 const WHOLE = 1e-6;
+const SAMPLES = 30; // keyframes of the spring
 
 /**
  * The smallest distance that is whole in css px and in screen px. Rows that
@@ -104,8 +105,8 @@ export class DebugTab {
 	}
 
 	/**
-	 * Places it again, and gets there smoothly: the rows unfold or fold, the
-	 * menu goes a little too far, squashes back and settles.
+	 * Places it again, and gets there on one spring: the rows unfold past their
+	 * height and bounce back, and the whole menu squashes with them.
 	 */
 	private unfold(oldTop: number, was: readonly number[]): void {
 		if (!this.drawn) return;
@@ -113,37 +114,48 @@ export class DebugTab {
 		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 		const { motion } = this.drawn[1];
 		const top = this.panel.offsetTop;
-		const now = this.sections.map((section) => this.rowsHeight(section));
-		const timing = { duration: motion.openTime.value, easing: "ease-in-out" };
-		const past = motion.bounceHeight.value / PERCENT - 1;
+		const timing = { duration: motion.groupTime.value };
+		const times = Array.from({ length: SAMPLES + 1 }, (_, i) => i / SAMPLES);
+		// From 0 to 1, going past by the bounce a third of the way through.
+		const damping = -3 * Math.log(motion.groupBounce.value / PERCENT || 1e-4);
+		const spring = (at: number): number =>
+			at === 1 ? 1 : 1 - Math.exp(-damping * at) * Math.cos(3 * Math.PI * at);
 		this.sections.forEach((section, i) => {
 			const rows = section.querySelector("div");
 			const from = was[i] ?? 0;
-			const to = now[i] ?? 0;
+			const to = this.rowsHeight(section);
 			if (!rows || from === to) return;
 			const gap = Number.parseFloat(getComputedStyle(section).rowGap) || 0;
-			const size = (height: number, above: number) => ({
-				height: `${height}px`,
-				marginTop: `${above}px`,
-				overflow: "hidden",
-				display: "grid",
-				alignContent: "start",
-			});
-			// Folded, it takes no room, not even the gap above it.
-			const start = size(from, from === 0 ? -gap : 0);
-			const end = size(to, to === 0 ? -gap : 0);
-			const beyond = to > from ? [size(to * (1 + past * 2), 0)] : [];
-			rows.animate([start, ...beyond, end], timing);
+			rows.animate(
+				times.map((at) => {
+					// Folding away it has nowhere to go past, so it only eases.
+					const done = to > from ? spring(at) : 1 - (1 - at) ** 3;
+					const height = Math.max(0, from + (to - from) * done);
+					// Folded, it takes no room, not even the gap above it.
+					const whole = Math.max(from, to);
+					const share = whole > 0 ? Math.min(1, height / whole) : 0;
+					return {
+						height: `${height}px`,
+						marginTop: `${-gap * (1 - share)}px`,
+						overflow: "hidden",
+						display: "grid",
+						alignContent: "start",
+					};
+				}),
+				timing,
+			);
 		});
-		const squash = now.some((height, i) => height > (was[i] ?? 0))
-			? motion.bounceHeight.value
-			: motion.bounceWidth.value;
+		const squash = motion.groupSquash.value / PERCENT;
 		this.panel.animate(
-			[
-				{ top: `${oldTop}px`, transform: "scaleY(1)" },
-				{ transform: `scaleY(${squash / PERCENT})`, offset: 0.7 },
-				{ top: `${top}px`, transform: "scaleY(1)" },
-			],
+			times.map((at) => {
+				// Wide and low, then tall and narrow, dying away.
+				const wobble = squash * Math.sin(3 * Math.PI * at) * (1 - at);
+				return {
+					top: `${oldTop + (top - oldTop) * (1 - (1 - at) ** 3)}px`,
+					transform: `scale(${1 + wobble}, ${1 - wobble})`,
+					transformOrigin: "50% 0",
+				};
+			}),
 			timing,
 		);
 	}
@@ -260,6 +272,9 @@ export class DebugTab {
 		// Not getBoundingClientRect: that shrinks while the panel pops.
 		// As wide as its widest group, whichever is open: it only changes in height.
 		const open = this.sections.map((s) => s.classList.contains("is-open"));
+		// Its height with all folded: it's placed by that, so its top holds still.
+		for (const section of this.sections) section.classList.remove("is-open");
+		const folded = this.panel.offsetHeight;
 		for (const section of this.sections) section.classList.add("is-open");
 		const widest = this.panel.offsetWidth + 1;
 		this.sections.forEach((section, i) => {
@@ -278,7 +293,7 @@ export class DebugTab {
 		style.left = `${left}px`;
 		// No taller than the board, less the same gap.
 		style.maxHeight = `${card.height - 2 * gap}px`;
-		const middle = tab.y + (tab.height - this.panel.offsetHeight) / 2;
+		const middle = tab.y + (tab.height - folded) / 2;
 		const lowest = card.y + card.height - gap - this.panel.offsetHeight;
 		style.top = `${snap(Math.max(card.y + gap, Math.min(middle, lowest)))}px`;
 		// It grows out of the tab.

@@ -35,5 +35,5 @@ export const look = {
   shadowBlur: slider("Shadow softness", 16, { min: 0, max: 60, step: 1, unit: "px" }),
   panelTint: slider("Debug panel tint", 22, { min: 0, max: 50, step: 1, unit: "%" }),
   panelSolidness: slider("Debug panel solidness", 80, { min: 0, max: 100, step: 1, unit: "%" }),
-  panelBlur: slider("Debug panel blur", 8, { min: 0, max: 30, step: 1, unit: "px" }),
+  panelBlur: slider("Debug panel blur", 0, { min: 0, max: 30, step: 1, unit: "px" }),
 };
