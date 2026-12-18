@@ -91,6 +91,7 @@ function parts({ injectRiseTime, injectGoIn, injectHidden }: Config["motion"]) {
 export class Injection {
 	private since = 0; // ticks since the piece in play appeared
 	private flying = false;
+	private resting = false; // it has ground under it as it appears
 	private progress = 0; // of getting the next one out of sight, from 0 to 1
 	private setOff = 0; // how far it had got when this piece appeared
 	/** Where the turning middle is, from the middle of the shape as it appears. */
@@ -100,11 +101,13 @@ export class Injection {
 		this.launch(game);
 	}
 
-	private launch({ piece, bodies }: Game): void {
+	private launch(game: Game): void {
+		const { piece, bodies } = game;
 		this.since = 0;
 		this.setOff = this.progress;
 		this.progress = 0;
 		this.flying = piece !== null && hasWayIn(pieceOnBoard(piece), bodies);
+		this.resting = !canFall(game);
 		if (!piece) return;
 		const cells = pieceCells(piece.type, 0);
 		const xs = cells.map(({ x }) => x);
@@ -212,7 +215,8 @@ export class Injection {
 		if (above) return { waiting, flight: null, opacity: 0, soft: null };
 		const entry = entryTime(stepMs, motion);
 		const settle = motion.injectBounceTime.value;
-		const bulge = motion.injectBounce.value / PERCENT;
+		// Resting, it has its landing squash: a bounce too would double it.
+		const bulge = this.resting ? 0 : motion.injectBounce.value / PERCENT;
 		const out = Math.min(1, (ms - leftAbove) / entry);
 		const settled = bulge > 0 ? (ms - leftAbove - entry) / settle : out - 1;
 		if (out >= 1 && settled >= 1) {

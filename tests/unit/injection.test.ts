@@ -182,6 +182,22 @@ describe("around the injection", () => {
 		expect(frames.at(-1)?.opacity).toBe(1);
 	});
 
+	// Designer, 2026-12-18: at the top, the entry's bounce doubled the landing squash.
+	test("resting as it enters, it squashes once, like any landing", () => {
+		const start = startGame(RULES, ["O", "T"]);
+		if (!start.piece) throw new Error("no piece");
+		const under = pieceOnBoard(start.piece).map(({ x, y }) => ({
+			x,
+			y: y + 2,
+		}));
+		const frames = play({ ...start, bodies: [under] }, 40);
+		expect(canFall({ ...start, bodies: [under] })).toBe(false);
+		const flying = frames.filter(({ flight }) => flight);
+		expect(flying.length).toBeGreaterThan(0);
+		for (const { flight, drawn } of flying)
+			expect((flight?.height ?? 0) / drawn.height).toBeLessThanOrEqual(1.001);
+	});
+
 	test("slid off, it winds back with no jump", () => {
 		// The O lands on a post. Slid off just before the lock, it falls on.
 		const post = [10, 11, 12, 13].map((y) => ({ x: 5, y }));
