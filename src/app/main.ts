@@ -145,21 +145,14 @@ async function start(): Promise<void> {
 	let previewed: PieceType | null = nextType(game); // the shape above the board
 	let layout: BoardLayout;
 	const drawPile = (): void => {
-		cut(inBoard, game.bodies.some(above));
+		inBoard.show(1, game.bodies.some(above) ? softTop() : null);
 		pile.redraw(game.bodies, layout, current, theme());
 	};
-	// What starts above the board is seen only below the padding, also once locked.
-	const cut = (window: BoardWindow, below: boolean): void => {
-		const { card, cells } = layout;
-		const top = { ...card, y: cells.y, height: card.y + card.height - cells.y };
-		window.redraw(below ? { ...layout, card: top } : layout, current, theme());
-	};
+	// What reaches above the board keeps the soft top line, so it's never cut.
 	const above = (cells: readonly Cell[]): boolean =>
 		cells.some(({ y }) => y < 0);
-	const startsAbove = (): boolean =>
-		game.piece !== null && above(pieceOnBoard(game.piece));
+	const softTop = (): number => current.motion.injectFade.value / 100;
 	const drawPiece = (): void => {
-		cut(pieceWindow, startsAbove());
 		const shapes = game.piece ? [pieceOnBoard(game.piece)] : [];
 		falling.redraw(shapes, layout, current, theme());
 	};
@@ -195,7 +188,8 @@ async function start(): Promise<void> {
 			readouts.showNext(previewCells(), layout, current, theme());
 		}
 		readouts.poseNext(layout, waiting);
-		pieceWindow.show(opacity, soft);
+		const onTop = game.piece !== null && above(pieceOnBoard(game.piece));
+		pieceWindow.show(opacity, onTop ? softTop() : soft);
 		if (!game.piece) return;
 		const pose = flight ?? drawn;
 		falling.spin(
@@ -228,6 +222,8 @@ async function start(): Promise<void> {
 
 		layout = layoutBoard(width, height, current);
 		board.redraw(layout, current, theme());
+		inBoard.redraw(layout, current, theme());
+		pieceWindow.redraw(layout, current, theme());
 		drawPile();
 		drawPiece();
 		movePiece(0);
