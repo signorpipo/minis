@@ -20,7 +20,7 @@ import { Slam } from "../render/motion/slam";
 import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
 import { StartAgain } from "./start-again";
-import { TEST_ORDER, withTestRows } from "./test-board";
+import { TEST_ORDER, TEST_ROWS, withTestRows } from "./test-board";
 import { startUiMotion } from "./ui-motion";
 import "./style.css";
 
@@ -93,7 +93,14 @@ async function start(): Promise<void> {
 	const testRows = import.meta.hot !== undefined;
 	const newGame = (values: Config) =>
 		testRows ? withTestRows(emptyGame(values, TEST_ORDER)) : emptyGame(values);
-	let game = newGame(config);
+	const { board: size } = config;
+	let current: Config = testRows
+		? {
+				...config,
+				board: { ...size, rows: { ...size.rows, value: TEST_ROWS } },
+			}
+		: config;
+	let game = newGame(current);
 	let emptyFor = 0; // ticks, for the test rows to come back
 	const startAgain = new StartAgain(toTicks(config.speed.againAfter.value));
 	const clock = new FixedStep(config.speed.catchUp.value);
@@ -103,7 +110,6 @@ async function start(): Promise<void> {
 	app.stage.addChild(board, inBoard, readouts, pieceWindow);
 
 	// Left out of release builds: players don't get the debug panel.
-	let current: Config = config;
 	const setPieceGap = (value: number): void => {
 		const { look } = current;
 		current = {
@@ -114,7 +120,7 @@ async function start(): Promise<void> {
 	};
 	/** A slider for the board's size: it starts a new game on the new board. */
 	const sized = (key: "columns" | "rows") => ({
-		setting: config.board[key],
+		setting: current.board[key],
 		onRelease: true,
 		change: (value: number): void => {
 			const { board } = current;
@@ -159,7 +165,11 @@ async function start(): Promise<void> {
 							{ setting: config.look.pieceGap, change: setPieceGap },
 							moving("squish"),
 							lineWait,
+							moving("clearWobble"),
+							moving("clearIn"),
 							moving("clearSquish"),
+							moving("clearReach"),
+							moving("clearFlat"),
 							moving("clearTime"),
 						],
 					},
@@ -219,10 +229,14 @@ async function start(): Promise<void> {
 			layout,
 			current,
 			theme(),
-			clear?.seams,
+			clear?.jelly,
 		);
 		const { gives, press, finishing } = clear
-			? { gives: clear.gives, press: 1, finishing: null }
+			? {
+					gives: clear.gives,
+					press: clear.press ?? 1,
+					finishing: clear.finishing ?? null,
+				}
 			: (slamming ?? drawn);
 		pile.pose(bodies, gives, press, layout, current, finishing);
 		const { cells, card, cell } = layout;

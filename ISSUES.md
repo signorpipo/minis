@@ -20,7 +20,7 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#31**
+Next number: **#34**
 
 ## Open
 
@@ -234,7 +234,22 @@ Next number: **#31**
 - **Done when:** the designer agrees to new wording and both lines are changed.
 - **Notes:** Left as they are: Claude said it would ask before rewording the first.
 
+### #31 · Better way for cleared pieces to disappear
+- **Type:** task · **Status:** todo · **Opened:** 2026-12-18
+- **What:** The designer still doesn't like how the squares of a full line swell and vanish. To do after the squash is right for single lines, several lines and attached pieces.
+- **Done when:** they approve the new way.
+
+### #33 · Attached pieces squashing in a line clear
+- **Type:** task · **Status:** todo · **Opened:** 2026-12-18
+- **What:** A piece with one part in a full line and more above it: its foot is pushed sideways and joins the rest with a short slanted step. The designer "still" doesn't like it. Tried and rejected: the pieces above riding down, a stretch reaching high up the piece, a round bulge. They liked: flat sides, centred on the line, pushed outward only. A screenshot with a drawn line works well with them.
+- **Done when:** they approve how it looks.
+- **Notes:** The bend's height is the "Clear bend" slider. Single separate pieces are right already.
+
 ## Done
+
+### #32 · Line-clear tests were out of date
+- **Type:** task · **Status:** done · **Opened:** 2026-12-18 · **Closed:** 2026-12-18
+- **What:** The designer asked to skip tests while tuning; they were brought up to date at the end of the session, with the work committed.
 
 ### #27 · Merge the work since 0685320 into main
 - **Type:** chore · **Opened:** 2026-12-17 · **Closed:** 2026-12-18

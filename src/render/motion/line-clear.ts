@@ -8,12 +8,17 @@ import {
 	pieceOnBoard,
 } from "../../core/game";
 import type { Cell } from "../../core/pieces";
-import type { Seam, Vanishing } from "../minimal/vanish-view";
+import type { Vanishing } from "../minimal/vanish-view";
+import { fallPose } from "./fall-pose";
+import { glideLength } from "./glide";
+import { type Jelly, jelly, pushed, type Source } from "./jelly";
 import type { Give } from "./reaction";
-import { squishStrength, stepSquish } from "./squish";
+import { Slam, type SlamDrawn } from "./slam";
+import { stepSquish } from "./squish";
 
 const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 const PERCENT = 100;
+const EASE_STEP = 4; // ms, fine enough to look smooth
 
 type Body = readonly Cell[];
 
@@ -23,143 +28,132 @@ export interface ClearDrawn {
 	readonly bodies: readonly Body[];
 	/** For each of them, at a press of 1: below zero sink, it's higher up. */
 	readonly gives: readonly Give[];
-	/** The full lines and what hangs on to them, squashing, then going. */
+	/** The squares of the full lines, going. */
 	readonly vanishing: readonly Vanishing[];
-	readonly seams: readonly Seam[];
-	/** The piece in play is in the picture already: it hasn't locked yet. */
-	readonly hidesPiece: boolean;
+	/** The bodies in a full line, stretched. */
+	readonly jelly: readonly Jelly[];
+	/** The piece in play is in this picture already: it hasn't locked yet. */
+	readonly hidesPiece?: boolean;
+	/** While a dropped piece rushes down: how it is drawn. */
+	readonly press?: number;
+	readonly finishing?: SlamDrawn["finishing"] | null;
 }
 
 const STILL: Give = { sink: 0, squash: 0 };
 
-/** A board with full lines, sorted into what keeps its shape and what doesn't. */
-interface Sorted {
-	/** No cell in a full line: they only ride down. */
-	readonly whole: readonly Body[];
-	/** With cells in a full line, and the piece that has just landed. */
-	readonly squashing: readonly Body[];
-	readonly landed: Body;
-	/** The rows that are full. */
-	readonly full: readonly number[];
+/**
+ * A piece still coming into its cell, `ms` after it set off: as it moves into
+ * any other row, so the last step is no faster.
+ */
+function arriving(
+	board: readonly Body[],
+	ms: number,
+	stepMs: number,
+	config: Config,
+): ClearDrawn {
+	const index = board.length - 1;
+	const tau = config.motion.smoothing.value;
+	const at = (sinceMs: number) =>
+		fallPose(
+			{ sinceMs, untilMs: stepMs, stepMs, canFall: false },
+			board[index] ?? [],
+			config,
+		);
+	const glide = glideLength(stepMs, config.motion);
+	// Eased toward where it should be, as all of its motion is (piece-motion.ts).
+	let { lift, width, height } = at(0);
+	for (let t = 0; t < ms; t += EASE_STEP) {
+		const wanted = at(Math.min(glide, t + EASE_STEP));
+		const share = tau > 0 ? 1 - Math.exp(-EASE_STEP / tau) : 1;
+		lift += (wanted.lift - lift) * share;
+		width += (wanted.width - width) * share;
+		height += (wanted.height - height) * share;
+	}
+	return {
+		bodies: board,
+		gives: board.map(() => STILL),
+		vanishing: [],
+		jelly: [],
+		press: 0,
+		finishing: {
+			index,
+			angle: 0,
+			about: { x: 0, y: 0 },
+			aside: 0,
+			lift,
+			width,
+			height,
+		},
+	};
 }
 
-function sort(board: readonly Body[], step: Clear): Sorted {
-	const landed = board.at(-1) ?? [];
-	const full = step.rows;
-	const squashes = (body: Body): boolean =>
-		body === landed || body.some(({ y }) => full.includes(y));
-	return {
-		whole: board.filter((body) => !squashes(body)),
-		squashing: board.filter(squashes),
-		landed,
-		full,
+/** From one value to another, starting and ending slowly. */
+function swing(from: number, to: number, done: number): number {
+	const t = Math.min(1, Math.max(0, done));
+	return from + ((to - from) * (1 - Math.cos(Math.PI * t))) / 2;
+}
+
+// When the wobble turns, as shares of its time.
+const OUT = 0.2;
+const IN = 0.5;
+const WIDE = 0.85; // then it holds there until it goes
+
+/**
+ * The wobble of the piece that landed: out as it hits, squeezed in, and out
+ * again, as far as the line goes. 1 is the line fully stretched.
+ */
+function wobble(done: number, { motion }: Config): number {
+	const hit = motion.clearHit.value / PERCENT;
+	const squeeze = -motion.clearIn.value / PERCENT;
+	if (done <= 0) return 0;
+	// Fast into the hit, as a landing is.
+	if (done < OUT) return hit * Math.sin((Math.PI * done) / (2 * OUT));
+	if (done < IN) return swing(hit, squeeze, (done - OUT) / (IN - OUT));
+	return swing(squeeze, 1, (done - IN) / (WIDE - IN));
+}
+
+/** The landed piece pushes from where it is; with none, the board's middle. */
+function pushFrom(landed: Body | undefined, columns: number): Source {
+	return (row) => {
+		const xs = landed?.filter(({ y }) => y === row).map(({ x }) => x) ?? [];
+		if (xs.length === 0) return { left: columns / 2, right: columns / 2 };
+		return { left: Math.min(...xs), right: Math.max(...xs) + 1 };
 	};
 }
 
 /**
- * The full lines squashed down and widened, `strength` of the way. Only they
- * squash: what's above rides down on them. The landed piece also gets its usual
- * squash.
+ * The bodies in a full line, pulled out sideways. Only the line's part moves:
+ * each stays one piece, and all the rest stays where it is. The one that has
+ * just landed wobbles first; the others join as it goes out again.
  */
 function squashed(
-	{ whole, squashing, landed, full }: Sorted,
-	strength: number,
-	{ look, motion }: Config,
+	board: readonly Body[],
+	step: Clear,
+	landed: Body | undefined,
+	done: number,
+	columns: number,
+	config: Config,
 ): ClearDrawn {
-	const inset = look.pieceGap.value / PERCENT / 2;
-	const size = 1 - 2 * inset;
-	const by = (motion.clearSquish.value / PERCENT) * strength;
-	const usual = (motion.squish.value / PERCENT) * strength;
-	const short = look.seamInset.value / PERCENT;
-	/** How far down a cell in row `y` rides. */
-	const rides = (y: number): number =>
-		full.filter((row) => row > y).length * by * size;
-	const boxes: Vanishing[] = [];
-	const seams: Seam[] = [];
-
-	for (const body of squashing) {
-		const low = Math.max(...body.map(({ y }) => y));
-		const has = new Set(body.map(({ x, y }) => `${x},${y}`));
-		const at = ({ x, y }: Cell) => {
-			const line = full.includes(y);
-			let shift = rides(y);
-			let lost = line ? by * size : 0;
-			if (body === landed) {
-				for (let row = low; row > y; row--)
-					if (!full.includes(row)) shift += usual * size;
-				if (!line) lost = usual * size;
-			}
-			const wide = line ? (by * size) / 2 : 0;
-			const bottom = y + 1 - inset + shift;
-			return {
-				left: x + inset - (has.has(`${x - 1},${y}`) ? 0 : wide),
-				right: x + 1 - inset + (has.has(`${x + 1},${y}`) ? 0 : wide),
-				top: bottom - (size - lost),
-				bottom,
-			};
-		};
-		const box = (
-			left: number,
-			top: number,
-			right: number,
-			bottom: number,
-			round = 0,
-		): void => {
-			boxes.push({
-				left,
-				top,
-				width: right - left,
-				height: bottom - top,
-				round,
-			});
-		};
-		for (const cell of body) {
-			const { x, y } = cell;
-			const own = at(cell);
-			box(own.left, own.top, own.right, own.bottom, 1);
-			const middle = {
-				x: (own.left + own.right) / 2,
-				y: (own.top + own.bottom) / 2,
-			};
-			const beside = has.has(`${x + 1},${y}`) ? at({ x: x + 1, y }) : null;
-			const under = has.has(`${x},${y + 1}`) ? at({ x, y: y + 1 }) : null;
-			if (beside) {
-				box(middle.x, own.top, (beside.left + beside.right) / 2, own.bottom);
-				const across = (own.right + beside.left) / 2;
-				seams.push({
-					from: { x: across, y: own.top + short },
-					to: { x: across, y: own.bottom - short },
-				});
-			}
-			if (under) {
-				box(own.left, middle.y, own.right, (under.top + under.bottom) / 2);
-				const down = (own.bottom + under.top) / 2;
-				seams.push({
-					from: { x: own.left + short, y: down },
-					to: { x: own.right - short, y: down },
-				});
-			}
-			// Four together have no hole in the middle.
-			if (beside && under && has.has(`${x + 1},${y + 1}`)) {
-				const far = at({ x: x + 1, y: y + 1 });
-				box(
-					middle.x,
-					middle.y,
-					(far.left + far.right) / 2,
-					(far.top + far.bottom) / 2,
-				);
-			}
-		}
-	}
+	const source = pushFrom(landed, columns);
+	const inLine = (body: Body): boolean =>
+		body.some(({ y }) => step.rows.includes(y));
+	const its = wobble(done, config);
+	const others = done < IN ? 0 : Math.max(0, its);
+	// Until it's pushed, a neighbour is drawn as ever.
+	const moves = (body: Body): boolean =>
+		inLine(body) && (body === landed || others > 0);
+	const whole = board.filter((body) => !moves(body));
 	return {
 		bodies: whole,
-		gives: whole.map((body) => ({
-			sink: rides(Math.max(...body.map(({ y }) => y))),
-			squash: 0,
-		})),
-		vanishing: boxes,
-		seams,
-		hidesPiece: false,
+		gives: whole.map(() => STILL),
+		vanishing: [],
+		jelly: board
+			.filter(moves)
+			.map((body) =>
+				body === landed
+					? jelly(body, step.rows, its, config)
+					: jelly(body, step.rows, others, config, source),
+			),
 	};
 }
 
@@ -170,8 +164,11 @@ function squashed(
 function popped(
 	step: Clear,
 	done: number,
+	landed: Body | undefined,
+	columns: number,
 	{ look, motion }: Config,
 ): Vanishing[] {
+	const source = pushFrom(landed, columns);
 	const size = 1 - look.pieceGap.value / PERCENT;
 	const swell = motion.clearSwell.value / PERCENT;
 	const at = 0.4; // of the way: as big as it gets
@@ -180,20 +177,32 @@ function popped(
 			? 1 + swell * Math.sin((Math.PI * done) / (2 * at))
 			: (1 + swell) * (1 - ((done - at) / (1 - at)) ** 2);
 	const side = size * Math.max(0, scale);
-	return step.strips.flat().map(({ x, y }) => ({
-		left: x + 0.5 - side / 2,
-		top: y + 0.5 - side / 2,
-		width: side,
-		height: side,
-		round: 1 + Math.min(1, done / at),
-	}));
+	// It sets off as wide and flat as the wobble left it.
+	const eased = swing(0, 1, done / at);
+	const width = side * (1 + (motion.clearSquish.value / PERCENT) * (1 - eased));
+	const flat = (motion.clearFlat.value / PERCENT) * (1 - eased);
+	const height = side * (1 - flat);
+	const shove = (motion.clearSquish.value / PERCENT) * (1 - eased);
+	return step.strips.flat().map(({ x, y }) => {
+		// What was shoved sets off where the shove left it, no wider.
+		const from = source(y);
+		const way = landed ? pushed(x, x + 1, from) : x < columns / 2 ? -1 : 1;
+		const wide = way ? side : width;
+		return {
+			left: x + 0.5 + way * shove - wide / 2,
+			top: y + 0.5 - height / 2 + (size * flat) / 2,
+			width: wide,
+			height,
+			round: 1 + eased,
+		};
+	});
 }
 
 /**
- * Line clears, picture only: the rules are done already. As the landed piece
- * squashes, the full lines squash with it, then go all at once, and what's left
- * falls, faster all the way, and squashes a little as it lands. A new lock cuts
- * it short.
+ * Line clears, picture only: the rules are done already. As the piece lands it
+ * wobbles out, in and out again, taking the whole line with it, and they go all
+ * at once; what's left falls, faster all the way, and squashes a little as it
+ * lands. A new lock cuts it short.
  */
 export class LineClear {
 	private steps: readonly Clear[] = [];
@@ -201,11 +210,15 @@ export class LineClear {
 	private locked: readonly Body[] = [];
 	private after: readonly Body[] = [];
 	private slam = 0;
+	/** A hard drop comes down exactly as one that clears nothing. */
+	private drop = new Slam();
 	private ticks = 0;
 	/** Ticks a piece that will complete a line has been down, not locked yet. */
 	private waited = 0;
-	/** How long it had been squashing when it locked. */
+	/** How long it had been down when it locked. */
 	private already = 0;
+	/** It dropped onto its line, and didn't slide there. */
+	private fell = false;
 	/** Kept between pictures, so a list is only redrawn as it changes. */
 	private lists = new Map<string, Body[]>();
 
@@ -214,7 +227,10 @@ export class LineClear {
 		this.ticks++;
 		if (game.bodies === before.bodies) {
 			const down = game.piece && !canFall(game) && completesLine(game);
+			if (down && this.waited === 0)
+				this.fell = (before.piece?.y ?? 0) < (game.piece?.y ?? 0);
 			this.waited = down ? this.waited + 1 : 0;
+			this.drop.tick({ ...game, slam: null, clears: null });
 			return;
 		}
 		this.already = this.waited * MS_PER_TICK;
@@ -225,6 +241,9 @@ export class LineClear {
 		this.locked = game.clears?.locked ?? [];
 		this.slam = game.slam ?? 0;
 		this.after = game.bodies;
+		this.drop = new Slam();
+		if (this.slam > 0)
+			this.drop.tick({ ...game, bodies: this.locked, clears: null });
 	}
 
 	/** None when nothing is clearing. */
@@ -242,17 +261,33 @@ export class LineClear {
 			return null;
 		}
 		const { motion } = config;
-		const length = motion.landTime.value;
-		const curve = (ms: number): number => squishStrength(ms, length, motion);
+		const length = motion.clearWobble.value;
+		// The wobble starts once the piece is in its cell.
+		const stepMs = game.rules.ticksPerRow * MS_PER_TICK;
+		const settle = this.fell
+			? glideLength(stepMs, motion) + 3 * motion.smoothing.value
+			: 0;
+
 		if (this.steps.length === 0) {
-			// Down on its line and not locked yet: they squash together already.
+			// Down on its line and not locked yet: it wobbles already.
 			if (this.waited === 0 || !game.piece) return null;
-			const board = [...game.bodies, pieceOnBoard(game.piece)];
+			const touched = (this.waited - 1 + part) * MS_PER_TICK;
+			const piece = pieceOnBoard(game.piece);
+			const board = [...game.bodies, piece];
 			const { columns, rows } = game.rules;
 			const step = clearLines(board, columns, rows).steps[0];
 			if (!step) return null;
-			const ms = (this.waited + part) * MS_PER_TICK;
-			const drawn = squashed(sort(board, step), curve(ms), config);
+			const drawn =
+				touched < settle
+					? arriving(board, touched, stepMs, config)
+					: squashed(
+							board,
+							step,
+							piece,
+							(touched - settle) / length,
+							columns,
+							config,
+						);
 			return {
 				...drawn,
 				bodies: this.list(`waiting ${JSON.stringify(drawn.bodies)}`, () => [
@@ -264,41 +299,66 @@ export class LineClear {
 
 		let ms = (this.ticks + part) * MS_PER_TICK;
 		if (this.slam > 0) {
-			const travel = motion.slamTime.value;
-			if (ms < travel) {
-				const left = this.slam * (1 - (ms / travel) ** 2);
-				const gives = this.locked.map((_, i) => ({
-					sink: i === this.locked.length - 1 ? -left : 0,
-					squash: 0,
-				}));
-				return this.plain(this.locked, gives);
+			if (ms < motion.slamTime.value) {
+				const board = { ...game, bodies: this.locked };
+				const drawn = this.drop.draw(board, { config, part, lessMotion });
+				if (drawn) {
+					return {
+						...this.plain(this.locked, drawn.gives),
+						press: drawn.press,
+						finishing: drawn.finishing,
+					};
+				}
 			}
-			ms -= travel;
+			ms = Math.max(0, ms - motion.slamTime.value);
 		} else {
 			ms += this.already;
+			if (ms < settle) {
+				const drawn = arriving(this.locked, ms, stepMs, config);
+				return {
+					...drawn,
+					bodies: this.list("arriving", () => [...drawn.bodies]),
+				};
+			}
+			ms -= settle;
 		}
+		// A later line of a chain has no landing: it starts as it stretches out.
+		const later = length * IN;
 
 		const pop = motion.clearTime.value;
 		const fall = motion.clearFallTime.value;
 		const land = motion.squishTime.value;
-		const each = length + pop + fall;
-		const last = this.steps.length - 1;
-		const index = Math.min(last, Math.floor(ms / each));
+		const first = length + pop + fall;
+		const each = first - later;
+		const count = this.steps.length;
+		const index =
+			ms < first ? 0 : Math.min(count - 1, 1 + Math.floor((ms - first) / each));
 		const step = this.steps[index];
-		if (!step || ms >= this.steps.length * each + land) {
+		if (!step || ms >= first + (count - 1) * each + land) {
 			this.steps = [];
 			return null;
 		}
-		let at = ms - index * each;
+		// Where it is in this step's own time, as if it had a landing.
+		let at = index === 0 ? ms : ms - first - (index - 1) * each + later;
 
 		if (at < length) {
 			// The board this step starts from: the last one's, fallen.
 			const previous = this.steps[index - 1];
 			const board = previous ? this.fallen(index - 1, previous) : this.locked;
-			const drawn = squashed(sort(board, step), curve(at), config);
+			const landed = previous ? undefined : board.at(-1);
+			const drawn = squashed(
+				board,
+				step,
+				landed,
+				at / length,
+				game.rules.columns,
+				config,
+			);
 			return {
 				...drawn,
-				bodies: this.list(`squash ${index}`, () => [...drawn.bodies]),
+				bodies: this.list(`squash ${index} ${drawn.bodies.length}`, () => [
+					...drawn.bodies,
+				]),
 			};
 		}
 		at -= length;
@@ -309,7 +369,13 @@ export class LineClear {
 					bodies,
 					bodies.map(() => STILL),
 				),
-				vanishing: popped(step, at / pop, config),
+				vanishing: popped(
+					step,
+					at / pop,
+					index === 0 ? this.locked.at(-1) : undefined,
+					game.rules.columns,
+					config,
+				),
 			};
 		}
 		at -= pop;
@@ -325,7 +391,7 @@ export class LineClear {
 	}
 
 	private plain(bodies: readonly Body[], gives: readonly Give[]): ClearDrawn {
-		return { bodies, gives, vanishing: [], seams: [], hidesPiece: false };
+		return { bodies, gives, vanishing: [], jelly: [] };
 	}
 
 	/** What's left of a step, where it has fallen to. */

@@ -11,6 +11,7 @@ import {
 	stepGame,
 } from "../../src/core/game";
 import { type Cell, PIECE_TYPES } from "../../src/core/pieces";
+import { type Jelly, jelly } from "../../src/render/motion/jelly";
 import { LineClear } from "../../src/render/motion/line-clear";
 
 // PLAN.md, feature 11. Whole boards written as pictures: a letter for each body.
@@ -135,20 +136,21 @@ describe("how a full line goes", () => {
 		}
 		return seen;
 	}
-	/** The line squashing: boxes lower than a cell, square cornered ones too. */
-	const widest = (boxes: readonly { left: number; width: number }[]) =>
-		Math.max(...boxes.map(({ left, width }) => left + width)) -
-		Math.min(...boxes.map(({ left }) => left));
+	/** From the leftmost point of the squashing bodies to the rightmost. */
+	const widest = (bodies: readonly Jelly[]): number => {
+		const xs = bodies.flatMap(({ loops }) =>
+			loops.flatMap(({ points }) => points.map(({ x }) => x)),
+		);
+		return Math.max(...xs) - Math.min(...xs);
+	};
 
 	test("the line squashes and widens, then all its squares go at once", () => {
 		const all = frames();
-		const squashing = all.filter(({ seams }) => seams.length > 0);
+		const squashing = all.filter(({ jelly }) => jelly.length > 0);
 		expect(
-			Math.max(...squashing.map(({ vanishing }) => widest(vanishing))),
+			Math.max(...squashing.map(({ jelly }) => widest(jelly))),
 		).toBeGreaterThan(3 + size);
-		const pops = all.filter(
-			({ seams, vanishing }) => !seams.length && vanishing.length,
-		);
+		const pops = all.filter(({ vanishing }) => vanishing.length > 0);
 		expect(pops.length).toBeGreaterThan(8);
 		for (const { vanishing } of pops) {
 			expect(vanishing).toHaveLength(4);
@@ -157,7 +159,7 @@ describe("how a full line goes", () => {
 		expect(pops.at(-1)?.vanishing[0]?.width).toBeLessThan(0.3);
 	});
 
-	test("a piece that falls onto its line squashes it before the lock, and goes on", () => {
+	test("a piece that falls onto its line wobbles before the lock, and goes on", () => {
 		let game = startGame(RULES, ["I"]);
 		const shown = new LineClear();
 		const widths: number[] = [];
@@ -167,16 +169,34 @@ describe("how a full line goes", () => {
 			game = stepGame(game);
 			shown.tick(before, game);
 			const drawn = draw(shown, game);
-			if (!drawn) continue;
-			if (drawn.hidesPiece) hidden++;
-			widths.push(widest(drawn.vanishing));
+			if (drawn?.hidesPiece) hidden++;
+			if (!drawn?.jelly.length) continue;
+			widths.push(widest(drawn.jelly));
 		}
+		// Drawn by the clear from the moment it touches down.
 		expect(hidden).toBeGreaterThan(5);
-		// No jump back as it locks.
-		for (let i = 1; i < 12; i++)
+		// No jump as it locks.
+		for (let i = 1; i < 20; i++)
 			expect(Math.abs((widths[i] ?? 0) - (widths[i - 1] ?? 0))).toBeLessThan(
 				0.1,
 			);
+	});
+
+	test("a piece beside the landed one is pushed away, to that side only", () => {
+		const source = () => ({ left: 2, right: 6 });
+		const across = (x: number): number[] => {
+			const { loops } = jelly([{ x, y: 0 }], [0], 1, config, source);
+			const xs = loops.flatMap(({ points }) => points.map((point) => point.x));
+			return [Math.min(...xs) - x, Math.max(...xs) - (x + 1)];
+		};
+		const inset = (1 - size) / 2;
+		const push = config.motion.clearSquish.value / 100;
+		const [leftA, rightA] = across(0);
+		expect(leftA).toBeCloseTo(inset - push);
+		expect(rightA).toBeCloseTo(-inset - push);
+		const [leftB, rightB] = across(7);
+		expect(leftB).toBeCloseTo(inset + push);
+		expect(rightB).toBeCloseTo(-inset + push);
 	});
 });
 

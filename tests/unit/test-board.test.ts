@@ -3,7 +3,7 @@ import { TEST_ORDER, withTestRows } from "../../src/app/test-board";
 import { startGame, stepGame } from "../../src/core/game";
 
 test.each([4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14])(
-	"%i wide: just dropping clears one line each time, ten times",
+	"%i wide: just dropping clears one line each time, eleven times",
 	(columns) => {
 		let game = withTestRows(
 			startGame(
@@ -18,7 +18,7 @@ test.each([4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14])(
 				TEST_ORDER,
 			),
 		);
-		for (let drop = 1; drop <= 10; drop++) {
+		for (let drop = 1; drop <= 11; drop++) {
 			game = stepGame(game, null, 0, 0, true);
 			expect(game.lines).toBe(drop);
 		}
