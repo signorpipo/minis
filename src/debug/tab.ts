@@ -262,14 +262,12 @@ export class DebugTab {
 		});
 		const { style } = this.panel;
 		style.setProperty("--rest", look.sliderTrack[theme]);
-		style.setProperty("--ground", look.card[theme]);
 		for (const [name, size] of [
 			["--between-rows", betweenRows],
 			["--row-gap", nameGap],
 			["--slider", slider],
 			// In whole steps too, so the rows below stay on whole pixels.
 			["--heading-room", inSteps(ui.panelHeadingRoom.value * uiScale)],
-			["--bar-corner", ui.panelCorner.value * uiScale],
 			["--track", track / ratio],
 			["--thumb", thumb / ratio],
 		] as const) {
