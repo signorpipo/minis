@@ -8,6 +8,14 @@ const PERCENT = 100;
 const MOST_STEP = 4; // css px: enough for Windows' 125, 150 and 175% scales
 const WHOLE = 1e-6;
 const SAMPLES = 30; // keyframes of the spring
+const TIMES = Array.from({ length: SAMPLES + 1 }, (_, i) => i / SAMPLES);
+
+/** From 0 to 1, going past by the bounce (%) a third of the way through. */
+function spring(bounce: number): (at: number) => number {
+	const damping = -3 * Math.log(bounce / PERCENT || 1e-4);
+	return (at) =>
+		at === 1 ? 1 : 1 - Math.exp(-damping * at) * Math.cos(3 * Math.PI * at);
+}
 
 /**
  * The smallest distance that is whole in css px and in screen px. Rows that
@@ -39,6 +47,9 @@ export class DebugTab {
 	private readonly panel = document.createElement("div");
 	private readonly sections: HTMLElement[] = [];
 	private drawn: Parameters<DebugTab["redraw"]> | null = null;
+	/** Which side of the tab it was drawn on last. */
+	private beside: boolean | null = null;
+	private slide: Animation | null = null;
 
 	constructor(groups: readonly Group[]) {
 		this.element.type = "button";
@@ -115,20 +126,16 @@ export class DebugTab {
 		const { motion } = this.drawn[1];
 		const top = this.panel.offsetTop;
 		const timing = { duration: motion.groupTime.value };
-		const times = Array.from({ length: SAMPLES + 1 }, (_, i) => i / SAMPLES);
-		// From 0 to 1, going past by the bounce a third of the way through.
-		const damping = -3 * Math.log(motion.groupBounce.value / PERCENT || 1e-4);
-		const spring = (at: number): number =>
-			at === 1 ? 1 : 1 - Math.exp(-damping * at) * Math.cos(3 * Math.PI * at);
+		const rise = spring(motion.groupBounce.value);
 		this.sections.forEach((section, i) => {
 			const rows = section.querySelector("div");
 			const from = was[i] ?? 0;
 			const to = this.rowsHeight(section);
 			if (!rows || from === to) return;
 			const gap = Number.parseFloat(getComputedStyle(section).rowGap) || 0;
-			const frames = times.map((at) => {
+			const frames = TIMES.map((at) => {
 				// Folding away it has nowhere to go past, so it only eases.
-				const done = to > from ? spring(at) : 1 - (1 - at) ** 3;
+				const done = to > from ? rise(at) : 1 - (1 - at) ** 3;
 				const height = Math.max(0, from + (to - from) * done);
 				// Folded, it takes no room, not even the gap above it.
 				const whole = Math.max(from, to);
@@ -152,7 +159,7 @@ export class DebugTab {
 		});
 		const squash = motion.groupSquash.value / PERCENT;
 		this.panel.animate(
-			times.map((at) => {
+			TIMES.map((at) => {
 				// Wide and low, then tall and narrow, dying away.
 				const wobble = squash * Math.sin(3 * Math.PI * at) * (1 - at);
 				return {
@@ -296,6 +303,9 @@ export class DebugTab {
 		const beside = room >= wanted;
 		const left = beside ? tab.x - gap - wanted : card.x + gap;
 		style.width = `${wanted}px`;
+		// Where it is on screen now, halfway across or not.
+		const moved = Number.parseFloat(getComputedStyle(this.panel).translate);
+		const oldLeft = Number.parseFloat(style.left) + (moved || 0);
 		style.left = `${left}px`;
 		// No taller than the board, less the same gap.
 		style.maxHeight = `${card.height - 2 * gap}px`;
@@ -305,5 +315,28 @@ export class DebugTab {
 		// It grows out of the tab.
 		const from = beside ? tab.x : tab.x + tab.width;
 		style.transformOrigin = `${from - left}px 50%`;
+		const changed = this.beside !== null && this.beside !== beside;
+		this.beside = beside;
+		if (changed) this.slideAcross(oldLeft - left, config);
+	}
+
+	/** To the tab's other side: stretched on the way, squished as it lands. */
+	private slideAcross(away: number, { motion }: Config): void {
+		this.slide?.cancel();
+		if (this.panel.classList.contains("is-closed")) return;
+		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		const arrive = spring(motion.sideBounce.value);
+		const squash = motion.sideSquash.value / PERCENT;
+		this.slide = this.panel.animate(
+			TIMES.map((at) => {
+				const wobble = squash * Math.sin(3 * Math.PI * at) * (1 - at);
+				return {
+					translate: `${away * (1 - arrive(at))}px 0`,
+					scale: `${1 + wobble} ${1 - wobble}`,
+					transformOrigin: "50% 50%",
+				};
+			}),
+			{ duration: motion.sideTime.value },
+		);
 	}
 }

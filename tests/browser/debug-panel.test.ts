@@ -143,11 +143,21 @@ describe.each(["no-preference", "reduce"] as const)(
 				const widths: number[] = [];
 				for (let width = 900; width >= 500; width -= 10) {
 					await page.setViewportSize({ width, height: 809 });
+					await page.evaluate(() => new Promise(requestAnimationFrame));
+					const sliding = await moving(page, ".debug-panel");
 					await atRest(page);
 					const { tab, uiScale } = layoutBoard(width, 809, config);
 					const box = await panel.boundingBox();
 					if (!box) throw new Error("no panel");
-					sides.add(box.x < tab.x);
+					const beside = box.x < tab.x;
+					// It slides only as it changes sides.
+					const flipped = sides.size > 0 && !sides.has(beside);
+					if (flipped && reducedMotion === "no-preference") {
+						expect(sliding, `at ${width}`).toBeGreaterThan(0);
+					} else if (reducedMotion === "reduce") {
+						expect(sliding, `at ${width}`).toBe(0);
+					}
+					sides.add(beside);
 					widths.push(box.width / uiScale);
 				}
 				expect([...sides].sort()).toEqual([false, true]);
