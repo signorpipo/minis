@@ -107,7 +107,8 @@ describe("left and right", () => {
 				const used = new Set(cells.map(({ x, y }) => `${x},${y}`));
 				if (used.size !== cells.length) broken = `overlap: ${run}, ${tick}`;
 				for (const { x, y } of cells) {
-					if (x < 0 || x > 9 || y < 0 || y > 13)
+					// Above the top line is allowed: a piece with no room starts there.
+					if (x < 0 || x > 9 || y < -2 || y > 13)
 						broken = `outside: run ${run}, tick ${tick}`;
 				}
 			}

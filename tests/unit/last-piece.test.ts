@@ -1,51 +1,45 @@
 import { describe, expect, test } from "vitest";
-import { config } from "../../src/config";
 import {
-	type Game,
-	lastPiece,
+	nextAppears,
 	pieceOnBoard,
 	startGame,
 	stepGame,
 } from "../../src/core/game";
-import { lastEntry } from "../../src/render/motion/last-entry";
 
-// Designer, 2026-12-18: "I want them to enter in a way even partially, and then lose".
-function over(columns: number, rows: number): Game {
-	let game = startGame({
-		columns,
-		rows,
-		ticksPerRow: 8,
-		softDrop: 8,
-		hiddenRows: 2,
-		maxLifts: 15,
+// Designer, 2026-12-18: "pretend you have another line", and it enters as a normal piece.
+const rules = (columns: number, rows: number) => ({
+	columns,
+	rows,
+	ticksPerRow: 8,
+	softDrop: 8,
+	hiddenRows: 2,
+	maxLifts: 15,
+});
+
+describe("a piece with no room", () => {
+	test("starts a line higher, with its lowest row inside", () => {
+		// 6 rows: I, O and T take five, so the S has one line left.
+		let game = startGame(rules(10, 6));
+		while (game.bodies.length < 3) game = stepGame(game);
+		if (!game.piece) throw new Error("it didn't appear");
+		const ys = pieceOnBoard(game.piece).map(({ y }) => y);
+		expect([Math.min(...ys), Math.max(...ys)]).toEqual([-1, 0]);
 	});
-	while (game.piece) {
-		expect(lastPiece(game)).toBeNull();
-		game = stepGame(game);
-	}
-	return game;
-}
 
-describe("the piece that ends the game", () => {
-	test("on every size some of it is inside the board, and it's never over it all", () => {
+	test("on every size: it's promised, it's partly inside, and the game ends", () => {
 		for (let columns = 4; columns <= 14; columns++)
 			for (let rows = 3; rows <= 20; rows++) {
-				const game = over(columns, rows);
-				const last = lastPiece(game);
-				if (!last) throw new Error("no last piece");
-				const lowest = Math.max(...pieceOnBoard(last).map(({ y }) => y));
-				expect(lowest, `${columns} x ${rows}`).toBeGreaterThanOrEqual(0);
+				let game = startGame(rules(columns, rows));
+				for (let tick = 0; game.piece && tick < 5000; tick++) {
+					const promised = nextAppears(game);
+					const before = game;
+					game = stepGame(game);
+					if (game.bodies !== before.bodies)
+						expect(game.piece).toEqual(promised);
+					if (game.piece)
+						expect(pieceOnBoard(game.piece).some(({ y }) => y >= 0)).toBe(true);
+				}
+				expect(game.piece, `${columns} x ${rows}`).toBeNull();
 			}
-	});
-
-	test("it fades and grows in, and ends at rest", () => {
-		expect(lastEntry(0, 1.3, config).opacity).toBe(0);
-		expect(lastEntry(0, 1.3, config).lift).toBeCloseTo(1.3);
-		expect(lastEntry(10_000, 1.3, config)).toEqual({
-			soft: null,
-			lift: 0,
-			size: 1,
-			opacity: 1,
-		});
 	});
 });

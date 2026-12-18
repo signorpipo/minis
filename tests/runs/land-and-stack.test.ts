@@ -97,7 +97,8 @@ test.each(
 			const used = new Set(cells.map(({ x, y }) => `${x},${y}`));
 			if (used.size !== cells.length) broken = `overlap at tick ${ticks}`;
 			for (const { x, y } of cells) {
-				if (x < 0 || x >= columns || y < 0 || y >= rows)
+				// Above the top line is allowed: a piece with no room starts there.
+				if (x < 0 || x >= columns || y < -2 || y >= rows)
 					broken = `outside at tick ${ticks}`;
 			}
 			const landed = game.bodies.at(-1);

@@ -130,38 +130,34 @@ export function nextAppears(game: Game): Piece | null {
 	if (!piece || !type) return null;
 	const body = pieceOnBoard(piece);
 	if (body.every(({ y }) => y < 0)) return null;
-	const coming = appear(type, rules.columns);
-	return fits(pieceOnBoard(coming), [...bodies, body], rules) ? coming : null;
+	return spawn(type, rules, [...bodies, body]);
 }
 
 /**
- * Once it's game over: the piece that had no room, so it can be shown coming in.
- * It's moved up out of the way, but never so far that nothing of it is inside
- * the board: its lowest row stays in the top row, behind what's there. None
- * while playing.
+ * Where a new piece appears. With no room it starts higher, as if there were
+ * another line above the board, as long as some of it is still inside. None if
+ * not even that: game over.
  */
-export function lastPiece({ piece, order, bodies, rules }: Game): Piece | null {
-	if (piece) return null;
-	const covers = (it: Piece): boolean =>
-		pieceOnBoard(it).some(({ x, y }) =>
-			bodies.some((body) => body.some((c) => c.x === x && c.y === y)),
-		);
-	let last = appear(typeInTurn(order, bodies.length), rules.columns);
-	const inside = (it: Piece): boolean =>
-		pieceOnBoard(it).some(({ y }) => y > 0);
-	while (covers(last) && inside(last)) last = { ...last, y: last.y - 1 };
-	return last;
+function spawn(
+	type: PieceType,
+	rules: Rules,
+	bodies: Game["bodies"],
+): Piece | null {
+	let piece = appear(type, rules.columns);
+	while (!fits(pieceOnBoard(piece), bodies, rules)) {
+		piece = { ...piece, y: piece.y - 1 };
+		if (!pieceOnBoard(piece).some(({ y }) => y >= 0)) return null;
+	}
+	return piece;
 }
 
 /** Brings in the next piece, or none if it has no room to appear. */
 function nextPiece(game: Game): Game {
 	const { rules, order, bodies } = game;
 	const type = typeInTurn(order, bodies.length);
-	const piece = appear(type, rules.columns);
-	const room = fits(pieceOnBoard(piece), bodies, rules);
 	return {
 		...game,
-		piece: room ? piece : null,
+		piece: spawn(type, rules, bodies),
 		restedAt: NEVER_RESTED,
 		lifts: 0,
 		untilFall: rules.ticksPerRow,

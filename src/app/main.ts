@@ -3,7 +3,7 @@ import "@fontsource/nunito/latin-800.css";
 import { Application } from "pixi.js";
 import { type Config, config } from "../config";
 import { softDropUnits, toTicks } from "../config/ticks";
-import { lastPiece, nextType, pieceOnBoard, startGame } from "../core/game";
+import { nextType, pieceOnBoard, startGame } from "../core/game";
 import { type Cell, type PieceType, pieceCells } from "../core/pieces";
 import { Keys } from "../input/keys";
 import { BoardView, type Theme } from "../render/minimal/board-view";
@@ -13,7 +13,6 @@ import { type BoardLayout, layoutBoard } from "../render/minimal/layout";
 import { PileView } from "../render/minimal/pile-view";
 import { ReadoutsView } from "../render/minimal/readouts-view";
 import { Injection } from "../render/motion/injection";
-import { lastEntry } from "../render/motion/last-entry";
 import { PieceMotion } from "../render/motion/piece-motion";
 import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
@@ -144,31 +143,24 @@ async function start(): Promise<void> {
 	let motion = new PieceMotion(game);
 	let injection = new Injection(game);
 	let previewed: PieceType | null = nextType(game); // the shape above the board
-	let overMs = 0; // since it was game over
-	let underPadding = false; // the last piece is seen only below the padding
-
-	/** Where the piece in play shows: the whole card, or only below its padding. */
-	const cutPiece = (below: boolean): void => {
-		const { card, cells } = layout;
-		const cut = {
-			...card,
-			y: cells.y,
-			height: card.y + card.height - cells.y,
-		};
-		underPadding = below;
-		pieceWindow.redraw(
-			below ? { ...layout, card: cut } : layout,
-			current,
-			theme(),
-		);
-	};
 	let layout: BoardLayout;
 	const drawPile = (): void => {
+		cut(inBoard, game.bodies.some(above));
 		pile.redraw(game.bodies, layout, current, theme());
 	};
+	// What starts above the board is seen only below the padding, also once locked.
+	const cut = (window: BoardWindow, below: boolean): void => {
+		const { card, cells } = layout;
+		const top = { ...card, y: cells.y, height: card.y + card.height - cells.y };
+		window.redraw(below ? { ...layout, card: top } : layout, current, theme());
+	};
+	const above = (cells: readonly Cell[]): boolean =>
+		cells.some(({ y }) => y < 0);
+	const startsAbove = (): boolean =>
+		game.piece !== null && above(pieceOnBoard(game.piece));
 	const drawPiece = (): void => {
-		const shown = game.piece ?? lastPiece(game);
-		const shapes = shown ? [pieceOnBoard(shown)] : [];
+		cut(pieceWindow, startsAbove());
+		const shapes = game.piece ? [pieceOnBoard(game.piece)] : [];
 		falling.redraw(shapes, layout, current, theme());
 	};
 
@@ -203,33 +195,6 @@ async function start(): Promise<void> {
 			readouts.showNext(previewCells(), layout, current, theme());
 		}
 		readouts.poseNext(layout, waiting);
-		const last = lastPiece(game);
-		if (last) {
-			overMs += elapsedMs;
-			const cells = pieceOnBoard(last);
-			const bottom = Math.max(...cells.map(({ y }) => y + 1));
-			const entry = lastEntry(
-				lessMotion.matches ? Number.POSITIVE_INFINITY : overMs,
-				bottom,
-				current,
-			);
-			// Behind the pile: what it can't get past covers it.
-			app.stage.addChildAt(pieceWindow, app.stage.getChildIndex(inBoard));
-			if (!underPadding) cutPiece(true);
-			pieceWindow.show(entry.opacity, entry.soft);
-			falling.spin({ x: 0, y: 0 }, 0);
-			falling.pose(
-				bottomMiddle(cells, layout, current),
-				entry.lift * layout.cell,
-				entry.size,
-				entry.size,
-				0,
-			);
-			return;
-		}
-		overMs = 0;
-		if (underPadding) cutPiece(false);
-		app.stage.addChild(pieceWindow);
 		pieceWindow.show(opacity, soft);
 		if (!game.piece) return;
 		const pose = flight ?? drawn;
@@ -263,8 +228,6 @@ async function start(): Promise<void> {
 
 		layout = layoutBoard(width, height, current);
 		board.redraw(layout, current, theme());
-		inBoard.redraw(layout, current, theme());
-		cutPiece(false);
 		drawPile();
 		drawPiece();
 		movePiece(0);
