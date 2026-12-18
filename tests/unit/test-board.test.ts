@@ -1,20 +1,29 @@
 import { expect, test } from "vitest";
-import { withTestRow } from "../../src/app/test-board";
+import { TEST_ORDER, withTestRows } from "../../src/app/test-board";
 import { startGame, stepGame } from "../../src/core/game";
 
 test.each([4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14])(
-	"%i wide: dropping the first piece completes one line",
+	"%i wide: just dropping clears one, one, then two lines at a time",
 	(columns) => {
-		const game = withTestRow(
-			startGame({
-				columns,
-				rows: 14,
-				ticksPerRow: 48,
-				softDrop: 20,
-				hiddenRows: 2,
-				maxLifts: 15,
-			}),
+		let game = withTestRows(
+			startGame(
+				{
+					columns,
+					rows: 14,
+					ticksPerRow: 48,
+					softDrop: 20,
+					hiddenRows: 2,
+					maxLifts: 15,
+				},
+				TEST_ORDER,
+			),
 		);
-		expect(stepGame(game, null, 0, 0, true).lines).toBe(1);
+		const lines = TEST_ORDER.map(() => {
+			const before = game.lines;
+			game = stepGame(game, null, 0, 0, true);
+			return game.lines - before;
+		});
+		expect(lines).toEqual([1, 1, 2, 2, 2]);
+		expect(game.bodies).toEqual([]);
 	},
 );

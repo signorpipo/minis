@@ -2,7 +2,7 @@ import "@fontsource/nunito/latin-700.css";
 import "@fontsource/nunito/latin-800.css";
 import { Application } from "pixi.js";
 import { type Config, config } from "../config";
-import { softDropUnits, toTicks } from "../config/ticks";
+import { softDropUnits, TICKS_PER_SECOND, toTicks } from "../config/ticks";
 import { nextType, pieceOnBoard, startGame } from "../core/game";
 import { type Cell, type PieceType, pieceCells } from "../core/pieces";
 import { Keys } from "../input/keys";
@@ -19,7 +19,7 @@ import { Slam } from "../render/motion/slam";
 import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
 import { StartAgain } from "./start-again";
-import { withTestRow } from "./test-board";
+import { TEST_ORDER, withTestRows } from "./test-board";
 import { startUiMotion } from "./ui-motion";
 import "./style.css";
 
@@ -69,24 +69,30 @@ async function start(): Promise<void> {
 		toTicks(config.controls.repeatWait.value),
 		toTicks(config.controls.repeatEvery.value),
 	);
-	const emptyGame = ({ board, speed }: Config) =>
-		startGame({
-			columns: board.columns.value,
-			rows: board.rows.value,
-			ticksPerRow,
-			hiddenRows: board.hiddenRows.value,
-			maxLifts: config.controls.maxLifts.value,
-			lineWait: toTicks(speed.lineWait.value),
-			softDrop: softDropUnits(
+	const emptyGame = ({ board, speed }: Config, order?: readonly PieceType[]) =>
+		startGame(
+			{
+				columns: board.columns.value,
+				rows: board.rows.value,
 				ticksPerRow,
-				config.speed.softDrop.value,
-				config.speed.softDropMost.value,
-			),
-		});
-	// On the dev server only: a row ready to be completed (test-board.ts).
+				hiddenRows: board.hiddenRows.value,
+				maxLifts: config.controls.maxLifts.value,
+				lineWait: toTicks(speed.lineWait.value),
+				softDrop: softDropUnits(
+					ticksPerRow,
+					config.speed.softDrop.value,
+					config.speed.softDropMost.value,
+				),
+			},
+			order,
+		);
+	// On the dev server only: rows ready to be completed (test-board.ts).
 	const newGame = (values: Config) =>
-		import.meta.env.DEV ? withTestRow(emptyGame(values)) : emptyGame(values);
+		import.meta.env.DEV
+			? withTestRows(emptyGame(values, TEST_ORDER))
+			: emptyGame(values);
 	let game = newGame(config);
+	let emptyFor = 0; // ticks, for the test rows to come back
 	const startAgain = new StartAgain(toTicks(config.speed.againAfter.value));
 	const clock = new FixedStep(config.speed.catchUp.value);
 	const inBoard = new BoardWindow([pile]);
@@ -307,6 +313,10 @@ async function start(): Promise<void> {
 			);
 			if (game.bodies !== before.bodies) keys.newPressNeeded();
 			injection.tick(before, game);
+			// Once all are cleared and seen to fall, the test rows come back.
+			const cleared = game.locks > 0 && game.bodies.length === 0;
+			emptyFor = import.meta.env.DEV && cleared ? emptyFor + 1 : 0;
+			if (emptyFor === TICKS_PER_SECOND) game = withTestRows(game);
 			motion.tick(before, game, down, keys.heldSide(), current);
 			slam.tick(game);
 			clearing.tick(before, game);

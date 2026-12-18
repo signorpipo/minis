@@ -1,30 +1,27 @@
 import type { Game } from "../core/game";
-import type { Cell } from "../core/pieces";
+import type { Cell, PieceType } from "../core/pieces";
 
-// For trying line clears (designer, 2026-12-18): the dev server starts with a
-// bottom row that the first piece, dropped as it appears, completes.
+// For trying line clears (designer, 2026-12-18): the dev server starts with rows
+// that each piece completes when dropped as it appears, so Space alone clears
+// one line twice, then two at once three times. Then the rows come back.
 // Delete this file, and its use in main.ts, when the designer is done with it.
 
-const HOLE = 4; // as wide as the I, which comes first
+export const TEST_ORDER: readonly PieceType[] = ["I", "I", "O", "O", "O"];
 
-export function withTestRow(game: Game): Game {
+/** How wide the hole in each row is, from the top. Narrower ones go below. */
+const HOLES = [4, 4, 2, 2, 2, 2, 2, 2];
+
+/** One row, on both sides of the hole the piece appears over. */
+function row(y: number, hole: number, columns: number): Cell[][] {
+	const left = Math.floor((columns - hole) / 2);
+	const run = (from: number, to: number): Cell[] =>
+		Array.from({ length: to - from }, (_, i) => ({ x: from + i, y }));
+	return [run(0, left), run(left + hole, columns)].filter((b) => b.length > 0);
+}
+
+export function withTestRows(game: Game): Game {
 	const { columns, rows } = game.rules;
-	const left = Math.floor((columns - HOLE) / 2);
-	const bottom = rows - 1;
-	/** A stretch of the row, with a cell standing on its outer end. */
-	const side = (from: number, to: number, end: number): Cell[] =>
-		from < to
-			? [
-					{ x: end, y: bottom - 1 },
-					...Array.from({ length: to - from }, (_, i) => ({
-						x: from + i,
-						y: bottom,
-					})),
-				]
-			: [];
-	const bodies = [
-		side(0, left, 0),
-		side(left + HOLE, columns, columns - 1),
-	].filter((body) => body.length > 0);
+	const top = rows - HOLES.length;
+	const bodies = HOLES.flatMap((hole, i) => row(top + i, hole, columns));
 	return { ...game, bodies };
 }
