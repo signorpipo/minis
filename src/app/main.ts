@@ -66,18 +66,20 @@ async function start(): Promise<void> {
 		toTicks(config.controls.repeatWait.value),
 		toTicks(config.controls.repeatEvery.value),
 	);
-	let game = startGame({
-		columns: config.board.columns.value,
-		rows: config.board.rows.value,
-		ticksPerRow,
-		hiddenRows: config.board.hiddenRows.value,
-		maxLifts: config.controls.maxLifts.value,
-		softDrop: softDropUnits(
+	const newGame = ({ board }: Config) =>
+		startGame({
+			columns: board.columns.value,
+			rows: board.rows.value,
 			ticksPerRow,
-			config.speed.softDrop.value,
-			config.speed.softDropMost.value,
-		),
-	});
+			hiddenRows: board.hiddenRows.value,
+			maxLifts: config.controls.maxLifts.value,
+			softDrop: softDropUnits(
+				ticksPerRow,
+				config.speed.softDrop.value,
+				config.speed.softDropMost.value,
+			),
+		});
+	let game = newGame(config);
 	const startAgain = new StartAgain(toTicks(config.speed.againAfter.value));
 	const clock = new FixedStep(config.speed.catchUp.value);
 	const inBoard = new BoardWindow([pile]);
@@ -95,6 +97,19 @@ async function start(): Promise<void> {
 		};
 		redraw();
 	};
+	/** A slider for the board's size: it starts a new game on the new board. */
+	const sized = (key: "columns" | "rows") => ({
+		setting: config.board[key],
+		onRelease: true,
+		change: (value: number): void => {
+			const { board } = current;
+			current = {
+				...current,
+				board: { ...board, [key]: { ...board[key], value } },
+			};
+			startOver();
+		},
+	});
 	/** A slider for one of the motion's values. */
 	const moving = (key: keyof Config["motion"]) => ({
 		setting: config.motion[key],
@@ -121,11 +136,12 @@ async function start(): Promise<void> {
 						title: "Next piece",
 						rows: [moving("enterTime"), moving("injectBounce")],
 					},
+					{ title: "Board", rows: [sized("columns"), sized("rows")] },
 				]);
 
 	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
-	const motion = new PieceMotion(game);
-	const injection = new Injection(game);
+	let motion = new PieceMotion(game);
+	let injection = new Injection(game);
 	let previewed: PieceType | null = nextType(game); // the shape above the board
 	let layout: BoardLayout;
 	const drawPile = (): void => {
@@ -209,6 +225,13 @@ async function start(): Promise<void> {
 		readouts.redraw(layout, current, theme(), values, pixelRatio());
 		tab?.redraw(layout, current, theme());
 		app.render();
+	};
+
+	const startOver = (): void => {
+		game = newGame(current);
+		motion = new PieceMotion(game);
+		injection = new Injection(game);
+		redraw();
 	};
 
 	window.addEventListener("resize", redraw);

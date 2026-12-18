@@ -25,6 +25,7 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
   - Checked by: it opens, the slider changes the pieces, it closes.
   - Built, approved and merged 2026-12-16, with the fused next piece and Breakout Orbit's UI motion. It isn't saved: a reload brings the default back.
   - Added later, only when we need it (designer, 2026-12-16: "we can start adding stuff as we go and as we need it"): more values, sections, switches and colours, saving, a rule set per link, Copy changes, reset, fps and draw calls. Don't build these ahead.
+  - 2026-12-18: the sliders are now in groups that start closed (Pieces, Next piece, Board), and only a few are kept. Board has Columns (4 to 14) and Rows (3 to 20), asked for by the designer; letting go starts a new game on that size.
 - [x] **3. A piece falls.** One T falls by itself, cell by cell, and stops at the floor.
   - Checked by: exact timing, and the cells on screen in Chrome and Edge.
   - Built 2026-12-17 as the smallest version the designer approved, approved the same day ("It does feel right") and merged 2026-12-17. It waits a full 0.8 s before its first step. After a stall it makes up at most 0.25 s, so it never jumps down.

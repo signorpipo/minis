@@ -133,6 +133,18 @@ describe.each(["no-preference", "reduce"] as const)(
 					}
 				}
 
+				// The board's size changes, and the game goes on there.
+				const errors: string[] = [];
+				page.on("pageerror", (error) => errors.push(error.message));
+				await page.setViewportSize({ width: 800, height: 809 });
+				await panel.getByRole("button", { name: "Board" }).click();
+				await atRest(page);
+				const wide = await page.screenshot();
+				await panel.locator("input[max='20']").fill("3");
+				await playGameTime(page, 6000);
+				expect((await page.screenshot()).equals(wide)).toBe(false);
+				expect(errors).toEqual([]);
+
 				await tab.click();
 				await atRest(page);
 				expect(await panel.isHidden()).toBe(true);

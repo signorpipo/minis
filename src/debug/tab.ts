@@ -23,6 +23,8 @@ function rowStep(ratio: number): number {
 interface Row {
 	readonly setting: Slider;
 	readonly change: (value: number) => void;
+	/** Only once the slider is let go, not on the way. */
+	readonly onRelease?: boolean;
 }
 
 interface Group {
@@ -91,7 +93,7 @@ export class DebugTab {
 		if (this.drawn) this.redraw(...this.drawn);
 	}
 
-	private addRow(body: HTMLElement, { setting, change }: Row): void {
+	private addRow(body: HTMLElement, { setting, change, onRelease }: Row): void {
 		const line = document.createElement("label");
 		const name = document.createElement("span");
 		name.textContent = setting.label;
@@ -111,8 +113,11 @@ export class DebugTab {
 		show();
 		input.addEventListener("input", () => {
 			show();
-			change(input.valueAsNumber);
+			if (!onRelease) change(input.valueAsNumber);
 		});
+		if (onRelease) {
+			input.addEventListener("change", () => change(input.valueAsNumber));
+		}
 		// So the keys don't keep moving the slider after a drag.
 		input.addEventListener("pointerup", () => input.blur());
 		// A click on the name would give the slider the keys (#21).
