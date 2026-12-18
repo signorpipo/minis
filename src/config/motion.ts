@@ -33,7 +33,7 @@ export const motion = {
   calmEase: slider("Squish fades out and in over", 60, { min: 0, max: 200, step: 10, unit: "ms" }),
   sideWait: slider("Side squash waits", 120, { min: 0, max: 400, step: 10, unit: "ms" }),
   seriesWait: slider("Side squash waits, after quick moves", 180, { min: 0, max: 400, step: 10, unit: "ms" }),
-  enterTime: slider("Injection time", 170, { min: 0, max: 600, step: 10, unit: "ms" }),
+  enterTime: slider("Injection time", 195, { min: 0, max: 600, step: 5, unit: "ms" }),
   injectLead: slider("Injection starts before the lock, at most", 55, { min: 10, max: 100, step: 5, unit: "% of step" }),
   injectRiseTime: slider("Injection, time to rise", 180, { min: 20, max: 500, step: 10, unit: "ms" }),
 	injectGoIn: slider("Injection, time to go down and fade", 160, { min: 20, max: 300, step: 10, unit: "ms" }),

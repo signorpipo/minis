@@ -119,7 +119,9 @@ describe.each(PIECE_TYPES)("%s is injected", (type) => {
 	test("at the lock it's coming out at once: no more waiting", () => {
 		for (const { opacity, tick, part } of between(LOCK, LOCK + 10))
 			if (tick > LOCK || part > 0) expect(opacity).toBeGreaterThan(0);
-		const inBy = between(LOCK + 11, LOCK + 12)[0];
+		// The first whole tick after the injection time.
+		const end = LOCK + Math.ceil((config.motion.enterTime.value * 60) / 1000);
+		const inBy = between(end, end + 1)[0];
 		expect(inBy?.flight).toBeNull();
 		expect(inBy?.opacity).toBe(1);
 	});
