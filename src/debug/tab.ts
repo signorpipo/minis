@@ -89,6 +89,7 @@ export class DebugTab {
 		// How it looks now, to move from there.
 		const top = this.panel.offsetTop;
 		const was = this.sections.map((section) => this.rowsHeight(section));
+		const room = this.sections.map((section) => this.roomBelow(section));
 		for (const section of this.sections) {
 			const open = opening && section === wanted;
 			section.classList.toggle("is-open", open);
@@ -96,7 +97,7 @@ export class DebugTab {
 				.querySelector("button")
 				?.setAttribute("aria-expanded", String(open));
 		}
-		this.unfold(top, was);
+		this.unfold(top, was, room);
 	}
 
 	/** As tall as a group's rows are drawn now: 0 while folded. */
@@ -104,11 +105,21 @@ export class DebugTab {
 		return section.querySelector("div")?.offsetHeight ?? 0;
 	}
 
+	/** The room under a group's heading, which the last one has only when open. */
+	private roomBelow(section: HTMLElement): string {
+		const button = section.querySelector("button");
+		return button ? getComputedStyle(button).paddingBottom : "0px";
+	}
+
 	/**
 	 * Places it again, and gets there on one spring: the rows unfold past their
 	 * height and bounce back, and the whole menu squashes with them.
 	 */
-	private unfold(oldTop: number, was: readonly number[]): void {
+	private unfold(
+		oldTop: number,
+		was: readonly number[],
+		room: readonly string[],
+	): void {
 		if (!this.drawn) return;
 		this.redraw(...this.drawn);
 		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -121,27 +132,42 @@ export class DebugTab {
 		const spring = (at: number): number =>
 			at === 1 ? 1 : 1 - Math.exp(-damping * at) * Math.cos(3 * Math.PI * at);
 		this.sections.forEach((section, i) => {
+			const before = room[i] ?? "0px";
+			const after = this.roomBelow(section);
+			if (before !== after) {
+				section
+					.querySelector("button")
+					?.animate(
+						[{ paddingBottom: before }, { paddingBottom: after }],
+						timing,
+					);
+			}
 			const rows = section.querySelector("div");
 			const from = was[i] ?? 0;
 			const to = this.rowsHeight(section);
 			if (!rows || from === to) return;
 			const gap = Number.parseFloat(getComputedStyle(section).rowGap) || 0;
+			const frames = times.map((at) => {
+				// Folding away it has nowhere to go past, so it only eases.
+				const done = to > from ? spring(at) : 1 - (1 - at) ** 3;
+				const height = Math.max(0, from + (to - from) * done);
+				// Folded, it takes no room, not even the gap above it.
+				const whole = Math.max(from, to);
+				const share = whole > 0 ? Math.min(1, height / whole) : 0;
+				return { height, share };
+			});
 			rows.animate(
-				times.map((at) => {
-					// Folding away it has nowhere to go past, so it only eases.
-					const done = to > from ? spring(at) : 1 - (1 - at) ** 3;
-					const height = Math.max(0, from + (to - from) * done);
-					// Folded, it takes no room, not even the gap above it.
-					const whole = Math.max(from, to);
-					const share = whole > 0 ? Math.min(1, height / whole) : 0;
-					return {
-						height: `${height}px`,
-						marginTop: `${-gap * (1 - share)}px`,
-						overflow: "hidden",
-						display: "grid",
-						alignContent: "start",
-					};
-				}),
+				frames.map(({ height }) => ({
+					height: `${height}px`,
+					overflow: "hidden",
+					display: "grid",
+					alignContent: "start",
+				})),
+				timing,
+			);
+			// The gap above the rows too: a margin can't take it away.
+			section.animate(
+				frames.map(({ share }) => ({ rowGap: `${gap * share}px` })),
 				timing,
 			);
 		});
@@ -249,7 +275,9 @@ export class DebugTab {
 			lineHeight: `${inSteps(line)}px`,
 			borderRadius: `${ui.panelCorner.value * uiScale}px`,
 			background: `color-mix(in srgb, ${tint} ${look.panelSolidness.value}%, transparent)`,
-			backdropFilter: `blur(${look.panelBlur.value}px)`,
+			// Even a blur of 0 is a filter, and it freezes the first opening.
+			backdropFilter:
+				look.panelBlur.value > 0 ? `blur(${look.panelBlur.value}px)` : "none",
 			fontSize: `${panelFontSize}px`,
 			letterSpacing: spaced(panelFontSize),
 		});

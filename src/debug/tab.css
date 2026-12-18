@@ -40,15 +40,16 @@
 }
 
 /* Breakout Orbit's sections: a heading with + or -, a thin line between. */
-.debug-panel section div {
-	display: none;
-}
-
+/* The rows keep their spacing while they fold away. */
 .debug-panel section,
-.debug-panel section.is-open div {
+.debug-panel section div {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	row-gap: var(--between-rows);
+}
+
+.debug-panel section:not(.is-open) div {
+	display: none;
 }
 
 .debug-panel section {
