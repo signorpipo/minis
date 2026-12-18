@@ -83,6 +83,27 @@
 	cursor: pointer;
 }
 
+/* Only the name reacts, not the whole line. */
+.debug-panel h2 button:hover {
+	scale: none;
+}
+
+.debug-panel h2 span {
+	display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (
+		pointer: fine
+	) {
+	.debug-panel h2 span {
+		transition: scale var(--hover-time) var(--button-ease);
+	}
+
+	.debug-panel h2 button:hover span {
+		scale: var(--hover-size);
+	}
+}
+
 /* The panel's own padding is room enough at its two ends. */
 .debug-panel section:first-child h2 button {
 	padding-top: 0;

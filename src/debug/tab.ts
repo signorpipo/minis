@@ -64,7 +64,10 @@ export class DebugTab {
 		const heading = document.createElement("h2");
 		const button = document.createElement("button");
 		button.type = "button";
-		button.textContent = title;
+		const name = document.createElement("span");
+		name.textContent = title;
+		name.dataset.squish = ""; // only the name reacts (ui-motion.ts)
+		button.append(name);
 		button.setAttribute("aria-expanded", "false");
 		button.addEventListener("click", (event) => {
 			// After the mouse, the keys go back to the game (#21).
@@ -89,8 +92,28 @@ export class DebugTab {
 				.querySelector("button")
 				?.setAttribute("aria-expanded", String(open));
 		}
-		// Its height changed, so it's placed again.
-		if (this.drawn) this.redraw(...this.drawn);
+		this.grow();
+	}
+
+	/** Places it again at its new height, and squashes into it. */
+	private grow(): void {
+		if (!this.drawn) return;
+		const before = this.panel.offsetHeight;
+		this.redraw(...this.drawn);
+		const after = this.panel.offsetHeight;
+		const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+		if (still || before === after) return;
+		const { motion } = this.drawn[1];
+		const past =
+			after > before ? motion.bounceHeight.value : motion.bounceWidth.value;
+		this.panel.animate(
+			[
+				{ transform: `scaleY(${before / after})` },
+				{ transform: `scaleY(${past / PERCENT})` },
+				{ transform: "scaleY(1)" },
+			],
+			{ duration: motion.pressTime.value, easing: "ease-out" },
+		);
 	}
 
 	private addRow(body: HTMLElement, { setting, change, onRelease }: Row): void {
@@ -203,9 +226,16 @@ export class DebugTab {
 		// Beside the board, left of the tab, a bit narrower if needed.
 		// Inside the board only if there isn't room for that.
 		// Not getBoundingClientRect: that shrinks while the panel pops.
-		// Never narrower than its least, so closed groups don't make it thin.
+		// As wide as its widest group, whichever is open: it only changes in height.
+		const open = this.sections.map((s) => s.classList.contains("is-open"));
+		for (const section of this.sections) section.classList.add("is-open");
+		const widest = this.panel.offsetWidth + 1;
+		this.sections.forEach((section, i) => {
+			section.classList.toggle("is-open", open[i]);
+		});
+		// And never narrower than its least.
 		const wanted = Math.min(
-			Math.max(this.panel.offsetWidth + 1, ui.panelMinWidth.value * uiScale),
+			Math.max(widest, ui.panelMinWidth.value * uiScale),
 			card.width - 2 * gap,
 		);
 		const room = tab.x - 2 * gap;

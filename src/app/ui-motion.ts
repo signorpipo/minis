@@ -30,14 +30,21 @@ export function startUiMotion({ motion }: Config): void {
 		({ target }) => {
 			if (lessMotion.matches || !(target instanceof Element)) return;
 			const button = target.closest("button");
-			if (button) squish(button, motion);
+			if (!button) return;
+			// A button may name the part that reacts: then only that, with no bounce.
+			const part = button.querySelector<HTMLElement>("[data-squish]");
+			squish(part ?? button, motion, part === null);
 		},
 		{ capture: true },
 	);
 }
 
-/** Squashes, bounces a little and ends exactly at rest. */
-function squish(button: HTMLButtonElement, motion: Config["motion"]): void {
+/** Squashes, bounces a little if wanted, and ends exactly at rest. */
+function squish(
+	button: HTMLElement,
+	motion: Config["motion"],
+	bounces: boolean,
+): void {
 	for (const animation of button.getAnimations()) {
 		if (animation.id === PRESS) animation.cancel();
 	}
@@ -52,11 +59,18 @@ function squish(button: HTMLButtonElement, motion: Config["motion"]): void {
 				offset: motion.pressPeak.value / PERCENT,
 				easing,
 			},
-			{
-				transform: size(motion.bounceWidth.value, motion.bounceHeight.value),
-				offset: motion.bouncePeak.value / PERCENT,
-				easing,
-			},
+			...(bounces
+				? [
+						{
+							transform: size(
+								motion.bounceWidth.value,
+								motion.bounceHeight.value,
+							),
+							offset: motion.bouncePeak.value / PERCENT,
+							easing,
+						},
+					]
+				: []),
 			{ transform: "scale(1)" },
 		],
 		{ id: PRESS, duration: motion.pressTime.value },
