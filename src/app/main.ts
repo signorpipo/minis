@@ -3,7 +3,7 @@ import "@fontsource/nunito/latin-800.css";
 import { Application } from "pixi.js";
 import { type Config, config } from "../config";
 import { softDropUnits, toTicks } from "../config/ticks";
-import { nextType, pieceOnBoard, startGame } from "../core/game";
+import { lastPiece, nextType, pieceOnBoard, startGame } from "../core/game";
 import { type Cell, type PieceType, pieceCells } from "../core/pieces";
 import { Keys } from "../input/keys";
 import { BoardView, type Theme } from "../render/minimal/board-view";
@@ -13,6 +13,7 @@ import { type BoardLayout, layoutBoard } from "../render/minimal/layout";
 import { PileView } from "../render/minimal/pile-view";
 import { ReadoutsView } from "../render/minimal/readouts-view";
 import { Injection } from "../render/motion/injection";
+import { lastEntry } from "../render/motion/last-entry";
 import { PieceMotion } from "../render/motion/piece-motion";
 import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
@@ -143,12 +144,14 @@ async function start(): Promise<void> {
 	let motion = new PieceMotion(game);
 	let injection = new Injection(game);
 	let previewed: PieceType | null = nextType(game); // the shape above the board
+	let overMs = 0; // since it was game over
 	let layout: BoardLayout;
 	const drawPile = (): void => {
 		pile.redraw(game.bodies, layout, current, theme());
 	};
 	const drawPiece = (): void => {
-		const shapes = game.piece ? [pieceOnBoard(game.piece)] : [];
+		const shown = game.piece ?? lastPiece(game);
+		const shapes = shown ? [pieceOnBoard(shown)] : [];
 		falling.redraw(shapes, layout, current, theme());
 	};
 
@@ -183,6 +186,26 @@ async function start(): Promise<void> {
 			readouts.showNext(previewCells(), layout, current, theme());
 		}
 		readouts.poseNext(layout, waiting);
+		const last = lastPiece(game);
+		if (last) {
+			overMs += elapsedMs;
+			const entry = lastEntry(
+				lessMotion.matches ? Number.POSITIVE_INFINITY : overMs,
+				current,
+			);
+			const cells = pieceOnBoard(last);
+			pieceWindow.show(entry.opacity, null, true);
+			falling.spin({ x: 0, y: 0 }, 0);
+			falling.pose(
+				bottomMiddle(cells, layout, current),
+				entry.lift * layout.cell,
+				entry.size,
+				entry.size,
+				0,
+			);
+			return;
+		}
+		overMs = 0;
 		pieceWindow.show(opacity, soft);
 		if (!game.piece) return;
 		const pose = flight ?? drawn;

@@ -134,6 +134,21 @@ export function nextAppears(game: Game): Piece | null {
 	return fits(pieceOnBoard(coming), [...bodies, body], rules) ? coming : null;
 }
 
+/**
+ * Once it's game over: the piece that had no room, moved up until it covers
+ * nothing, so it can be shown coming in as far as it can. None while playing.
+ */
+export function lastPiece({ piece, order, bodies, rules }: Game): Piece | null {
+	if (piece) return null;
+	const covers = (it: Piece): boolean =>
+		pieceOnBoard(it).some(({ x, y }) =>
+			bodies.some((body) => body.some((c) => c.x === x && c.y === y)),
+		);
+	let last = appear(typeInTurn(order, bodies.length), rules.columns);
+	while (covers(last)) last = { ...last, y: last.y - 1 };
+	return last;
+}
+
 /** Brings in the next piece, or none if it has no room to appear. */
 function nextPiece(game: Game): Game {
 	const { rules, order, bodies } = game;
