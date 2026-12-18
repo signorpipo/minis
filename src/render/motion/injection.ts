@@ -94,6 +94,8 @@ export class Injection {
 	private resting = false; // it has ground under it as it appears
 	private progress = 0; // of getting the next one out of sight, from 0 to 1
 	private setOff = 0; // how far it had got when this piece appeared
+	/** It came after a hard drop, with no warning: it shows at once. */
+	private popping = false;
 	/** Where the turning middle is, from the middle of the shape as it appears. */
 	private offset: Point = { x: 0, y: 0 };
 
@@ -122,7 +124,10 @@ export class Injection {
 	/** One tick of the game. */
 	tick(before: Game, game: Game): void {
 		this.since++;
-		if (game.bodies !== before.bodies) this.launch(game);
+		if (game.bodies === before.bodies) return;
+		this.launch(game);
+		this.popping = game.slam !== null && game.piece !== null;
+		if (this.popping) this.flying = false;
 	}
 
 	/**
@@ -140,6 +145,7 @@ export class Injection {
 
 	/** How long until the piece in play is all in, from when it appeared. */
 	wayInMs({ rules }: Game, { motion }: Config): number {
+		if (this.popping) return motion.slamTime.value;
 		if (!this.flying) return 0;
 		const stepMs = rules.ticksPerRow * MS_PER_TICK;
 		return this.leftAbove(stepMs, motion) + entryTime(stepMs, motion);
@@ -159,6 +165,7 @@ export class Injection {
 		};
 		if (!piece || lessMotion) {
 			this.flying = false;
+			this.popping = false;
 			this.progress = 0;
 			return still;
 		}
@@ -211,6 +218,29 @@ export class Injection {
 			waiting = { ...waiting, width: grown, height: grown };
 		}
 
+		if (this.popping) {
+			// Unseen while the dropped one is on its way down, out of the same place.
+			const since = ms - motion.slamTime.value;
+			if (since < 0) return { waiting, flight: null, opacity: 0, soft: null };
+			const done = since / motion.injectBounceTime.value;
+			if (done >= 1) this.popping = false;
+			const grown = 1 + (motion.injectBounce.value / PERCENT) * bounce(done);
+			const flight = {
+				...drawn,
+				width: drawn.width * grown,
+				height: drawn.height * grown,
+			};
+			// Beside a body it grows no bigger than itself.
+			const bounces =
+				this.popping &&
+				isClear(pieceOnBoard(piece), bodies, flight, look.pieceGap.value);
+			return {
+				waiting,
+				flight: bounces ? flight : null,
+				opacity: 1,
+				soft: null,
+			};
+		}
 		if (!this.flying) return { waiting, flight: null, opacity: 1, soft: null };
 		if (above) return { waiting, flight: null, opacity: 0, soft: null };
 		const entry = entryTime(stepMs, motion);

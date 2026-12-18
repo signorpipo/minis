@@ -55,6 +55,8 @@ export interface Game {
 	readonly restedAt: number;
 	/** How many times turning has lifted the piece. */
 	readonly lifts: number;
+	/** The rows the newest body was hard dropped, in this tick only. */
+	readonly slam: number | null;
 }
 
 /** The piece's four cells, on the board. */
@@ -107,6 +109,7 @@ export function startGame(
 		untilFall: rules.ticksPerRow,
 		restedAt: NEVER_RESTED,
 		lifts: 0,
+		slam: null,
 	});
 }
 
@@ -217,33 +220,49 @@ function turned(game: Game, spin: -1 | 1): Game {
 	return next;
 }
 
+/** The piece is a body now, and ground for the next one, in the same tick. */
+function locked(game: Game, piece: Piece): Game {
+	const body = pieceOnBoard(piece);
+	const landed = { ...game, bodies: [...game.bodies, body] };
+	// Wholly inside the hidden rows: game over.
+	if (body.every(({ y }) => y < 0)) return { ...landed, piece: null };
+	return nextPiece(landed);
+}
+
+/** A hard drop: as far down as it goes, and locked there. */
+function slammed(game: Game): Game {
+	let next = game;
+	let rows = 0;
+	while (next.piece && canFall(next)) {
+		next = { ...next, piece: { ...next.piece, y: next.piece.y + 1 } };
+		rows++;
+	}
+	return next.piece ? { ...locked(next, next.piece), slam: rows } : next;
+}
+
 /** The game one tick later. The same game, once it is over. */
 export function stepGame(
 	before: Game,
 	down: Down = null,
 	shift: Shift = 0,
 	spin: Spin = 0,
+	slam = false,
 ): Game {
 	if (!before.piece) return before;
-	// In a tick the move comes first, then the turn, then the fall.
-	const aside = shift ? moved(before, shift) : before;
+	// In a tick the move comes first, then the turn, then the drop or the fall.
+	const fresh = before.slam === null ? before : { ...before, slam: null };
+	const aside = shift ? moved(fresh, shift) : fresh;
 	const game = spin ? turned(aside, spin) : aside;
-	const { rules, piece, bodies, untilFall } = game;
+	const { rules, piece, untilFall } = game;
 	if (!piece) return game;
+	if (slam) return slammed(game);
 	const falls = canFall(game);
 	// On the ground down does nothing, so there's time to land.
 	const speed = falls && down ? rules.softDrop : 1;
 	// A press drops a cell at once.
 	const left = falls && down === "pressed" ? 0 : untilFall - speed;
 	if (left > 0) return { ...game, untilFall: left };
-	if (!falls) {
-		// It locks: a body now, and ground for the next one, in the same tick.
-		const body = pieceOnBoard(piece);
-		const landed = { ...game, bodies: [...bodies, body] };
-		// Wholly inside the hidden rows: game over.
-		if (body.every(({ y }) => y < 0)) return { ...landed, piece: null };
-		return nextPiece(landed);
-	}
+	if (!falls) return locked(game, piece);
 	const dropped = { ...game, piece: { ...piece, y: piece.y + 1 } };
 	if (!canFall(dropped)) {
 		// It landed: what's left over doesn't carry into the lock.

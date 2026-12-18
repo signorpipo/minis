@@ -2,6 +2,7 @@ import type { Down, Shift, Spin } from "../core/game";
 
 // Physical key positions, whatever the keyboard's layout.
 const SOFT_DROP = "ArrowDown";
+const HARD_DROP = "Space";
 const SIDES: Readonly<Record<string, -1 | 1>> = {
 	ArrowLeft: -1,
 	ArrowRight: 1,
@@ -22,6 +23,7 @@ export class Keys {
 	private presses: (-1 | 1)[] = []; // not yet read by a tick
 	private untilRepeat = 0;
 	private spins: (-1 | 1)[] = []; // turns not yet read by a tick
+	private slams = 0; // hard drops not yet read by a tick
 
 	constructor(
 		source: EventTarget,
@@ -34,17 +36,22 @@ export class Keys {
 			const side = SIDES[code];
 			const spin = SPINS[code];
 			if (
-				(code !== SOFT_DROP && !side && !spin) ||
+				(code !== SOFT_DROP && code !== HARD_DROP && !side && !spin) ||
 				ctrlKey ||
 				altKey ||
 				metaKey
 			)
 				return;
 			// A slider reached with Tab keeps its arrows.
-			if ((target as { tagName?: string } | null)?.tagName === "INPUT") return;
+			const tag = (target as { tagName?: string } | null)?.tagName;
+			if (tag === "INPUT") return;
+			// And a button reached with Tab keeps its Space.
+			if (tag === "BUTTON" && code === HARD_DROP) return;
 			event.preventDefault(); // the page doesn't scroll
 			if (repeat) return;
-			if (side) {
+			if (code === HARD_DROP) {
+				this.slams++;
+			} else if (side) {
 				this.sides = [...this.sides.filter((held) => held !== side), side];
 				this.presses.push(side);
 			} else if (spin) {
@@ -68,6 +75,7 @@ export class Keys {
 			this.sides = [];
 			this.presses = [];
 			this.spins = [];
+			this.slams = 0;
 		});
 	}
 
@@ -98,6 +106,13 @@ export class Keys {
 	/** A turn, for one tick. */
 	spin(): Spin {
 		return this.spins.shift() ?? 0;
+	}
+
+	/** A hard drop, for one tick. A held key drops only once. */
+	slam(): boolean {
+		if (this.slams === 0) return false;
+		this.slams--;
+		return true;
 	}
 
 	/** The side that is held, whether or not it moves in this tick. */

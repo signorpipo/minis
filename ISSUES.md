@@ -219,6 +219,7 @@ Next number: **#31**
 - **Notes:** The hard drop card was never answered. Then they chose the preview: "for now, the next step will be the preview of the next piece". Not approved, not built.
   - The card proposed: lock at once, also on the ground; a 0.03 to 0.08 s stretched streak, then the round squash and the pile gives; a held Space drops one piece; it works while a piece comes in; a new drop hurries the last picture; no shake, particles or sound. Near a full board the new piece would meet the one still dropping in 1.6% of drops.
   - New since the card: the injection needs warning of the lock (#25), so the card must say what happens to it.
+  - 2026-12-18: **hard drop built** (PLAN.md feature 8), so only the wait before a lock stays open here. A hard drop no longer leaves the next piece steered unseen (#25): it shows 70 ms after the drop.
   - On the wait, the designer said "there should be not much more waiting after the pieces have stabilized" (the injection now starts early). Claude offered a shorter lock wait, not answered.
 
 ### #29 · Tidy the motion and slider wiring

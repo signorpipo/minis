@@ -14,6 +14,7 @@ import { PileView } from "../render/minimal/pile-view";
 import { ReadoutsView } from "../render/minimal/readouts-view";
 import { Injection } from "../render/motion/injection";
 import { PieceMotion } from "../render/motion/piece-motion";
+import { Slam } from "../render/motion/slam";
 import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
 import { StartAgain } from "./start-again";
@@ -142,6 +143,7 @@ async function start(): Promise<void> {
 	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
 	let motion = new PieceMotion(game);
 	let injection = new Injection(game);
+	let slam = new Slam();
 	let previewed: PieceType | null = nextType(game); // the shape above the board
 	let layout: BoardLayout;
 	const drawPile = (): void => {
@@ -166,14 +168,14 @@ async function start(): Promise<void> {
 			lessMotion: lessMotion.matches,
 			wayInMs: injection.wayInMs(game, current),
 		});
-		pile.pose(
-			game.bodies,
-			drawn.gives,
-			drawn.press,
-			layout,
-			current,
-			drawn.finishing,
-		);
+		// A hard drop lands in the pile, where the next piece's motion doesn't reach.
+		const slamming = slam.draw(game, {
+			config: current,
+			part: clock.part,
+			lessMotion: lessMotion.matches,
+		});
+		const { gives, press, finishing } = slamming ?? drawn;
+		pile.pose(game.bodies, gives, press, layout, current, finishing);
 		const { cells, card, cell } = layout;
 		const { waiting, flight, opacity, soft } = injection.draw(game, {
 			config: current,
@@ -237,6 +239,7 @@ async function start(): Promise<void> {
 		game = newGame(current);
 		motion = new PieceMotion(game);
 		injection = new Injection(game);
+		slam = new Slam();
 		redraw();
 	};
 
@@ -254,10 +257,17 @@ async function start(): Promise<void> {
 		for (let i = 0; i < ticks; i++) {
 			const before = game;
 			const down = keys.softDrop();
-			game = startAgain.step(game, down, keys.shift(), keys.spin());
+			game = startAgain.step(
+				game,
+				down,
+				keys.shift(),
+				keys.spin(),
+				keys.slam(),
+			);
 			if (game.bodies !== before.bodies) keys.newPressNeeded();
 			injection.tick(before, game);
 			motion.tick(before, game, down, keys.heldSide(), current);
+			slam.tick(game);
 		}
 		// The app draws every frame, so only what changed needs new shapes.
 		if (game.bodies !== shown.bodies) drawPile();

@@ -14,6 +14,8 @@ export const motion = {
   stretch: slider("Stretch", 12, { min: 0, max: 30, step: 1, unit: "%" }),
   stretchTime: slider("Stretch time", 200, { min: 0, max: 500, step: 10, unit: "ms" }),
   stretchReach: slider("Stretch, furthest down", 50, { min: 0, max: 100, step: 5, unit: "% of cell" }),
+  slamTime: slider("Hard drop, time down", 70, { min: 0, max: 200, step: 10, unit: "ms" }),
+  slamStretch: slider("Hard drop, stretch on the way", 30, { min: 0, max: 60, step: 5, unit: "%" }),
   pileSquash: slider("Pile squash", 6, { min: 0, max: 20, step: 1, unit: "%" }),
   pileFade: slider("Pile squash, kept per piece down", 70, { min: 0, max: 100, step: 5, unit: "%" }),
   sideGlideTime: slider("Sideways glide time", 50, { min: 0, max: 150, step: 10, unit: "ms" }),

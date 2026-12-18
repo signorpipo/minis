@@ -55,7 +55,9 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 - [ ] **8. Hard drop.** Space slams the piece down and locks it at once.
   - Checked by: it always lands in the right cell.
   - With it: a held Space never drops a second piece.
-  - Proposed on a card 2026-12-17 and never answered, then set aside for the next-piece preview. Not approved (#28). Settle with it what happens to the injection, which needs warning of a lock (#25).
+  - Proposed on a card 2026-12-17 and never answered, then set aside for the next-piece preview.
+  - Built 2026-12-18 ("go with a hard drop"), waiting for the designer to try it. Space drops and locks in the same tick, also on the ground; holding it drops once. Picture: 70 ms rushing down, a little stretched, then the landing squash and the pile gives (`src/render/motion/slam.ts`, two values in `config`). No streak, shake or sound.
+  - Chosen by Claude, not answered by the designer: after a drop there was no warning, so the next piece doesn't fade in from above. It shows as soon as the dropped one is down, with only its bounce.
 - [ ] **9. Landing grace.** After touching down you have 0.4 seconds to slide or turn it into place.
   - Checked by: you cannot stall forever.
   - With it: at most 15 restarts of the grace per piece; after that the timer just runs out.
