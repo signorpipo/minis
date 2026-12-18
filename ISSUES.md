@@ -212,12 +212,6 @@ Next number: **#31**
 - **Notes:** `src/render/motion/injection.ts`: `out = (ms - leftAbove) / entryTime(...)` is 0/0.
   - 2026-12-17: Reproduced: a new game, `enterTime` 0, `part` 0, tick 24. None at `part` 0.001 or at 10 ms. The default (170) is safe. Not seen on screen.
 
-### #27 · Merge the work since 0685320 into main
-- **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-17
-- **What:** Features 5 and 6, their motion, the sharp text, the next piece and the injection are only on `prototype-1` (25 commits up to 877de75, plus the end-of-session docs).
-- **Done when:** the designer says yes to this merge, the check-in passes and `main` has it.
-- **Notes:** Liking the work wasn't a yes to merge, and neither was the end-of-session cleanup. Tell them about #23 to #26 when asking.
-
 ### #28 · Hard drop, and the wait before a lock
 - **Type:** task · **Status:** waiting on designer · **Opened:** 2026-12-17
 - **What:** Two next steps were left open: feature 8, hard drop, and whether to cut the 0.8 s wait before a lock (feature 9's grace is 0.4 s).
@@ -240,6 +234,13 @@ Next number: **#31**
 - **Notes:** Left as they are: Claude said it would ask before rewording the first.
 
 ## Done
+
+### #27 · Merge the work since 0685320 into main
+- **Type:** chore · **Opened:** 2026-12-17 · **Closed:** 2026-12-18
+- **What:** Features 5 and 6, their motion, the sharp text, the next piece and the injection are only on `prototype-1` (25 commits up to 877de75, plus the end-of-session docs).
+- **Done when:** the designer says yes to this merge, the check-in passes and `main` has it.
+- **Notes:** Liking the work wasn't a yes to merge, and neither was the end-of-session cleanup. Tell them about #23 to #26 when asking.
+  - 2026-12-18: Designer: **"you can merge what we have done"**. Check-in passed (2031 tests, 71 browser tests, both links, both themes, 500x700 and 1080p, 121 fps; draw calls not counted). Told about #23 to #26 before.
 
 ### #22 · A second touchdown doesn't squash what's below
 - **Type:** bug · **Opened:** 2026-12-17 · **Closed:** 2026-12-17, in d252abd "Every touchdown presses on what's below"
