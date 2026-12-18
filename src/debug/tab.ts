@@ -89,7 +89,6 @@ export class DebugTab {
 		// How it looks now, to move from there.
 		const top = this.panel.offsetTop;
 		const was = this.sections.map((section) => this.rowsHeight(section));
-		const room = this.sections.map((section) => this.roomBelow(section));
 		for (const section of this.sections) {
 			const open = opening && section === wanted;
 			section.classList.toggle("is-open", open);
@@ -97,7 +96,7 @@ export class DebugTab {
 				.querySelector("button")
 				?.setAttribute("aria-expanded", String(open));
 		}
-		this.unfold(top, was, room);
+		this.unfold(top, was);
 	}
 
 	/** As tall as a group's rows are drawn now: 0 while folded. */
@@ -105,21 +104,11 @@ export class DebugTab {
 		return section.querySelector("div")?.offsetHeight ?? 0;
 	}
 
-	/** The room under a group's heading, which the last one has only when open. */
-	private roomBelow(section: HTMLElement): string {
-		const button = section.querySelector("button");
-		return button ? getComputedStyle(button).paddingBottom : "0px";
-	}
-
 	/**
 	 * Places it again, and gets there on one spring: the rows unfold past their
 	 * height and bounce back, and the whole menu squashes with them.
 	 */
-	private unfold(
-		oldTop: number,
-		was: readonly number[],
-		room: readonly string[],
-	): void {
+	private unfold(oldTop: number, was: readonly number[]): void {
 		if (!this.drawn) return;
 		this.redraw(...this.drawn);
 		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -132,16 +121,6 @@ export class DebugTab {
 		const spring = (at: number): number =>
 			at === 1 ? 1 : 1 - Math.exp(-damping * at) * Math.cos(3 * Math.PI * at);
 		this.sections.forEach((section, i) => {
-			const before = room[i] ?? "0px";
-			const after = this.roomBelow(section);
-			if (before !== after) {
-				section
-					.querySelector("button")
-					?.animate(
-						[{ paddingBottom: before }, { paddingBottom: after }],
-						timing,
-					);
-			}
 			const rows = section.querySelector("div");
 			const from = was[i] ?? 0;
 			const to = this.rowsHeight(section);
@@ -283,12 +262,14 @@ export class DebugTab {
 		});
 		const { style } = this.panel;
 		style.setProperty("--rest", look.sliderTrack[theme]);
+		style.setProperty("--ground", look.card[theme]);
 		for (const [name, size] of [
 			["--between-rows", betweenRows],
 			["--row-gap", nameGap],
 			["--slider", slider],
 			// In whole steps too, so the rows below stay on whole pixels.
 			["--heading-room", inSteps(ui.panelHeadingRoom.value * uiScale)],
+			["--bar-corner", ui.panelCorner.value * uiScale],
 			["--track", track / ratio],
 			["--thumb", thumb / ratio],
 		] as const) {

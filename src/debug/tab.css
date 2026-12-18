@@ -39,7 +39,8 @@
 	text-transform: uppercase;
 }
 
-/* Breakout Orbit's sections: a heading with + or -, a thin line between. */
+/* Breakout Orbit's sections: a heading with + or -, on a bar of its own so it
+   doesn't read as one more slider. */
 /* The rows keep their spacing while they fold away. */
 .debug-panel section,
 .debug-panel section div {
@@ -52,18 +53,6 @@
 	display: none;
 }
 
-.debug-panel section {
-	position: relative;
-}
-
-/* Takes no height, so the rows stay on whole pixels. */
-.debug-panel section + section::before {
-	content: "";
-	position: absolute;
-	inset: calc(var(--between-rows) / -2) 0 auto;
-	border-top: 1px solid var(--rest);
-}
-
 .debug-panel h2 {
 	margin: 0;
 	font: inherit;
@@ -74,8 +63,9 @@
 	justify-content: space-between;
 	width: 100%;
 	border: 0;
-	padding: var(--heading-room) 0;
-	background: none;
+	border-radius: var(--bar-corner);
+	padding: var(--heading-room) 1ch;
+	background: color-mix(in srgb, var(--rest) 55%, transparent);
 	color: var(--ink);
 	font: inherit;
 	font-weight: 800;
@@ -105,19 +95,15 @@
 	}
 }
 
-/* The panel's own padding is room enough at its two ends. */
-.debug-panel section:first-child h2 button {
-	padding-top: 0;
-}
-
-.debug-panel section:last-child:not(.is-open) h2 button {
-	padding-bottom: 0;
-}
-
 .debug-panel h2 button::after {
 	content: "+";
-	color: var(--soft);
 	letter-spacing: 0;
+}
+
+/* The open one is the brightest. */
+.debug-panel section.is-open h2 button {
+	background: var(--ink);
+	color: var(--ground);
 }
 
 .debug-panel section.is-open button::after {
