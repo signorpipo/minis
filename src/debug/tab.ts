@@ -192,6 +192,8 @@ export class DebugTab {
 			["--between-rows", betweenRows],
 			["--row-gap", nameGap],
 			["--slider", slider],
+			// In whole steps too, so the rows below stay on whole pixels.
+			["--heading-room", inSteps(ui.panelHeadingRoom.value * uiScale)],
 			["--track", track / ratio],
 			["--thumb", thumb / ratio],
 		] as const) {

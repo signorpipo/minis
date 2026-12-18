@@ -28,6 +28,7 @@ export const ui = {
   panelPaddingY: slider("Debug panel padding, top", 11, { min: 0, max: 48, step: 1, unit: "px" }),
   panelCorner: slider("Debug panel corners", 9, { min: 0, max: 40, step: 1, unit: "px" }),
   panelMinWidth: slider("Debug panel, narrowest beside the board", 130, { min: 100, max: 400, step: 10, unit: "px" }),
+  panelHeadingRoom: slider("Debug panel, room above and below a heading", 6, { min: 0, max: 16, step: 1, unit: "px" }),
   panelRowGap: slider("Debug panel name to slider", 3, { min: 0, max: 20, step: 1, unit: "px" }),
   sliderHeight: slider("Slider grab height", 14, { min: 12, max: 40, step: 1, unit: "px" }),
   sliderTrackHeight: slider("Slider line", 3, { min: 2, max: 12, step: 1, unit: "px" }),

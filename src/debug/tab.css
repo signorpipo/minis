@@ -73,7 +73,7 @@
 	justify-content: space-between;
 	width: 100%;
 	border: 0;
-	padding: 0;
+	padding: var(--heading-room) 0;
 	background: none;
 	color: var(--ink);
 	font: inherit;
@@ -81,6 +81,15 @@
 	letter-spacing: 0.2em;
 	text-transform: inherit;
 	cursor: pointer;
+}
+
+/* The panel's own padding is room enough at its two ends. */
+.debug-panel section:first-child h2 button {
+	padding-top: 0;
+}
+
+.debug-panel section:last-child:not(.is-open) h2 button {
+	padding-bottom: 0;
 }
 
 .debug-panel h2 button::after {
