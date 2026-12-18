@@ -145,6 +145,23 @@ async function start(): Promise<void> {
 	let injection = new Injection(game);
 	let previewed: PieceType | null = nextType(game); // the shape above the board
 	let overMs = 0; // since it was game over
+	let underPadding = false; // the last piece is seen only below the padding
+
+	/** Where the piece in play shows: the whole card, or only below its padding. */
+	const cutPiece = (below: boolean): void => {
+		const { card, cells } = layout;
+		const cut = {
+			...card,
+			y: cells.y,
+			height: card.y + card.height - cells.y,
+		};
+		underPadding = below;
+		pieceWindow.redraw(
+			below ? { ...layout, card: cut } : layout,
+			current,
+			theme(),
+		);
+	};
 	let layout: BoardLayout;
 	const drawPile = (): void => {
 		pile.redraw(game.bodies, layout, current, theme());
@@ -189,12 +206,17 @@ async function start(): Promise<void> {
 		const last = lastPiece(game);
 		if (last) {
 			overMs += elapsedMs;
+			const cells = pieceOnBoard(last);
+			const bottom = Math.max(...cells.map(({ y }) => y + 1));
 			const entry = lastEntry(
 				lessMotion.matches ? Number.POSITIVE_INFINITY : overMs,
+				bottom,
 				current,
 			);
-			const cells = pieceOnBoard(last);
-			pieceWindow.show(entry.opacity, null, true);
+			// Behind the pile: what it can't get past covers it.
+			app.stage.addChildAt(pieceWindow, app.stage.getChildIndex(inBoard));
+			if (!underPadding) cutPiece(true);
+			pieceWindow.show(entry.opacity, entry.soft);
 			falling.spin({ x: 0, y: 0 }, 0);
 			falling.pose(
 				bottomMiddle(cells, layout, current),
@@ -206,6 +228,8 @@ async function start(): Promise<void> {
 			return;
 		}
 		overMs = 0;
+		if (underPadding) cutPiece(false);
+		app.stage.addChild(pieceWindow);
 		pieceWindow.show(opacity, soft);
 		if (!game.piece) return;
 		const pose = flight ?? drawn;
@@ -240,7 +264,7 @@ async function start(): Promise<void> {
 		layout = layoutBoard(width, height, current);
 		board.redraw(layout, current, theme());
 		inBoard.redraw(layout, current, theme());
-		pieceWindow.redraw(layout, current, theme());
+		cutPiece(false);
 		drawPile();
 		drawPiece();
 		movePiece(0);

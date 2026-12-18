@@ -27,22 +27,22 @@ function over(columns: number, rows: number): Game {
 }
 
 describe("the piece that ends the game", () => {
-	test("on every size it has a place that covers nothing", () => {
+	test("on every size some of it is inside the board, and it's never over it all", () => {
 		for (let columns = 4; columns <= 14; columns++)
 			for (let rows = 3; rows <= 20; rows++) {
 				const game = over(columns, rows);
 				const last = lastPiece(game);
 				if (!last) throw new Error("no last piece");
-				const taken = new Set(game.bodies.flat().map((c) => `${c.x},${c.y}`));
-				for (const { x, y } of pieceOnBoard(last))
-					expect(taken.has(`${x},${y}`), `${columns} x ${rows}`).toBe(false);
-				expect(last.y).toBeLessThan(0);
+				const lowest = Math.max(...pieceOnBoard(last).map(({ y }) => y));
+				expect(lowest, `${columns} x ${rows}`).toBeGreaterThanOrEqual(0);
 			}
 	});
 
 	test("it fades and grows in, and ends at rest", () => {
-		expect(lastEntry(0, config).opacity).toBe(0);
-		expect(lastEntry(10_000, config)).toEqual({
+		expect(lastEntry(0, 1.3, config).opacity).toBe(0);
+		expect(lastEntry(0, 1.3, config).lift).toBeCloseTo(1.3);
+		expect(lastEntry(10_000, 1.3, config)).toEqual({
+			soft: null,
 			lift: 0,
 			size: 1,
 			opacity: 1,

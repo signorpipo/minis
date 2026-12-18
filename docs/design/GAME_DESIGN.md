@@ -145,7 +145,7 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - Endless, no win. Points come **only** from Minis that are collected. Every Mini scores the same, wherever it came from (manual pop or auto-pop), times the combo.
 - Combo: collections less than 2.5 s apart raise the multiplier.
 - **Fall speed follows lines for now (decided 2026-12-16):** a level every 10 lines, from 0.8 s per row at level 0 to 0.1 s at level 9 (48, 38, 30, 24, 19, 15, 12, 10, 8 and 6 ticks per row), all on sliders. It stays at level 9's speed from there on. Revisit once Minis are in: they may bring enough pressure by themselves, or time may be the better driver.
-- **Game over** when a new piece has no room to appear, or when a piece locks completely inside the hidden rows. The piece that had no room still comes in, as far as it can without covering anything, partly outside the board, and then the game is lost (designer, 2026-12-18).
+- **Game over** when a new piece has no room to appear, or when a piece locks completely inside the hidden rows. The piece that had no room still comes in, like any piece, seen only inside the board and behind what's already there, and then the game is lost (designer, 2026-12-18).
 - The best score is saved. Until there is a score (before Minis), the **best lines** are saved instead.
 - There are a lot of timers (eggs, Mini life, intakes, combo, fall speed). That fits a stressful game, but each timer must be easy to read. To be checked in play.
 

@@ -135,8 +135,10 @@ export function nextAppears(game: Game): Piece | null {
 }
 
 /**
- * Once it's game over: the piece that had no room, moved up until it covers
- * nothing, so it can be shown coming in as far as it can. None while playing.
+ * Once it's game over: the piece that had no room, so it can be shown coming in.
+ * It's moved up out of the way, but never so far that nothing of it is inside
+ * the board: its lowest row stays in the top row, behind what's there. None
+ * while playing.
  */
 export function lastPiece({ piece, order, bodies, rules }: Game): Piece | null {
 	if (piece) return null;
@@ -145,7 +147,9 @@ export function lastPiece({ piece, order, bodies, rules }: Game): Piece | null {
 			bodies.some((body) => body.some((c) => c.x === x && c.y === y)),
 		);
 	let last = appear(typeInTurn(order, bodies.length), rules.columns);
-	while (covers(last)) last = { ...last, y: last.y - 1 };
+	const inside = (it: Piece): boolean =>
+		pieceOnBoard(it).some(({ y }) => y > 0);
+	while (covers(last) && inside(last)) last = { ...last, y: last.y - 1 };
 	return last;
 }
 

@@ -13,7 +13,6 @@ export class BoardWindow extends Container {
 	private readonly soft = new FadeMask();
 	private readonly inside: Container[];
 	private fade: number | null = null; // cells of soft top line
-	private open = false;
 	private layout: BoardLayout | null = null;
 
 	constructor(inside: Container[]) {
@@ -23,12 +22,8 @@ export class BoardWindow extends Container {
 		this.mask = this.edge; // a Graphics mask is never drawn itself
 	}
 
-	/**
-	 * `opacity` from 0 to 1. `fade`, for a piece coming in, is in cells.
-	 * `open`: nothing is cut, for the piece that ends the game.
-	 */
-	show(opacity: number, fade: number | null, open = false): void {
-		this.open = open;
+	/** `opacity` from 0 to 1. `fade`, for a piece coming in, is in cells. */
+	show(opacity: number, fade: number | null): void {
 		this.fade = fade;
 		for (const part of this.inside) {
 			part.alpha = opacity;
@@ -41,11 +36,11 @@ export class BoardWindow extends Container {
 		const { fade, layout } = this;
 		const soft = fade !== null;
 		// The one that isn't the mask would be drawn over the board.
-		this.edge.visible = !soft && !this.open;
+		this.edge.visible = !soft;
 		this.soft.visible = soft;
 		if (soft && layout) this.soft.place(layout.card.y, fade, layout);
-		const mask = soft ? this.soft : this.open ? null : this.edge;
-		if ((this.mask ?? null) !== mask) this.mask = mask;
+		const mask = soft ? this.soft : this.edge;
+		if (this.mask !== mask) this.mask = mask;
 	}
 
 	redraw(layout: BoardLayout, { look }: Config, theme: Theme): void {
