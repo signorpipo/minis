@@ -94,10 +94,13 @@ describe.each(["no-preference", "reduce"] as const)(
 				await panel.getByRole("button", { name: "Pieces" }).click();
 				await page.mouse.move(1, 1);
 				await atRest(page);
-				// Opening a group changes its height only.
+				// Opening a group changes its height only, as much above as below.
 				const opened = await panel.boundingBox();
 				expect(opened?.width).toBe(closed?.width);
 				expect(opened?.height).toBeGreaterThan(closed?.height ?? 0);
+				const middle = (box: typeof opened): number =>
+					(box?.y ?? 0) + (box?.height ?? 0) / 2;
+				expect(Math.abs(middle(opened) - middle(closed))).toBeLessThan(1.5);
 				const before = await page.screenshot({ clip });
 				await panel.locator("input").first().fill("30");
 				expect(await panel.locator("output").first().textContent()).toBe("30");

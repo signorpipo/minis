@@ -99,6 +99,7 @@ export class DebugTab {
 		const opening = !wanted.classList.contains("is-open");
 		// How it looks now, to move from there.
 		const top = this.panel.offsetTop;
+		const height = this.panel.offsetHeight;
 		const was = this.sections.map((section) => this.rowsHeight(section));
 		for (const section of this.sections) {
 			const open = opening && section === wanted;
@@ -107,7 +108,7 @@ export class DebugTab {
 				.querySelector("button")
 				?.setAttribute("aria-expanded", String(open));
 		}
-		this.unfold(top, was);
+		this.unfold({ top, height }, was);
 	}
 
 	/** As tall as a group's rows are drawn now: 0 while folded. */
@@ -119,12 +120,18 @@ export class DebugTab {
 	 * Places it again, and gets there on one spring: the rows unfold past their
 	 * height and bounce back, and the whole menu squashes with them.
 	 */
-	private unfold(oldTop: number, was: readonly number[]): void {
+	private unfold(
+		old: { top: number; height: number },
+		was: readonly number[],
+	): void {
 		if (!this.drawn) return;
 		this.redraw(...this.drawn);
 		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 		const { motion } = this.drawn[1];
 		const top = this.panel.offsetTop;
+		const height = this.panel.offsetHeight;
+		// How far from its new height the menu is, frame by frame.
+		const off = TIMES.map(() => 0);
 		const timing = { duration: motion.groupTime.value };
 		const rise = spring(motion.groupBounce.value);
 		this.sections.forEach((section, i) => {
@@ -142,6 +149,11 @@ export class DebugTab {
 				const share = whole > 0 ? Math.min(1, height / whole) : 0;
 				return { height, share };
 			});
+			frames.forEach((frame, k) => {
+				const shown = to > 0 ? 1 : 0;
+				off[k] =
+					(off[k] ?? 0) + frame.height - to + gap * (frame.share - shown);
+			});
 			rows.animate(
 				frames.map(({ height }) => ({
 					height: `${height}px`,
@@ -158,14 +170,17 @@ export class DebugTab {
 			);
 		});
 		const squash = motion.groupSquash.value / PERCENT;
+		// Its middle goes straight to the new one, however the height bounces.
+		const from = old.top + old.height / 2;
+		const to = top + height / 2;
 		this.panel.animate(
-			TIMES.map((at) => {
+			TIMES.map((at, k) => {
 				// Wide and low, then tall and narrow, dying away.
 				const wobble = squash * Math.sin(3 * Math.PI * at) * (1 - at);
 				return {
-					top: `${oldTop + (top - oldTop) * (1 - (1 - at) ** 3)}px`,
+					top: `${from + (to - from) * (1 - (1 - at) ** 3) - (height + (off[k] ?? 0)) / 2}px`,
 					transform: `scale(${1 + wobble}, ${1 - wobble})`,
-					transformOrigin: "50% 0",
+					transformOrigin: "50% 50%",
 				};
 			}),
 			timing,
@@ -286,9 +301,6 @@ export class DebugTab {
 		// Not getBoundingClientRect: that shrinks while the panel pops.
 		// As wide as its widest group, whichever is open: it only changes in height.
 		const open = this.sections.map((s) => s.classList.contains("is-open"));
-		// Its height with all folded: it's placed by that, so its top holds still.
-		for (const section of this.sections) section.classList.remove("is-open");
-		const folded = this.panel.offsetHeight;
 		for (const section of this.sections) section.classList.add("is-open");
 		const widest = this.panel.offsetWidth + 1;
 		this.sections.forEach((section, i) => {
@@ -309,7 +321,8 @@ export class DebugTab {
 		style.left = `${left}px`;
 		// No taller than the board, less the same gap.
 		style.maxHeight = `${card.height - 2 * gap}px`;
-		const middle = tab.y + (tab.height - folded) / 2;
+		// Centred on the tab: it grows up and down alike.
+		const middle = tab.y + (tab.height - this.panel.offsetHeight) / 2;
 		const lowest = card.y + card.height - gap - this.panel.offsetHeight;
 		style.top = `${snap(Math.max(card.y + gap, Math.min(middle, lowest)))}px`;
 		// It grows out of the tab.
