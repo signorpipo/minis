@@ -286,10 +286,19 @@ describe("how a full line goes", () => {
 			// Over the landed piece's square, it is pushed down with the squash.
 			expect(sinkOf(done, 3)).toBeGreaterThanOrEqual(-1e-9);
 		}
-		expect(sinkOf(1, 1)).toBeCloseTo(0);
+		// The hop can go on after the pop; later it is over.
+		expect(sinkOf(4, 1)).toBeCloseTo(0);
 		// It stretches going up, squashes coming down, and ends at its own shape.
 		const squashes = Array.from({ length: 41 }, (_, i) => {
-			const { gives } = popped(step, i / 40, bodies[1], 6, config, 1, bodies);
+			const { gives } = popped(
+				step,
+				(i / 40) * 4,
+				bodies[1],
+				6,
+				config,
+				1,
+				bodies,
+			);
 			const at = step.parts.findIndex((part) =>
 				part.some((cell) => cell.x === 1 && cell.y === -1),
 			);
