@@ -162,10 +162,14 @@ export class Injection {
 	private leftAbove(stepMs: number, motion: Config["motion"]): number {
 		const { whole, gone } = parts(motion);
 		if (this.setOff >= gone) return 0;
-		const room =
-			(stepMs * motion.glideShare.value) / PERCENT - entryTime(stepMs, motion);
-		const lead = Math.min(whole, Math.max(0, room));
-		return (1 - this.setOff) * lead;
+		const entry = entryTime(stepMs, motion);
+		// After a drop or a line it plays whole, like a normal one: it has the
+		// whole step. Otherwise it is squeezed into the glide's share of it.
+		const room = this.popping
+			? stepMs - entry
+			: (stepMs * motion.glideShare.value) / PERCENT - entry;
+		const lead = Math.min(whole, (stepMs * motion.injectLead.value) / PERCENT);
+		return (1 - this.setOff) * Math.min(lead, Math.max(0, room));
 	}
 
 	/** How long until the piece in play is all in, from when it appeared. */
@@ -177,7 +181,8 @@ export class Injection {
 
 	/** When the piece starts to come out, from when it appeared. */
 	private startAt(stepMs: number, motion: Config["motion"]): number {
-		if (this.popping) return motion.slamTime.value;
+		if (this.popping)
+			return Math.max(motion.slamTime.value, this.leftAbove(stepMs, motion));
 		return this.intro ? 0 : this.leftAbove(stepMs, motion);
 	}
 
@@ -231,9 +236,7 @@ export class Injection {
 		const introing =
 			this.intro && introMs !== undefined && introMs < introLength;
 		const leftAbove =
-			this.flying && !this.intro && !this.popping
-				? this.leftAbove(stepMs, motion)
-				: 0;
+			this.flying && !this.intro ? this.leftAbove(stepMs, motion) : 0;
 		const above = introing || ms < leftAbove;
 		const done = introing
 			? (introMs ?? 0) / introLength

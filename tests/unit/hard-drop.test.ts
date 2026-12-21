@@ -156,17 +156,18 @@ describe.each(PIECE_TYPES)("%s, hard dropped", (type) => {
 		}
 	});
 
-	// Designer, 2026-12-21: it flies in from the top line like after any lock.
-	test("the next piece flies in from the top after it is down, then is as it is", () => {
-		const next = after.filter(({ tick }) => tick < 170);
+	// Designer, 2026-12-21: it enters with the whole animation like any other
+	// piece: the preview rises and fades, then it flies out of the top line.
+	test("the next piece plays its whole entry after it is down, then is as it is", () => {
+		const next = after.filter(({ tick }) => tick < 190);
 		const unseen = next.filter(({ opacity }) => opacity === 0);
-		// Unseen while the dropped one is down, and as it starts to come out.
-		expect(unseen.length * (1000 / 120)).toBeGreaterThan(
-			config.motion.slamTime.value - 20,
-		);
-		expect(unseen.length * (1000 / 120)).toBeLessThan(
-			config.motion.slamTime.value + 40,
-		);
+		const hiddenMs = unseen.length * (1000 / 120);
+		expect(hiddenMs).toBeGreaterThan(config.motion.slamTime.value + 100);
+		expect(hiddenMs).toBeLessThan(500);
+		expect(
+			next.some(({ waiting }) => waiting.lift > 0.2),
+			"the preview rises",
+		).toBe(true);
 		const widths = next.flatMap(({ flight, game }) =>
 			flight && game.piece
 				? [drawnBox(pieceOnBoard(game.piece), flight, GAP)]
