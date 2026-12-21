@@ -419,6 +419,9 @@ async function start(): Promise<void> {
 			);
 			if (startAgain.restarted) {
 				// A new game starts like any other: wait, then the first piece's intro.
+				// On the dev server it is the setup's board, not an empty one.
+				if (testRows) game = newGame(current);
+				emptyFor = 0;
 				motion = new PieceMotion(game);
 				injection = new Injection(game);
 				slam = new Slam();
