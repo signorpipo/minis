@@ -240,6 +240,12 @@ function tiesOf(before: readonly Body[], { x, y }: Cell): Ties {
 	};
 }
 
+/** How long all the squares take to go: a longer hop makes it longer. */
+function popLength({ motion }: Config): number {
+	const spread = motion.clearSpread.value / PERCENT;
+	return Math.max(motion.clearTime.value, motion.clearHop.value / (1 - spread));
+}
+
 /** The same number between 0 and 1 for the same square, always. */
 function chance(x: number, y: number, salt: number): number {
 	const n = Math.sin(x * 12.9898 + y * 78.233 + salt * 37.719) * 43758.5453;
@@ -269,7 +275,7 @@ export function popped(
 	const lift = motion.clearLift.value / PERCENT;
 	const lifting = motion.clearLiftSquash.value / PERCENT;
 	// The hop, as a share of a square's own pop; it is over before the fall.
-	const ownMs = motion.clearTime.value * (1 - spread);
+	const ownMs = popLength(config) * (1 - spread);
 	const hop = ownMs > 0 ? Math.min(1, motion.clearHop.value / ownMs) : 1;
 	const at = 0.4; // of its own way: as big as it gets
 	const cells = step.strips.flat();
@@ -448,7 +454,7 @@ export class LineClear {
 		// A later line of a chain has no landing: it starts as it stretches out.
 		const later = length * IN;
 
-		const pop = motion.clearTime.value;
+		const pop = popLength(config);
 		const fall = motion.clearFallTime.value;
 		const land = motion.squishTime.value;
 		// The squares start to go while the piece is still squashing.
