@@ -5,64 +5,13 @@ import {
 	O_COLUMNS,
 	SETUPS,
 	T_COLUMNS,
-	TEST_COLUMNS,
-	TEST_ORDER,
 	TEST_ROWS,
 	WALL_COLUMNS,
-	withTestRows,
 	withTestTetrominoes,
 	Z_COLUMNS,
 } from "../../src/app/test-board";
 import { startGame, stepGame } from "../../src/core/game";
 import type { PieceType } from "../../src/core/pieces";
-
-test.each([4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14])(
-	"%i wide: just dropping clears one line each time, eleven times",
-	(columns) => {
-		let game = withTestRows(
-			startGame(
-				{
-					columns,
-					rows: 14,
-					ticksPerRow: 48,
-					softDrop: 20,
-					hiddenRows: 2,
-					maxLifts: 15,
-				},
-				TEST_ORDER,
-			),
-		);
-		for (let drop = 1; drop <= 11; drop++) {
-			game = stepGame(game, null, 0, 0, true);
-			expect(game.lines).toBe(drop);
-		}
-		expect(game.bodies).toEqual([]);
-	},
-);
-
-test("the dev board has a 3 by 3 piece at each side of the hole", () => {
-	const game = withTestRows(
-		startGame(
-			{
-				columns: TEST_COLUMNS,
-				rows: TEST_ROWS,
-				ticksPerRow: 48,
-				softDrop: 20,
-				hiddenRows: 2,
-				maxLifts: 15,
-			},
-			TEST_ORDER,
-		),
-	);
-	const squares = game.bodies.filter((body) => body.length === 9);
-	expect(squares).toHaveLength(2);
-	const xs = squares.map((body) => [
-		Math.min(...body.map(({ x }) => x)),
-		Math.max(...body.map(({ x }) => x)),
-	]);
-	expect(xs).toContainEqual([0, 2]);
-	expect(xs).toContainEqual([TEST_COLUMNS - 3, TEST_COLUMNS - 1]);
-});
 
 test("the T, Z and L board: sides full, and one Z fills the floor line", () => {
 	let game = withTestTetrominoes(
@@ -94,17 +43,14 @@ test("the T, Z and L board: sides full, and one Z fills the floor line", () => {
 
 test("the T, Z and L board with a 4-wide hole: one bar fills the floor line", () => {
 	let game = withTestTetrominoes(
-		startGame(
-			{
-				columns: BAR_COLUMNS,
-				rows: TEST_ROWS,
-				ticksPerRow: 48,
-				softDrop: 20,
-				hiddenRows: 2,
-				maxLifts: 15,
-			},
-			TEST_ORDER,
-		),
+		startGame({
+			columns: BAR_COLUMNS,
+			rows: TEST_ROWS,
+			ticksPerRow: 48,
+			softDrop: 20,
+			hiddenRows: 2,
+			maxLifts: 15,
+		}),
 	);
 	expect(game.bodies).toHaveLength(6);
 	game = stepGame(game, null, 0, 0, true);
