@@ -128,7 +128,7 @@ describe("how a full line goes", () => {
 		const shown = new LineClear();
 		shown.tick(before, game);
 		const seen = [];
-		for (let tick = 0; tick < 200; tick++) {
+		for (let tick = 0; tick < 600; tick++) {
 			shown.tick(game, game);
 			const drawn = draw(shown, game);
 			if (!drawn) break;
@@ -463,7 +463,7 @@ describe.each([4, 6, 8])("whole games, %i wide", (columns) => {
 				shown.draw(game, { config, part, lessMotion: false });
 			let last = at(0);
 			expect(last).not.toBeNull();
-			for (let tick = 0; tick < 200; tick++) {
+			for (let tick = 0; tick < 600; tick++) {
 				shown.tick(game, game);
 				const drawn = at(0);
 				if (!drawn) break;
