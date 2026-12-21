@@ -105,9 +105,12 @@ async function start(): Promise<void> {
 			order,
 		);
 	};
-	// On the dev server only: rows ready to be completed (test-board.ts). Not
+	// The test boards (test-board.ts) only on the dev server, and only when asked
+	// for with `?test` in the address: the game itself is the normal board. Not
 	// `DEV`, which is also true in the builds the browser tests make.
-	const testRows = import.meta.hot !== undefined;
+	const testRows =
+		import.meta.hot !== undefined &&
+		new URLSearchParams(window.location.search).has("test");
 	// R swaps to the next setup (test-board.ts).
 	let setupAt = 0;
 	const setup = (): TestSetup => SETUPS[setupAt] as TestSetup;
