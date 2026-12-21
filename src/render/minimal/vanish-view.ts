@@ -170,18 +170,18 @@ export class VanishView extends Container {
 			// it was joined on, past the piece's own rounded corner.
 			const { ties, joined } = box;
 			const upDown = joined * (gap + corner);
-			const left = cells.x + (box.left - joined * box.reach.left) * cell;
+			// A square joined to a piece above or below is a single rounded square: it
+			// doesn't also stretch over its neighbours, whose own squares are there.
+			const reach = ties.up || ties.down ? { left: 0, right: 0 } : box.reach;
+			const left = cells.x + (box.left - joined * reach.left) * cell;
 			const right =
-				cells.x + (box.left + box.width + joined * box.reach.right) * cell;
+				cells.x + (box.left + box.width + joined * reach.right) * cell;
 			// A square that spans others of its piece is joined up and down only
 			// where its own cell is, so those joins are bridges, not the whole box.
-			const spans = joined > 0 && box.reach.left + box.reach.right > 0;
+			const spans = joined > 0 && reach.left + reach.right > 0;
 			const raise = (tied: boolean): number => (tied && !spans ? upDown : 0);
 			const top = cells.y + box.top * cell - raise(ties.up);
 			const bottom = cells.y + (box.top + box.height) * cell + raise(ties.down);
-			// Only the sides toward a piece above or below stay square.
-			const loose = (tied: boolean): number =>
-				tied && !spans ? radius * (1 - box.sharp) : radius;
 			const middleX = (left + right) / 2;
 			const middleY = (top + bottom) / 2;
 			this.shapes
@@ -191,12 +191,7 @@ export class VanishView extends Container {
 						middleY,
 						right - left,
 						bottom - top,
-						[
-							loose(ties.up),
-							loose(ties.up),
-							loose(ties.down),
-							loose(ties.down),
-						],
+						[radius, radius, radius, radius],
 						box.turn,
 					),
 				)
