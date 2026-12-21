@@ -20,7 +20,7 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#34**
+Next number: **#35**
 
 ## Open
 
@@ -245,6 +245,12 @@ Next number: **#34**
 - **What:** A piece with one part in a full line and more above it: its foot is pushed sideways and joins the rest with a short slanted step. The designer "still" doesn't like it. Tried and rejected: the pieces above riding down, a stretch reaching high up the piece, a round bulge. They liked: flat sides, centred on the line, pushed outward only. A screenshot with a drawn line works well with them.
 - **Done when:** they approve how it looks.
 - **Notes:** The bend's height is the "Clear bend" slider. Single separate pieces are right already. 2026-12-21: the bend was replaced: only the landed piece squashes, and the pieces standing on the line hop. The designer says the corners work now. Waiting for their word to close.
+
+### #34 · Share the motion code: one squash, one fall, one fade
+- **Type:** tech · **Status:** doing · **Opened:** 2026-12-21
+- **What:** The same motion (squash, fall, fade, ease) is written again in the landing, the hard drop, each stage of a line clear, the entry and the pile's reaction, so a fix in one place leaves the others. Build a few shared blocks, with parameters where the cases differ, and move each situation to them on a separate branch, one at a time.
+- **Done when:** each block exists once, every situation uses it, the golden tests still pass unchanged (or a changed snapshot is named and approved), and the designer says it feels the same.
+- **Notes:** 2026-12-21: step 0 done on `prototype-1`: `tests/unit/motion-golden.test.ts` plays 15 scenes (the test setups, hard drops early and late, a clear, a chain, natural falls) through the motion code and pins every drawn number in a snapshot; it also checks all numbers are real and everything ends at rest. Seen failing with a fall curve, a landing curve and the settling curve changed. The refactor itself is not started; it goes on its own branch.
 
 ## Done
 
