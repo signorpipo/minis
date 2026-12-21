@@ -252,6 +252,43 @@ describe("how a full line goes", () => {
 		}
 	});
 
+	test("a piece standing still lifts a little out of its square, never sinks", () => {
+		const bodies = [
+			[
+				{ x: 0, y: 0 },
+				{ x: 1, y: 0 },
+				{ x: 1, y: -1 },
+			],
+			[
+				{ x: 2, y: 0 },
+				{ x: 3, y: 0 },
+				{ x: 3, y: -1 },
+			],
+			[
+				{ x: 4, y: 0 },
+				{ x: 5, y: 0 },
+			],
+		];
+		const step = clearLines(bodies, 6, 1).steps[0];
+		if (!step) throw new Error("no clear");
+		const sinkOf = (done: number, x: number): number => {
+			const { gives } = popped(step, done, bodies[1], 6, config, 1, bodies);
+			const i = step.parts.findIndex((part) =>
+				part.some((cell) => cell.x === x && cell.y === -1),
+			);
+			return gives[i]?.sink ?? Number.NaN;
+		};
+		// Beside the landed piece's: it stands still and rises a little.
+		const mid = Math.min(...[0.3, 0.4, 0.5].map((done) => sinkOf(done, 1)));
+		expect(mid).toBeLessThan(-0.01);
+		for (let done = 0; done <= 1; done += 0.05) {
+			expect(sinkOf(done, 1)).toBeLessThanOrEqual(1e-9);
+			// Over the landed piece's square, it is pushed down with the squash.
+			expect(sinkOf(done, 3)).toBeGreaterThanOrEqual(-1e-9);
+		}
+		expect(sinkOf(1, 1)).toBeCloseTo(0);
+	});
+
 	test("the squares start to go while the squash is still on its way out", () => {
 		const pops = frames().filter(({ vanishing }) => vanishing.length > 0);
 		const full = size * (1 + config.motion.clearSquish.value / 100);

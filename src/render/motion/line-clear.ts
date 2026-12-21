@@ -173,23 +173,30 @@ function square(
 	};
 }
 
-/** How far each part sinks as the landed piece's squares under it flatten. */
+/**
+ * How far each part sinks as the landed piece's squares under it flatten. A
+ * part standing on any other square doesn't sink: it stands still, and only
+ * lifts a little out of the square as it tears loose.
+ */
 function sinks(
 	step: Clear,
 	landed: Body | undefined,
 	{ motion }: Config,
 	strengthAt: (x: number) => number,
+	liftAt: (x: number) => number,
 ): Give[] {
 	const flatest = motion.clearFlat.value / PERCENT;
 	return step.parts.map((body) => {
 		const last = Math.max(...body.map(({ y }) => y));
 		const count = stack(step.rows, last + 1);
-		const under = body.filter(
-			({ x, y }) => y === last && isIn(landed, x, y + 1),
-		);
-		if (count === 0 || under.length === 0) return STILL;
-		const strength = Math.max(...under.map(({ x }) => strengthAt(x)));
-		return { sink: flatest * strength * count, squash: 0 };
+		const under = body.filter(({ y }) => y === last);
+		if (count === 0) return STILL;
+		const pushed = under.filter(({ x, y }) => isIn(landed, x, y + 1));
+		if (pushed.length > 0) {
+			const strength = Math.max(...pushed.map(({ x }) => strengthAt(x)));
+			return { sink: flatest * strength * count, squash: 0 };
+		}
+		return { sink: -Math.max(...under.map(({ x }) => liftAt(x))), squash: 0 };
 	});
 }
 
@@ -254,6 +261,7 @@ export function popped(
 	const random = motion.clearRandom.value / PERCENT;
 	const angle = (motion.clearTurn.value * Math.PI) / DEGREES;
 	const tear = motion.clearTear.value / PERCENT;
+	const lift = motion.clearLift.value / PERCENT;
 	const at = 0.4; // of its own way: as big as it gets
 	const cells = step.strips.flat();
 	const centre = landed?.map(({ x }) => x) ?? [(columns - 1) / 2];
@@ -288,7 +296,17 @@ export function popped(
 			ties: tiesOf(before, cell),
 		});
 	});
-	return { vanishing, gives: sinks(step, landed, config, strengthAt) };
+	// Up as it tears loose, then back down into the place it falls from.
+	const liftAt = (x: number): number => {
+		const d = own(x);
+		if (tear <= 0) return 0;
+		const up =
+			d < tear
+				? swing(0, 1, d / tear)
+				: 1 - swing(0, 1, (d - tear) / (1 - tear));
+		return lift * up;
+	};
+	return { vanishing, gives: sinks(step, landed, config, strengthAt, liftAt) };
 }
 
 /**

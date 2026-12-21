@@ -25,6 +25,7 @@ export const motion = {
   clearSpread: slider("Line clear, pop runs out from the landed piece over", 40, { min: 0, max: 80, step: 5, unit: "% of pop" }),
   clearRandom: slider("Line clear, how much the turns differ", 50, { min: 0, max: 100, step: 5, unit: "%" }),
   clearTear: slider("Line clear, a square tears loose from its piece over", 25, { min: 0, max: 60, step: 5, unit: "% of its pop" }),
+  clearLift: slider("Line clear, a piece lifts out of a square that goes", 12, { min: 0, max: 40, step: 1, unit: "% of cell" }),
   clearTurn: slider("Line clear, squares turn as they go", 28, { min: 0, max: 60, step: 2, unit: "degrees" }),
   clearGo: slider("Line clear, squares start going at", 70, { min: 50, max: 100, step: 5, unit: "% of the squash" }),
   clearTime: slider("Clear pop", 520, { min: 60, max: 600, step: 20, unit: "ms" }),
