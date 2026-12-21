@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import {
 	BAR_COLUMNS,
+	O_COLUMNS,
 	T_COLUMNS,
 	TEST_COLUMNS,
 	TEST_ORDER,
@@ -171,6 +172,25 @@ test("the T turned backward drops its stem into the one hole of a full floor", (
 		4,
 	]);
 	// Its stem fills the floor line, and its bar the line above: two at once.
+	game = stepGame(game, null, 0, 0, true);
+	expect(game.lines).toBe(2);
+});
+
+test("the T, Z and L board with a 2-wide hole: a square fills two lines", () => {
+	let game = withTestTetrominoes(
+		startGame(
+			{
+				columns: O_COLUMNS,
+				rows: TEST_ROWS,
+				ticksPerRow: 48,
+				softDrop: 20,
+				hiddenRows: 2,
+				maxLifts: 15,
+			},
+			["O"],
+		),
+	);
+	expect(game.piece?.type).toBe("O");
 	game = stepGame(game, null, 0, 0, true);
 	expect(game.lines).toBe(2);
 });

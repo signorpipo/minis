@@ -16,20 +16,23 @@ export const TEST_ORDER: readonly PieceType[] = ["I"];
 export const BAR_COLUMNS = 10;
 export const Z_COLUMNS = 9; // 3 + 1 step + 2 hole + 3
 export const T_COLUMNS = 9; // 3 + 3 hole + 3
+export const O_COLUMNS = 8; // 3 + 2 hole + 3
 
 export type Floor = "none" | "step" | "plugs";
 
-type Setup = "bar" | "z" | "t" | "tri" | "tdown";
-/** Which one the dev server starts with (designer, 2026-12-21: a T turned backward now). */
-const SETUP = "tdown" as Setup;
+type Setup = "bar" | "z" | "t" | "tri" | "tdown" | "o";
+/** Which one the dev server starts with (designer, 2026-12-21: a square now). */
+const SETUP = "o" as Setup;
 export const TEST_FALLING: readonly PieceType[] = {
 	bar: ["I"],
 	z: ["Z"],
 	t: ["T"],
 	tri: ["I3"], // a bar of three squares
 	tdown: ["Tdown"], // a T turned backward, into a one-cell hole
+	o: ["O"], // a square, into a 2-wide hole
 }[SETUP] as readonly PieceType[];
-export const TETROMINO_COLUMNS = SETUP === "bar" ? BAR_COLUMNS : Z_COLUMNS;
+export const TETROMINO_COLUMNS =
+	SETUP === "bar" ? BAR_COLUMNS : SETUP === "o" ? O_COLUMNS : Z_COLUMNS;
 /** What else is on the floor: a step for the Z, two plugs around the T's hole. */
 export const TEST_FLOOR: Floor =
 	SETUP === "z" ? "step" : SETUP === "tdown" ? "plugs" : "none";
