@@ -155,54 +155,24 @@ export class VanishView extends Container {
 					),
 				)
 				.fill(look.piece[theme]);
+			if (!spans) continue;
 			const own = {
 				left: cells.x + box.left * cell,
 				right: cells.x + (box.left + box.width) * cell,
 			};
 			const cos = Math.cos(box.turn);
 			const sin = Math.sin(box.turn);
-			const turned = (points: readonly (readonly [number, number])[]) =>
-				points.flatMap(([x, y]) => {
-					const dx = x - middleX;
-					const dy = y - middleY;
-					return [middleX + dx * cos - dy * sin, middleY + dx * sin + dy * cos];
-				});
-			// Where a piece's own outline curved into its notch, the join eases from
-			// that curve to a hard corner as the square lets go.
-			const fillet = box.joined * radius;
-			const fillCorner = (x: number, side: -1 | 1, y: number, away: -1 | 1) => {
-				if (fillet <= 0) return;
-				const points: [number, number][] = [
-					[x, y],
-					[x + side * fillet, y],
-				];
-				const steps = CORNER_STEPS;
-				for (let i = 0; i <= steps; i++) {
-					const t = (Math.PI / 2) * (i / steps);
-					points.push([
-						x + side * fillet - side * fillet * Math.sin(t),
-						y + away * fillet - away * fillet * Math.cos(t),
-					]);
-				}
-				points.push([x, y + away * fillet]);
-				this.shapes.poly(turned(points)).fill(look.piece[theme]);
-			};
-			for (const [tied, edge, away] of [
-				[ties.up, cells.y + box.top * cell - gap, 1],
-				[ties.down, cells.y + (box.top + box.height) * cell + gap, -1],
-			] as const) {
-				if (!tied) continue;
-				if (!ties.left) fillCorner(own.left, -1, edge, away);
-				if (!ties.right) fillCorner(own.right, 1, edge, away);
-			}
-			if (!spans) continue;
 			const bridge = (from: number, to: number): void => {
-				const points = turned([
+				const points = [
 					[own.left, from],
 					[own.right, from],
 					[own.right, to],
 					[own.left, to],
-				]);
+				].flatMap(([x, y]) => {
+					const dx = (x ?? 0) - middleX;
+					const dy = (y ?? 0) - middleY;
+					return [middleX + dx * cos - dy * sin, middleY + dx * sin + dy * cos];
+				});
 				this.shapes.poly(points).fill(look.piece[theme]);
 			};
 			if (ties.up) bridge(top - upDown, top + radius);
