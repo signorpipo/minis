@@ -18,11 +18,11 @@ export const Z_COLUMNS = 9; // 3 + 1 step + 2 hole + 3
 export const T_COLUMNS = 9; // 3 + 3 hole + 3
 export const O_COLUMNS = 8; // 3 + 2 hole + 3
 
-export type Floor = "none" | "step" | "plugs";
+export type Floor = "none" | "step" | "plugs" | "gap";
 
-type Setup = "bar" | "z" | "t" | "tri" | "tdown" | "o";
+type Setup = "bar" | "z" | "t" | "tri" | "tdown" | "o" | "o1";
 /** Which one the dev server starts with (designer, 2026-12-21: a square now). */
-const SETUP = "o" as Setup;
+const SETUP = "o1" as Setup;
 export const TEST_FALLING: readonly PieceType[] = {
 	bar: ["I"],
 	z: ["Z"],
@@ -30,12 +30,23 @@ export const TEST_FALLING: readonly PieceType[] = {
 	tri: ["I3"], // a bar of three squares
 	tdown: ["Tdown"], // a T turned backward, into a one-cell hole
 	o: ["O"], // a square, into a 2-wide hole
+	o1: ["O"], // the same square, but only the floor line completes
 }[SETUP] as readonly PieceType[];
 export const TETROMINO_COLUMNS =
-	SETUP === "bar" ? BAR_COLUMNS : SETUP === "o" ? O_COLUMNS : Z_COLUMNS;
+	SETUP === "bar"
+		? BAR_COLUMNS
+		: SETUP === "o" || SETUP === "o1"
+			? O_COLUMNS
+			: Z_COLUMNS;
 /** What else is on the floor: a step for the Z, two plugs around the T's hole. */
 export const TEST_FLOOR: Floor =
-	SETUP === "z" ? "step" : SETUP === "tdown" ? "plugs" : "none";
+	SETUP === "z"
+		? "step"
+		: SETUP === "tdown"
+			? "plugs"
+			: SETUP === "o1"
+				? "gap"
+				: "none";
 
 const HOLE = 4; // as wide as the I
 const ROOM = 3; // rows kept free above
@@ -148,8 +159,13 @@ export function withTestTetrominoes(game: Game, extra: Floor = "none"): Game {
 			x: mirror ? columns - 1 - column : column,
 			y: floor - up,
 		}));
+	// For the one-line square: the left block has no cells above its floor cell in
+	// its inner column, so no cell can fall into the gap and the
+	// square clears the floor line only and its top half stays.
+	const missing = (cell: Cell): boolean =>
+		extra === "gap" && cell.x === 2 && cell.y < floor;
 	const bodies = [
-		...LEFT.map((tile) => place(tile, false)),
+		...LEFT.map((tile) => place(tile, false).filter((c) => !missing(c))),
 		...RIGHT.map((tile) => place(tile, true)),
 		// For a Z: one cell on the floor beside the left block, so the Z's top-left
 		// end hangs over it and its lower pair fills the two floor cells left.

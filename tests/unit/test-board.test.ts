@@ -194,3 +194,22 @@ test("the T, Z and L board with a 2-wide hole: a square fills two lines", () => 
 	game = stepGame(game, null, 0, 0, true);
 	expect(game.lines).toBe(2);
 });
+
+test("a square into the 2-wide hole with a gap in the second row clears one line", () => {
+	let game = withTestTetrominoes(
+		startGame(
+			{
+				columns: O_COLUMNS,
+				rows: TEST_ROWS,
+				ticksPerRow: 48,
+				softDrop: 20,
+				hiddenRows: 2,
+				maxLifts: 15,
+			},
+			["O"],
+		),
+		"gap",
+	);
+	game = stepGame(game, null, 0, 0, true);
+	expect(game.lines).toBe(1);
+});
