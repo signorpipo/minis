@@ -222,6 +222,7 @@ function popped(
 	landed: Body | undefined,
 	columns: number,
 	config: Config,
+	held: number,
 ): { vanishing: Vanishing[]; gives: Give[] } {
 	const { motion } = config;
 	const swell = motion.clearSwell.value / PERCENT;
@@ -234,7 +235,9 @@ function popped(
 		const delay = middle > 0 ? (Math.abs(x - middle) / middle) * spread : 0;
 		return Math.min(1, Math.max(0, (done - delay) / (1 - spread)));
 	};
-	const strengthAt = (x: number): number => 1 - swing(0, 1, own(x) / at);
+	// The squash goes on while they go: `held` is how far it has got.
+	const strengthAt = (x: number): number =>
+		held * (1 - swing(0, 1, own(x) / at));
 	const vanishing = step.strips.flat().map((cell) => {
 		const d = own(cell.x);
 		const scale =
@@ -375,7 +378,9 @@ export class LineClear {
 		const pop = motion.clearTime.value;
 		const fall = motion.clearFallTime.value;
 		const land = motion.squishTime.value;
-		const first = length + pop + fall;
+		// The squares start to go while the piece is still squashing.
+		const go = (length * motion.clearGo.value) / PERCENT;
+		const first = go + pop + fall;
 		const each = first - later;
 		const count = this.steps.length;
 		const index =
@@ -388,7 +393,7 @@ export class LineClear {
 		// Where it is in this step's own time, as if it had a landing.
 		let at = index === 0 ? ms : ms - first - (index - 1) * each + later;
 
-		if (at < length) {
+		if (at < go) {
 			// The board this step starts from: the last one's, fallen.
 			const previous = this.steps[index - 1];
 			const board = previous ? this.fallen(index - 1, previous) : this.locked;
@@ -401,7 +406,8 @@ export class LineClear {
 				]),
 			};
 		}
-		at -= length;
+		const squash = wobble(at / length, config);
+		at -= go;
 		if (at < pop) {
 			const bodies = this.list(`pop ${index}`, () => [...step.parts]);
 			const { vanishing, gives } = popped(
@@ -410,6 +416,7 @@ export class LineClear {
 				index === 0 ? this.locked.at(-1) : undefined,
 				game.rules.columns,
 				config,
+				index === 0 ? squash : 0,
 			);
 			return { ...this.plain(bodies, gives), vanishing };
 		}

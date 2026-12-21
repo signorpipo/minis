@@ -24,6 +24,7 @@ export const motion = {
   clearFlat: slider("Clear flatten", 8, { min: 0, max: 30, step: 1, unit: "%" }),
   clearSpread: slider("Line clear, pop runs from the middle out over", 0, { min: 0, max: 80, step: 5, unit: "% of pop" }),
   clearTurn: slider("Line clear, squares turn as they go", 28, { min: 0, max: 60, step: 2, unit: "degrees" }),
+  clearGo: slider("Line clear, squares start going at", 70, { min: 50, max: 100, step: 5, unit: "% of the squash" }),
   clearTime: slider("Clear pop", 280, { min: 60, max: 600, step: 20, unit: "ms" }),
   clearSwell: slider("Line clear, squares swell before they go", 22, { min: 0, max: 80, step: 2, unit: "%" }),
   clearFallTime: slider("Line clear, time to fall", 150, { min: 10, max: 400, step: 10, unit: "ms" }),

@@ -170,6 +170,7 @@ async function start(): Promise<void> {
 							moving("clearSquish"),
 							moving("clearReach"),
 							moving("clearFlat"),
+							moving("clearGo"),
 							moving("clearTime"),
 							moving("clearSpread"),
 							moving("clearTurn"),

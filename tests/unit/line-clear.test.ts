@@ -174,6 +174,15 @@ describe("how a full line goes", () => {
 		expect(Math.max(...turns)).toBeGreaterThan(0.3);
 	});
 
+	test("the squares start to go while the squash is still on its way out", () => {
+		const pops = frames().filter(({ vanishing }) => vanishing.length > 0);
+		const full = size * (1 + config.motion.clearSquish.value / 100);
+		// The first picture of them is not yet as wide as the squash gets.
+		expect(pops[0]?.vanishing[0]?.width).toBeLessThan(full - 0.02);
+		// And no wobble is left drawn once they are.
+		for (const { jelly } of pops) expect(jelly).toHaveLength(0);
+	});
+
 	test("a piece that falls onto its line wobbles before the lock, and goes on", () => {
 		let game = startGame(RULES, ["I"]);
 		const shown = new LineClear();
