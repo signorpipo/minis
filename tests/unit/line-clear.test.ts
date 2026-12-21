@@ -252,6 +252,43 @@ describe("how a full line goes", () => {
 		}
 	});
 
+	test("a piece stacked on one that hops hops and squashes with it", () => {
+		const bodies = [
+			[
+				{ x: 0, y: 0 },
+				{ x: 1, y: 0 },
+			],
+			[
+				{ x: 2, y: 0 },
+				{ x: 2, y: -1 },
+			],
+			[
+				{ x: 2, y: -2 },
+				{ x: 2, y: -3 },
+			],
+			[
+				{ x: 3, y: 0 },
+				{ x: 4, y: 0 },
+			],
+		];
+		const step = clearLines(bodies, 5, 1).steps[0];
+		if (!step) throw new Error("no clear");
+		const at = (x: number, y: number) =>
+			step.parts.findIndex((part) =>
+				part.some((cell) => cell.x === x && cell.y === y),
+			);
+		let moved = false;
+		for (let done = 0; done <= 1; done += 0.05) {
+			const { gives } = popped(step, done, bodies[3], 5, config, 1, bodies);
+			const low = gives[at(2, -1)];
+			const high = gives[at(2, -3)];
+			expect(high?.sink).toBeCloseTo(low?.sink ?? Number.NaN);
+			expect(high?.squash).toBeCloseTo(low?.squash ?? Number.NaN);
+			if (Math.abs(high?.squash ?? 0) > 0.01) moved = true;
+		}
+		expect(moved).toBe(true);
+	});
+
 	test("a piece standing still lifts a little out of its square, never sinks", () => {
 		const bodies = [
 			[

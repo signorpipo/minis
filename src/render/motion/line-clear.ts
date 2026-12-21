@@ -209,7 +209,7 @@ function sinks(
 	liftAt: (x: number) => { lift: number; squash: number },
 ): Give[] {
 	const flatest = motion.clearFlat.value / PERCENT;
-	return step.parts.map((body) => {
+	const base = step.parts.map((body) => {
 		const hop = hopOfPart(body, step, landed, liftAt);
 		if (hop) return hop;
 		const last = Math.max(...body.map(({ y }) => y));
@@ -220,6 +220,36 @@ function sinks(
 		const strength = Math.max(...pushed.map(({ x }) => strengthAt(x)));
 		return { sink: flatest * strength * count, squash: 0 };
 	});
+	return carried(step, base);
+}
+
+/**
+ * A part that doesn't touch the line stands on others: it moves and squashes
+ * with the average of what is right under it, all the way up the stack.
+ */
+function carried(step: Clear, gives: readonly Give[]): Give[] {
+	const out = [...gives];
+	const resting = step.parts.map((body) => {
+		const last = Math.max(...body.map(({ y }) => y));
+		return stack(step.rows, last + 1) > 0;
+	});
+	for (let pass = 0; pass < step.parts.length; pass++) {
+		step.parts.forEach((body, i) => {
+			if (resting[i]) return;
+			const under = step.parts
+				.map((other, j) => ({ other, j }))
+				.filter(
+					({ other, j }) =>
+						j !== i && body.some(({ x, y }) => isIn(other, x, y + 1)),
+				)
+				.map(({ j }) => out[j] ?? STILL);
+			if (under.length === 0) return;
+			const mean = (pick: (give: Give) => number) =>
+				under.reduce((sum, give) => sum + pick(give), 0) / under.length;
+			out[i] = { sink: mean((g) => g.sink), squash: mean((g) => g.squash) };
+		});
+	}
+	return out;
 }
 
 /**
@@ -309,7 +339,10 @@ function hopsAt(
 	const start = startOf(step, landed, columns, config);
 	const pop = config.motion.clearTime.value;
 	const liftAt = (x: number) => hopAt(config, ms - start(x) * pop);
-	return step.parts.map((body) => hopOfPart(body, step, landed, liftAt));
+	const base = step.parts.map(
+		(body) => hopOfPart(body, step, landed, liftAt) ?? STILL,
+	);
+	return carried(step, base);
 }
 
 /** The same number between 0 and 1 for the same square, always. */
