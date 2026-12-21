@@ -41,3 +41,16 @@ test("a slow first frame counts as a normal one, later ones as they were", () =>
 	for (let i = 0; i < 40; i++) startUp.frame(8);
 	expect(startUp.frame(200)).toBe(200);
 });
+
+test("nothing runs during the wait after the page loads, then the game starts", () => {
+	const startUp = new StartUp(1000);
+	let played = 0;
+	for (let i = 0; i < 40; i++) played += startUp.frame(16);
+	expect(played).toBe(0); // 640 ms so far
+	for (let i = 0; i < 30; i++) startUp.frame(16);
+	expect(startUp.frame(16)).toBeGreaterThan(0);
+	// A very slow load doesn't use the whole wait up in one frame.
+	const slow = new StartUp(1000);
+	slow.frame(900);
+	expect(slow.frame(16)).toBe(0);
+});

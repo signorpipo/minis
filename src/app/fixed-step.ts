@@ -30,17 +30,26 @@ export class FixedStep {
 
 const START_FRAMES = 30; // about half a second
 const START_FRAME_MS = 20; // at most, per frame, while starting
+const WAIT_FRAME_MS = 50; // at most, per frame, that counts as waiting
 
 /**
- * The first frames after a page loads can be very slow (shaders, fonts), and the
- * game would play that time at once: the first piece would be in before the
- * page is seen. Each of the first frames counts as no more than a normal one.
+ * Waits `waitMs` after the page loads before the game runs at all, so the first
+ * piece enters where it can be seen. The first frames can be very slow (shaders,
+ * fonts), and the game would play that time at once: each counts as no more than
+ * a normal one, both in the wait and just after it.
  */
 export class StartUp {
+	private waited = 0;
 	private frames = 0;
+
+	constructor(private readonly waitMs = 0) {}
 
 	/** The time to play for a frame that took `elapsedMs`. */
 	frame(elapsedMs: number): number {
+		if (this.waited < this.waitMs) {
+			this.waited += Math.min(elapsedMs, WAIT_FRAME_MS);
+			return 0;
+		}
 		if (this.frames >= START_FRAMES) return elapsedMs;
 		this.frames++;
 		return Math.min(elapsedMs, START_FRAME_MS);

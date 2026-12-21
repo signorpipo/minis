@@ -119,7 +119,7 @@ async function start(): Promise<void> {
 	let emptyFor = 0; // ticks, for the test rows to come back
 	const startAgain = new StartAgain(toTicks(config.speed.againAfter.value));
 	const clock = new FixedStep(config.speed.catchUp.value);
-	const startUp = new StartUp();
+	const startUp = new StartUp(config.speed.startWait.value * 1000);
 	const inBoard = new BoardWindow([vanishing, pile]);
 	const pieceWindow = new BoardWindow([falling]);
 	// The piece last: it comes out of the preview.
