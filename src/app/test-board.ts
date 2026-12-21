@@ -46,6 +46,9 @@ export interface TestSetup {
  * (designer, 2026-12-21).
  */
 export const SETUPS: readonly TestSetup[] = [
+	// A full board but for three cells in the middle of the floor line: a bar of
+	// three fills it, and another bar of three waits next (designer, 2026-12-21).
+	{ name: "bar of three", columns: Z_COLUMNS, falling: ["I3"], floor: "none" },
 	// A bar stands in a one-cell hole of a low floor: one cell in the line, the
 	// other three stick out above, with nothing beside them.
 	{
@@ -110,7 +113,6 @@ export const SETUPS: readonly TestSetup[] = [
 		falling: ["Tdown"],
 		floor: "plugs",
 	},
-	{ name: "bar of three", columns: Z_COLUMNS, falling: ["I3"], floor: "none" },
 	{ name: "T", columns: T_COLUMNS, falling: ["T"], floor: "none" },
 	{ name: "Z", columns: Z_COLUMNS, falling: ["Z"], floor: "step" },
 	{ name: "long bar", columns: BAR_COLUMNS, falling: ["I"], floor: "none" },
