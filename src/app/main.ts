@@ -21,9 +21,9 @@ import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
 import { StartAgain } from "./start-again";
 import {
-	TEST_COLUMNS,
-	TEST_ORDER,
+	TEST_FALLING,
 	TEST_ROWS,
+	TETROMINO_COLUMNS,
 	withTestTetrominoes,
 } from "./test-board";
 import { startUiMotion } from "./ui-motion";
@@ -98,7 +98,7 @@ async function start(): Promise<void> {
 	const testRows = import.meta.hot !== undefined;
 	const newGame = (values: Config) =>
 		testRows
-			? withTestTetrominoes(emptyGame(values, TEST_ORDER))
+			? withTestTetrominoes(emptyGame(values, TEST_FALLING))
 			: emptyGame(values);
 	const { board: size } = config;
 	let current: Config = testRows
@@ -106,7 +106,7 @@ async function start(): Promise<void> {
 				...config,
 				board: {
 					...size,
-					columns: { ...size.columns, value: TEST_COLUMNS },
+					columns: { ...size.columns, value: TETROMINO_COLUMNS },
 					rows: { ...size.rows, value: TEST_ROWS },
 				},
 			}

@@ -9,6 +9,12 @@ import type { Cell, PieceType } from "../core/pieces";
 
 export const TEST_ORDER: readonly PieceType[] = ["I"];
 
+/** What falls on the T, Z and L board (designer, 2026-12-21): a Z, for a Z-shaped hole. */
+export const TEST_FALLING: readonly PieceType[] = ["Z"];
+
+/** 3 + 1 step + 2 hole + 3: the floor hole is two wide, a Z fills it. */
+export const TETROMINO_COLUMNS = 9;
+
 const HOLE = 4; // as wide as the I
 const ROOM = 3; // rows kept free above
 /** A short board, so a piece is soon down. */
@@ -110,7 +116,7 @@ const RIGHT: readonly Tile[] = [
 
 /**
  * T, Z and other pieces at both sides (designer, 2026-12-21), for a board
- * `TEST_COLUMNS` wide and at least four rows high.
+ * `TETROMINO_COLUMNS` wide and at least four rows high.
  */
 export function withTestTetrominoes(game: Game): Game {
 	const { columns, rows } = game.rules;
@@ -123,6 +129,9 @@ export function withTestTetrominoes(game: Game): Game {
 	const bodies = [
 		...LEFT.map((tile) => place(tile, false)),
 		...RIGHT.map((tile) => place(tile, true)),
+		// One cell on the floor beside the left block: the Z's top-left end hangs
+		// over it, and its lower pair fills the two floor cells left in the middle.
+		[{ x: 3, y: floor }],
 	];
 	return { ...game, bodies };
 }
