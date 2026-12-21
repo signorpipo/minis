@@ -351,3 +351,31 @@ test("a piece that comes after a line first falls later, one that comes after no
 	expect(none.lines).toBe(0);
 	expect(none.untilFall).toBe(48);
 });
+
+test("the topgap board is full but for three cells in the top row, and a bar of three fills them", () => {
+	let game = withTestTetrominoes(
+		startGame(
+			{
+				columns: T_COLUMNS,
+				rows: TEST_ROWS,
+				ticksPerRow: 48,
+				softDrop: 20,
+				hiddenRows: 2,
+				maxLifts: 15,
+			},
+			["I3"],
+		),
+		"topgap",
+	);
+	const cells = game.bodies.flat();
+	expect(cells).toHaveLength(T_COLUMNS * TEST_ROWS - 3);
+	expect(
+		cells
+			.filter(({ y }) => y === 0)
+			.map(({ x }) => x)
+			.sort(),
+	).toEqual([0, 1, 2, 6, 7, 8]);
+	game = stepGame(game, null, 0, 0, true);
+	// Every other line was full already, so the whole board goes.
+	expect(game.lines).toBe(TEST_ROWS);
+});

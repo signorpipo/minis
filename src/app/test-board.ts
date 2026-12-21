@@ -31,7 +31,8 @@ export type Floor =
 	| "stub"
 	| "shelf"
 	| "wall"
-	| "base";
+	| "base"
+	| "topgap";
 
 /** One thing to try: a board, what falls on it, and what else is on its floor. */
 export interface TestSetup {
@@ -46,6 +47,14 @@ export interface TestSetup {
  * (designer, 2026-12-21).
  */
 export const SETUPS: readonly TestSetup[] = [
+	// Full to the top and in the middle but for three cells in the top row: a bar
+	// of three completes it, another waits next (designer, 2026-12-21).
+	{
+		name: "last cells at the top",
+		columns: T_COLUMNS,
+		falling: ["I3"],
+		floor: "topgap",
+	},
 	// A full board but for three cells in the middle of the floor line: a bar of
 	// three fills it, and another bar of three waits next (designer, 2026-12-21).
 	{ name: "bar of three", columns: Z_COLUMNS, falling: ["I3"], floor: "none" },
@@ -245,6 +254,23 @@ export function withTestTetrominoes(game: Game, extra: Floor = "none"): Game {
 		const bar = (from: number): Cell[] =>
 			[0, 1, 2].map((i) => ({ x: from + i, y: floor }));
 		return { ...game, bodies: [bar(0), bar(columns - 3)] };
+	}
+	if (extra === "topgap") {
+		// Full to the top and in the middle but for three cells in the top row.
+		const blocks: Cell[][] = [];
+		const row = (y: number, xs: number[]): Cell[] => xs.map((x) => ({ x, y }));
+		for (const from of [0, 6]) blocks.push(row(0, [from, from + 1, from + 2]));
+		for (let top = 1; top < rows; top += 2) {
+			const high = Math.min(2, rows - top);
+			for (const from of [0, 3, 6]) {
+				blocks.push(
+					Array.from({ length: high }, (_, i) =>
+						row(top + i, [from, from + 1, from + 2]),
+					).flat(),
+				);
+			}
+		}
+		return { ...game, bodies: blocks };
 	}
 	const bodies = [
 		...(extra === "wall"
