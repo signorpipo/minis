@@ -403,11 +403,17 @@ export function popped(
 	 * first of its squares starts to turn, and its squares round off from its
 	 * middle out.
 	 */
-	const sharpOf = (cell: Cell): number => {
-		const piece = cells.filter(({ x, y }) =>
+	/** The squares of the same piece as `cell`. */
+	const pieceOf = (cell: Cell): Cell[] =>
+		cells.filter(({ x, y }) =>
 			before.some((body) => isIn(body, x, y) && isIn(body, cell.x, cell.y)),
 		);
-		const first = Math.min(...piece.map(({ x }) => startAt(x)));
+	/** When the first square of its piece starts to go. */
+	const firstOf = (cell: Cell): number =>
+		Math.min(...pieceOf(cell).map(({ x }) => startAt(x)));
+	const sharpOf = (cell: Cell): number => {
+		const piece = pieceOf(cell);
+		const first = firstOf(cell);
 		const xs = piece.map(({ x }) => x);
 		const middle = (Math.min(...xs) + Math.max(...xs)) / 2;
 		const reach = Math.max(1, (Math.max(...xs) - Math.min(...xs)) / 2);
@@ -425,12 +431,11 @@ export function popped(
 	 */
 	const reachOf = ({ x, y }: Cell): Reach => {
 		const body = before.find((one) => isIn(one, x, y));
-		const mine = startAt(x);
 		const walk = (way: -1 | 1): number => {
 			let count = 0;
 			for (let next = x + way; ; next += way) {
 				const there = cells.some((one) => one.x === next && one.y === y);
-				if (!there || !isIn(body, next, y) || startAt(next) < mine) break;
+				if (!there || !isIn(body, next, y)) break;
 				count++;
 			}
 			return count;
@@ -439,8 +444,12 @@ export function popped(
 	};
 	const vanishing = cells.map((cell) => {
 		const d = own(cell.x);
-		// Joined to its piece as it starts, and torn loose over `tear` of its way.
-		const joined = tear > 0 ? 1 - swing(0, 1, d / tear) : 0;
+		// The whole piece lets go together, when its first square starts.
+		const apart = Math.min(
+			1,
+			Math.max(0, (done - firstOf(cell)) / (1 - spread)),
+		);
+		const joined = tear > 0 ? 1 - swing(0, 1, apart / tear) : 0;
 		// It doesn't swell beyond its piece while it is still part of it.
 		const bulge = swell * (1 - joined);
 		const scale =

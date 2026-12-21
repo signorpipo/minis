@@ -261,7 +261,7 @@ describe("how a full line goes", () => {
 		}
 	});
 
-	test("the first square of a piece to go starts as wide as the piece and shrinks to its cell", () => {
+	test("the squares of a piece start as wide as its run and shrink to their cells together", () => {
 		const bodies = [
 			[
 				{ x: 2, y: 0 },
@@ -284,8 +284,12 @@ describe("how a full line goes", () => {
 			at(0).find((_, i) => step.strips.flat()[i]?.x === x);
 		// x = 3 is nearer the landed piece, so it goes first and spans the pair.
 		expect(cellAt(3)?.reach).toEqual({ left: 1, right: 0 });
-		// x = 2 goes after it: its neighbour is gone, so it starts as its own cell.
-		expect(cellAt(2)?.reach).toEqual({ left: 0, right: 0 });
+		// x = 2 lets go at the same time, so it spans the pair too.
+		expect(cellAt(2)?.reach).toEqual({ left: 0, right: 1 });
+		// They separate together, though x = 2 turns later.
+		const apart = (x: number) =>
+			at(0.2).find((_, i) => step.strips.flat()[i]?.x === x)?.joined;
+		expect(apart(2)).toBe(apart(3));
 	});
 
 	test("a piece stacked on one that hops hops and squashes with it", () => {
