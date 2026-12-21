@@ -217,6 +217,10 @@ function square(
 	};
 }
 
+/** Whether a cut part is what is left of the piece that landed. */
+const ownPart = (body: Body, landed: Body | undefined): boolean =>
+	landed !== undefined && body.every(({ x, y }) => isIn(landed, x, y));
+
 /** How far a part, resting on a full line, has hopped out of its square. */
 function hopOfPart(
 	body: Body,
@@ -227,8 +231,13 @@ function hopOfPart(
 	const last = Math.max(...body.map(({ y }) => y));
 	if (stack(step.rows, last + 1) === 0) return STILL;
 	const under = body.filter(({ y }) => y === last);
-	// Pushed down by the landed piece's squash: that part doesn't hop.
-	if (under.some(({ x, y }) => isIn(landed, x, y + 1))) return null;
+	// Pushed down by the landed piece's squash: that part doesn't hop, unless it
+	// is the landed piece's own rest: that hops like any other as it comes loose.
+	if (
+		!ownPart(body, landed) &&
+		under.some(({ x, y }) => isIn(landed, x, y + 1))
+	)
+		return null;
 	// The squares under it hop at different times: it follows their average, so it
 	// never jumps from one square's hop to another's (that made it tremble).
 	// It stretches going up, squashes coming down.
@@ -253,14 +262,17 @@ function sinks(
 	const flatest = motion.clearFlat.value / PERCENT;
 	const base = step.parts.map((body) => {
 		const hop = hopOfPart(body, step, landed, liftAt);
-		if (hop) return hop;
+		const own = ownPart(body, landed);
+		if (hop && !own) return hop;
 		const last = Math.max(...body.map(({ y }) => y));
 		const count = stack(step.rows, last + 1);
 		const pushed = body.filter(
 			({ x, y }) => y === last && isIn(landed, x, y + 1),
 		);
-		const strength = Math.max(...pushed.map(({ x }) => strengthAt(x)));
-		return { sink: flatest * strength * count, squash: 0 };
+		const strength = Math.max(0, ...pushed.map(({ x }) => strengthAt(x)));
+		const sink = flatest * strength * count;
+		// What is left of the landed piece goes down with its squash, then hops.
+		return { sink: sink + (hop?.sink ?? 0), squash: hop?.squash ?? 0 };
 	});
 	return carried(step, base);
 }

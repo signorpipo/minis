@@ -467,9 +467,13 @@ describe("how a full line goes", () => {
 		expect(mid).toBeLessThan(-0.01);
 		for (let done = 0; done <= 1; done += 0.05) {
 			expect(sinkOf(done, 1)).toBeLessThanOrEqual(1e-9);
-			// Over the landed piece's square, it is pushed down with the squash.
-			expect(sinkOf(done, 3)).toBeGreaterThanOrEqual(-1e-9);
 		}
+		// What is left of the landed piece goes down with its squash, then hops out
+		// like any other as it comes loose.
+		const own = Array.from({ length: 41 }, (_, i) => sinkOf((i / 40) * 4, 3));
+		expect(Math.max(...own)).toBeGreaterThan(0.005);
+		expect(Math.min(...own)).toBeLessThan(-0.01);
+		expect(own.at(-1)).toBeCloseTo(0);
 		// The hop can go on after the pop; later it is over.
 		expect(sinkOf(4, 1)).toBeCloseTo(0);
 		// It stretches going up, squashes coming down, and ends at its own shape.
