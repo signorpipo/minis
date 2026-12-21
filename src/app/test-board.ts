@@ -48,6 +48,13 @@ export interface TestSetup {
  * (designer, 2026-12-21).
  */
 export const SETUPS: readonly TestSetup[] = [
+	// The floor and the third line go, the second stays between them.
+	{
+		name: "two lines apart",
+		columns: BAR_UP_COLUMNS,
+		falling: ["Ivert"],
+		floor: "split",
+	},
 	// The same with a T standing on its bar, its stem into the notch.
 	{
 		name: "last cells at the top, T",
@@ -89,13 +96,6 @@ export const SETUPS: readonly TestSetup[] = [
 	{ name: "at the wall", columns: WALL_COLUMNS, falling: ["T"], floor: "wall" },
 	// One clear drops a cell into a gap and completes a second line.
 	{ name: "chain", columns: O_COLUMNS, falling: ["O"], floor: "hole" },
-	// The floor and the third line go, the second stays between them.
-	{
-		name: "two lines apart",
-		columns: BAR_UP_COLUMNS,
-		falling: ["Ivert"],
-		floor: "split",
-	},
 	// A bar standing up clears four lines at once.
 	{
 		name: "four lines",
