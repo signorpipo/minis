@@ -258,7 +258,14 @@ function hopOfPart(
 	liftAt: (x: number) => { lift: number; squash: number },
 ): Give | null {
 	const last = Math.max(...body.map(({ y }) => y));
-	if (stack(step.rows, last + 1) === 0) return STILL;
+	if (stack(step.rows, last + 1) === 0) {
+		// A part right under a line that goes has been standing on it: it squashes
+		// a little as the squares over it let go, then comes back.
+		const below = body.filter(({ y }) => step.rows.includes(y - 1));
+		if (below.length === 0) return STILL;
+		const mean = below.reduce((sum, { x }) => sum + liftAt(x).lift, 0);
+		return { sink: 0, squash: mean / below.length };
+	}
 	const under = body.filter(({ y }) => y === last);
 	// Pushed down by the landed piece's squash: that part doesn't hop, unless it
 	// is the landed piece's own rest: that hops like any other as it comes loose.
@@ -314,7 +321,10 @@ function carried(step: Clear, gives: readonly Give[]): Give[] {
 	const out = [...gives];
 	const resting = step.parts.map((body) => {
 		const last = Math.max(...body.map(({ y }) => y));
-		return stack(step.rows, last + 1) > 0;
+		return (
+			stack(step.rows, last + 1) > 0 ||
+			body.some(({ y }) => step.rows.includes(y - 1))
+		);
 	});
 	for (let pass = 0; pass < step.parts.length; pass++) {
 		step.parts.forEach((body, i) => {
