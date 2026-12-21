@@ -274,6 +274,7 @@ async function start(): Promise<void> {
 			config: current,
 			part: clock.part,
 			lessMotion: lessMotion.matches,
+			wayInMs: injection.wayInMs(game, current, holdMs),
 		});
 		const bodies = clear?.bodies ?? game.bodies;
 		if (bodies !== piled) drawPile(bodies);

@@ -686,6 +686,30 @@ describe("how a full line goes", () => {
 			);
 	});
 
+	test("a piece still coming in is not drawn squashed until it is all in", () => {
+		const hiddenFrames = (wayInMs: number): number => {
+			let game = startGame(RULES, ["I"]);
+			const shown = new LineClear();
+			let hidden = 0;
+			while (game.locks === 0) {
+				const before = game;
+				game = stepGame(game);
+				shown.tick(before, game);
+				const drawn = shown.draw(game, {
+					config,
+					part: 0,
+					lessMotion: false,
+					wayInMs,
+				});
+				if (drawn?.hidesPiece) hidden++;
+			}
+			return hidden;
+		};
+		expect(hiddenFrames(0)).toBeGreaterThan(5);
+		// A way in longer than the wait to lock keeps the squash back all that time.
+		expect(hiddenFrames(5000)).toBe(0);
+	});
+
 	test("a piece beside the landed one is pushed away, to that side only", () => {
 		const source = () => ({ left: 2, right: 6 });
 		const across = (x: number): number[] => {

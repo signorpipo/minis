@@ -669,6 +669,8 @@ export class LineClear {
 	private already = 0;
 	/** It dropped onto its line, and didn't slide there. */
 	private fell = false;
+	/** How long the piece took to come in while it stood on its line already. */
+	private entered = 0;
 	/** Kept between pictures, so a list is only redrawn as it changes. */
 	private lists = new Map<string, Body[]>();
 
@@ -683,7 +685,7 @@ export class LineClear {
 			this.drop.tick({ ...game, slam: null, clears: null });
 			return;
 		}
-		this.already = this.waited * MS_PER_TICK;
+		this.already = Math.max(0, this.waited * MS_PER_TICK - this.entered);
 		this.waited = 0;
 		this.ticks = 0;
 		this.lists.clear();
@@ -720,7 +722,13 @@ export class LineClear {
 			config,
 			part,
 			lessMotion,
-		}: { config: Config; part: number; lessMotion: boolean },
+			wayInMs = 0,
+		}: {
+			config: Config;
+			part: number;
+			lessMotion: boolean;
+			wayInMs?: number;
+		},
 	): ClearDrawn | null {
 		if (game.bodies !== this.after) this.steps = [];
 		if (lessMotion) {
@@ -738,7 +746,12 @@ export class LineClear {
 		if (this.steps.length === 0) {
 			// Down on its line and not locked yet: it wobbles already.
 			if (this.waited === 0 || !game.piece) return null;
-			const touched = (this.waited - 1 + part) * MS_PER_TICK;
+			// A piece that comes in already on its line squashes once it is all in,
+			// not while it is still on its way (designer, 2026-12-21).
+			if (this.waited === 1) this.entered = 0;
+			this.entered = Math.max(this.entered, wayInMs);
+			const touched = (this.waited - 1 + part) * MS_PER_TICK - this.entered;
+			if (touched < 0) return null;
 			const piece = pieceOnBoard(game.piece);
 			const board = [...game.bodies, piece];
 			const { columns, rows } = game.rules;
