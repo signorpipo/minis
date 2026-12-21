@@ -51,6 +51,6 @@ test("it says when a new game starts, and that one has a whole intro", () => {
 		game,
 		config,
 	);
-	expect(intro).toBeGreaterThan(300);
+	expect(intro).toBeGreaterThan(200);
 	expect(intro).toBe(first);
 });

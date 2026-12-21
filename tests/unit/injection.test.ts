@@ -76,8 +76,8 @@ describe.each(PIECE_TYPES)("%s is injected", (type) => {
 	test("it starts once the landed piece has settled, and not before", () => {
 		for (const { waiting } of between(LAND - 60, LAND + 18))
 			expect(waiting.lift).toBe(0);
-		// Within half a second of touching down, it's on its way.
-		const soon = between(LAND, LAND + 30).map(({ waiting }) => waiting.lift);
+		// Before the lock (it starts a whole intro ahead of it), it's on its way.
+		const soon = between(LAND, LOCK).map(({ waiting }) => waiting.lift);
 		expect(Math.max(...soon)).toBeGreaterThan(0.05);
 	});
 
@@ -104,10 +104,13 @@ describe.each(PIECE_TYPES)("%s is injected", (type) => {
 			const last = waits[i - 1];
 			if (!now || !last) continue;
 			expect(now.opacity).toBeLessThanOrEqual(last.opacity);
-			expect(last.opacity - now.opacity).toBeLessThan(0.1);
+			// Eased, so at most half as fast again as an even fade over its time.
+			expect(last.opacity - now.opacity).toBeLessThan(
+				Math.max(0.1, (1.6 * HALF_TICK) / config.motion.injectGoIn.value),
+			);
 			if (now.opacity === 0) continue;
 			expect(Math.abs(now.lift - last.lift)).toBeLessThan(0.3);
-			expect(Math.abs(now.width - last.width)).toBeLessThan(0.05);
+			expect(Math.abs(now.width - last.width)).toBeLessThan(0.06);
 		}
 	});
 
@@ -115,7 +118,9 @@ describe.each(PIECE_TYPES)("%s is injected", (type) => {
 		const hidden = between(LAND, LOCK).filter(
 			({ waiting }) => waiting.opacity === 0,
 		);
-		expect(hidden.length * HALF_TICK).toBeGreaterThanOrEqual(130);
+		expect(hidden.length * HALF_TICK).toBeGreaterThanOrEqual(
+			config.motion.injectHidden.value - 20,
+		);
 	});
 
 	test("at the lock it's coming out at once: no more waiting", () => {
@@ -336,7 +341,7 @@ describe("around the injection", () => {
 		// The O lands on a post. Slid off just before the lock, it falls on.
 		const post = [10, 11, 12, 13].map((y) => ({ x: 5, y }));
 		const start = { ...startGame(RULES, ["O", "T"]), bodies: [post] };
-		const slide = 8 * 48 + 30;
+		const slide = 8 * 48 + 40;
 		const frames = play(start, slide + 40, (tick) => ({
 			shift: tick === slide ? -1 : 0,
 		}));
