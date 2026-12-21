@@ -1,12 +1,12 @@
 import { expect, test } from "vitest";
 import {
+	BAR_COLUMNS,
 	TEST_COLUMNS,
-	TEST_FALLING,
 	TEST_ORDER,
 	TEST_ROWS,
-	TETROMINO_COLUMNS,
 	withTestRows,
 	withTestTetrominoes,
+	Z_COLUMNS,
 } from "../../src/app/test-board";
 import { startGame, stepGame } from "../../src/core/game";
 
@@ -62,14 +62,14 @@ test("the T, Z and L board: sides full, and one Z fills the floor line", () => {
 	let game = withTestTetrominoes(
 		startGame(
 			{
-				columns: TETROMINO_COLUMNS,
+				columns: Z_COLUMNS,
 				rows: TEST_ROWS,
 				ticksPerRow: 48,
 				softDrop: 20,
 				hiddenRows: 2,
 				maxLifts: 15,
 			},
-			TEST_FALLING,
+			["Z"],
 		),
 	);
 	expect(game.bodies).toHaveLength(7);
@@ -77,17 +77,29 @@ test("the T, Z and L board: sides full, and one Z fills the floor line", () => {
 	expect(keys.size).toBe(25);
 	// Both sides full: three wide and four high.
 	for (let y = TEST_ROWS - 4; y < TEST_ROWS; y++) {
-		for (const x of [
-			0,
-			1,
-			2,
-			TETROMINO_COLUMNS - 3,
-			TETROMINO_COLUMNS - 2,
-			TETROMINO_COLUMNS - 1,
-		])
+		for (const x of [0, 1, 2, Z_COLUMNS - 3, Z_COLUMNS - 2, Z_COLUMNS - 1])
 			expect(keys.has(`${x},${y}`)).toBe(true);
 	}
 	// The falling Z comes down in line with the hole and completes the floor.
+	game = stepGame(game, null, 0, 0, true);
+	expect(game.lines).toBe(1);
+});
+
+test("the T, Z and L board with a 4-wide hole: one bar fills the floor line", () => {
+	let game = withTestTetrominoes(
+		startGame(
+			{
+				columns: BAR_COLUMNS,
+				rows: TEST_ROWS,
+				ticksPerRow: 48,
+				softDrop: 20,
+				hiddenRows: 2,
+				maxLifts: 15,
+			},
+			TEST_ORDER,
+		),
+	);
+	expect(game.bodies).toHaveLength(6);
 	game = stepGame(game, null, 0, 0, true);
 	expect(game.lines).toBe(1);
 });

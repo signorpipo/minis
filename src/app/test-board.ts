@@ -9,11 +9,14 @@ import type { Cell, PieceType } from "../core/pieces";
 
 export const TEST_ORDER: readonly PieceType[] = ["I"];
 
-/** What falls on the T, Z and L board (designer, 2026-12-21): a Z, for a Z-shaped hole. */
-export const TEST_FALLING: readonly PieceType[] = ["Z"];
+/** The T, Z and L board comes in two sizes: a 4-wide floor hole for a long bar, or a 2-wide one for a Z. */
+export const BAR_COLUMNS = 10;
+export const Z_COLUMNS = 9; // 3 + 1 step + 2 hole + 3
 
-/** 3 + 1 step + 2 hole + 3: the floor hole is two wide, a Z fills it. */
-export const TETROMINO_COLUMNS = 9;
+/** Which one the dev server starts with (designer, 2026-12-21: the bar again). */
+const WITH_Z = false;
+export const TEST_FALLING: readonly PieceType[] = WITH_Z ? ["Z"] : ["I"];
+export const TETROMINO_COLUMNS = WITH_Z ? Z_COLUMNS : BAR_COLUMNS;
 
 const HOLE = 4; // as wide as the I
 const ROOM = 3; // rows kept free above
@@ -129,9 +132,9 @@ export function withTestTetrominoes(game: Game): Game {
 	const bodies = [
 		...LEFT.map((tile) => place(tile, false)),
 		...RIGHT.map((tile) => place(tile, true)),
-		// One cell on the floor beside the left block: the Z's top-left end hangs
-		// over it, and its lower pair fills the two floor cells left in the middle.
-		[{ x: 3, y: floor }],
+		// For a Z: one cell on the floor beside the left block, so the Z's top-left
+		// end hangs over it and its lower pair fills the two floor cells left.
+		...(columns === Z_COLUMNS ? [[{ x: 3, y: floor }]] : []),
 	];
 	return { ...game, bodies };
 }
