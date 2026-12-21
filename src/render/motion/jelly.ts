@@ -94,12 +94,23 @@ export function jelly(
 	strength: number,
 	{ look, motion }: Config,
 	source?: Source,
+	/** The whole body squashes, not only its part in the line. */
+	whole = false,
 ): Jelly {
 	const out = (motion.clearSquish.value / PERCENT) * strength;
 	const flat = (motion.clearFlat.value / PERCENT) * strength;
-	const reach = motion.clearReach.value / PERCENT;
+	const rows = body.map(({ y }) => y);
+	const height = Math.max(...rows) - Math.min(...rows) + 1;
+	const reach = whole ? height : motion.clearReach.value / PERCENT;
+	const wide = body.map(({ x }) => x);
 	// Each stretch of cells side by side in a full line.
 	const runs = full.flatMap((row) => {
+		// The whole body: its full width counts as the run, in each full row.
+		if (whole) {
+			return body.some(({ y }) => y === row)
+				? [{ row, left: Math.min(...wide), right: Math.max(...wide) + 1 }]
+				: [];
+		}
 		const xs = body
 			.filter(({ y }) => y === row)
 			.map(({ x }) => x)

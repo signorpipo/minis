@@ -305,7 +305,16 @@ function squashed(
 		vanishing: [],
 		jelly:
 			landed && squashing
-				? [jelly(landed, step.rows, wobble(done, config), config)]
+				? [
+						jelly(
+							landed,
+							step.rows,
+							wobble(done, config),
+							config,
+							undefined,
+							true,
+						),
+					]
 				: [],
 	};
 }

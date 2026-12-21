@@ -356,6 +356,28 @@ describe("how a full line goes", () => {
 		expect(ghostsAt(0.99).every(({ scale }) => scale === 0)).toBe(true);
 	});
 
+	test("a landed piece squashes whole, even the part above the line", () => {
+		// A flat Z: its top pair is a row above the full line.
+		const z = [
+			{ x: 3, y: -1 },
+			{ x: 4, y: -1 },
+			{ x: 4, y: 0 },
+			{ x: 5, y: 0 },
+		];
+		const edges = (shape: Jelly) => {
+			const points = shape.loops.flatMap((loop) => loop.points);
+			return {
+				left: Math.min(...points.map(({ x }) => x)),
+				top: Math.min(...points.map(({ y }) => y)),
+			};
+		};
+		const rest = edges(jelly(z, [0], 0, config));
+		const whole = edges(jelly(z, [0], 1, config, undefined, true));
+		// The top pair moves down with the squash and widens with it.
+		expect(whole.top).toBeGreaterThan(rest.top + 0.01);
+		expect(whole.left).toBeLessThan(rest.left - 0.005);
+	});
+
 	test("a piece stacked on one that hops hops and squashes with it", () => {
 		const bodies = [
 			[
