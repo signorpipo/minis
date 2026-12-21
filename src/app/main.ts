@@ -319,22 +319,22 @@ async function start(): Promise<void> {
 			readouts.showNext(previewCells(), layout, current, theme());
 		}
 		readouts.poseNext(layout, waiting);
-		// The top fades out for as long as any of the piece, as drawn, is above the
-		// board's first row, so the last square to come in fades too (designer,
-		// 2026-12-21). The soft line ends at that row: a piece fully inside isn't
-		// blurred, and nothing jumps as it comes in.
+		// The top fades out for as long as any of the piece, as drawn, is in the soft
+		// line, so the last square to come in fades too (designer, 2026-12-21). Fully
+		// below it the fade is gone: a piece standing there isn't blurred.
 		const cardTop = (card.y - cells.y) / cell;
-		const band = Math.min(softTop(), Math.max(0, -cardTop));
 		const inLine =
 			game.piece !== null &&
-			band > 0 &&
 			drawnBox(
 				pieceOnBoard(game.piece),
 				{ ...(flight ?? drawn), about: drawn.about },
 				current.look.pieceGap.value,
 			).top <
-				cardTop + band;
-		pieceWindow.show(clear?.hidesPiece ? 0 : opacity, inLine ? band : soft);
+				cardTop + softTop();
+		pieceWindow.show(
+			clear?.hidesPiece ? 0 : opacity,
+			inLine ? softTop() : soft,
+		);
 		if (!game.piece) return;
 		const pose = flight ?? drawn;
 		falling.spin(
