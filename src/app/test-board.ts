@@ -66,7 +66,7 @@ type Tile = readonly (readonly [number, number])[];
 
 // Each side is 3 wide and 4 high, filled with no gaps, so the lines beside the
 // first one can be filled too. The left one is two Ts and an L, the right one a
-// Z (mirrored, an S) and two Ls.
+// flat Z (mirrored from an S), an L and a J.
 const LEFT: readonly Tile[] = [
 	[
 		[0, 0],
@@ -89,23 +89,23 @@ const LEFT: readonly Tile[] = [
 ];
 const RIGHT: readonly Tile[] = [
 	[
-		[2, 0],
-		[2, 1],
+		[0, 1],
 		[1, 1],
 		[1, 2],
-	], // an upright S, mirrored into a Z
+		[2, 2],
+	], // a flat S, mirrored into a flat Z
 	[
 		[0, 0],
 		[1, 0],
-		[0, 1],
-		[0, 2],
+		[2, 0],
+		[2, 1],
 	], // an L
 	[
+		[0, 2],
 		[0, 3],
 		[1, 3],
 		[2, 3],
-		[2, 2],
-	], // an L
+	], // a J
 ];
 
 /**
