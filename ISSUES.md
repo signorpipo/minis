@@ -238,12 +238,13 @@ Next number: **#34**
 - **Type:** task · **Status:** todo · **Opened:** 2026-12-18
 - **What:** The designer still doesn't like how the squares of a full line swell and vanish. To do after the squash is right for single lines, several lines and attached pieces.
 - **Done when:** they approve the new way.
+- **Notes:** 2026-12-21: reworked a lot (see PLAN.md feature 11): squares pop from the landed piece outward, turning in place, separating together from their piece, with a shrinking copy under the cut. Waiting for the designer to say it is right.
 
 ### #33 · Attached pieces squashing in a line clear
 - **Type:** task · **Status:** todo · **Opened:** 2026-12-18
 - **What:** A piece with one part in a full line and more above it: its foot is pushed sideways and joins the rest with a short slanted step. The designer "still" doesn't like it. Tried and rejected: the pieces above riding down, a stretch reaching high up the piece, a round bulge. They liked: flat sides, centred on the line, pushed outward only. A screenshot with a drawn line works well with them.
 - **Done when:** they approve how it looks.
-- **Notes:** The bend's height is the "Clear bend" slider. Single separate pieces are right already.
+- **Notes:** The bend's height is the "Clear bend" slider. Single separate pieces are right already. 2026-12-21: the bend was replaced: only the landed piece squashes, and the pieces standing on the line hop. The designer says the corners work now. Waiting for their word to close.
 
 ## Done
 
