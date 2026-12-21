@@ -13,7 +13,7 @@ import {
 } from "../../src/core/game";
 import { PIECE_TYPES } from "../../src/core/pieces";
 import { drawnBox, isClear } from "../../src/render/motion/clearance";
-import { Injection } from "../../src/render/motion/injection";
+import { entryWaitMs, Injection } from "../../src/render/motion/injection";
 import { LineClear } from "../../src/render/motion/line-clear";
 import { PieceMotion } from "../../src/render/motion/piece-motion";
 
@@ -271,6 +271,18 @@ describe("around the injection", () => {
 		// Then it rises, and later flies in.
 		expect(seen.some(({ waiting }) => waiting.lift > 0.2)).toBe(true);
 		expect(seen.some(({ flight }) => flight)).toBe(true);
+	});
+
+	test("how long a piece after a line is still on its way in past one step", () => {
+		const stepMs = 800;
+		const { motion } = config;
+		// It comes in at once: nothing is left over.
+		expect(entryWaitMs(stepMs, motion, 0)).toBe(0);
+		// The later the landed piece inflates, the longer, ms for ms.
+		const a = entryWaitMs(stepMs, motion, 400);
+		const b = entryWaitMs(stepMs, motion, 500);
+		expect(b - a).toBeCloseTo(100);
+		expect(a).toBeGreaterThan(0);
 	});
 
 	// Designer, 2026-12-21: when the game is lost the piece above the board

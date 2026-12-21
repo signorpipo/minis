@@ -13,8 +13,8 @@ import { type BoardLayout, layoutBoard } from "../render/minimal/layout";
 import { PileView } from "../render/minimal/pile-view";
 import { ReadoutsView } from "../render/minimal/readouts-view";
 import { VanishView } from "../render/minimal/vanish-view";
-import { Injection } from "../render/motion/injection";
-import { LineClear } from "../render/motion/line-clear";
+import { entryWaitMs, Injection } from "../render/motion/injection";
+import { LineClear, latestInflateMs } from "../render/motion/line-clear";
 import { PieceMotion } from "../render/motion/piece-motion";
 import { Slam } from "../render/motion/slam";
 import { FixedStep, StartUp } from "./fixed-step";
@@ -31,6 +31,7 @@ import "./style.css";
 
 const MAX_PIXEL_RATIO = 2; // TECH.md, Performance
 const FONT_WEIGHTS = [700, 800];
+const MS_PER_SECOND = 1000;
 
 function pixelRatio(): number {
 	return Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
@@ -76,8 +77,10 @@ async function start(): Promise<void> {
 		toTicks(config.controls.repeatWait.value),
 		toTicks(config.controls.repeatEvery.value),
 	);
-	const emptyGame = ({ board, speed }: Config, order?: readonly PieceType[]) =>
-		startGame(
+	const emptyGame = (values: Config, order?: readonly PieceType[]) => {
+		const { board, speed } = values;
+		const stepMs = (ticksPerRow * MS_PER_SECOND) / TICKS_PER_SECOND;
+		return startGame(
 			{
 				columns: board.columns.value,
 				rows: board.rows.value,
@@ -85,6 +88,11 @@ async function start(): Promise<void> {
 				hiddenRows: board.hiddenRows.value,
 				maxLifts: config.controls.maxLifts.value,
 				lineWait: toTicks(speed.lineWait.value),
+				// A piece after a line is all in before it first falls.
+				afterClear: toTicks(
+					entryWaitMs(stepMs, values.motion, latestInflateMs(values, stepMs)) /
+						MS_PER_SECOND,
+				),
 				softDrop: softDropUnits(
 					ticksPerRow,
 					config.speed.softDrop.value,
@@ -93,6 +101,7 @@ async function start(): Promise<void> {
 			},
 			order,
 		);
+	};
 	// On the dev server only: rows ready to be completed (test-board.ts). Not
 	// `DEV`, which is also true in the builds the browser tests make.
 	const testRows = import.meta.hot !== undefined;

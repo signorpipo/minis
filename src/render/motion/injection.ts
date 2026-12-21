@@ -91,6 +91,28 @@ function parts({ injectRiseTime, injectGoIn, injectHidden }: Config["motion"]) {
 	return { whole, risen: rise / whole, gone: (rise + vanish) / whole };
 }
 
+/** How long a piece's intro takes when it has the whole step to play in. */
+export function introLength(stepMs: number, motion: Config["motion"]): number {
+	return Math.min(
+		parts(motion).whole,
+		(stepMs * motion.injectLead.value) / PERCENT,
+	);
+}
+
+/**
+ * How long past one step a piece that comes after a line is still on its way
+ * in, given when the landed piece inflates: it shouldn't fall before it is in.
+ */
+export function entryWaitMs(
+	stepMs: number,
+	motion: Config["motion"],
+	inflatesMs: number,
+): number {
+	const room = stepMs - entryTime(stepMs, motion);
+	const intro = Math.min(introLength(stepMs, motion), Math.max(0, room));
+	return Math.max(0, inflatesMs + intro + entryTime(stepMs, motion) - stepMs);
+}
+
 /**
  * The next piece is injected. Once the piece in play has landed and settled,
  * the next one already starts: it rises while shrinking, then goes down and all

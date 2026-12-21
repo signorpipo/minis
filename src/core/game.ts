@@ -25,6 +25,11 @@ export interface Rules {
 	readonly maxLifts: number;
 	/** The shorter wait to lock of a piece that completes a line. */
 	readonly lineWait?: number;
+	/**
+	 * Extra ticks before a piece that comes after a line clear first falls, so
+	 * it is all in before it moves: the picture's entry takes that long.
+	 */
+	readonly afterClear?: number;
 }
 
 /** The soft drop command, for one tick. */
@@ -178,7 +183,7 @@ function spawn(
 }
 
 /** Brings in the next piece, or none if it has no room to appear. */
-function nextPiece(game: Game): Game {
+function nextPiece(game: Game, extraTicks = 0): Game {
 	const { rules, order, bodies, locks } = game;
 	const type = typeInTurn(order, locks);
 	return {
@@ -186,7 +191,7 @@ function nextPiece(game: Game): Game {
 		piece: spawn(type, rules, bodies),
 		restedAt: NEVER_RESTED,
 		lifts: 0,
-		untilFall: rules.ticksPerRow,
+		untilFall: rules.ticksPerRow + extraTicks,
 	};
 }
 
@@ -258,14 +263,17 @@ function locked(game: Game, piece: Piece): Game {
 		return { ...game, locks, bodies: [...game.bodies, body], piece: null };
 	const { bodies, steps } = afterLock(game.bodies, body, game.rules);
 	const cleared = steps.reduce((sum, { rows }) => sum + rows.length, 0);
-	return nextPiece({
-		...game,
-		locks,
-		bodies,
-		lines: game.lines + cleared,
-		clears:
-			cleared > 0 ? { bodies, steps, locked: [...game.bodies, body] } : null,
-	});
+	return nextPiece(
+		{
+			...game,
+			locks,
+			bodies,
+			lines: game.lines + cleared,
+			clears:
+				cleared > 0 ? { bodies, steps, locked: [...game.bodies, body] } : null,
+		},
+		cleared > 0 ? (game.rules.afterClear ?? 0) : 0,
+	);
 }
 
 /** A hard drop: as far down as it goes, and locked there. */

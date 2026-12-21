@@ -162,6 +162,17 @@ function wobble(done: number, { motion }: Config): number {
 	return swing(squeeze, 1, (done - IN) / (WIDE - IN));
 }
 
+/**
+ * The latest the landed piece starts to inflate after the lock, for any line:
+ * a hard drop's fall, or a glide down to its line, whichever is longer.
+ */
+export function latestInflateMs(config: Config, stepMs: number): number {
+	const { motion } = config;
+	const at = motion.clearWobble.value * IN;
+	const settle = glideLength(stepMs, motion) + 3 * motion.smoothing.value;
+	return at + Math.max(motion.slamTime.value, settle);
+}
+
 /** The seam lines a square draws, on its right, below and above it. */
 export interface Seams {
 	readonly right: boolean;

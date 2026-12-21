@@ -323,3 +323,31 @@ test("the long bar lies on a base and clears the second line, not the floor", ()
 	const onFloor = game.bodies.flat().filter((c) => c.y === floor);
 	expect(onFloor.length).toBeLessThan(BAR_COLUMNS);
 });
+
+// Designer, 2026-12-21: after a second line the piece came in on the second row:
+// it had fallen while it was still on its way in. It waits to fall until it is in.
+test("a piece that comes after a line first falls later, one that comes after none doesn't", () => {
+	const rules = {
+		columns: BAR_COLUMNS,
+		rows: TEST_ROWS,
+		ticksPerRow: 48,
+		softDrop: 20,
+		hiddenRows: 2,
+		maxLifts: 15,
+		afterClear: 17,
+	};
+	const after = (floor: Parameters<typeof withTestTetrominoes>[1]) =>
+		stepGame(
+			withTestTetrominoes(startGame(rules, ["I", "I"]), floor),
+			null,
+			0,
+			0,
+			true,
+		);
+	expect(after("base").lines).toBe(1);
+	expect(after("base").untilFall).toBe(48 + 17);
+	// A drop that clears nothing: the usual wait.
+	const none = stepGame(startGame(rules, ["I", "I"]), null, 0, 0, true);
+	expect(none.lines).toBe(0);
+	expect(none.untilFall).toBe(48);
+});
