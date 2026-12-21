@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import {
 	BAR_COLUMNS,
+	T_COLUMNS,
 	TEST_COLUMNS,
 	TEST_ORDER,
 	TEST_ROWS,
@@ -71,6 +72,7 @@ test("the T, Z and L board: sides full, and one Z fills the floor line", () => {
 			},
 			["Z"],
 		),
+		true,
 	);
 	expect(game.bodies).toHaveLength(7);
 	const keys = new Set(game.bodies.flat().map(({ x, y }) => `${x},${y}`));
@@ -97,6 +99,25 @@ test("the T, Z and L board with a 4-wide hole: one bar fills the floor line", ()
 				maxLifts: 15,
 			},
 			TEST_ORDER,
+		),
+	);
+	expect(game.bodies).toHaveLength(6);
+	game = stepGame(game, null, 0, 0, true);
+	expect(game.lines).toBe(1);
+});
+
+test("the T, Z and L board with a 3-wide hole: one T fills the floor line", () => {
+	let game = withTestTetrominoes(
+		startGame(
+			{
+				columns: T_COLUMNS,
+				rows: TEST_ROWS,
+				ticksPerRow: 48,
+				softDrop: 20,
+				hiddenRows: 2,
+				maxLifts: 15,
+			},
+			["T"],
 		),
 	);
 	expect(game.bodies).toHaveLength(6);

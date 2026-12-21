@@ -9,14 +9,25 @@ import type { Cell, PieceType } from "../core/pieces";
 
 export const TEST_ORDER: readonly PieceType[] = ["I"];
 
-/** The T, Z and L board comes in two sizes: a 4-wide floor hole for a long bar, or a 2-wide one for a Z. */
+/**
+ * The T, Z and L board comes in three sizes, for what falls on it: a long bar in
+ * a 4-wide floor hole, a Z in a 2-wide one (with a step), a T in a 3-wide one.
+ */
 export const BAR_COLUMNS = 10;
 export const Z_COLUMNS = 9; // 3 + 1 step + 2 hole + 3
+export const T_COLUMNS = 9; // 3 + 3 hole + 3
 
-/** Which one the dev server starts with (designer, 2026-12-21: the bar again). */
-const WITH_Z = false;
-export const TEST_FALLING: readonly PieceType[] = WITH_Z ? ["Z"] : ["I"];
-export const TETROMINO_COLUMNS = WITH_Z ? Z_COLUMNS : BAR_COLUMNS;
+type Setup = "bar" | "z" | "t";
+/** Which one the dev server starts with (designer, 2026-12-21: a T now). */
+const SETUP = "t" as Setup;
+export const TEST_FALLING: readonly PieceType[] = {
+	bar: ["I"],
+	z: ["Z"],
+	t: ["T"],
+}[SETUP] as readonly PieceType[];
+export const TETROMINO_COLUMNS = SETUP === "bar" ? BAR_COLUMNS : Z_COLUMNS;
+/** The Z needs one cell on the floor beside the left block. */
+export const TEST_STEP = SETUP === "z";
 
 const HOLE = 4; // as wide as the I
 const ROOM = 3; // rows kept free above
@@ -121,7 +132,7 @@ const RIGHT: readonly Tile[] = [
  * T, Z and other pieces at both sides (designer, 2026-12-21), for a board
  * `TETROMINO_COLUMNS` wide and at least four rows high.
  */
-export function withTestTetrominoes(game: Game): Game {
+export function withTestTetrominoes(game: Game, step = false): Game {
 	const { columns, rows } = game.rules;
 	const floor = rows - 1;
 	const place = (tile: Tile, mirror: boolean): Cell[] =>
@@ -134,7 +145,7 @@ export function withTestTetrominoes(game: Game): Game {
 		...RIGHT.map((tile) => place(tile, true)),
 		// For a Z: one cell on the floor beside the left block, so the Z's top-left
 		// end hangs over it and its lower pair fills the two floor cells left.
-		...(columns === Z_COLUMNS ? [[{ x: 3, y: floor }]] : []),
+		...(step ? [[{ x: 3, y: floor }]] : []),
 	];
 	return { ...game, bodies };
 }

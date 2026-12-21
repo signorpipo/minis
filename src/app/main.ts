@@ -23,6 +23,7 @@ import { StartAgain } from "./start-again";
 import {
 	TEST_FALLING,
 	TEST_ROWS,
+	TEST_STEP,
 	TETROMINO_COLUMNS,
 	withTestTetrominoes,
 } from "./test-board";
@@ -98,7 +99,7 @@ async function start(): Promise<void> {
 	const testRows = import.meta.hot !== undefined;
 	const newGame = (values: Config) =>
 		testRows
-			? withTestTetrominoes(emptyGame(values, TEST_FALLING))
+			? withTestTetrominoes(emptyGame(values, TEST_FALLING), TEST_STEP)
 			: emptyGame(values);
 	const { board: size } = config;
 	let current: Config = testRows
@@ -373,7 +374,8 @@ async function start(): Promise<void> {
 			// Once all are cleared and seen to fall, the test rows come back.
 			const cleared = game.locks > 0 && game.bodies.length === 0;
 			emptyFor = testRows && cleared ? emptyFor + 1 : 0;
-			if (emptyFor === TICKS_PER_SECOND) game = withTestTetrominoes(game);
+			if (emptyFor === TICKS_PER_SECOND)
+				game = withTestTetrominoes(game, TEST_STEP);
 			motion.tick(before, game, down, keys.heldSide(), current);
 			slam.tick(game);
 			clearing.tick(before, game);
