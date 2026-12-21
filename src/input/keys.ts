@@ -4,6 +4,7 @@ import type { Down, Shift, Spin } from "../core/game";
 const SOFT_DROP = "ArrowDown";
 const HARD_DROP = "Space";
 const SLOW_MOTION = "KeyQ"; // a debug key: slow motion while it is held
+const RESTART_SETUP = "KeyT"; // a debug key: the same setup again
 const NEXT_SETUP = "KeyR"; // a debug key: the dev test board's next setup
 const SIDES: Readonly<Record<string, -1 | 1>> = {
 	ArrowLeft: -1,
@@ -28,7 +29,7 @@ export class Keys {
 	private slams = 0; // hard drops not yet read by a tick
 	private slowing = false;
 	private swaps = 0; // setup swaps not yet read
-	private restarts = 0; // Shift+R: the same setup again, not yet read
+	private restarts = 0; // T: the same setup again, not yet read
 
 	constructor(
 		source: EventTarget,
@@ -36,7 +37,7 @@ export class Keys {
 		private readonly everyTicks: number,
 	) {
 		source.addEventListener("keydown", (event) => {
-			const { code, repeat, ctrlKey, altKey, metaKey, shiftKey, target } =
+			const { code, repeat, ctrlKey, altKey, metaKey, target } =
 				event as KeyboardEvent;
 			const side = SIDES[code];
 			const spin = SPINS[code];
@@ -46,13 +47,14 @@ export class Keys {
 				if (field !== "INPUT") this.slowing = true;
 				return;
 			}
+			if (code === RESTART_SETUP && !ctrlKey && !altKey && !metaKey) {
+				const field = (target as { tagName?: string } | null)?.tagName;
+				if (field !== "INPUT" && !repeat) this.restarts++;
+				return;
+			}
 			if (code === NEXT_SETUP && !ctrlKey && !altKey && !metaKey) {
 				const field = (target as { tagName?: string } | null)?.tagName;
-				// Shift+R starts the same setup again.
-				if (field !== "INPUT" && !repeat) {
-					if (shiftKey) this.restarts++;
-					else this.swaps++;
-				}
+				if (field !== "INPUT" && !repeat) this.swaps++;
 				return;
 			}
 			if (
@@ -149,7 +151,7 @@ export class Keys {
 		return true;
 	}
 
-	/** Whether Shift+R was pressed since the last call. */
+	/** Whether the restart key (T) was pressed since the last call. */
 	restartSetup(): boolean {
 		if (this.restarts === 0) return false;
 		this.restarts = 0;
