@@ -97,6 +97,8 @@ function swing(from: number, to: number, done: number): number {
 // When the wobble turns, as shares of its time.
 const OUT = 0.2;
 const IN = 0.5;
+/** The square corners are gone well before a square has torn loose. */
+const SHARP_FADE = 6;
 const FALL_PEAK = 1.6; // the stretch of a fall peaks at 0.65 of the way down
 const HOP_UP = 0.25; // of the hop it spends going up
 const WIDE = 0.85; // then it holds there until it goes
@@ -427,7 +429,7 @@ export function popped(
 			turn: way * amount * angle * swing(0, 1, d),
 			joined,
 			// As soon as any square lets go, every one is rounded.
-			sharp: sharpOf(cell),
+			sharp: Math.min(sharpOf(cell), joined ** SHARP_FADE),
 			ties: tiesOf(before, cell),
 		});
 	});
