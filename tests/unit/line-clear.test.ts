@@ -12,7 +12,7 @@ import {
 } from "../../src/core/game";
 import { type Cell, PIECE_TYPES } from "../../src/core/pieces";
 import { type Jelly, jelly } from "../../src/render/motion/jelly";
-import { LineClear } from "../../src/render/motion/line-clear";
+import { LineClear, popped } from "../../src/render/motion/line-clear";
 
 // PLAN.md, feature 11. Whole boards written as pictures: a letter for each body.
 function board(...rows: string[]): Cell[][] {
@@ -178,6 +178,39 @@ describe("how a full line goes", () => {
 		expect(signs.has(1) && signs.has(-1)).toBe(true);
 		// The same game gives the same picture every time.
 		expect(frames().at(-5)?.vanishing).toEqual(frames().at(-5)?.vanishing);
+	});
+
+	test("the squares go nearest the landed piece first, always in that order", () => {
+		const bodies = [
+			[
+				{ x: 0, y: 0 },
+				{ x: 1, y: 0 },
+			],
+			[
+				{ x: 2, y: 0 },
+				{ x: 3, y: 0 },
+			],
+			[
+				{ x: 4, y: 0 },
+				{ x: 5, y: 0 },
+			],
+		];
+		const landed = bodies[1];
+		const step = clearLines(bodies, 6, 1).steps[0];
+		if (!step) throw new Error("no clear");
+		const moving = (done: number): number[] =>
+			step.strips
+				.flat()
+				.map(({ x }, i) => [
+					x,
+					popped(step, done, landed, 6, config, 1).vanishing[i],
+				])
+				.filter(([, box]) => Math.abs((box as { turn: number }).turn) > 0)
+				.map(([x]) => x as number)
+				.sort();
+		expect(moving(0.05)).toEqual([2, 3]);
+		expect(moving(0.3)).toEqual([1, 2, 3, 4]);
+		expect(moving(0.6)).toEqual([0, 1, 2, 3, 4, 5]);
 	});
 
 	test("the squares start to go while the squash is still on its way out", () => {

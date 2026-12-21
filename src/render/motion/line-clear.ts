@@ -172,7 +172,7 @@ function sinks(
 	step: Clear,
 	landed: Body | undefined,
 	{ motion }: Config,
-	strengthAt: (x: number, y: number) => number,
+	strengthAt: (x: number) => number,
 ): Give[] {
 	const flatest = motion.clearFlat.value / PERCENT;
 	return step.parts.map((body) => {
@@ -182,7 +182,7 @@ function sinks(
 			({ x, y }) => y === last && isIn(landed, x, y + 1),
 		);
 		if (count === 0 || under.length === 0) return STILL;
-		const strength = Math.max(...under.map(({ x, y }) => strengthAt(x, y + 1)));
+		const strength = Math.max(...under.map(({ x }) => strengthAt(x)));
 		return { sink: flatest * strength * count, squash: 0 };
 	});
 }
@@ -219,10 +219,10 @@ function chance(x: number, y: number, salt: number): number {
 
 /**
  * The squares of the full lines, `done` of the way. They go from the piece that
- * landed outward, a little out of step, and each swells a little, turns its
+ * landed outward, nearest first, and each swells a little, turns its
  * own way as it shrinks, and is gone, where it stands.
  */
-function popped(
+export function popped(
 	step: Clear,
 	done: number,
 	landed: Body | undefined,
@@ -242,20 +242,16 @@ function popped(
 		Math.min(...centre.map((c) => Math.abs(x - c)));
 	const furthest = Math.max(1, ...cells.map(({ x }) => away(x)));
 	const salt = step.rows[0] ?? 0;
-	/** Where a square is in its own pop. */
-	const own = (x: number, y: number): number => {
-		const jitter = (chance(x, y, salt) - 0.5) * random * spread * 2;
-		const delay = Math.min(
-			spread,
-			Math.max(0, (away(x) / furthest) * spread + jitter),
-		);
+	/** Where a square is in its own pop: always the nearest first. */
+	const own = (x: number): number => {
+		const delay = (away(x) / furthest) * spread;
 		return Math.min(1, Math.max(0, (done - delay) / (1 - spread)));
 	};
 	// The squash goes on while they go: `held` is how far it has got.
-	const strengthAt = (x: number, y: number): number =>
-		held * (1 - swing(0, 1, own(x, y) / at));
+	const strengthAt = (x: number): number =>
+		held * (1 - swing(0, 1, own(x) / at));
 	const vanishing = cells.map((cell) => {
-		const d = own(cell.x, cell.y);
+		const d = own(cell.x);
 		const scale =
 			d < at
 				? 1 + swell * Math.sin((Math.PI * d) / (2 * at))
@@ -264,7 +260,7 @@ function popped(
 		const way = chance(cell.x, cell.y, salt + 1) < 0.5 ? -1 : 1;
 		const amount = 1 + (chance(cell.x, cell.y, salt + 2) - 0.5) * 2 * random;
 		return square(step, cell, landed, config, {
-			strength: strengthAt(cell.x, cell.y),
+			strength: strengthAt(cell.x),
 			scale,
 			round: 1, // stays a rounded square, never a circle
 			turn: way * amount * angle * swing(0, 1, d),
