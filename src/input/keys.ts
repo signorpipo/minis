@@ -28,6 +28,7 @@ export class Keys {
 	private slams = 0; // hard drops not yet read by a tick
 	private slowing = false;
 	private swaps = 0; // setup swaps not yet read
+	private restarts = 0; // Shift+R: the same setup again, not yet read
 
 	constructor(
 		source: EventTarget,
@@ -35,7 +36,7 @@ export class Keys {
 		private readonly everyTicks: number,
 	) {
 		source.addEventListener("keydown", (event) => {
-			const { code, repeat, ctrlKey, altKey, metaKey, target } =
+			const { code, repeat, ctrlKey, altKey, metaKey, shiftKey, target } =
 				event as KeyboardEvent;
 			const side = SIDES[code];
 			const spin = SPINS[code];
@@ -47,7 +48,11 @@ export class Keys {
 			}
 			if (code === NEXT_SETUP && !ctrlKey && !altKey && !metaKey) {
 				const field = (target as { tagName?: string } | null)?.tagName;
-				if (field !== "INPUT" && !repeat) this.swaps++;
+				// Shift+R starts the same setup again.
+				if (field !== "INPUT" && !repeat) {
+					if (shiftKey) this.restarts++;
+					else this.swaps++;
+				}
 				return;
 			}
 			if (
@@ -141,6 +146,13 @@ export class Keys {
 	nextSetup(): boolean {
 		if (this.swaps === 0) return false;
 		this.swaps = 0;
+		return true;
+	}
+
+	/** Whether Shift+R was pressed since the last call. */
+	restartSetup(): boolean {
+		if (this.restarts === 0) return false;
+		this.restarts = 0;
 		return true;
 	}
 

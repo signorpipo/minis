@@ -397,6 +397,10 @@ async function start(): Promise<void> {
 
 	app.ticker.add((ticker) => {
 		if (testRows && keys.nextSetup()) nextSetup();
+		if (testRows && keys.restartSetup()) {
+			emptyFor = 0;
+			startOver();
+		}
 		const shown = game;
 		// elapsedMS is the real time: deltaMS is already capped by PixiJS.
 		// Hold Q in a build with the Debug panel: everything runs slower.
@@ -432,7 +436,8 @@ async function start(): Promise<void> {
 			const cleared =
 				game.locks > 0 &&
 				game.bodies.length === 0 &&
-				setup().floor !== "topgap";
+				setup().floor !== "topgap" &&
+				setup().floor !== "topgapT";
 			emptyFor = testRows && cleared ? emptyFor + 1 : 0;
 			if (emptyFor === TICKS_PER_SECOND)
 				game = withTestTetrominoes(game, setup().floor);

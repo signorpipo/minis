@@ -32,7 +32,8 @@ export type Floor =
 	| "shelf"
 	| "wall"
 	| "base"
-	| "topgap";
+	| "topgap"
+	| "topgapT";
 
 /** One thing to try: a board, what falls on it, and what else is on its floor. */
 export interface TestSetup {
@@ -47,6 +48,13 @@ export interface TestSetup {
  * (designer, 2026-12-21).
  */
 export const SETUPS: readonly TestSetup[] = [
+	// The same with a T standing on its bar, its stem into the notch.
+	{
+		name: "last cells at the top, T",
+		columns: T_COLUMNS,
+		falling: ["Tdown"],
+		floor: "topgapT",
+	},
 	// Full to the top and in the middle but for three cells in the top row: a bar
 	// of three completes it, another waits next (designer, 2026-12-21).
 	{
@@ -255,7 +263,7 @@ export function withTestTetrominoes(game: Game, extra: Floor = "none"): Game {
 			[0, 1, 2].map((i) => ({ x: from + i, y: floor }));
 		return { ...game, bodies: [bar(0), bar(columns - 3)] };
 	}
-	if (extra === "topgap") {
+	if (extra === "topgap" || extra === "topgapT") {
 		// Full to the top and in the middle but for three cells in the top row.
 		const blocks: Cell[][] = [];
 		const row = (y: number, xs: number[]): Cell[] => xs.map((x) => ({ x, y }));
@@ -270,7 +278,13 @@ export function withTestTetrominoes(game: Game, extra: Floor = "none"): Game {
 				);
 			}
 		}
-		return { ...game, bodies: blocks };
+		// For a T with its stem down: one more cell is missing under its middle.
+		const stem = (c: Cell): boolean =>
+			extra === "topgapT" && c.x === 4 && c.y === 1;
+		const bodies = blocks
+			.map((block) => block.filter((c) => !stem(c)))
+			.filter((block) => block.length > 0);
+		return { ...game, bodies };
 	}
 	const bodies = [
 		...(extra === "wall"
