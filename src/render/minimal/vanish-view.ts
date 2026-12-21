@@ -19,7 +19,7 @@ export interface Vanishing {
 	readonly turn: number;
 	/**
 	 * How much it is still part of its piece, from 1 to 0: on the sides it was
-	 * joined on, it reaches out to the piece and its corners are square.
+	 * joined on, it reaches out to the piece, with round corners.
 	 */
 	readonly joined: number;
 	readonly ties: Ties;
@@ -113,9 +113,9 @@ export class VanishView extends Container {
 					? usual * box.round
 					: usual + (half - usual) * (box.round - 1);
 			// While it is still part of its piece it reaches the piece on the sides
-			// it was joined on, past the piece's own rounded corner.
+			// it was joined on. Its corners are round from the start.
 			const { ties, joined } = box;
-			const upDown = joined * (gap + corner);
+			const upDown = joined * gap;
 			const sideways = (joined * gap) / 2;
 			const left = cells.x + box.left * cell - (ties.left ? sideways : 0);
 			const right =
@@ -123,8 +123,6 @@ export class VanishView extends Container {
 			const top = cells.y + box.top * cell - (ties.up ? upDown : 0);
 			const bottom =
 				cells.y + (box.top + box.height) * cell + (ties.down ? upDown : 0);
-			const loose = (a: boolean, b: boolean): number =>
-				a || b ? radius * (1 - joined) : radius;
 			this.shapes
 				.poly(
 					turnedBox(
@@ -132,12 +130,7 @@ export class VanishView extends Container {
 						(top + bottom) / 2,
 						right - left,
 						bottom - top,
-						[
-							loose(ties.up, ties.left),
-							loose(ties.up, ties.right),
-							loose(ties.down, ties.right),
-							loose(ties.down, ties.left),
-						],
+						[radius, radius, radius, radius],
 						box.turn,
 					),
 				)
