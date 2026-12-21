@@ -8,7 +8,7 @@ export const speed = {
   softDropMost: slider("Soft drop, fastest", 60, { min: 10, max: 60, step: 1, unit: "rows/s" }),
   lineWait: slider("Wait before a line clears", 0.15, { min: 0, max: 0.8, step: 0.05, unit: "s" }),
   againAfter: slider("Wait before starting again", 1, { min: 0.5, max: 3, step: 0.1, unit: "s" }),
-  startWait: slider("Wait after the page loads, before the first piece enters", 1, { min: 0, max: 3, step: 0.1, unit: "s" }),
+  startWait: slider("Wait after the page loads, before the first piece enters", 0.1, { min: 0, max: 3, step: 0.05, unit: "s" }),
   slowMotion: slider("Slow motion while Q is held, times slower", 4, { min: 1.5, max: 20, step: 0.5, unit: "x" }),
   catchUp: slider("Most time made up after a stall", 0.25, { min: 0.1, max: 1, step: 0.05, unit: "s" }),
 };
