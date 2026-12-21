@@ -378,6 +378,27 @@ describe("how a full line goes", () => {
 		expect(whole.left).toBeLessThan(rest.left - 0.005);
 	});
 
+	test("the first hit only flattens, like a landing; it swells later", () => {
+		const bar = [
+			{ x: 0, y: 0 },
+			{ x: 1, y: 0 },
+			{ x: 2, y: 0 },
+		];
+		const at = (shape: Jelly) => {
+			const points = shape.loops.flatMap((loop) => loop.points);
+			return {
+				left: Math.min(...points.map(({ x }) => x)),
+				top: Math.min(...points.map(({ y }) => y)),
+			};
+		};
+		const rest = at(jelly(bar, [0], 0, config));
+		const hit = at(jelly(bar, [0], 1, config, undefined, true, 0));
+		const swollen = at(jelly(bar, [0], 1, config, undefined, true, 1));
+		expect(hit.left).toBeCloseTo(rest.left);
+		expect(hit.top).toBeGreaterThan(rest.top + 0.01);
+		expect(swollen.left).toBeLessThan(rest.left - 0.01);
+	});
+
 	test("a piece stacked on one that hops hops and squashes with it", () => {
 		const bodies = [
 			[
