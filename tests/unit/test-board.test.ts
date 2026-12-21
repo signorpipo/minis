@@ -124,3 +124,22 @@ test("the T, Z and L board with a 3-wide hole: one T fills the floor line", () =
 	game = stepGame(game, null, 0, 0, true);
 	expect(game.lines).toBe(1);
 });
+
+test("the T, Z and L board with a 3-wide hole: a bar of three fills the floor line", () => {
+	let game = withTestTetrominoes(
+		startGame(
+			{
+				columns: T_COLUMNS,
+				rows: TEST_ROWS,
+				ticksPerRow: 48,
+				softDrop: 20,
+				hiddenRows: 2,
+				maxLifts: 15,
+			},
+			["I3"],
+		),
+	);
+	expect(game.piece?.type).toBe("I3");
+	game = stepGame(game, null, 0, 0, true);
+	expect(game.lines).toBe(1);
+});

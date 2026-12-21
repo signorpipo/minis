@@ -7,7 +7,10 @@ export interface Cell {
 }
 
 export const PIECE_TYPES = ["I", "O", "T", "S", "Z", "J", "L"] as const;
-export type PieceType = (typeof PIECE_TYPES)[number];
+/** Pieces that are not in the game: only for dev test boards (a bar of three). */
+export const TEST_TYPES = ["I3"] as const;
+export type PieceType =
+	(typeof PIECE_TYPES)[number] | (typeof TEST_TYPES)[number];
 
 /** How many times a piece was turned right since it appeared. */
 export const TURNS = [0, 1, 2, 3] as const;
@@ -23,6 +26,7 @@ const APPEARS: Record<PieceType, readonly string[]> = {
 	Z: ["XX.", ".XX", "..."],
 	J: ["X..", "XXX", "..."],
 	L: ["..X", "XXX", "..."],
+	I3: ["...", "XXX", "..."],
 };
 
 /** The middle of the square box a piece turns in, from the box's corner. */
@@ -42,7 +46,10 @@ function rotations(box: readonly string[]): readonly (readonly Cell[])[] {
 }
 
 const ROTATIONS = Object.fromEntries(
-	PIECE_TYPES.map((type) => [type, rotations(APPEARS[type])]),
+	[...PIECE_TYPES, ...TEST_TYPES].map((type) => [
+		type,
+		rotations(APPEARS[type]),
+	]),
 ) as Record<PieceType, readonly (readonly Cell[])[]>;
 
 /** The piece's four cells, inside its box, after turning right `turn` times. */

@@ -17,13 +17,14 @@ export const BAR_COLUMNS = 10;
 export const Z_COLUMNS = 9; // 3 + 1 step + 2 hole + 3
 export const T_COLUMNS = 9; // 3 + 3 hole + 3
 
-type Setup = "bar" | "z" | "t";
-/** Which one the dev server starts with (designer, 2026-12-21: a T now). */
-const SETUP = "t" as Setup;
+type Setup = "bar" | "z" | "t" | "tri";
+/** Which one the dev server starts with (designer, 2026-12-21: a bar of three now). */
+const SETUP = "tri" as Setup;
 export const TEST_FALLING: readonly PieceType[] = {
 	bar: ["I"],
 	z: ["Z"],
 	t: ["T"],
+	tri: ["I3"], // a bar of three squares
 }[SETUP] as readonly PieceType[];
 export const TETROMINO_COLUMNS = SETUP === "bar" ? BAR_COLUMNS : Z_COLUMNS;
 /** The Z needs one cell on the floor beside the left block. */

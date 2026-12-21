@@ -3,12 +3,13 @@ import {
 	PIECE_TYPES,
 	type PieceType,
 	pieceCells,
+	TEST_TYPES,
 	TURNS,
 } from "../../src/core/pieces";
 
 // Written by hand: every shape, in every rotation, turning right from how it appears.
 // biome-ignore format: one shape per line, so it reads as pictures.
-const PICTURES: Record<PieceType, string[]> = {
+const PICTURES: Record<Exclude<PieceType, "I3">, string[]> = {
 	I: [".... XXXX .... ....", "..X. ..X. ..X. ..X.", ".... .... XXXX ....", ".X.. .X.. .X.. .X.."],
 	O: ["XX XX", "XX XX", "XX XX", "XX XX"],
 	T: [".X. XXX ...", ".X. .XX .X.", "... XXX .X.", ".X. XX. .X."],
@@ -44,5 +45,13 @@ describe("the seven shapes", () => {
 		const cells = pieceCells(type, 0);
 		const lowest = Math.max(...cells.map((cell) => cell.y));
 		expect(cells.filter((cell) => cell.y === lowest)).toHaveLength(3);
+	});
+});
+
+describe("the test pieces", () => {
+	test("a bar of three is three squares, and not one of the game's pieces", () => {
+		expect(TEST_TYPES).toContain("I3");
+		expect(PIECE_TYPES).not.toContain("I3");
+		for (const turn of TURNS) expect(pieceCells("I3", turn)).toHaveLength(3);
 	});
 });
