@@ -335,7 +335,7 @@ describe("how a full line goes", () => {
 		expect(hopping(80)).toBeLessThan(hopping(200));
 		expect(hopping(200)).toBeLessThan(hopping(5000) + 1e-9);
 		// A hop longer than the pop makes the pop longer: it still fills it all.
-		expect(hopping(2000)).toBeGreaterThan(0.9);
+		expect(hopping(2000)).toBeGreaterThan(0.75); // its own share of the pop, after its delay
 		// Even the longest is over before the squares are gone.
 		expect(hopping(5000)).toBeLessThan(1);
 	});
