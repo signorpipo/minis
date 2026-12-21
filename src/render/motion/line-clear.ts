@@ -46,6 +46,8 @@ export interface ClearDrawn {
 export interface Ghost {
 	readonly body: Body;
 	readonly scale: number;
+	/** The piece that landed is copied as it is squashed, not as it was. */
+	readonly shape?: Jelly;
 }
 
 const STILL: Give = { sink: 0, squash: 0 };
@@ -583,7 +585,13 @@ export function popped(
 		.filter((body) => cells.some(({ x, y }) => isIn(body, x, y)))
 		.map((body) => {
 			const cell = cells.find(({ x, y }) => isIn(body, x, y));
-			return { body, scale: cell ? gripOf(cell) : 0 };
+			const scale = cell ? gripOf(cell) : 0;
+			// The piece that landed is still as squashed as its squares are.
+			const shape =
+				body === landed
+					? jelly(body, step.rows, held, config, undefined, true)
+					: undefined;
+			return { body, scale, shape };
 		});
 	return {
 		vanishing,

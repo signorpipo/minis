@@ -104,7 +104,11 @@ export class VanishView extends Container {
 		config: Config,
 		theme: Theme,
 		jellies: readonly Jelly[] = [],
-		ghosts: readonly { body: readonly Cell[]; scale: number }[] = [],
+		ghosts: readonly {
+			body: readonly Cell[];
+			scale: number;
+			shape?: Jelly;
+		}[] = [],
 	): void {
 		const nothing =
 			boxes.length === 0 && jellies.length === 0 && ghosts.length === 0;
@@ -116,12 +120,27 @@ export class VanishView extends Container {
 		const corner = (cell * look.pieceCorner.value) / PERCENT;
 		// Whole copies of the pieces being cut go first, so they show only where
 		// the squares and parts leave room, shrinking toward their middles.
-		for (const { body, scale: shrunk } of ghosts) {
+		for (const { body, scale: shrunk, shape } of ghosts) {
 			if (shrunk <= 0) continue;
 			const middle = {
 				x: body.reduce((sum, { x }) => sum + x + 0.5, 0) / body.length,
 				y: body.reduce((sum, { y }) => sum + y + 0.5, 0) / body.length,
 			};
+			if (shape) {
+				// Squashed as the squares are, shrunk about its middle.
+				const at = ({ x, y }: { x: number; y: number }): number[] => [
+					cells.x + (middle.x + (x - middle.x) * shrunk) * cell,
+					cells.y + (middle.y + (y - middle.y) * shrunk) * cell,
+				];
+				for (const { points, hole } of shape.loops) {
+					if (!hole)
+						this.shapes.poly(points.flatMap(at)).fill(look.piece[theme]);
+				}
+				for (const { points, hole } of shape.loops) {
+					if (hole) this.shapes.poly(points.flatMap(at)).cut();
+				}
+				continue;
+			}
 			addBody(
 				this.shapes,
 				this.ghostSeams,

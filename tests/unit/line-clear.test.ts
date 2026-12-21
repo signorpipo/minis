@@ -350,6 +350,10 @@ describe("how a full line goes", () => {
 				.sort(),
 		).toEqual([2, 3]);
 		expect(ghostsAt(0).every(({ scale }) => scale === 1)).toBe(true);
+		// The piece that landed is copied as squashed, the others as they were.
+		const shaped = ghostsAt(0).filter(({ shape }) => shape !== undefined);
+		expect(shaped).toHaveLength(1);
+		expect(shaped[0]?.body).toBe(bodies[1]);
 		// They shrink, never grow, and are gone when the squares are.
 		let last = 1;
 		for (let done = 0; done <= 1; done += 0.05) {
