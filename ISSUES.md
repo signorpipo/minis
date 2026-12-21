@@ -238,7 +238,7 @@ Next number: **#35**
 - **Type:** task · **Status:** todo · **Opened:** 2026-12-18
 - **What:** The designer still doesn't like how the squares of a full line swell and vanish. To do after the squash is right for single lines, several lines and attached pieces.
 - **Done when:** they approve the new way.
-- **Notes:** 2026-12-21: reworked a lot (see PLAN.md feature 11): squares pop from the landed piece outward, turning in place, separating together from their piece, with a shrinking copy under the cut. Waiting for the designer to say it is right.
+- **Notes:** 2026-12-21: reworked a lot (see PLAN.md feature 11): squares pop from the landed piece outward, turning in place, separating together from their piece, with a shrinking copy under the cut. Waiting for the designer to say it is right. 2026-12-21 (end of session): also done since: the fall after a clear grows with the square root of the rows, pieces still falling finish at hard-drop speed when the next piece locks, a piece that enters on its line squashes only after it is all in. Test boards: `?test` on the dev server (R next, T restart).
 
 ### #33 · Attached pieces squashing in a line clear
 - **Type:** task · **Status:** todo · **Opened:** 2026-12-18

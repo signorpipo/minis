@@ -30,6 +30,8 @@ The rules are in CLAUDE.md. These are the moments behind them.
 - **The ELI5's format took four tries.** Use the one in CLAUDE.md exactly.
 - **"Like Breakout Orbit" means look it up** in that game's code and copy the values.
 - **Each merge gets its own yes.** "That's fine" was once wrongly taken as one.
+- **When a request is vague, say how you read it before building.** "Make the animation way faster" was read as the piece's entry and reverted: they meant that pieces still falling after a clear should hard-drop too. They explain it if asked.
+- **Give the reason in plain words and a picture; they said "explain with visuals and cards"** for the refactor.
 - They use they/them here: their pronouns haven't been stated.
 
 ## 3. Where everything is written
