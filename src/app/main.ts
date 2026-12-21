@@ -426,8 +426,13 @@ async function start(): Promise<void> {
 			}
 			if (game.bodies !== before.bodies) keys.newPressNeeded();
 			injection.tick(before, game);
-			// Once all are cleared and seen to fall, the test rows come back.
-			const cleared = game.locks > 0 && game.bodies.length === 0;
+			// Once all are cleared and seen to fall, the test rows come back, except on
+			// the full board: it came back while the next piece was entering, and went
+			// again at once (designer, 2026-12-21). R brings it back.
+			const cleared =
+				game.locks > 0 &&
+				game.bodies.length === 0 &&
+				setup().floor !== "topgap";
 			emptyFor = testRows && cleared ? emptyFor + 1 : 0;
 			if (emptyFor === TICKS_PER_SECOND)
 				game = withTestTetrominoes(game, setup().floor);
