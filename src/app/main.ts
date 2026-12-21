@@ -16,6 +16,7 @@ import { VanishView } from "../render/minimal/vanish-view";
 import { entryWaitMs, Injection } from "../render/motion/injection";
 import { LineClear, latestInflateMs } from "../render/motion/line-clear";
 import { PieceMotion } from "../render/motion/piece-motion";
+import { Settling } from "../render/motion/settling";
 import { Slam } from "../render/motion/slam";
 import { FixedStep, StartUp } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
@@ -239,6 +240,7 @@ async function start(): Promise<void> {
 	beginIntro();
 	let slam = new Slam();
 	let clearing = new LineClear();
+	let settling = new Settling();
 	let piled: readonly (readonly Cell[])[] = []; // what the pile shows
 	let previewed: PieceType | null = nextType(game); // the shape above the board
 	let layout: BoardLayout;
@@ -293,7 +295,15 @@ async function start(): Promise<void> {
 					finishing: clear.finishing ?? null,
 				}
 			: (slamming ?? drawn);
-		pile.pose(bodies, gives, press, layout, current, finishing);
+		settling.watch(clear?.gives ?? null);
+		pile.pose(
+			bodies,
+			settling.apply(gives, current, clock.part),
+			press,
+			layout,
+			current,
+			finishing,
+		);
 		const { cells, card, cell } = layout;
 		const { waiting, flight, opacity } = injection.draw(game, {
 			config: current,
@@ -376,6 +386,7 @@ async function start(): Promise<void> {
 		injection = new Injection(game);
 		slam = new Slam();
 		clearing = new LineClear();
+		settling = new Settling();
 		beginIntro();
 		redraw();
 	};
@@ -426,6 +437,7 @@ async function start(): Promise<void> {
 				injection = new Injection(game);
 				slam = new Slam();
 				clearing = new LineClear();
+				settling = new Settling();
 				beginIntro();
 				keys.newPressNeeded();
 				redraw();
@@ -447,6 +459,7 @@ async function start(): Promise<void> {
 			motion.tick(before, game, down, keys.heldSide(), current);
 			slam.tick(game);
 			clearing.tick(before, game);
+			settling.tick(before, game);
 		}
 		// The app draws every frame, so only what changed needs new shapes.
 		if (game.lines !== shown.lines) drawReadouts();
