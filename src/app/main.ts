@@ -174,6 +174,7 @@ async function start(): Promise<void> {
 							moving("clearTime"),
 							moving("clearSpread"),
 							moving("clearTurn"),
+							moving("clearRandom"),
 						],
 					},
 					{

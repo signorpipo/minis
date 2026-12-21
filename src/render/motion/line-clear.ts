@@ -172,7 +172,7 @@ function sinks(
 	step: Clear,
 	landed: Body | undefined,
 	{ motion }: Config,
-	strengthAt: (x: number) => number,
+	strengthAt: (x: number, y: number) => number,
 ): Give[] {
 	const flatest = motion.clearFlat.value / PERCENT;
 	return step.parts.map((body) => {
@@ -182,7 +182,7 @@ function sinks(
 			({ x, y }) => y === last && isIn(landed, x, y + 1),
 		);
 		if (count === 0 || under.length === 0) return STILL;
-		const strength = Math.max(...under.map(({ x }) => strengthAt(x)));
+		const strength = Math.max(...under.map(({ x, y }) => strengthAt(x, y + 1)));
 		return { sink: flatest * strength * count, squash: 0 };
 	});
 }
@@ -211,10 +211,16 @@ function squashed(
 	};
 }
 
+/** The same number between 0 and 1 for the same square, always. */
+function chance(x: number, y: number, salt: number): number {
+	const n = Math.sin(x * 12.9898 + y * 78.233 + salt * 37.719) * 43758.5453;
+	return n - Math.floor(n);
+}
+
 /**
- * The squares of the full lines, `done` of the way: from the middle of the line
- * out, each swells a little, turns away from the middle as it shrinks, and is
- * gone.
+ * The squares of the full lines, `done` of the way. They go from the piece that
+ * landed outward, a little out of step, and each swells a little, turns its
+ * own way as it shrinks, and is gone, where it stands.
  */
 function popped(
 	step: Clear,
@@ -227,29 +233,41 @@ function popped(
 	const { motion } = config;
 	const swell = motion.clearSwell.value / PERCENT;
 	const spread = motion.clearSpread.value / PERCENT;
+	const random = motion.clearRandom.value / PERCENT;
 	const angle = (motion.clearTurn.value * Math.PI) / DEGREES;
 	const at = 0.4; // of its own way: as big as it gets
-	const middle = (columns - 1) / 2;
-	/** Where a square is in its own pop: the middle ones start first. */
-	const own = (x: number): number => {
-		const delay = middle > 0 ? (Math.abs(x - middle) / middle) * spread : 0;
+	const cells = step.strips.flat();
+	const centre = landed?.map(({ x }) => x) ?? [(columns - 1) / 2];
+	const away = (x: number): number =>
+		Math.min(...centre.map((c) => Math.abs(x - c)));
+	const furthest = Math.max(1, ...cells.map(({ x }) => away(x)));
+	const salt = step.rows[0] ?? 0;
+	/** Where a square is in its own pop. */
+	const own = (x: number, y: number): number => {
+		const jitter = (chance(x, y, salt) - 0.5) * random * spread * 2;
+		const delay = Math.min(
+			spread,
+			Math.max(0, (away(x) / furthest) * spread + jitter),
+		);
 		return Math.min(1, Math.max(0, (done - delay) / (1 - spread)));
 	};
 	// The squash goes on while they go: `held` is how far it has got.
-	const strengthAt = (x: number): number =>
-		held * (1 - swing(0, 1, own(x) / at));
-	const vanishing = step.strips.flat().map((cell) => {
-		const d = own(cell.x);
+	const strengthAt = (x: number, y: number): number =>
+		held * (1 - swing(0, 1, own(x, y) / at));
+	const vanishing = cells.map((cell) => {
+		const d = own(cell.x, cell.y);
 		const scale =
 			d < at
 				? 1 + swell * Math.sin((Math.PI * d) / (2 * at))
 				: (1 + swell) * (1 - ((d - at) / (1 - at)) ** 2);
+		// Each turns its own way, by its own amount.
+		const way = chance(cell.x, cell.y, salt + 1) < 0.5 ? -1 : 1;
+		const amount = 1 + (chance(cell.x, cell.y, salt + 2) - 0.5) * 2 * random;
 		return square(step, cell, landed, config, {
-			// It sets off as wide and flat as the wobble left it.
-			strength: strengthAt(cell.x),
+			strength: strengthAt(cell.x, cell.y),
 			scale,
 			round: 1, // stays a rounded square, never a circle
-			turn: angle * swing(0, 1, d),
+			turn: way * amount * angle * swing(0, 1, d),
 		});
 	});
 	return { vanishing, gives: sinks(step, landed, config, strengthAt) };

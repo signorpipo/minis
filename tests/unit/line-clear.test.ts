@@ -160,18 +160,24 @@ describe("how a full line goes", () => {
 		expect(pops.at(-1)?.vanishing[0]?.width).toBeLessThan(0.3);
 	});
 
-	test("the squares pop in place together, all turning the same way", () => {
+	test("the squares pop in place, each turning its own way", () => {
 		const pops = frames().filter(({ vanishing }) => vanishing.length > 0);
 		for (const { vanishing } of pops) {
-			expect(new Set(vanishing.map(({ turn }) => turn)).size).toBe(1);
-			expect(new Set(vanishing.map(({ width }) => width)).size).toBe(1);
 			// In place: each stays centred in its own cell.
 			for (const [x, { left, width }] of vanishing.entries())
 				expect(left + width / 2).toBeCloseTo(x + 0.5);
+			for (const box of vanishing) expect(box.round).toBe(1);
 		}
-		const turns = pops.map(({ vanishing }) => vanishing[0]?.turn ?? 0);
-		expect(turns[0]).toBeLessThan(0.01);
-		expect(Math.max(...turns)).toBeGreaterThan(0.3);
+		const turned = pops.at(-4)?.vanishing.map(({ turn }) => turn) ?? [];
+		expect(new Set(turned).size).toBeGreaterThan(1);
+		const signs = new Set(
+			pops.flatMap(({ vanishing }) =>
+				vanishing.map(({ turn }) => Math.sign(turn)),
+			),
+		);
+		expect(signs.has(1) && signs.has(-1)).toBe(true);
+		// The same game gives the same picture every time.
+		expect(frames().at(-5)?.vanishing).toEqual(frames().at(-5)?.vanishing);
 	});
 
 	test("the squares start to go while the squash is still on its way out", () => {
