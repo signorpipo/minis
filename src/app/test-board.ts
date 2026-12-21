@@ -120,6 +120,8 @@ const HOLE = 4; // as wide as the I
 const ROOM = 3; // rows kept free above
 /** A short board, so a piece is soon down. */
 export const TEST_ROWS = 7;
+/** Rows over it, for a piece that starts above the board: a bar standing up is four tall. */
+export const TEST_HIDDEN_ROWS = 4;
 
 /** Wide and high: each piece at the sides is a square of this many cells. */
 const SIDE = 3;

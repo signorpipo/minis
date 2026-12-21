@@ -30,6 +30,12 @@ export interface Rules {
 	 * it is all in before it moves: the picture's entry takes that long.
 	 */
 	readonly afterClear?: number;
+	/**
+	 * A new piece starts above the board with only its bottom row inside, and
+	 * comes in as it falls, as in modern falling-block games (designer, 2026-12-21).
+	 * Needs enough hidden rows for the piece's height.
+	 */
+	readonly spawnAbove?: boolean;
 }
 
 /** The soft drop command, for one tick. */
@@ -83,8 +89,11 @@ export function pieceOnBoard({ type, turn, x, y }: Piece): Cell[] {
 	}));
 }
 
-/** Flat, centred (rounded to the left), on the top visible row. */
-function appear(type: PieceType, columns: number): Piece {
+/**
+ * Flat, centred (rounded to the left), on the top visible row: its top row there
+ * or, `above`, its bottom row, so the rest of it is over the board.
+ */
+function appear(type: PieceType, columns: number, above = false): Piece {
 	const cells = pieceCells(type, 0);
 	const xs = cells.map((cell) => cell.x);
 	const left = Math.min(...xs);
@@ -93,7 +102,7 @@ function appear(type: PieceType, columns: number): Piece {
 		type,
 		turn: 0,
 		x: Math.floor((columns - width) / 2) - left,
-		y: 0 - Math.min(...cells.map((cell) => cell.y)),
+		y: 0 - (above ? Math.max : Math.min)(...cells.map((cell) => cell.y)),
 	};
 }
 
@@ -174,7 +183,7 @@ function spawn(
 	rules: Rules,
 	bodies: Game["bodies"],
 ): Piece | null {
-	let piece = appear(type, rules.columns);
+	let piece = appear(type, rules.columns, rules.spawnAbove);
 	while (!fits(pieceOnBoard(piece), bodies, rules)) {
 		piece = { ...piece, y: piece.y - 1 };
 		if (!pieceOnBoard(piece).some(({ y }) => y >= 0)) return null;

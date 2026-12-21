@@ -22,6 +22,7 @@ import { SAMPLE_READOUTS } from "./sample-readouts";
 import { StartAgain } from "./start-again";
 import {
 	SETUPS,
+	TEST_HIDDEN_ROWS,
 	TEST_ROWS,
 	type TestSetup,
 	withTestTetrominoes,
@@ -88,6 +89,7 @@ async function start(): Promise<void> {
 				hiddenRows: board.hiddenRows.value,
 				maxLifts: config.controls.maxLifts.value,
 				lineWait: toTicks(speed.lineWait.value),
+				spawnAbove: true,
 				// A piece after a line is all in before it first falls.
 				afterClear: toTicks(
 					entryWaitMs(stepMs, values.motion, latestInflateMs(values, stepMs)) /
@@ -120,6 +122,8 @@ async function start(): Promise<void> {
 						...values.board,
 						columns: { ...values.board.columns, value: setup().columns },
 						rows: { ...values.board.rows, value: TEST_ROWS },
+						// Room over the board for a bar standing up.
+						hiddenRows: { ...values.board.hiddenRows, value: TEST_HIDDEN_ROWS },
 					},
 				}
 			: values;
@@ -315,7 +319,8 @@ async function start(): Promise<void> {
 		}
 		readouts.poseNext(layout, waiting);
 		const onTop = game.piece !== null && above(pieceOnBoard(game.piece));
-		pieceWindow.show(clear?.hidesPiece ? 0 : opacity, onTop ? softTop() : soft);
+		// Over the board its top is cut by the edge: only its bottom part shows.
+		pieceWindow.show(clear?.hidesPiece ? 0 : opacity, onTop ? null : soft);
 		if (!game.piece) return;
 		const pose = flight ?? drawn;
 		falling.spin(
