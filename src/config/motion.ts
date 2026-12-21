@@ -22,7 +22,7 @@ export const motion = {
   clearSquish: slider("Clear stretch", 16, { min: 0, max: 45, step: 1, unit: "%" }),
   clearReach: slider("Clear bend", 30, { min: 10, max: 100, step: 5, unit: "% of cell" }),
   clearFlat: slider("Clear flatten", 8, { min: 0, max: 30, step: 1, unit: "%" }),
-  clearSpread: slider("Line clear, pop runs from the middle out over", 40, { min: 0, max: 80, step: 5, unit: "% of pop" }),
+  clearSpread: slider("Line clear, pop runs from the middle out over", 0, { min: 0, max: 80, step: 5, unit: "% of pop" }),
   clearTurn: slider("Line clear, squares turn as they go", 28, { min: 0, max: 60, step: 2, unit: "degrees" }),
   clearTime: slider("Clear pop", 280, { min: 60, max: 600, step: 20, unit: "ms" }),
   clearSwell: slider("Line clear, squares swell before they go", 22, { min: 0, max: 80, step: 2, unit: "%" }),

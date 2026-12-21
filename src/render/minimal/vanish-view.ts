@@ -19,6 +19,41 @@ export interface Vanishing {
 	readonly turn: number;
 }
 
+const CORNER_STEPS = 6; // points of a rounded corner
+
+/** A rounded box turned about its middle, as the points of its outline. */
+function turnedBox(
+	cx: number,
+	cy: number,
+	width: number,
+	height: number,
+	radius: number,
+	turn: number,
+): number[] {
+	const hw = width / 2;
+	const hh = height / 2;
+	const r = Math.min(radius, hw, hh);
+	const cos = Math.cos(turn);
+	const sin = Math.sin(turn);
+	const points: number[] = [];
+	// Each corner's arc, clockwise from the top right, then turned and moved.
+	const corners = [
+		{ x: hw - r, y: -hh + r, from: -Math.PI / 2 },
+		{ x: hw - r, y: hh - r, from: 0 },
+		{ x: -hw + r, y: hh - r, from: Math.PI / 2 },
+		{ x: -hw + r, y: -hh + r, from: Math.PI },
+	];
+	for (const { x, y, from } of corners) {
+		for (let i = 0; i <= CORNER_STEPS; i++) {
+			const angle = from + (Math.PI / 2) * (i / CORNER_STEPS);
+			const px = x + Math.cos(angle) * r;
+			const py = y + Math.sin(angle) * r;
+			points.push(cx + px * cos - py * sin, cy + px * sin + py * cos);
+		}
+	}
+	return points;
+}
+
 /** The full lines while they squash, and their squares as they pop. */
 export class VanishView extends Container {
 	private readonly shapes = new Graphics();
@@ -57,12 +92,17 @@ export class VanishView extends Container {
 					? usual * box.round
 					: usual + (half - usual) * (box.round - 1);
 			this.shapes
-				.save()
-				.translateTransform(x + width / 2, y + height / 2)
-				.rotateTransform(box.turn)
-				.roundRect(-width / 2, -height / 2, width, height, radius)
-				.fill(look.piece[theme])
-				.restore();
+				.poly(
+					turnedBox(
+						x + width / 2,
+						y + height / 2,
+						width,
+						height,
+						radius,
+						box.turn,
+					),
+				)
+				.fill(look.piece[theme]);
 		}
 		if (jellies.length === 0) return;
 		const flat = (points: readonly { x: number; y: number }[]): number[] =>

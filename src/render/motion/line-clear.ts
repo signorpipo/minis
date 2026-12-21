@@ -241,13 +241,12 @@ function popped(
 			d < at
 				? 1 + swell * Math.sin((Math.PI * d) / (2 * at))
 				: (1 + swell) * (1 - ((d - at) / (1 - at)) ** 2);
-		const side = Math.sign(cell.x - middle);
 		return square(step, cell, landed, config, {
 			// It sets off as wide and flat as the wobble left it.
 			strength: strengthAt(cell.x),
 			scale,
 			round: 1, // stays a rounded square, never a circle
-			turn: side * angle * swing(0, 1, d),
+			turn: angle * swing(0, 1, d),
 		});
 	});
 	return { vanishing, gives: sinks(step, landed, config, strengthAt) };
