@@ -30,7 +30,8 @@ export type Floor =
 	| "split"
 	| "stub"
 	| "shelf"
-	| "wall";
+	| "wall"
+	| "base";
 
 /** One thing to try: a board, what falls on it, and what else is on its floor. */
 export interface TestSetup {
@@ -45,6 +46,14 @@ export interface TestSetup {
  * (designer, 2026-12-21).
  */
 export const SETUPS: readonly TestSetup[] = [
+	// The long bar lies on a short base in the middle and fills the second line:
+	// the floor line has a hole under its end, so only one line goes.
+	{
+		name: "long bar on a base",
+		columns: BAR_COLUMNS,
+		falling: ["I"],
+		floor: "base",
+	},
 	// A bar stands in a one-cell hole of a low floor: one cell in the line, the
 	// other three stick out above, with nothing beside them.
 	{
@@ -246,6 +255,8 @@ export function withTestTetrominoes(game: Game, extra: Floor = "none"): Game {
 		// For the bridge: a shelf of three hangs two rows over the floor, between the
 		// blocks, so a piece on it fills the top row of the shaft.
 		...(extra === "shelf" ? [[3, 4, 5].map((x) => ({ x, y: floor - 2 }))] : []),
+		// For the long bar on a base: three cells on the floor in the hole's middle.
+		...(extra === "base" ? [[3, 4, 5].map((x) => ({ x, y: floor }))] : []),
 		...(extra === "plugs" ? [[{ x: 3, y: floor }], [{ x: 5, y: floor }]] : []),
 	];
 	return { ...game, bodies };

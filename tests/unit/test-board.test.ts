@@ -315,3 +315,11 @@ test("bridge: the piece clears the top row, the shelf falls and completes the fl
 test("at the wall: a T moved to the left wall clears one line", () => {
 	expect(dropped(WALL_COLUMNS, "T", "wall", -1).lines).toBe(1);
 });
+
+test("the long bar lies on a base and clears the second line, not the floor", () => {
+	const game = dropped(BAR_COLUMNS, "I", "base");
+	expect(game.lines).toBe(1);
+	const floor = TEST_ROWS - 1;
+	const onFloor = game.bodies.flat().filter((c) => c.y === floor);
+	expect(onFloor.length).toBeLessThan(BAR_COLUMNS);
+});
