@@ -398,6 +398,17 @@ async function start(): Promise<void> {
 				keys.spin(),
 				keys.slam(),
 			);
+			if (startAgain.restarted) {
+				// A new game starts like any other: wait, then the first piece's intro.
+				motion = new PieceMotion(game);
+				injection = new Injection(game);
+				slam = new Slam();
+				clearing = new LineClear();
+				beginIntro();
+				keys.newPressNeeded();
+				redraw();
+				break;
+			}
 			if (game.bodies !== before.bodies) keys.newPressNeeded();
 			injection.tick(before, game);
 			// Once all are cleared and seen to fall, the test rows come back.
