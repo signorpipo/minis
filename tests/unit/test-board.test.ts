@@ -72,7 +72,7 @@ test("the T, Z and L board: sides full, and one Z fills the floor line", () => {
 			},
 			["Z"],
 		),
-		true,
+		"step",
 	);
 	expect(game.bodies).toHaveLength(7);
 	const keys = new Set(game.bodies.flat().map(({ x, y }) => `${x},${y}`));
@@ -142,4 +142,35 @@ test("the T, Z and L board with a 3-wide hole: a bar of three fills the floor li
 	expect(game.piece?.type).toBe("I3");
 	game = stepGame(game, null, 0, 0, true);
 	expect(game.lines).toBe(1);
+});
+
+test("the T turned backward drops its stem into the one hole of a full floor", () => {
+	let game = withTestTetrominoes(
+		startGame(
+			{
+				columns: T_COLUMNS,
+				rows: TEST_ROWS,
+				ticksPerRow: 48,
+				softDrop: 20,
+				hiddenRows: 2,
+				maxLifts: 15,
+			},
+			["Tdown"],
+		),
+		"plugs",
+	);
+	// The floor is full but for the middle cell.
+	const floor = TEST_ROWS - 1;
+	const filled = new Set(
+		game.bodies
+			.flat()
+			.filter(({ y }) => y === floor)
+			.map(({ x }) => x),
+	);
+	expect([...Array(T_COLUMNS).keys()].filter((x) => !filled.has(x))).toEqual([
+		4,
+	]);
+	// Its stem fills the floor line, and its bar the line above: two at once.
+	game = stepGame(game, null, 0, 0, true);
+	expect(game.lines).toBe(2);
 });

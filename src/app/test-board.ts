@@ -17,18 +17,22 @@ export const BAR_COLUMNS = 10;
 export const Z_COLUMNS = 9; // 3 + 1 step + 2 hole + 3
 export const T_COLUMNS = 9; // 3 + 3 hole + 3
 
-type Setup = "bar" | "z" | "t" | "tri";
-/** Which one the dev server starts with (designer, 2026-12-21: a bar of three now). */
-const SETUP = "tri" as Setup;
+export type Floor = "none" | "step" | "plugs";
+
+type Setup = "bar" | "z" | "t" | "tri" | "tdown";
+/** Which one the dev server starts with (designer, 2026-12-21: a T turned backward now). */
+const SETUP = "tdown" as Setup;
 export const TEST_FALLING: readonly PieceType[] = {
 	bar: ["I"],
 	z: ["Z"],
 	t: ["T"],
 	tri: ["I3"], // a bar of three squares
+	tdown: ["Tdown"], // a T turned backward, into a one-cell hole
 }[SETUP] as readonly PieceType[];
 export const TETROMINO_COLUMNS = SETUP === "bar" ? BAR_COLUMNS : Z_COLUMNS;
-/** The Z needs one cell on the floor beside the left block. */
-export const TEST_STEP = SETUP === "z";
+/** What else is on the floor: a step for the Z, two plugs around the T's hole. */
+export const TEST_FLOOR: Floor =
+	SETUP === "z" ? "step" : SETUP === "tdown" ? "plugs" : "none";
 
 const HOLE = 4; // as wide as the I
 const ROOM = 3; // rows kept free above
@@ -133,7 +137,7 @@ const RIGHT: readonly Tile[] = [
  * T, Z and other pieces at both sides (designer, 2026-12-21), for a board
  * `TETROMINO_COLUMNS` wide and at least four rows high.
  */
-export function withTestTetrominoes(game: Game, step = false): Game {
+export function withTestTetrominoes(game: Game, extra: Floor = "none"): Game {
 	const { columns, rows } = game.rules;
 	const floor = rows - 1;
 	const place = (tile: Tile, mirror: boolean): Cell[] =>
@@ -146,7 +150,10 @@ export function withTestTetrominoes(game: Game, step = false): Game {
 		...RIGHT.map((tile) => place(tile, true)),
 		// For a Z: one cell on the floor beside the left block, so the Z's top-left
 		// end hangs over it and its lower pair fills the two floor cells left.
-		...(step ? [[{ x: 3, y: floor }]] : []),
+		...(extra === "step" ? [[{ x: 3, y: floor }]] : []),
+		// For the T turned backward: the floor is full but for one cell in the middle,
+		// and the T's bar sits on the plugs as its stem goes into the hole.
+		...(extra === "plugs" ? [[{ x: 3, y: floor }], [{ x: 5, y: floor }]] : []),
 	];
 	return { ...game, bodies };
 }

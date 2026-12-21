@@ -9,7 +9,7 @@ import {
 
 // Written by hand: every shape, in every rotation, turning right from how it appears.
 // biome-ignore format: one shape per line, so it reads as pictures.
-const PICTURES: Record<Exclude<PieceType, "I3">, string[]> = {
+const PICTURES: Record<Exclude<PieceType, "I3" | "Tdown">, string[]> = {
 	I: [".... XXXX .... ....", "..X. ..X. ..X. ..X.", ".... .... XXXX ....", ".X.. .X.. .X.. .X.."],
 	O: ["XX XX", "XX XX", "XX XX", "XX XX"],
 	T: [".X. XXX ...", ".X. .XX .X.", "... XXX .X.", ".X. XX. .X."],

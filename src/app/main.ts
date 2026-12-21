@@ -22,8 +22,8 @@ import { SAMPLE_READOUTS } from "./sample-readouts";
 import { StartAgain } from "./start-again";
 import {
 	TEST_FALLING,
+	TEST_FLOOR,
 	TEST_ROWS,
-	TEST_STEP,
 	TETROMINO_COLUMNS,
 	withTestTetrominoes,
 } from "./test-board";
@@ -99,7 +99,7 @@ async function start(): Promise<void> {
 	const testRows = import.meta.hot !== undefined;
 	const newGame = (values: Config) =>
 		testRows
-			? withTestTetrominoes(emptyGame(values, TEST_FALLING), TEST_STEP)
+			? withTestTetrominoes(emptyGame(values, TEST_FALLING), TEST_FLOOR)
 			: emptyGame(values);
 	const { board: size } = config;
 	let current: Config = testRows
@@ -375,7 +375,7 @@ async function start(): Promise<void> {
 			const cleared = game.locks > 0 && game.bodies.length === 0;
 			emptyFor = testRows && cleared ? emptyFor + 1 : 0;
 			if (emptyFor === TICKS_PER_SECOND)
-				game = withTestTetrominoes(game, TEST_STEP);
+				game = withTestTetrominoes(game, TEST_FLOOR);
 			motion.tick(before, game, down, keys.heldSide(), current);
 			slam.tick(game);
 			clearing.tick(before, game);
