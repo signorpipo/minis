@@ -583,11 +583,11 @@ export class LineClear {
 	/** How far the inner corners are hard in the picture being drawn. */
 	private hard = 0;
 
-	/** The inner corners go hard just before the squares let go. */
+	/** The inner corners go hard as the squares start to let go. */
 	private hardAt(at: number, go: number, config: Config): number {
 		const over = config.motion.clearHard.value;
 		if (over <= 0) return at >= go ? 1 : 0;
-		return swing(0, 1, Math.min(1, Math.max(0, (at - (go - over)) / over)));
+		return swing(0, 1, Math.min(1, Math.max(0, (at - go) / over)));
 	}
 
 	private drawing(
@@ -703,7 +703,7 @@ export class LineClear {
 				]),
 			};
 		}
-		this.hard = 1;
+		this.hard = index === 0 ? this.hardAt(at, go, config) : 1;
 		const squash = wobble(at / length, config);
 		at -= go;
 		if (at < pop) {
