@@ -54,6 +54,11 @@ interface View {
 	 * Not given once the game runs.
 	 */
 	readonly introMs?: number;
+	/**
+	 * After a line: how long after the lock the landed piece starts to inflate.
+	 * The next piece starts to come in then, not at the lock.
+	 */
+	readonly holdMs?: number;
 }
 
 /** From 0 to 1, starting and ending at the given speeds: 1 is the average. */
@@ -173,22 +178,38 @@ export class Injection {
 	}
 
 	/** How long until the piece in play is all in, from when it appeared. */
-	wayInMs({ rules }: Game, { motion }: Config): number {
+	wayInMs({ rules }: Game, { motion }: Config, holdMs = 0): number {
 		if (!this.flying) return 0;
 		const stepMs = rules.ticksPerRow * MS_PER_TICK;
-		return this.startAt(stepMs, motion) + entryTime(stepMs, motion);
+		return this.startAt(stepMs, motion, holdMs) + entryTime(stepMs, motion);
 	}
 
 	/** When the piece starts to come out, from when it appeared. */
-	private startAt(stepMs: number, motion: Config["motion"]): number {
+	private startAt(
+		stepMs: number,
+		motion: Config["motion"],
+		holdMs: number,
+	): number {
 		if (this.popping)
-			return Math.max(motion.slamTime.value, this.leftAbove(stepMs, motion));
+			return Math.max(
+				motion.slamTime.value,
+				holdMs + this.leftAbove(stepMs, motion),
+			);
 		return this.intro ? 0 : this.leftAbove(stepMs, motion);
 	}
 
 	draw(
 		game: Game,
-		{ config, drawn, top, part, elapsedMs, lessMotion, introMs }: View,
+		{
+			config,
+			drawn,
+			top,
+			part,
+			elapsedMs,
+			lessMotion,
+			introMs,
+			holdMs = 0,
+		}: View,
 	): Injected {
 		const { piece, rules, bodies } = game;
 		// Once the game is lost there is no next piece in the rules, but the one that
@@ -237,11 +258,13 @@ export class Injection {
 			this.intro && introMs !== undefined && introMs < introLength;
 		const leftAbove =
 			this.flying && !this.intro ? this.leftAbove(stepMs, motion) : 0;
-		const above = introing || ms < leftAbove;
+		// After a line, the piece waits in the box until the landed one inflates.
+		const msIn = this.popping ? Math.max(0, ms - holdMs) : ms;
+		const above = introing || msIn < leftAbove;
 		const done = introing
 			? (introMs ?? 0) / introLength
 			: above
-				? this.setOff + (1 - this.setOff) * (ms / leftAbove)
+				? this.setOff + (1 - this.setOff) * (msIn / leftAbove)
 				: this.progress;
 		// The preview holds the piece in play until that one is out of sight.
 		const type = above ? piece.type : next;
@@ -262,7 +285,7 @@ export class Injection {
 			// The one after grows in once this one is on its way out.
 			const refillAt = motion.injectRefillAt.value / PERCENT;
 			const from =
-				Math.max(leftAbove, this.startAt(stepMs, motion)) +
+				Math.max(leftAbove, this.startAt(stepMs, motion, holdMs)) +
 				entryTime(stepMs, motion) * refillAt;
 			const grown = round((ms - from) / motion.injectRefill.value);
 			waiting = { ...waiting, width: grown, height: grown };
@@ -270,7 +293,7 @@ export class Injection {
 
 		if (!this.flying) return { waiting, flight: null, opacity: 1, soft: null };
 		// Unseen while the intro plays, or while the dropped piece is on its way down.
-		const start = this.startAt(stepMs, motion);
+		const start = this.startAt(stepMs, motion, holdMs);
 		if (introing || ms < Math.max(leftAbove, start))
 			return { waiting, flight: null, opacity: 0, soft: null };
 		const entry = entryTime(stepMs, motion);

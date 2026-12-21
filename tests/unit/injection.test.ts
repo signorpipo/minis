@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { withTestTetrominoes } from "../../src/app/test-board";
 import { config } from "../../src/config";
 import {
 	canFall,
@@ -13,6 +14,7 @@ import {
 import { PIECE_TYPES } from "../../src/core/pieces";
 import { drawnBox, isClear } from "../../src/render/motion/clearance";
 import { Injection } from "../../src/render/motion/injection";
+import { LineClear } from "../../src/render/motion/line-clear";
 import { PieceMotion } from "../../src/render/motion/piece-motion";
 
 // Designer, 2026-12-18: all of it fades as it shrinks, "like it's going back into a
@@ -206,6 +208,69 @@ describe("around the injection", () => {
 		expect(frames[0]?.waiting.type).toBe("I");
 		expect(frames.some(({ flight }) => flight)).toBe(true);
 		expect(frames.at(-1)?.opacity).toBe(1);
+	});
+
+	// Designer, 2026-12-21: after a line the next piece starts to come in as the
+	// landed piece starts to inflate, not as it reaches the bottom.
+	test("after a line the next piece waits in the box for the hold, then plays its entry", () => {
+		const HOLD = 400;
+		let game = withTestTetrominoes(
+			startGame(
+				{
+					columns: 10,
+					rows: 7,
+					ticksPerRow: 48,
+					softDrop: 20,
+					hiddenRows: 2,
+					maxLifts: 15,
+				},
+				["I", "I", "I"],
+			),
+			"base",
+		);
+		const motion = new PieceMotion(game);
+		const injection = new Injection(game);
+		const clearing = new LineClear();
+		const before = game;
+		game = stepGame(game, null, 0, 0, true);
+		motion.tick(before, game, null, 0, config);
+		injection.tick(before, game);
+		clearing.tick(before, game);
+		expect(game.lines).toBe(1);
+		const wobble = config.motion.clearWobble.value;
+		expect(clearing.inflatesAfterMs(game, config)).toBeCloseTo(
+			config.motion.slamTime.value + wobble / 2,
+		);
+		const seen = [];
+		for (let tick = 0; tick < 70; tick++) {
+			const view = {
+				config,
+				part: 0,
+				elapsedMs: 1000 / 60,
+				lessMotion: false,
+				holdMs: HOLD,
+			};
+			const drawn = motion.draw(game, {
+				...view,
+				wayInMs: injection.wayInMs(game, config, HOLD),
+			});
+			seen.push({
+				...injection.draw(game, { ...view, drawn, top: TOP }),
+				ms: tick * (1000 / 60),
+			});
+			const b = game;
+			game = stepGame(game, null, 0, 0);
+			motion.tick(b, game, null, 0, config);
+			injection.tick(b, game);
+		}
+		// Nothing moves in the box, and the piece is unseen, until the hold is over.
+		const waiting = seen.filter(({ ms }) => ms < HOLD - 20);
+		expect(waiting.every(({ waiting }) => waiting.lift === 0)).toBe(true);
+		expect(waiting.every(({ opacity }) => opacity === 0)).toBe(true);
+		expect(waiting[0]?.waiting.type).toBe("I");
+		// Then it rises, and later flies in.
+		expect(seen.some(({ waiting }) => waiting.lift > 0.2)).toBe(true);
+		expect(seen.some(({ flight }) => flight)).toBe(true);
 	});
 
 	// Designer, 2026-12-21: when the game is lost the piece above the board

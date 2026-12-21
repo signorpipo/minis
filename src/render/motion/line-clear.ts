@@ -685,6 +685,23 @@ export class LineClear {
 			this.drop.tick({ ...game, bodies: this.locked, clears: null });
 	}
 
+	/**
+	 * How long after the lock the piece that landed starts to inflate, once the
+	 * line has locked. None when nothing is clearing. The next piece comes in then.
+	 */
+	inflatesAfterMs({ rules }: Game, { motion }: Config): number | null {
+		if (this.steps.length === 0) return null;
+		const at = motion.clearWobble.value * IN;
+		// A hard drop comes down first, then the wobble starts.
+		if (this.slam > 0) return motion.slamTime.value + at;
+		const stepMs = rules.ticksPerRow * MS_PER_TICK;
+		const settle = this.fell
+			? glideLength(stepMs, motion) + 3 * motion.smoothing.value
+			: 0;
+		// It has been down for `already` of that before it locked.
+		return Math.max(0, at + settle - this.already);
+	}
+
 	/** None when nothing is clearing. */
 	draw(
 		game: Game,

@@ -245,12 +245,14 @@ async function start(): Promise<void> {
 
 	// Only the picture moves between cells: the game is always on one.
 	const movePiece = (elapsedMs: number): void => {
+		// After a line, the next piece starts to come in as the landed one inflates.
+		const holdMs = clearing.inflatesAfterMs(game, current) ?? 0;
 		const drawn = motion.draw(game, {
 			config: current,
 			part: clock.part,
 			elapsedMs,
 			lessMotion: lessMotion.matches,
-			wayInMs: injection.wayInMs(game, current),
+			wayInMs: injection.wayInMs(game, current, holdMs),
 		});
 		// A hard drop lands in the pile, where the next piece's motion doesn't reach.
 		const slamming = slam.draw(game, {
@@ -289,6 +291,7 @@ async function start(): Promise<void> {
 			part: clock.part,
 			elapsedMs,
 			lessMotion: lessMotion.matches,
+			holdMs,
 			introMs:
 				startUp.waitedMs === undefined
 					? undefined
