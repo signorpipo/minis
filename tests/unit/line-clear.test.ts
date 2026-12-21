@@ -292,6 +292,32 @@ describe("how a full line goes", () => {
 		expect(apart(2)).toBe(apart(3));
 	});
 
+	test("the seam between two squares of a piece is carried by one of them", () => {
+		const bodies = [
+			[
+				{ x: 2, y: 0 },
+				{ x: 3, y: 0 },
+			],
+			[
+				{ x: 0, y: 0 },
+				{ x: 1, y: 0 },
+			],
+			[
+				{ x: 4, y: 0 },
+				{ x: 5, y: 0 },
+			],
+		];
+		const step = clearLines(bodies, 6, 1).steps[0];
+		if (!step) throw new Error("no clear");
+		const squares = popped(step, 0, bodies[2], 6, config, 1, bodies).vanishing;
+		const at = (x: number) => squares.find((one) => one.x === x);
+		expect(at(2)?.seams.right).toBe(true);
+		expect(at(3)?.seams.right).toBe(false);
+		// It fades as the pair lets go.
+		const later = popped(step, 0.5, bodies[2], 6, config, 1, bodies).vanishing;
+		expect(later.find((one) => one.x === 2)?.joined).toBe(0);
+	});
+
 	test("a piece stacked on one that hops hops and squashes with it", () => {
 		const bodies = [
 			[

@@ -117,6 +117,13 @@ function wobble(done: number, { motion }: Config): number {
 	return swing(squeeze, 1, (done - IN) / (WIDE - IN));
 }
 
+/** The seam lines a square draws, on its right, below and above it. */
+export interface Seams {
+	readonly right: boolean;
+	readonly down: boolean;
+	readonly up: boolean;
+}
+
 /** Cells a square spans past its own, on each side. */
 export interface Reach {
 	readonly left: number;
@@ -141,6 +148,8 @@ interface Mood {
 	readonly ties: Ties;
 	/** How many cells of its piece it spans on each side as it starts. */
 	readonly reach: Reach;
+	/** The seam lines it carries, which fade as it lets go. */
+	readonly seams: Seams;
 }
 
 /** How many full rows lie one under the other from `row` on. */
@@ -186,6 +195,9 @@ function square(
 		sharp: mood.sharp,
 		ties: mood.ties,
 		reach: mood.reach,
+		seams: mood.seams,
+		x,
+		y,
 	};
 }
 
@@ -442,6 +454,20 @@ export function popped(
 		};
 		return { left: walk(-1), right: walk(1) };
 	};
+	/**
+	 * Each seam between two cells of a piece is drawn once: by the one it is right
+	 * of or above, and by the one below a piece that stays.
+	 */
+	const seamsOf = ({ x, y }: Cell): Seams => {
+		const ties = tiesOf(before, { x, y });
+		const strip = (cx: number, cy: number): boolean =>
+			cells.some((one) => one.x === cx && one.y === cy);
+		return {
+			right: ties.right,
+			down: ties.down,
+			up: ties.up && !strip(x, y - 1),
+		};
+	};
 	const vanishing = cells.map((cell) => {
 		const d = own(cell.x);
 		// The whole piece lets go together, when its first square starts.
@@ -469,6 +495,7 @@ export function popped(
 			sharp: Math.min(sharpOf(cell), joined ** SHARP_FADE),
 			ties: tiesOf(before, cell),
 			reach: reachOf(cell),
+			seams: seamsOf(cell),
 		});
 	});
 	// The hop has its own time: it is not tied to how long the squares take.

@@ -27,6 +27,10 @@ export interface Vanishing {
 	readonly ties: Ties;
 	/** Cells of its piece it spans at first, on each side, shrinking with `joined`. */
 	readonly reach: { readonly left: number; readonly right: number };
+	/** Its cell, and which of its seam lines show; they fade as `joined` goes. */
+	readonly x: number;
+	readonly y: number;
+	readonly seams: { right: boolean; down: boolean; up: boolean };
 }
 
 /** The sides of a square that were joined to the rest of its piece. */
@@ -147,6 +151,7 @@ export class VanishView extends Container {
 				)
 				.fill(look.piece[theme]);
 		}
+		this.fadeSeams(boxes, cells, cell, scale, config, theme);
 		if (jellies.length === 0) return;
 		const flat = (points: readonly { x: number; y: number }[]): number[] =>
 			points.flatMap(({ x, y }) => [cells.x + x * cell, cells.y + y * cell]);
@@ -168,5 +173,56 @@ export class VanishView extends Container {
 			}
 		}
 		strokeSeams(this.seamLines, scale, config, theme);
+	}
+
+	/** The seam lines of a piece's squares, fading as the squares let go. */
+	private fadeSeams(
+		boxes: readonly Vanishing[],
+		cells: { x: number; y: number },
+		cell: number,
+		scale: number,
+		{ look }: Config,
+		theme: Theme,
+	): void {
+		if (look.seamStrength.value === 0) return;
+		const shorten = look.seamInset.value / PERCENT;
+		for (const box of boxes) {
+			const { seams, joined } = box;
+			if (joined <= 0 || !(seams.right || seams.down || seams.up)) continue;
+			// The line goes with its square: moved, and turned about its middle.
+			const middle = {
+				x: box.left + box.width / 2,
+				y: box.top + box.height / 2,
+			};
+			const shift = {
+				x: middle.x - (box.x + 0.5),
+				y: middle.y - (box.y + 0.5),
+			};
+			const cos = Math.cos(box.turn);
+			const sin = Math.sin(box.turn);
+			const put = (x: number, y: number): [number, number] => {
+				const dx = x + shift.x - middle.x;
+				const dy = y + shift.y - middle.y;
+				return [
+					cells.x + (middle.x + dx * cos - dy * sin) * cell,
+					cells.y + (middle.y + dx * sin + dy * cos) * cell,
+				];
+			};
+			const line = (ax: number, ay: number, bx: number, by: number): void => {
+				const [fromX, fromY] = put(ax, ay);
+				const [toX, toY] = put(bx, by);
+				this.seamLines.moveTo(fromX, fromY).lineTo(toX, toY);
+			};
+			const { x, y } = box;
+			if (seams.right) line(x + 1, y + shorten, x + 1, y + 1 - shorten);
+			if (seams.down) line(x + shorten, y + 1, x + 1 - shorten, y + 1);
+			if (seams.up) line(x + shorten, y, x + 1 - shorten, y);
+			this.seamLines.stroke({
+				width: Math.max(1, look.seamWidth.value * scale),
+				color: look.card[theme],
+				alpha: (look.seamStrength.value / PERCENT) * joined,
+				cap: "round",
+			});
+		}
 	}
 }
