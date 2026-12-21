@@ -187,11 +187,13 @@ function hopOfPart(
 	const under = body.filter(({ y }) => y === last);
 	// Pushed down by the landed piece's squash: that part doesn't hop.
 	if (under.some(({ x, y }) => isIn(landed, x, y + 1))) return null;
-	// The one that has risen furthest: it stretches going up, squashes coming down.
-	const [most] = under
-		.map(({ x }) => liftAt(x))
-		.sort((a, b) => b.lift - a.lift);
-	return { sink: -(most?.lift ?? 0), squash: most?.squash ?? 0 };
+	// The squares under it hop at different times: it follows their average, so it
+	// never jumps from one square's hop to another's (that made it tremble).
+	// It stretches going up, squashes coming down.
+	const hops = under.map(({ x }) => liftAt(x));
+	const mean = (pick: (hop: { lift: number; squash: number }) => number) =>
+		hops.reduce((sum, hop) => sum + pick(hop), 0) / Math.max(1, hops.length);
+	return { sink: -mean((hop) => hop.lift), squash: mean((hop) => hop.squash) };
 }
 
 /**

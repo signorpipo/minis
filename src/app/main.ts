@@ -20,7 +20,12 @@ import { Slam } from "../render/motion/slam";
 import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
 import { StartAgain } from "./start-again";
-import { TEST_ORDER, TEST_ROWS, withTestRows } from "./test-board";
+import {
+	TEST_COLUMNS,
+	TEST_ORDER,
+	TEST_ROWS,
+	withTestRows,
+} from "./test-board";
 import { startUiMotion } from "./ui-motion";
 import "./style.css";
 
@@ -97,7 +102,11 @@ async function start(): Promise<void> {
 	let current: Config = testRows
 		? {
 				...config,
-				board: { ...size, rows: { ...size.rows, value: TEST_ROWS } },
+				board: {
+					...size,
+					columns: { ...size.columns, value: TEST_COLUMNS },
+					rows: { ...size.rows, value: TEST_ROWS },
+				},
 			}
 		: config;
 	let game = newGame(current);
