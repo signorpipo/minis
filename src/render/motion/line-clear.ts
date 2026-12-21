@@ -230,7 +230,7 @@ function popped(
 		vanishing: squares(step, landed, config, {
 			strength,
 			scale,
-			round: 1 + eased,
+			round: 1, // stays a rounded square, never a circle
 		}),
 		gives: sinks(step, landed, config, strength),
 	};
