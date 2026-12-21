@@ -174,10 +174,29 @@ function square(
 	};
 }
 
+/** How far a part, resting on a full line, has hopped out of its square. */
+function hopOfPart(
+	body: Body,
+	step: Clear,
+	landed: Body | undefined,
+	liftAt: (x: number) => { lift: number; squash: number },
+): Give | null {
+	const last = Math.max(...body.map(({ y }) => y));
+	if (stack(step.rows, last + 1) === 0) return STILL;
+	const under = body.filter(({ y }) => y === last);
+	// Pushed down by the landed piece's squash: that part doesn't hop.
+	if (under.some(({ x, y }) => isIn(landed, x, y + 1))) return null;
+	// The one that has risen furthest: it stretches going up, squashes coming down.
+	const [most] = under
+		.map(({ x }) => liftAt(x))
+		.sort((a, b) => b.lift - a.lift);
+	return { sink: -(most?.lift ?? 0), squash: most?.squash ?? 0 };
+}
+
 /**
  * How far each part sinks as the landed piece's squares under it flatten. A
  * part standing on any other square doesn't sink: it stands still, and only
- * lifts a little out of the square as it tears loose.
+ * hops a little out of the square as it tears loose.
  */
 function sinks(
 	step: Clear,
@@ -188,20 +207,15 @@ function sinks(
 ): Give[] {
 	const flatest = motion.clearFlat.value / PERCENT;
 	return step.parts.map((body) => {
+		const hop = hopOfPart(body, step, landed, liftAt);
+		if (hop) return hop;
 		const last = Math.max(...body.map(({ y }) => y));
 		const count = stack(step.rows, last + 1);
-		const under = body.filter(({ y }) => y === last);
-		if (count === 0) return STILL;
-		const pushed = under.filter(({ x, y }) => isIn(landed, x, y + 1));
-		if (pushed.length > 0) {
-			const strength = Math.max(...pushed.map(({ x }) => strengthAt(x)));
-			return { sink: flatest * strength * count, squash: 0 };
-		}
-		// The one that has risen furthest: it stretches going up, squashes coming down.
-		const [most] = under
-			.map(({ x }) => liftAt(x))
-			.sort((a, b) => b.lift - a.lift);
-		return { sink: -(most?.lift ?? 0), squash: most?.squash ?? 0 };
+		const pushed = body.filter(
+			({ x, y }) => y === last && isIn(landed, x, y + 1),
+		);
+		const strength = Math.max(...pushed.map(({ x }) => strengthAt(x)));
+		return { sink: flatest * strength * count, squash: 0 };
 	});
 }
 
@@ -240,10 +254,59 @@ function tiesOf(before: readonly Body[], { x, y }: Cell): Ties {
 	};
 }
 
-/** How long all the squares take to go: a longer hop makes it longer. */
-function popLength({ motion }: Config): number {
+/** How far a square has hopped, `ms` after it let its piece go. */
+function hopAt(config: Config, ms: number): { lift: number; squash: number } {
+	const { motion } = config;
+	const hop = motion.clearHop.value;
+	if (ms <= 0 || ms >= hop) return { lift: 0, squash: 0 };
+	const lift = motion.clearLift.value / PERCENT;
+	const lifting = motion.clearLiftSquash.value / PERCENT;
+	const up = hop * HOP_UP;
+	if (ms < up)
+		return {
+			lift: lift * swing(0, 1, ms / up),
+			squash: -lifting * Math.sin((Math.PI * ms) / up),
+		};
+	const back = (ms - up) / (hop - up);
+	return {
+		lift: lift * (1 - swing(0, 1, back)),
+		squash: lifting * Math.sin(Math.PI * back),
+	};
+}
+
+/**
+ * When each square's pop starts, as a share of the pop: nearest the landed
+ * piece first.
+ */
+function startOf(
+	step: Clear,
+	landed: Body | undefined,
+	columns: number,
+	{ motion }: Config,
+): (x: number) => number {
 	const spread = motion.clearSpread.value / PERCENT;
-	return Math.max(motion.clearTime.value, motion.clearHop.value / (1 - spread));
+	const centre = landed?.map(({ x }) => x) ?? [(columns - 1) / 2];
+	const away = (x: number): number =>
+		Math.min(...centre.map((c) => Math.abs(x - c)));
+	const furthest = Math.max(1, ...step.strips.flat().map(({ x }) => away(x)));
+	return (x) => (away(x) / furthest) * spread;
+}
+
+/**
+ * The hops of the parts `ms` after the pop started, which can be after it is
+ * over: a slow hop goes on while they fall, and settles after.
+ */
+function hopsAt(
+	step: Clear,
+	landed: Body | undefined,
+	columns: number,
+	config: Config,
+	ms: number,
+): (Give | null)[] {
+	const start = startOf(step, landed, columns, config);
+	const pop = config.motion.clearTime.value;
+	const liftAt = (x: number) => hopAt(config, ms - start(x) * pop);
+	return step.parts.map((body) => hopOfPart(body, step, landed, liftAt));
 }
 
 /** The same number between 0 and 1 for the same square, always. */
@@ -272,22 +335,13 @@ export function popped(
 	const random = motion.clearRandom.value / PERCENT;
 	const angle = (motion.clearTurn.value * Math.PI) / DEGREES;
 	const tear = motion.clearTear.value / PERCENT;
-	const lift = motion.clearLift.value / PERCENT;
-	const lifting = motion.clearLiftSquash.value / PERCENT;
-	// The hop, as a share of a square's own pop; it is over before the fall.
-	const ownMs = popLength(config) * (1 - spread);
-	const hop = ownMs > 0 ? Math.min(1, motion.clearHop.value / ownMs) : 1;
 	const at = 0.4; // of its own way: as big as it gets
 	const cells = step.strips.flat();
-	const centre = landed?.map(({ x }) => x) ?? [(columns - 1) / 2];
-	const away = (x: number): number =>
-		Math.min(...centre.map((c) => Math.abs(x - c)));
-	const furthest = Math.max(1, ...cells.map(({ x }) => away(x)));
+	const startAt = startOf(step, landed, columns, config);
 	const salt = step.rows[0] ?? 0;
 	/** Where a square is in its own pop: always the nearest first. */
 	const own = (x: number): number => {
-		const delay = (away(x) / furthest) * spread;
-		return Math.min(1, Math.max(0, (done - delay) / (1 - spread)));
+		return Math.min(1, Math.max(0, (done - startAt(x)) / (1 - spread)));
 	};
 	// The squash goes on while they go: `held` is how far it has got.
 	const strengthAt = (x: number): number =>
@@ -314,23 +368,9 @@ export function popped(
 			ties: tiesOf(before, cell),
 		});
 	});
-	// Up as it tears loose, stretching as it goes, then back down into the place
-	// it falls from, squashing as it lands.
-	const liftAt = (x: number): { lift: number; squash: number } => {
-		const d = own(x);
-		if (d <= 0 || d >= hop) return { lift: 0, squash: 0 };
-		const up = hop * HOP_UP;
-		if (d < up)
-			return {
-				lift: lift * swing(0, 1, d / up),
-				squash: -lifting * Math.sin((Math.PI * d) / up),
-			};
-		const back = (d - up) / (hop - up);
-		return {
-			lift: lift * (1 - swing(0, 1, back)),
-			squash: lifting * Math.sin(Math.PI * back),
-		};
-	};
+	// The hop has its own time: it is not tied to how long the squares take.
+	const popMs = motion.clearTime.value;
+	const liftAt = (x: number) => hopAt(config, (done - startAt(x)) * popMs);
 	return { vanishing, gives: sinks(step, landed, config, strengthAt, liftAt) };
 }
 
@@ -454,7 +494,7 @@ export class LineClear {
 		// A later line of a chain has no landing: it starts as it stretches out.
 		const later = length * IN;
 
-		const pop = popLength(config);
+		const pop = motion.clearTime.value;
 		const fall = motion.clearFallTime.value;
 		const land = motion.squishTime.value;
 		// The squares start to go while the piece is still squashing.
@@ -465,7 +505,13 @@ export class LineClear {
 		const index =
 			ms < first ? 0 : Math.min(count - 1, 1 + Math.floor((ms - first) / each));
 		const step = this.steps[index];
-		if (!step || ms >= first + (count - 1) * each + land) {
+		// A slow hop can outlast the rest of the clear.
+		const spreadMs = (motion.clearSpread.value / PERCENT) * pop;
+		const tail = Math.max(
+			0,
+			spreadMs + motion.clearHop.value - (pop + fall + land),
+		);
+		if (!step || ms >= first + (count - 1) * each + land + tail) {
 			this.steps = [];
 			return null;
 		}
@@ -503,12 +549,24 @@ export class LineClear {
 		}
 		at -= pop;
 		const bodies = this.fallen(index, step);
-		const gives = bodies.map((body, i) => {
+		// A slow hop goes on while the parts fall, and settles after.
+		const hops = hopsAt(
+			step,
+			index === 0 ? this.locked.at(-1) : undefined,
+			game.rules.columns,
+			config,
+			pop + at,
+		);
+		const gives = bodies.map((body, i): Give => {
 			const rows = step.falls[i] ?? 0;
-			if (at < fall) return { sink: -rows * (1 - (at / fall) ** 2), squash: 0 };
-			if (rows === 0) return STILL;
-			const size = stepSquish(at - fall, land, body, config);
-			return { sink: 0, squash: 1 - size.height };
+			const hop = hops[i] ?? STILL;
+			let base = STILL;
+			if (at < fall) base = { sink: -rows * (1 - (at / fall) ** 2), squash: 0 };
+			else if (rows > 0) {
+				const size = stepSquish(at - fall, land, body, config);
+				base = { sink: 0, squash: 1 - size.height };
+			}
+			return { sink: base.sink + hop.sink, squash: base.squash + hop.squash };
 		});
 		return this.plain(bodies, gives);
 	}

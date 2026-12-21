@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { config } from "../../src/config";
+import { type Config, config } from "../../src/config";
 import { clearLines } from "../../src/core/clear";
 import {
 	canFall,
@@ -304,8 +304,8 @@ describe("how a full line goes", () => {
 		expect(squashes.at(-1)).toBeCloseTo(0);
 	});
 
-	test("the hop takes as long as its slider says, and is over before the fall", () => {
-		const bodies = [
+	test("the hop's time moves only the hop: the squares and the fall stay as they are", () => {
+		const board = [
 			[
 				{ x: 0, y: 0 },
 				{ x: 1, y: 0 },
@@ -316,28 +316,44 @@ describe("how a full line goes", () => {
 				{ x: 3, y: 0 },
 			],
 		];
-		const step = clearLines(bodies, 4, 1).steps[0];
+		const step = clearLines(board, 4, 1).steps[0];
 		if (!step) throw new Error("no clear");
-		const hopping = (ms: number): number => {
-			const { motion } = config;
-			const slow = {
-				...config,
-				motion: { ...motion, clearHop: { ...motion.clearHop, value: ms } },
-			};
-			let seen = 0;
-			for (let done = 0; done <= 1; done += 0.01) {
-				const { gives } = popped(step, done, bodies[1], 4, slow, 1, bodies);
-				const i = step.parts.findIndex((part) => part.some((c) => c.y === -1));
-				if (Math.abs(gives[i]?.sink ?? 0) > 1e-6) seen = done;
+		const hopped = (ms: number): Config => ({
+			...config,
+			motion: {
+				...config.motion,
+				clearHop: { ...config.motion.clearHop, value: ms },
+			},
+		});
+		const squares = (ms: number) =>
+			popped(step, 0.5, board[1], 4, hopped(ms), 1, board).vanishing;
+		expect(squares(100)).toEqual(squares(2000));
+		// The piece's own rise is slower with the longer hop.
+		const sink = (ms: number) =>
+			popped(step, 0.3, board[1], 4, hopped(ms), 1, board).gives.map(
+				(g) => g.sink,
+			);
+		expect(sink(100)).not.toEqual(sink(2000));
+
+		// Whole clears: a short hop changes nothing about how long it takes, a very
+		// long one only adds time at the end.
+		const length = (ms: number): number => {
+			const before = startGame(RULES, ["I"]);
+			const game = stepGame(before, null, 0, 0, true);
+			const shown = new LineClear();
+			shown.tick(before, game);
+			let ticks = 0;
+			for (; ticks < 2000; ticks++) {
+				shown.tick(game, game);
+				if (
+					!shown.draw(game, { config: hopped(ms), part: 0, lessMotion: false })
+				)
+					break;
 			}
-			return seen;
+			return ticks;
 		};
-		expect(hopping(80)).toBeLessThan(hopping(200));
-		expect(hopping(200)).toBeLessThan(hopping(5000) + 1e-9);
-		// A hop longer than the pop makes the pop longer: it still fills it all.
-		expect(hopping(2000)).toBeGreaterThan(0.75); // its own share of the pop, after its delay
-		// Even the longest is over before the squares are gone.
-		expect(hopping(5000)).toBeLessThan(1);
+		expect(length(100)).toBe(length(300));
+		expect(length(3000)).toBeGreaterThanOrEqual(length(300));
 	});
 
 	test("the squares start to go while the squash is still on its way out", () => {
