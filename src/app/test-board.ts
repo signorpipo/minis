@@ -46,14 +46,6 @@ export interface TestSetup {
  * (designer, 2026-12-21).
  */
 export const SETUPS: readonly TestSetup[] = [
-	// The long bar lies on a short base in the middle and fills the second line:
-	// the floor line has a hole under its end, so only one line goes.
-	{
-		name: "long bar on a base",
-		columns: BAR_COLUMNS,
-		falling: ["I"],
-		floor: "base",
-	},
 	// A bar stands in a one-cell hole of a low floor: one cell in the line, the
 	// other three stick out above, with nothing beside them.
 	{
@@ -61,6 +53,14 @@ export const SETUPS: readonly TestSetup[] = [
 		columns: BAR_UP_COLUMNS,
 		falling: ["Ivert"],
 		floor: "stub",
+	},
+	// The long bar lies on a short base in the middle and fills the second line:
+	// the floor line has a hole under its end, so only one line goes.
+	{
+		name: "long bar on a base",
+		columns: BAR_COLUMNS,
+		falling: ["I"],
+		floor: "base",
 	},
 	// The piece completes the top row of a shaft over a hanging shelf: the shelf
 	// then falls two rows, and lands as a full floor line (a chain with a long fall).
