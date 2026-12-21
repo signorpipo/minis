@@ -362,7 +362,9 @@ describe("how a full line goes", () => {
 			return ticks;
 		};
 		expect(length(100)).toBe(length(300));
-		expect(length(3000)).toBeGreaterThanOrEqual(length(300));
+		// The fall waits for the hop to end: a hop past the pop holds it back.
+		expect(length(450)).toBeGreaterThan(length(300));
+		expect(length(3000)).toBeGreaterThan(length(450));
 	});
 
 	test("the squares start to go while the squash is still on its way out", () => {

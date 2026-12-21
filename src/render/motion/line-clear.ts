@@ -499,19 +499,17 @@ export class LineClear {
 		const land = motion.squishTime.value;
 		// The squares start to go while the piece is still squashing.
 		const go = (length * motion.clearGo.value) / PERCENT;
-		const first = go + pop + fall;
+		// The fall waits until every piece has finished its hop.
+		const spreadMs = (motion.clearSpread.value / PERCENT) * pop;
+		const hold = Math.max(0, spreadMs + motion.clearHop.value - pop);
+		const first = go + pop + hold + fall;
+
 		const each = first - later;
 		const count = this.steps.length;
 		const index =
 			ms < first ? 0 : Math.min(count - 1, 1 + Math.floor((ms - first) / each));
 		const step = this.steps[index];
-		// A slow hop can outlast the rest of the clear.
-		const spreadMs = (motion.clearSpread.value / PERCENT) * pop;
-		const tail = Math.max(
-			0,
-			spreadMs + motion.clearHop.value - (pop + fall + land),
-		);
-		if (!step || ms >= first + (count - 1) * each + land + tail) {
+		if (!step || ms >= first + (count - 1) * each + land) {
 			this.steps = [];
 			return null;
 		}
@@ -548,25 +546,29 @@ export class LineClear {
 			return { ...this.plain(bodies, gives), vanishing };
 		}
 		at -= pop;
+		if (at < hold) {
+			// The squares are gone; the pieces finish their hops where they are.
+			const bodies = this.list(`pop ${index}`, () => [...step.parts]);
+			const hops = hopsAt(
+				step,
+				index === 0 ? this.locked.at(-1) : undefined,
+				game.rules.columns,
+				config,
+				pop + at,
+			);
+			return this.plain(
+				bodies,
+				bodies.map((_, i) => hops[i] ?? STILL),
+			);
+		}
+		at -= hold;
 		const bodies = this.fallen(index, step);
-		// A slow hop goes on while the parts fall, and settles after.
-		const hops = hopsAt(
-			step,
-			index === 0 ? this.locked.at(-1) : undefined,
-			game.rules.columns,
-			config,
-			pop + at,
-		);
-		const gives = bodies.map((body, i): Give => {
+		const gives = bodies.map((body, i) => {
 			const rows = step.falls[i] ?? 0;
-			const hop = hops[i] ?? STILL;
-			let base = STILL;
-			if (at < fall) base = { sink: -rows * (1 - (at / fall) ** 2), squash: 0 };
-			else if (rows > 0) {
-				const size = stepSquish(at - fall, land, body, config);
-				base = { sink: 0, squash: 1 - size.height };
-			}
-			return { sink: base.sink + hop.sink, squash: base.squash + hop.squash };
+			if (at < fall) return { sink: -rows * (1 - (at / fall) ** 2), squash: 0 };
+			if (rows === 0) return STILL;
+			const size = stepSquish(at - fall, land, body, config);
+			return { sink: 0, squash: 1 - size.height };
 		});
 		return this.plain(bodies, gives);
 	}
