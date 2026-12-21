@@ -104,7 +104,11 @@ export class VanishView extends Container {
 		config: Config,
 		theme: Theme,
 		jellies: readonly Jelly[] = [],
-		ghosts: readonly { body: readonly Cell[]; scale: number }[] = [],
+		ghosts: readonly {
+			body: readonly Cell[];
+			scale: number;
+			toward: { x: number; y: number };
+		}[] = [],
 	): void {
 		const nothing =
 			boxes.length === 0 && jellies.length === 0 && ghosts.length === 0;
@@ -116,12 +120,9 @@ export class VanishView extends Container {
 		const corner = (cell * look.pieceCorner.value) / PERCENT;
 		// Whole copies of the pieces being cut go first, so they show only where
 		// the squares and parts leave room, shrinking toward their middles.
-		for (const { body, scale: shrunk } of ghosts) {
+		for (const { body, scale: shrunk, toward } of ghosts) {
 			if (shrunk <= 0) continue;
-			const middle = {
-				x: body.reduce((sum, { x }) => sum + x + 0.5, 0) / body.length,
-				y: body.reduce((sum, { y }) => sum + y + 0.5, 0) / body.length,
-			};
+			const middle = toward;
 			addBody(
 				this.shapes,
 				this.ghostSeams,

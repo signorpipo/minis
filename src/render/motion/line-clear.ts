@@ -46,6 +46,8 @@ export interface ClearDrawn {
 export interface Ghost {
 	readonly body: Body;
 	readonly scale: number;
+	/** The middle of its squares in the line, in cells: where it shrinks to. */
+	readonly toward: { readonly x: number; readonly y: number };
 }
 
 const STILL: Give = { sink: 0, squash: 0 };
@@ -517,8 +519,15 @@ export function popped(
 	const ghosts = before
 		.filter((body) => cells.some(({ x, y }) => isIn(body, x, y)))
 		.map((body) => {
-			const cell = cells.find(({ x, y }) => isIn(body, x, y));
-			return { body, scale: cell ? gripOf(cell) : 0 };
+			const mine = cells.filter(({ x, y }) => isIn(body, x, y));
+			const [first] = mine;
+			const mean = (pick: (cell: Cell) => number): number =>
+				mine.reduce((sum, cell) => sum + pick(cell) + 0.5, 0) / mine.length;
+			return {
+				body,
+				scale: first ? gripOf(first) : 0,
+				toward: { x: mean(({ x }) => x), y: mean(({ y }) => y) },
+			};
 		});
 	return {
 		vanishing,
