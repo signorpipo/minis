@@ -130,14 +130,18 @@ describe.each(PIECE_TYPES)("%s is injected", (type) => {
 		expect(inBy?.opacity).toBe(1);
 	});
 
-	test("it comes in from the top line, fading in as it grows, with no pop", () => {
+	// Designer, 2026-12-21: only its bottom part comes in first, cut by the edge.
+	test("it comes in from the top line, fading in as it grows, cut by the board's edge", () => {
 		const out = frames.filter(({ tick, flight }) => tick >= LOCK && flight);
 		const first = out[0];
 		if (!first) throw new Error("no flight");
 		expect(Math.abs(box(first).bottom - TOP)).toBeLessThan(0.25);
-		expect(out[0]?.soft).toBeGreaterThan(0.4);
-		const soft = out.flatMap((frame) => frame.soft ?? []);
-		expect(soft.at(-1)).toBeLessThan(0.1);
+		// No soft line: the edge cuts it, so its bottom shows first.
+		expect(out.every(({ soft }) => soft === null)).toBe(true);
+		expect(box(first).top).toBeLessThan(0);
+		expect(
+			out.some((frame) => box(frame).top < 0 && box(frame).bottom > 0.2),
+		).toBe(true);
 		const seen = out.map(({ opacity }) => opacity);
 		expect(seen[0]).toBeLessThan(0.1);
 		expect(seen.at(-1)).toBeGreaterThan(0.9);
@@ -147,7 +151,7 @@ describe.each(PIECE_TYPES)("%s is injected", (type) => {
 			expect(change).toBeLessThan(0.15);
 		}
 		// On the way in: after it, the bounce takes its bottom back up.
-		for (let i = 1; i < soft.length; i++) {
+		for (let i = 1; i < out.length; i++) {
 			const down =
 				box(out[i] as Frame).bottom - box(out[i - 1] as Frame).bottom;
 			expect(down).toBeGreaterThan(-0.02);

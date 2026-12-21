@@ -375,9 +375,8 @@ export class Injection {
 			return { waiting, flight: null, opacity: 1, soft: null };
 		}
 		if (out >= 1) return { waiting, flight, opacity: 1, soft: null };
-		// The soft line is gone as it arrives, so its top is solid there.
-		const toGo = (1 - out) / (motion.injectFadeGone.value / PERCENT);
-		const soft = (motion.injectFade.value / PERCENT) * round(toGo);
-		return { waiting, flight, opacity: round(out), soft };
+		// The board's edge cuts it: it slides in from above with its bottom part
+		// first (designer, 2026-12-21), and no soft line over its top.
+		return { waiting, flight, opacity: round(out), soft: null };
 	}
 }
