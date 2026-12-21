@@ -243,9 +243,15 @@ describe("how a full line goes", () => {
 			left: true,
 		});
 		expect(at(0.99)[1]?.joined).toBe(0);
-		// Once the pop has started, every square has rounded corners, even a joined one.
+		// Its corners are square while the piece is whole, then round off, never back.
 		expect(start?.sharp).toBe(1);
-		for (const square of at(0.01)) expect(square.sharp).toBe(0);
+		for (const square of at(0.99)) expect(square.sharp).toBe(0);
+		let sharp = 1;
+		for (let done = 0; done <= 1; done += 0.02) {
+			const now = at(done)[1]?.sharp ?? 0;
+			expect(now).toBeLessThanOrEqual(sharp + 1e-9);
+			sharp = now;
+		}
 		// It tears loose bit by bit, never back.
 		let last = 1;
 		for (let done = 0; done <= 1; done += 0.05) {

@@ -385,6 +385,28 @@ export function popped(
 	// The squash goes on while they go: `held` is how far it has got.
 	const strengthAt = (x: number): number =>
 		held * (1 - swing(0, 1, own(x) / at));
+	const roundFor = motion.clearRound.value / PERCENT;
+	const roundSpread = motion.clearRoundSpread.value / PERCENT;
+	/**
+	 * Where its corners are between square and round. A piece lets go when the
+	 * first of its squares starts to turn, and its squares round off from its
+	 * middle out.
+	 */
+	const sharpOf = (cell: Cell): number => {
+		const piece = cells.filter(({ x, y }) =>
+			before.some((body) => isIn(body, x, y) && isIn(body, cell.x, cell.y)),
+		);
+		const first = Math.min(...piece.map(({ x }) => startAt(x)));
+		const xs = piece.map(({ x }) => x);
+		const middle = (Math.min(...xs) + Math.max(...xs)) / 2;
+		const reach = Math.max(1, (Math.max(...xs) - Math.min(...xs)) / 2);
+		const delay = (Math.abs(cell.x - middle) / reach) * roundSpread;
+		if (roundFor <= 0) return done > first ? 0 : 1;
+		const run =
+			(done - first) / (roundFor * (1 + roundSpread)) -
+			delay / (1 + roundSpread);
+		return 1 - swing(0, 1, Math.min(1, Math.max(0, run)));
+	};
 	const vanishing = cells.map((cell) => {
 		const d = own(cell.x);
 		// Joined to its piece as it starts, and torn loose over `tear` of its way.
@@ -405,7 +427,7 @@ export function popped(
 			turn: way * amount * angle * swing(0, 1, d),
 			joined,
 			// As soon as any square lets go, every one is rounded.
-			sharp: done > 0 ? 0 : joined ** 3,
+			sharp: sharpOf(cell),
 			ties: tiesOf(before, cell),
 		});
 	});
