@@ -261,7 +261,7 @@ describe("how a full line goes", () => {
 		}
 	});
 
-	test("a square whose neighbour has gone has a free edge there", () => {
+	test("the first square of a piece to go starts as wide as the piece and shrinks to its cell", () => {
 		const bodies = [
 			[
 				{ x: 2, y: 0 },
@@ -280,12 +280,12 @@ describe("how a full line goes", () => {
 		if (!step) throw new Error("no clear");
 		const at = (done: number) =>
 			popped(step, done, bodies[2], 6, config, 1, bodies).vanishing;
-		// x = 2 is the far end of its piece: joined to x = 3 until x = 3 goes.
-		const cellAt = (done: number, x: number) =>
-			at(done).find((_, i) => step.strips.flat()[i]?.x === x);
-		expect(cellAt(0, 2)?.ties.right).toBe(true);
-		expect(cellAt(0.2, 3)?.joined).toBeLessThan(1);
-		expect(cellAt(0.2, 2)?.ties.right).toBe(false);
+		const cellAt = (x: number) =>
+			at(0).find((_, i) => step.strips.flat()[i]?.x === x);
+		// x = 3 is nearer the landed piece, so it goes first and spans the pair.
+		expect(cellAt(3)?.reach).toEqual({ left: 1, right: 0 });
+		// x = 2 goes after it: its neighbour is gone, so it starts as its own cell.
+		expect(cellAt(2)?.reach).toEqual({ left: 0, right: 0 });
 	});
 
 	test("a piece stacked on one that hops hops and squashes with it", () => {

@@ -25,6 +25,8 @@ export interface Vanishing {
 	/** How square the corners on its joined sides are, from 1 to 0. */
 	readonly sharp: number;
 	readonly ties: Ties;
+	/** Cells of its piece it spans at first, on each side, shrinking with `joined`. */
+	readonly reach: { readonly left: number; readonly right: number };
 }
 
 /** The sides of a square that were joined to the rest of its piece. */
@@ -118,15 +120,15 @@ export class VanishView extends Container {
 			// it was joined on, past the piece's own rounded corner.
 			const { ties, joined } = box;
 			const upDown = joined * (gap + corner);
-			const sideways = (joined * gap) / 2;
-			const left = cells.x + box.left * cell - (ties.left ? sideways : 0);
+			const left = cells.x + (box.left - joined * box.reach.left) * cell;
 			const right =
-				cells.x + (box.left + box.width) * cell + (ties.right ? sideways : 0);
+				cells.x + (box.left + box.width + joined * box.reach.right) * cell;
 			const top = cells.y + box.top * cell - (ties.up ? upDown : 0);
 			const bottom =
 				cells.y + (box.top + box.height) * cell + (ties.down ? upDown : 0);
-			const loose = (a: boolean, b: boolean): number =>
-				a || b ? radius * (1 - box.sharp) : radius;
+			// Only the sides toward a piece above or below stay square.
+			const loose = (tied: boolean): number =>
+				tied ? radius * (1 - box.sharp) : radius;
 			this.shapes
 				.poly(
 					turnedBox(
@@ -135,10 +137,10 @@ export class VanishView extends Container {
 						right - left,
 						bottom - top,
 						[
-							loose(ties.up, ties.left),
-							loose(ties.up, ties.right),
-							loose(ties.down, ties.right),
-							loose(ties.down, ties.left),
+							loose(ties.up),
+							loose(ties.up),
+							loose(ties.down),
+							loose(ties.down),
 						],
 						box.turn,
 					),

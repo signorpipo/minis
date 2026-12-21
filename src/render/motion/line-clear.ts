@@ -117,6 +117,12 @@ function wobble(done: number, { motion }: Config): number {
 	return swing(squeeze, 1, (done - IN) / (WIDE - IN));
 }
 
+/** Cells a square spans past its own, on each side. */
+export interface Reach {
+	readonly left: number;
+	readonly right: number;
+}
+
 /** How the squares of the full lines are drawn. */
 interface Mood {
 	/** How hard the landed piece's squares are pushed: 1 is fully stretched. */
@@ -133,6 +139,8 @@ interface Mood {
 	readonly sharp: number;
 	/** Which of its sides were joined to its piece. */
 	readonly ties: Ties;
+	/** How many cells of its piece it spans on each side as it starts. */
+	readonly reach: Reach;
 }
 
 /** How many full rows lie one under the other from `row` on. */
@@ -177,6 +185,7 @@ function square(
 		joined: mood.joined,
 		sharp: mood.sharp,
 		ties: mood.ties,
+		reach: mood.reach,
 	};
 }
 
@@ -410,19 +419,23 @@ export function popped(
 		return 1 - swing(0, 1, Math.min(1, Math.max(0, run)));
 	};
 	/**
-	 * A side is only joined while the square next to it on that side hasn't
-	 * started to go: after, it is a free edge, like a square's own.
+	 * The cells of its own piece it still spans as it starts: the run it is in,
+	 * up to the ones that have already gone. It shrinks from there to its own
+	 * cell, so two that go together squash from opposite ends.
 	 */
-	const letGo = (ties: Ties, { x, y }: Cell): Ties => {
-		const gone = (dx: number): boolean => {
-			const next = cells.find((one) => one.x === x + dx && one.y === y);
-			return next !== undefined && done > startAt(next.x);
+	const reachOf = ({ x, y }: Cell): Reach => {
+		const body = before.find((one) => isIn(one, x, y));
+		const mine = startAt(x);
+		const walk = (way: -1 | 1): number => {
+			let count = 0;
+			for (let next = x + way; ; next += way) {
+				const there = cells.some((one) => one.x === next && one.y === y);
+				if (!there || !isIn(body, next, y) || startAt(next) < mine) break;
+				count++;
+			}
+			return count;
 		};
-		return {
-			...ties,
-			left: ties.left && !gone(-1),
-			right: ties.right && !gone(1),
-		};
+		return { left: walk(-1), right: walk(1) };
 	};
 	const vanishing = cells.map((cell) => {
 		const d = own(cell.x);
@@ -445,7 +458,8 @@ export function popped(
 			joined,
 			// As soon as any square lets go, every one is rounded.
 			sharp: Math.min(sharpOf(cell), joined ** SHARP_FADE),
-			ties: letGo(tiesOf(before, cell), cell),
+			ties: tiesOf(before, cell),
+			reach: reachOf(cell),
 		});
 	});
 	// The hop has its own time: it is not tied to how long the squares take.
