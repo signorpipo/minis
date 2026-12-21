@@ -3,6 +3,7 @@ import type { Down, Shift, Spin } from "../core/game";
 // Physical key positions, whatever the keyboard's layout.
 const SOFT_DROP = "ArrowDown";
 const HARD_DROP = "Space";
+const SLOW_MOTION = "KeyQ"; // a debug key: slow motion while it is held
 const SIDES: Readonly<Record<string, -1 | 1>> = {
 	ArrowLeft: -1,
 	ArrowRight: 1,
@@ -24,6 +25,7 @@ export class Keys {
 	private untilRepeat = 0;
 	private spins: (-1 | 1)[] = []; // turns not yet read by a tick
 	private slams = 0; // hard drops not yet read by a tick
+	private slowing = false;
 
 	constructor(
 		source: EventTarget,
@@ -35,6 +37,12 @@ export class Keys {
 				event as KeyboardEvent;
 			const side = SIDES[code];
 			const spin = SPINS[code];
+			if (code === SLOW_MOTION && !ctrlKey && !altKey && !metaKey) {
+				// A text field keeps its letters.
+				const field = (target as { tagName?: string } | null)?.tagName;
+				if (field !== "INPUT") this.slowing = true;
+				return;
+			}
 			if (
 				(code !== SOFT_DROP && code !== HARD_DROP && !side && !spin) ||
 				ctrlKey ||
@@ -63,6 +71,7 @@ export class Keys {
 		});
 		source.addEventListener("keyup", (event) => {
 			const { code } = event as KeyboardEvent;
+			if (code === SLOW_MOTION) this.slowing = false;
 			if (code === SOFT_DROP) this.held = false;
 			const side = SIDES[code];
 			if (!side) return;
@@ -76,6 +85,7 @@ export class Keys {
 			this.presses = [];
 			this.spins = [];
 			this.slams = 0;
+			this.slowing = false;
 		});
 	}
 
@@ -118,6 +128,11 @@ export class Keys {
 	/** The side that is held, whether or not it moves in this tick. */
 	heldSide(): Shift {
 		return this.sides.at(-1) ?? 0;
+	}
+
+	/** Whether the slow motion key is held. */
+	slowMotion(): boolean {
+		return this.slowing;
 	}
 
 	/** Soft drop, for each new piece. */

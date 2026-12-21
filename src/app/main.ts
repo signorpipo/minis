@@ -144,6 +144,17 @@ async function start(): Promise<void> {
 			startOver();
 		},
 	};
+	/** How slow the game runs while Q is held. */
+	const slowing = {
+		setting: config.speed.slowMotion,
+		change: (value: number): void => {
+			const { speed } = current;
+			current = {
+				...current,
+				speed: { ...speed, slowMotion: { ...speed.slowMotion, value } },
+			};
+		},
+	};
 	/** A slider for one of the motion's values. */
 	const moving = (key: keyof Config["motion"]) => ({
 		setting: config.motion[key],
@@ -183,6 +194,7 @@ async function start(): Promise<void> {
 						rows: [moving("enterTime"), moving("injectBounce")],
 					},
 					{ title: "Board", rows: [sized("columns"), sized("rows")] },
+					{ title: "Slow motion (hold Q)", rows: [slowing] },
 				]);
 
 	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -330,7 +342,10 @@ async function start(): Promise<void> {
 	app.ticker.add((ticker) => {
 		const shown = game;
 		// elapsedMS is the real time: deltaMS is already capped by PixiJS.
-		const ticks = clock.advance(ticker.elapsedMS);
+		// Hold Q in a build with the Debug panel: everything runs slower.
+		const slow = tab && keys.slowMotion() ? current.speed.slowMotion.value : 1;
+		const elapsed = ticker.elapsedMS / slow;
+		const ticks = clock.advance(elapsed);
 		for (let i = 0; i < ticks; i++) {
 			const before = game;
 			const down = keys.softDrop();
@@ -354,7 +369,7 @@ async function start(): Promise<void> {
 		// The app draws every frame, so only what changed needs new shapes.
 		if (game.lines !== shown.lines) drawReadouts();
 		if (game.piece !== shown.piece) drawPiece();
-		movePiece(ticker.elapsedMS);
+		movePiece(elapsed);
 	});
 }
 

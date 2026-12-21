@@ -120,3 +120,18 @@ test("up and Z: one turn a press, no repeat, none lost", () => {
 	send("blur");
 	expect(keys.spin()).toBe(0);
 });
+
+test("Q is slow motion for as long as it is held, and no game key", () => {
+	const { keys, send } = setup();
+	expect(keys.slowMotion()).toBe(false);
+	send("keydown", { code: "KeyQ" });
+	expect(keys.slowMotion()).toBe(true);
+	expect(keys.softDrop()).toBeNull();
+	expect(keys.spin()).toBe(0);
+	send("keyup", { code: "KeyQ" });
+	expect(keys.slowMotion()).toBe(false);
+	// Leaving the window lets it go too.
+	send("keydown", { code: "KeyQ" });
+	send("blur");
+	expect(keys.slowMotion()).toBe(false);
+});
