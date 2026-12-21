@@ -15,6 +15,8 @@ export interface Vanishing {
 	readonly height: number;
 	/** From 0, square, over 1, a piece's corners, to 2, round. */
 	readonly round: number;
+	/** Turned about its middle by this many radians. */
+	readonly turn: number;
 }
 
 /** The full lines while they squash, and their squares as they pop. */
@@ -55,8 +57,12 @@ export class VanishView extends Container {
 					? usual * box.round
 					: usual + (half - usual) * (box.round - 1);
 			this.shapes
-				.roundRect(x, y, width, height, radius)
-				.fill(look.piece[theme]);
+				.save()
+				.translateTransform(x + width / 2, y + height / 2)
+				.rotateTransform(box.turn)
+				.roundRect(-width / 2, -height / 2, width, height, radius)
+				.fill(look.piece[theme])
+				.restore();
 		}
 		if (jellies.length === 0) return;
 		const flat = (points: readonly { x: number; y: number }[]): number[] =>

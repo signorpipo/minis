@@ -18,6 +18,7 @@ import { stepSquish } from "./squish";
 
 const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 const PERCENT = 100;
+const DEGREES = 180;
 const EASE_STEP = 4; // ms, fine enough to look smooth
 
 type Body = readonly Cell[];
@@ -120,6 +121,8 @@ interface Mood {
 	readonly scale: number;
 	/** From 0, square, over 1, a piece's corners, to 2, round. */
 	readonly round: number;
+	/** How far it has turned, in radians. */
+	readonly turn: number;
 }
 
 /** How many full rows lie one under the other from `row` on. */
@@ -133,36 +136,35 @@ const isIn = (body: Body | undefined, x: number, y: number): boolean =>
 	body?.some((cell) => cell.x === x && cell.y === y) ?? false;
 
 /**
- * The squares of the full lines, each on its own. Those of the piece that
- * landed set off as wide and flat as its wobble left them; the others are as
- * they always were.
+ * One square of a full line. Those of the piece that landed set off as wide and
+ * flat as its wobble left them; the others are as they always were.
  */
-function squares(
+function square(
 	step: Clear,
+	{ x, y }: Cell,
 	landed: Body | undefined,
 	{ look, motion }: Config,
 	mood: Mood,
-): Vanishing[] {
+): Vanishing {
 	const size = 1 - look.pieceGap.value / PERCENT;
 	const squish = motion.clearSquish.value / PERCENT;
 	const flatest = motion.clearFlat.value / PERCENT;
-	return step.strips.flat().map(({ x, y }) => {
-		const strength = isIn(landed, x, y) ? mood.strength : 0;
-		const side = size * Math.max(0, mood.scale);
-		const wide = side * (1 + squish * strength);
-		const flat = flatest * strength;
-		const height = side * (1 - flat);
-		// The whole stack of lines flattens toward its bottom.
-		const bottom = y + stack(step.rows, y);
-		const middle = bottom - (bottom - y - 0.5) * (1 - flat);
-		return {
-			left: x + 0.5 - wide / 2,
-			top: middle - height / 2,
-			width: wide,
-			height,
-			round: mood.round,
-		};
-	});
+	const strength = isIn(landed, x, y) ? mood.strength : 0;
+	const side = size * Math.max(0, mood.scale);
+	const wide = side * (1 + squish * strength);
+	const flat = flatest * strength;
+	const height = side * (1 - flat);
+	// The whole stack of lines flattens toward its bottom.
+	const bottom = y + stack(step.rows, y);
+	const middle = bottom - (bottom - y - 0.5) * (1 - flat);
+	return {
+		left: x + 0.5 - wide / 2,
+		top: middle - height / 2,
+		width: wide,
+		height,
+		round: mood.round,
+		turn: mood.turn,
+	};
 }
 
 /** How far each part sinks as the landed piece's squares under it flatten. */
@@ -170,16 +172,18 @@ function sinks(
 	step: Clear,
 	landed: Body | undefined,
 	{ motion }: Config,
-	strength: number,
+	strengthAt: (x: number) => number,
 ): Give[] {
-	const flat = (motion.clearFlat.value / PERCENT) * strength;
+	const flatest = motion.clearFlat.value / PERCENT;
 	return step.parts.map((body) => {
 		const last = Math.max(...body.map(({ y }) => y));
 		const count = stack(step.rows, last + 1);
-		const resting = body.some(
+		const under = body.filter(
 			({ x, y }) => y === last && isIn(landed, x, y + 1),
 		);
-		return count === 0 || !resting ? STILL : { sink: flat * count, squash: 0 };
+		if (count === 0 || under.length === 0) return STILL;
+		const strength = Math.max(...under.map(({ x }) => strengthAt(x)));
+		return { sink: flatest * strength * count, squash: 0 };
 	});
 }
 
@@ -208,32 +212,45 @@ function squashed(
 }
 
 /**
- * The squares of the full lines, all at once, `done` of the way: they swell a
- * little and are gone.
+ * The squares of the full lines, `done` of the way: from the middle of the line
+ * out, each swells a little, turns away from the middle as it shrinks, and is
+ * gone.
  */
 function popped(
 	step: Clear,
 	done: number,
 	landed: Body | undefined,
+	columns: number,
 	config: Config,
 ): { vanishing: Vanishing[]; gives: Give[] } {
-	const swell = config.motion.clearSwell.value / PERCENT;
-	const at = 0.4; // of the way: as big as it gets
-	const scale =
-		done < at
-			? 1 + swell * Math.sin((Math.PI * done) / (2 * at))
-			: (1 + swell) * (1 - ((done - at) / (1 - at)) ** 2);
-	// It sets off as wide and flat as the wobble left it.
-	const eased = swing(0, 1, done / at);
-	const strength = 1 - eased;
-	return {
-		vanishing: squares(step, landed, config, {
-			strength,
+	const { motion } = config;
+	const swell = motion.clearSwell.value / PERCENT;
+	const spread = motion.clearSpread.value / PERCENT;
+	const angle = (motion.clearTurn.value * Math.PI) / DEGREES;
+	const at = 0.4; // of its own way: as big as it gets
+	const middle = (columns - 1) / 2;
+	/** Where a square is in its own pop: the middle ones start first. */
+	const own = (x: number): number => {
+		const delay = middle > 0 ? (Math.abs(x - middle) / middle) * spread : 0;
+		return Math.min(1, Math.max(0, (done - delay) / (1 - spread)));
+	};
+	const strengthAt = (x: number): number => 1 - swing(0, 1, own(x) / at);
+	const vanishing = step.strips.flat().map((cell) => {
+		const d = own(cell.x);
+		const scale =
+			d < at
+				? 1 + swell * Math.sin((Math.PI * d) / (2 * at))
+				: (1 + swell) * (1 - ((d - at) / (1 - at)) ** 2);
+		const side = Math.sign(cell.x - middle);
+		return square(step, cell, landed, config, {
+			// It sets off as wide and flat as the wobble left it.
+			strength: strengthAt(cell.x),
 			scale,
 			round: 1, // stays a rounded square, never a circle
-		}),
-		gives: sinks(step, landed, config, strength),
-	};
+			turn: side * angle * swing(0, 1, d),
+		});
+	});
+	return { vanishing, gives: sinks(step, landed, config, strengthAt) };
 }
 
 /**
@@ -392,6 +409,7 @@ export class LineClear {
 				step,
 				at / pop,
 				index === 0 ? this.locked.at(-1) : undefined,
+				game.rules.columns,
 				config,
 			);
 			return { ...this.plain(bodies, gives), vanishing };

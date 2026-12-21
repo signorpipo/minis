@@ -154,9 +154,22 @@ describe("how a full line goes", () => {
 		expect(pops.length).toBeGreaterThan(8);
 		for (const { vanishing } of pops) {
 			expect(vanishing).toHaveLength(4);
-			expect(new Set(vanishing.map(({ width }) => width)).size).toBe(1);
+			// Always a rounded square, never a circle.
+			for (const box of vanishing) expect(box.round).toBe(1);
 		}
 		expect(pops.at(-1)?.vanishing[0]?.width).toBeLessThan(0.3);
+	});
+
+	test("the squares pop from the middle out, turning away from it", () => {
+		const pops = frames().filter(({ vanishing }) => vanishing.length > 0);
+		// Near the end the outer squares are still going when the middle ones are gone.
+		const last = pops.at(-1)?.vanishing ?? [];
+		expect(last[1]?.width).toBeLessThan(last[0]?.width ?? 0);
+		expect(last[2]?.width).toBeLessThan(last[3]?.width ?? 0);
+		const turn = (i: number) =>
+			pops.map(({ vanishing }) => vanishing[i]?.turn ?? 0);
+		expect(Math.min(...turn(0))).toBeLessThan(0);
+		expect(Math.max(...turn(3))).toBeGreaterThan(0);
 	});
 
 	test("a piece that falls onto its line wobbles before the lock, and goes on", () => {
