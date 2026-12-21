@@ -26,7 +26,7 @@ export const motion = {
   clearRandom: slider("Line clear, how much the turns differ", 50, { min: 0, max: 100, step: 5, unit: "%" }),
   clearTear: slider("Line clear, a square tears loose from its piece over", 25, { min: 0, max: 60, step: 5, unit: "% of its pop" }),
   clearLift: slider("Line clear, height of the hop", 12, { min: 0, max: 40, step: 1, unit: "% of cell" }),
-  clearHop: slider("Line clear, time of the hop and its squash", 310, { min: 60, max: 4000, step: 10, unit: "ms" }),
+  clearHop: slider("Line clear, time of the hop and its squash", 450, { min: 60, max: 4000, step: 10, unit: "ms" }),
   clearLiftSquash: slider("Line clear, the lifting piece stretches up and squashes down by", 8, { min: 0, max: 25, step: 1, unit: "%" }),
   clearTurn: slider("Line clear, how far the squares turn", 28, { min: 0, max: 60, step: 2, unit: "degrees" }),
   clearGo: slider("Line clear, squares start going at", 70, { min: 50, max: 100, step: 5, unit: "% of the squash" }),
