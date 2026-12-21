@@ -14,7 +14,7 @@ import { PileView } from "../render/minimal/pile-view";
 import { ReadoutsView } from "../render/minimal/readouts-view";
 import { VanishView } from "../render/minimal/vanish-view";
 import { Injection } from "../render/motion/injection";
-import { LineClear } from "../render/motion/line-clear";
+import { hardened, LineClear } from "../render/motion/line-clear";
 import { PieceMotion } from "../render/motion/piece-motion";
 import { Slam } from "../render/motion/slam";
 import { FixedStep } from "./fixed-step";
@@ -216,10 +216,14 @@ async function start(): Promise<void> {
 	let piled: readonly (readonly Cell[])[] = []; // what the pile shows
 	let previewed: PieceType | null = nextType(game); // the shape above the board
 	let layout: BoardLayout;
-	const drawPile = (bodies: readonly (readonly Cell[])[]): void => {
+	let hardDrawn = 0; // how hard the inner corners of the pile are drawn
+	const drawPile = (
+		bodies: readonly (readonly Cell[])[],
+		look: Config = current,
+	): void => {
 		piled = bodies;
 		inBoard.show(1, bodies.some(above) ? softTop() : null);
-		pile.redraw(bodies, layout, current, theme());
+		pile.redraw(bodies, layout, look, theme());
 	};
 	// What reaches above the board keeps the soft top line, so it's never cut.
 	const above = (cells: readonly Cell[]): boolean =>
@@ -251,7 +255,11 @@ async function start(): Promise<void> {
 			lessMotion: lessMotion.matches,
 		});
 		const bodies = clear?.bodies ?? game.bodies;
-		if (bodies !== piled) drawPile(bodies);
+		const hard = clear?.hard ?? 0;
+		if (bodies !== piled || hard !== hardDrawn) {
+			hardDrawn = hard;
+			drawPile(bodies, hardened(current, hard));
+		}
 		vanishing.show(
 			clear?.vanishing ?? [],
 			layout,
