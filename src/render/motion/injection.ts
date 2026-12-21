@@ -105,6 +105,8 @@ export class Injection {
 	private popping = false;
 	/** The first piece: its whole intro plays before the game starts. */
 	private intro = false;
+	/** The last shape that was next: it stays shown once the game is lost. */
+	private lastNext: PieceType | null = null;
 	/** Where the turning middle is, from the middle of the shape as it appears. */
 	private offset: Point = { x: 0, y: 0 };
 
@@ -184,7 +186,11 @@ export class Injection {
 		{ config, drawn, top, part, elapsedMs, lessMotion, introMs }: View,
 	): Injected {
 		const { piece, rules, bodies } = game;
-		const next = nextType(game);
+		// Once the game is lost there is no next piece in the rules, but the one that
+		// found no room stays where it was (designer, 2026-12-21).
+		const promised = nextType(game);
+		if (promised) this.lastNext = promised;
+		const next = promised ?? (piece ? null : this.lastNext);
 		const still: Injected = {
 			waiting: { type: next, width: 1, height: 1, lift: 0, opacity: 1 },
 			flight: null,

@@ -208,6 +208,18 @@ describe("around the injection", () => {
 		expect(frames.at(-1)?.opacity).toBe(1);
 	});
 
+	// Designer, 2026-12-21: when the game is lost the piece above the board
+	// vanished before the board started again. It stays.
+	test("once the game is lost the next piece stays shown", () => {
+		const frames = play(startGame({ ...RULES, rows: 3 }, ["I", "O"]), 700);
+		const lost = frames.filter(({ game }) => game.piece === null);
+		expect(lost.length).toBeGreaterThan(10);
+		const shown = lost.map(({ waiting }) => waiting.type);
+		expect(shown.every((type) => type !== null)).toBe(true);
+		expect(new Set(shown).size).toBe(1);
+		expect(lost.every(({ waiting }) => waiting.opacity === 1)).toBe(true);
+	});
+
 	// Designer, 2026-12-18: at the top, the entry's bounce doubled the landing squash.
 	test("resting as it enters, it squashes once, like any landing", () => {
 		const start = startGame(RULES, ["O", "T"]);
