@@ -4,6 +4,7 @@ import {
 	TEST_ORDER,
 	TEST_ROWS,
 	withTestRows,
+	withTestTetrominoes,
 } from "../../src/app/test-board";
 import { startGame, stepGame } from "../../src/core/game";
 
@@ -53,4 +54,27 @@ test("the dev board has a 3 by 3 piece at each side of the hole", () => {
 	]);
 	expect(xs).toContainEqual([0, 2]);
 	expect(xs).toContainEqual([TEST_COLUMNS - 3, TEST_COLUMNS - 1]);
+});
+
+test("the dev board has a T and a Z at each side, and one bar clears the floor", () => {
+	let game = withTestTetrominoes(
+		startGame(
+			{
+				columns: TEST_COLUMNS,
+				rows: TEST_ROWS,
+				ticksPerRow: 48,
+				softDrop: 20,
+				hiddenRows: 2,
+				maxLifts: 15,
+			},
+			TEST_ORDER,
+		),
+	);
+	expect(game.bodies).toHaveLength(4);
+	expect(game.bodies.every((body) => body.length === 4)).toBe(true);
+	const cells = game.bodies.flat();
+	const keys = new Set(cells.map(({ x, y }) => `${x},${y}`));
+	expect(keys.size).toBe(16);
+	game = stepGame(game, null, 0, 0, true);
+	expect(game.lines).toBe(1);
 });

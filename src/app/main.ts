@@ -24,7 +24,7 @@ import {
 	TEST_COLUMNS,
 	TEST_ORDER,
 	TEST_ROWS,
-	withTestRows,
+	withTestTetrominoes,
 } from "./test-board";
 import { startUiMotion } from "./ui-motion";
 import "./style.css";
@@ -97,7 +97,9 @@ async function start(): Promise<void> {
 	// `DEV`, which is also true in the builds the browser tests make.
 	const testRows = import.meta.hot !== undefined;
 	const newGame = (values: Config) =>
-		testRows ? withTestRows(emptyGame(values, TEST_ORDER)) : emptyGame(values);
+		testRows
+			? withTestTetrominoes(emptyGame(values, TEST_ORDER))
+			: emptyGame(values);
 	const { board: size } = config;
 	let current: Config = testRows
 		? {
@@ -370,7 +372,7 @@ async function start(): Promise<void> {
 			// Once all are cleared and seen to fall, the test rows come back.
 			const cleared = game.locks > 0 && game.bodies.length === 0;
 			emptyFor = testRows && cleared ? emptyFor + 1 : 0;
-			if (emptyFor === TICKS_PER_SECOND) game = withTestRows(game);
+			if (emptyFor === TICKS_PER_SECOND) game = withTestTetrominoes(game);
 			motion.tick(before, game, down, keys.heldSide(), current);
 			slam.tick(game);
 			clearing.tick(before, game);
