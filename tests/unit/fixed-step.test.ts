@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { FixedStep } from "../../src/app/fixed-step";
+import { FixedStep, StartUp } from "../../src/app/fixed-step";
 
 const LIMIT = 0.25;
 
@@ -32,4 +32,12 @@ test("time away doesn't become a jump", () => {
 
 test("no time, no ticks", () => {
 	expect(new FixedStep(LIMIT).advance(0)).toBe(0);
+});
+
+test("a slow first frame counts as a normal one, later ones as they were", () => {
+	const startUp = new StartUp();
+	expect(startUp.frame(400)).toBeLessThanOrEqual(20);
+	expect(startUp.frame(8)).toBe(8);
+	for (let i = 0; i < 40; i++) startUp.frame(8);
+	expect(startUp.frame(200)).toBe(200);
 });

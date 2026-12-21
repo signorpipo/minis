@@ -17,7 +17,7 @@ import { Injection } from "../render/motion/injection";
 import { LineClear } from "../render/motion/line-clear";
 import { PieceMotion } from "../render/motion/piece-motion";
 import { Slam } from "../render/motion/slam";
-import { FixedStep } from "./fixed-step";
+import { FixedStep, StartUp } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
 import { StartAgain } from "./start-again";
 import {
@@ -119,6 +119,7 @@ async function start(): Promise<void> {
 	let emptyFor = 0; // ticks, for the test rows to come back
 	const startAgain = new StartAgain(toTicks(config.speed.againAfter.value));
 	const clock = new FixedStep(config.speed.catchUp.value);
+	const startUp = new StartUp();
 	const inBoard = new BoardWindow([vanishing, pile]);
 	const pieceWindow = new BoardWindow([falling]);
 	// The piece last: it comes out of the preview.
@@ -369,7 +370,7 @@ async function start(): Promise<void> {
 		// elapsedMS is the real time: deltaMS is already capped by PixiJS.
 		// Hold Q in a build with the Debug panel: everything runs slower.
 		const slow = tab && keys.slowMotion() ? current.speed.slowMotion.value : 1;
-		const elapsed = ticker.elapsedMS / slow;
+		const elapsed = startUp.frame(ticker.elapsedMS) / slow;
 		const ticks = clock.advance(elapsed);
 		for (let i = 0; i < ticks; i++) {
 			const before = game;
