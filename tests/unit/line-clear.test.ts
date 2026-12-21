@@ -12,7 +12,11 @@ import {
 } from "../../src/core/game";
 import { type Cell, PIECE_TYPES } from "../../src/core/pieces";
 import { type Jelly, jelly } from "../../src/render/motion/jelly";
-import { LineClear, popped } from "../../src/render/motion/line-clear";
+import {
+	LineClear,
+	popped,
+	pressedBy,
+} from "../../src/render/motion/line-clear";
 
 // PLAN.md, feature 11. Whole boards written as pictures: a letter for each body.
 function board(...rows: string[]): Cell[][] {
@@ -397,6 +401,29 @@ describe("how a full line goes", () => {
 		expect(hit.left).toBeCloseTo(rest.left);
 		expect(hit.top).toBeGreaterThan(rest.top + 0.01);
 		expect(swollen.left).toBeLessThan(rest.left - 0.01);
+	});
+
+	test("a lone square under the piece that landed gives, like any pile under a landing", () => {
+		const lone = [{ x: 0, y: 13 }];
+		const landed = [
+			{ x: 0, y: 12 },
+			{ x: 1, y: 12 },
+			{ x: 1, y: 13 },
+			{ x: 2, y: 13 },
+		];
+		const give = (ms: number) => {
+			const { gives, press } = pressedBy(landed, [lone], 14, ms, config);
+			return { squash: gives[0]?.squash ?? 0, press };
+		};
+		// Nothing before it lands, and nothing once the landing is over.
+		expect(give(-5).press).toBe(0);
+		expect(give(config.motion.landTime.value + 1).press).toBe(0);
+		// In between it presses, and the square squashes.
+		const mid = give(
+			(config.motion.landTime.value * config.motion.squishPeak.value) / 100,
+		);
+		expect(mid.press).toBeGreaterThan(0.5);
+		expect(mid.squash).toBeGreaterThan(0);
 	});
 
 	test("a piece stacked on one that hops hops and squashes with it", () => {

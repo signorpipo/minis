@@ -12,9 +12,9 @@ import type { Ties, Vanishing } from "../minimal/vanish-view";
 import { fallPose } from "./fall-pose";
 import { glideLength } from "./glide";
 import { type Jelly, jelly } from "./jelly";
-import type { Give } from "./reaction";
+import { type Give, reaction } from "./reaction";
 import { Slam, type SlamDrawn } from "./slam";
-import { stepSquish } from "./squish";
+import { pressStrength, stepSquish } from "./squish";
 
 const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 const PERCENT = 100;
@@ -51,6 +51,23 @@ export interface Ghost {
 const STILL: Give = { sink: 0, squash: 0 };
 
 /**
+ * What a piece that has landed presses on: the bodies under it squash a little
+ * and sink, as they do under any landing. `ms` is the time since it arrived.
+ */
+export function pressedBy(
+	landed: Body,
+	under: readonly Body[],
+	rows: number,
+	ms: number,
+	config: Config,
+): { gives: readonly Give[]; press: number } {
+	return {
+		gives: reaction(landed, under, rows, config).pile,
+		press: pressStrength(ms, config.motion.landTime.value, config.motion),
+	};
+}
+
+/**
  * A piece still coming into its cell, `ms` after it set off: as it moves into
  * any other row, so the last step is no faster.
  */
@@ -59,6 +76,7 @@ function arriving(
 	ms: number,
 	stepMs: number,
 	config: Config,
+	rows: number,
 ): ClearDrawn {
 	const index = board.length - 1;
 	const tau = config.motion.smoothing.value;
@@ -78,12 +96,21 @@ function arriving(
 		width += (wanted.width - width) * share;
 		height += (wanted.height - height) * share;
 	}
+	// What is under it gives once it has arrived, as under any landing.
+	const landed = board[index] ?? [];
+	const pressed = pressedBy(
+		landed,
+		board.slice(0, index),
+		rows,
+		ms - glide,
+		config,
+	);
 	return {
 		bodies: board,
-		gives: board.map(() => STILL),
+		gives: [...pressed.gives, STILL],
 		vanishing: [],
 		jelly: [],
-		press: 0,
+		press: pressed.press,
 		finishing: {
 			index,
 			angle: 0,
@@ -316,12 +343,20 @@ function squashed(
 	landed: Body | undefined,
 	done: number,
 	config: Config,
+	rows: number,
+	/** Since the piece that landed arrived. */
+	sinceMs: number,
 ): ClearDrawn {
 	const squashing = landed?.some(({ y }) => step.rows.includes(y)) ?? false;
 	const whole = board.filter((body) => body !== landed || !squashing);
+	const pressed =
+		landed && squashing
+			? pressedBy(landed, whole, rows, sinceMs, config)
+			: null;
 	return {
 		bodies: whole,
-		gives: whole.map(() => STILL),
+		gives: pressed?.gives ?? whole.map(() => STILL),
+		press: pressed?.press,
 		vanishing: [],
 		jelly:
 			landed && squashing
@@ -638,8 +673,16 @@ export class LineClear {
 			if (!step) return null;
 			const drawn =
 				touched < settle
-					? arriving(board, touched, stepMs, config)
-					: squashed(board, step, piece, (touched - settle) / length, config);
+					? arriving(board, touched, stepMs, config, game.rules.rows)
+					: squashed(
+							board,
+							step,
+							piece,
+							(touched - settle) / length,
+							config,
+							game.rules.rows,
+							touched - glideLength(stepMs, motion),
+						);
 			return {
 				...drawn,
 				bodies: this.list(`waiting ${JSON.stringify(drawn.bodies)}`, () => [
@@ -666,7 +709,13 @@ export class LineClear {
 		} else {
 			ms += this.already;
 			if (ms < settle) {
-				const drawn = arriving(this.locked, ms, stepMs, config);
+				const drawn = arriving(
+					this.locked,
+					ms,
+					stepMs,
+					config,
+					game.rules.rows,
+				);
 				return {
 					...drawn,
 					bodies: this.list("arriving", () => [...drawn.bodies]),
@@ -704,7 +753,21 @@ export class LineClear {
 			const previous = this.steps[index - 1];
 			const board = previous ? this.fallen(index - 1, previous) : this.locked;
 			const landed = previous ? undefined : board.at(-1);
-			const drawn = squashed(board, step, landed, at / length, config);
+			// The landed piece arrived a few smoothing times before the wobble began.
+			// A hard drop pressed on the pile already, in its own motion.
+			const sinceMs =
+				this.slam > 0
+					? -1
+					: at + (this.fell ? settle - glideLength(stepMs, motion) : 0);
+			const drawn = squashed(
+				board,
+				step,
+				landed,
+				at / length,
+				config,
+				game.rules.rows,
+				sinceMs,
+			);
 			return {
 				...drawn,
 				bodies: this.list(`squash ${index} ${drawn.bodies.length}`, () => [
