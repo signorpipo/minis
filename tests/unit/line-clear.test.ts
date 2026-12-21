@@ -318,6 +318,44 @@ describe("how a full line goes", () => {
 		expect(later.find((one) => one.x === 2)?.joined).toBe(0);
 	});
 
+	test("each piece being cut leaves a whole copy that shrinks away as it lets go", () => {
+		const bodies = [
+			[
+				{ x: 0, y: 0 },
+				{ x: 1, y: 0 },
+				{ x: 1, y: -1 },
+			],
+			[
+				{ x: 2, y: 0 },
+				{ x: 3, y: 0 },
+			],
+			[
+				{ x: 4, y: -1 },
+				{ x: 4, y: -2 },
+			],
+		];
+		const step = clearLines(bodies, 4, 1).steps[0];
+		if (!step) throw new Error("no clear");
+		const ghostsAt = (done: number) =>
+			popped(step, done, bodies[1], 4, config, 1, bodies).ghosts;
+		// Only the two pieces in the line, whole, as they were.
+		expect(ghostsAt(0)).toHaveLength(2);
+		expect(
+			ghostsAt(0)
+				.map(({ body }) => body.length)
+				.sort(),
+		).toEqual([2, 3]);
+		expect(ghostsAt(0).every(({ scale }) => scale === 1)).toBe(true);
+		// They shrink, never grow, and are gone when the squares are.
+		let last = 1;
+		for (let done = 0; done <= 1; done += 0.05) {
+			const [first] = ghostsAt(done);
+			expect(first?.scale ?? 0).toBeLessThanOrEqual(last + 1e-9);
+			last = first?.scale ?? 0;
+		}
+		expect(ghostsAt(0.99).every(({ scale }) => scale === 0)).toBe(true);
+	});
+
 	test("a piece stacked on one that hops hops and squashes with it", () => {
 		const bodies = [
 			[

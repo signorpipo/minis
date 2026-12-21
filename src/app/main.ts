@@ -258,6 +258,7 @@ async function start(): Promise<void> {
 			current,
 			theme(),
 			clear?.jelly,
+			clear?.ghosts,
 		);
 		const { gives, press, finishing } = clear
 			? {

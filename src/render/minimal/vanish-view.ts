@@ -1,8 +1,9 @@
 import { Container, Graphics } from "pixi.js";
 import type { Config } from "../../config";
+import type { Cell } from "../../core/pieces";
 import type { Jelly } from "../motion/jelly";
 import type { Theme } from "./board-view";
-import { strokeSeams } from "./body-shape";
+import { addBody, strokeSeams } from "./body-shape";
 import type { BoardLayout } from "./layout";
 
 const PERCENT = 100;
@@ -88,6 +89,8 @@ function turnedBox(
 export class VanishView extends Container {
 	private readonly shapes = new Graphics();
 	private readonly seamLines = new Graphics();
+	/** Where a ghost's seams go, never shown: they fade with the squares. */
+	private readonly ghostSeams = new Graphics();
 	private empty = true;
 
 	constructor() {
@@ -101,14 +104,38 @@ export class VanishView extends Container {
 		config: Config,
 		theme: Theme,
 		jellies: readonly Jelly[] = [],
+		ghosts: readonly { body: readonly Cell[]; scale: number }[] = [],
 	): void {
-		const nothing = boxes.length === 0 && jellies.length === 0;
+		const nothing =
+			boxes.length === 0 && jellies.length === 0 && ghosts.length === 0;
 		if (nothing && this.empty) return;
 		this.empty = nothing;
 		this.shapes.clear();
 		this.seamLines.clear();
 		const { look } = config;
 		const corner = (cell * look.pieceCorner.value) / PERCENT;
+		// Whole copies of the pieces being cut go first, so they show only where
+		// the squares and parts leave room, shrinking toward their middles.
+		for (const { body, scale: shrunk } of ghosts) {
+			if (shrunk <= 0) continue;
+			const middle = {
+				x: body.reduce((sum, { x }) => sum + x + 0.5, 0) / body.length,
+				y: body.reduce((sum, { y }) => sum + y + 0.5, 0) / body.length,
+			};
+			addBody(
+				this.shapes,
+				this.ghostSeams,
+				body,
+				{
+					x: cells.x + middle.x * cell * (1 - shrunk),
+					y: cells.y + middle.y * cell * (1 - shrunk),
+				},
+				cell * shrunk,
+				config,
+				theme,
+			);
+		}
+		this.ghostSeams.clear();
 		for (const box of boxes) {
 			const gap = (cell * look.pieceGap.value) / PERCENT;
 			const width = box.width * cell;

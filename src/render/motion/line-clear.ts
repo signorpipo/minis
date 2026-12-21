@@ -38,6 +38,14 @@ export interface ClearDrawn {
 	/** While a dropped piece rushes down: how it is drawn. */
 	readonly press?: number;
 	readonly finishing?: SlamDrawn["finishing"] | null;
+	/** Whole copies of the pieces being cut, shrinking toward their middles. */
+	readonly ghosts?: readonly Ghost[];
+}
+
+/** A piece as it was, drawn under its cut parts, `scale` of its size. */
+export interface Ghost {
+	readonly body: Body;
+	readonly scale: number;
 }
 
 const STILL: Give = { sink: 0, squash: 0 };
@@ -390,7 +398,7 @@ export function popped(
 	config: Config,
 	held: number,
 	before: readonly Body[],
-): { vanishing: Vanishing[]; gives: Give[] } {
+): { vanishing: Vanishing[]; gives: Give[]; ghosts: Ghost[] } {
 	const { motion } = config;
 	const swell = motion.clearSwell.value / PERCENT;
 	const spread = motion.clearSpread.value / PERCENT;
@@ -468,14 +476,17 @@ export function popped(
 			up: ties.up && !strip(x, y - 1),
 		};
 	};
-	const vanishing = cells.map((cell) => {
-		const d = own(cell.x);
-		// The whole piece lets go together, when its first square starts.
+	/** How much a piece still holds its squares: the whole piece lets go together. */
+	const gripOf = (cell: Cell): number => {
 		const apart = Math.min(
 			1,
 			Math.max(0, (done - firstOf(cell)) / (1 - spread)),
 		);
-		const joined = tear > 0 ? 1 - swing(0, 1, apart / tear) : 0;
+		return tear > 0 ? 1 - swing(0, 1, apart / tear) : 0;
+	};
+	const vanishing = cells.map((cell) => {
+		const d = own(cell.x);
+		const joined = gripOf(cell);
 		// It doesn't swell beyond its piece while it is still part of it.
 		const bulge = swell * (1 - joined);
 		const scale =
@@ -501,7 +512,19 @@ export function popped(
 	// The hop has its own time: it is not tied to how long the squares take.
 	const popMs = motion.clearTime.value;
 	const liftAt = (x: number) => hopAt(config, (done - startAt(x)) * popMs);
-	return { vanishing, gives: sinks(step, landed, config, strengthAt, liftAt) };
+	// Each piece being cut leaves a whole copy of itself, which shrinks toward its
+	// middle as the piece lets go, so the shape it had never snaps.
+	const ghosts = before
+		.filter((body) => cells.some(({ x, y }) => isIn(body, x, y)))
+		.map((body) => {
+			const cell = cells.find(({ x, y }) => isIn(body, x, y));
+			return { body, scale: cell ? gripOf(cell) : 0 };
+		});
+	return {
+		vanishing,
+		gives: sinks(step, landed, config, strengthAt, liftAt),
+		ghosts,
+	};
 }
 
 /**
@@ -664,7 +687,7 @@ export class LineClear {
 		if (at < pop) {
 			const previous = this.steps[index - 1];
 			const bodies = this.list(`pop ${index}`, () => [...step.parts]);
-			const { vanishing, gives } = popped(
+			const { vanishing, gives, ghosts } = popped(
 				step,
 				at / pop,
 				index === 0 ? this.locked.at(-1) : undefined,
@@ -673,7 +696,7 @@ export class LineClear {
 				index === 0 ? squash : 0,
 				previous ? this.fallen(index - 1, previous) : this.locked,
 			);
-			return { ...this.plain(bodies, gives), vanishing };
+			return { ...this.plain(bodies, gives), vanishing, ghosts };
 		}
 		at -= pop;
 		if (at < hold) {
