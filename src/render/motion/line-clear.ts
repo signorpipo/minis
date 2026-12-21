@@ -112,14 +112,6 @@ const HOP_UP = 0.25; // of the hop it spends going up
 const WIDE = 0.85; // then it holds there until it goes
 
 /**
- * How much the piece that landed widens: not in the first hit, which is only a
- * landing's squash, then more and more, so it swells once, as it goes.
- */
-function widening(done: number): number {
-	return swing(0, 1, (done - OUT) / (IN - OUT));
-}
-
-/**
  * The wobble of the piece that landed: out as it hits, squeezed in, and out
  * again, as far as the line goes. 1 is the line fully stretched.
  */
@@ -321,7 +313,6 @@ function squashed(
 							config,
 							undefined,
 							true,
-							widening(done),
 						),
 					]
 				: [],

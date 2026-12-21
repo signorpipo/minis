@@ -96,10 +96,8 @@ export function jelly(
 	source?: Source,
 	/** The whole body squashes, not only its part in the line. */
 	whole = false,
-	/** How much it widens, 0 to 1: at 0 it only flattens, as a landing does. */
-	widen = 1,
 ): Jelly {
-	const out = (motion.clearSquish.value / PERCENT) * strength * widen;
+	const out = (motion.clearSquish.value / PERCENT) * strength;
 	const flat = (motion.clearFlat.value / PERCENT) * strength;
 	const rows = body.map(({ y }) => y);
 	const height = Math.max(...rows) - Math.min(...rows) + 1;
