@@ -31,6 +31,8 @@ export interface Vanishing {
 	readonly x: number;
 	readonly y: number;
 	readonly seams: { right: boolean; down: boolean; up: boolean };
+	/** Whether the board's wall is right beside it, so no corner curves there. */
+	readonly wall: { readonly left: boolean; readonly right: boolean };
 }
 
 /** The sides of a square that were joined to the rest of its piece. */
@@ -169,7 +171,8 @@ export class VanishView extends Container {
 				});
 			// Where a piece's own outline curved into its notch, the join eases from
 			// that curve to a hard corner as the square lets go.
-			const fillet = box.joined * radius;
+			const fillet =
+				box.joined * ((cell * look.pieceInnerCorner.value) / PERCENT);
 			const fillCorner = (x: number, side: -1 | 1, y: number, away: -1 | 1) => {
 				if (fillet <= 0) return;
 				const points: [number, number][] = [
@@ -192,8 +195,9 @@ export class VanishView extends Container {
 				[ties.down, cells.y + (box.top + box.height) * cell + gap, -1],
 			] as const) {
 				if (!tied) continue;
-				if (!ties.left) fillCorner(own.left, -1, edge, away);
-				if (!ties.right) fillCorner(own.right, 1, edge, away);
+				if (!ties.left && !box.wall.left) fillCorner(own.left, -1, edge, away);
+				if (!ties.right && !box.wall.right)
+					fillCorner(own.right, 1, edge, away);
 			}
 			if (!spans) continue;
 			const bridge = (from: number, to: number): void => {

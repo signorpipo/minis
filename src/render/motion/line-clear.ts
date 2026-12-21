@@ -150,6 +150,8 @@ interface Mood {
 	readonly reach: Reach;
 	/** The seam lines it carries, which fade as it lets go. */
 	readonly seams: Seams;
+	/** Whether the board's wall is right beside it. */
+	readonly wall: { readonly left: boolean; readonly right: boolean };
 }
 
 /** How many full rows lie one under the other from `row` on. */
@@ -196,6 +198,7 @@ function square(
 		ties: mood.ties,
 		reach: mood.reach,
 		seams: mood.seams,
+		wall: mood.wall,
 		x,
 		y,
 	};
@@ -496,6 +499,7 @@ export function popped(
 			ties: tiesOf(before, cell),
 			reach: reachOf(cell),
 			seams: seamsOf(cell),
+			wall: { left: cell.x === 0, right: cell.x === columns - 1 },
 		});
 	});
 	// The hop has its own time: it is not tied to how long the squares take.
