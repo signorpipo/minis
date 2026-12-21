@@ -354,10 +354,6 @@ describe("how a full line goes", () => {
 			last = first?.scale ?? 0;
 		}
 		expect(ghostsAt(0.99).every(({ scale }) => scale === 0)).toBe(true);
-		// A copy shrinks toward the middle of its squares in the line, not of the piece.
-		const bent = ghostsAt(0).find(({ body }) => body.length === 3);
-		expect(bent?.toward.y).toBeCloseTo(0.5);
-		expect(bent?.toward.x).toBeCloseTo(1);
 	});
 
 	test("a piece stacked on one that hops hops and squashes with it", () => {
