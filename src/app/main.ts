@@ -185,6 +185,7 @@ async function start(): Promise<void> {
 							moving("clearTime"),
 							moving("clearSpread"),
 							moving("clearTear"),
+							moving("clearHop"),
 							moving("clearLift"),
 							moving("clearLiftSquash"),
 							moving("clearTurn"),

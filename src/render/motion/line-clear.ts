@@ -97,6 +97,7 @@ function swing(from: number, to: number, done: number): number {
 // When the wobble turns, as shares of its time.
 const OUT = 0.2;
 const IN = 0.5;
+const HOP_UP = 0.25; // of the hop it spends going up
 const WIDE = 0.85; // then it holds there until it goes
 
 /**
@@ -267,6 +268,9 @@ export function popped(
 	const tear = motion.clearTear.value / PERCENT;
 	const lift = motion.clearLift.value / PERCENT;
 	const lifting = motion.clearLiftSquash.value / PERCENT;
+	// The hop, as a share of a square's own pop; it is over before the fall.
+	const ownMs = motion.clearTime.value * (1 - spread);
+	const hop = ownMs > 0 ? Math.min(1, motion.clearHop.value / ownMs) : 1;
 	const at = 0.4; // of its own way: as big as it gets
 	const cells = step.strips.flat();
 	const centre = landed?.map(({ x }) => x) ?? [(columns - 1) / 2];
@@ -308,13 +312,14 @@ export function popped(
 	// it falls from, squashing as it lands.
 	const liftAt = (x: number): { lift: number; squash: number } => {
 		const d = own(x);
-		if (tear <= 0 || d <= 0 || d >= 1) return { lift: 0, squash: 0 };
-		if (d < tear)
+		if (d <= 0 || d >= hop) return { lift: 0, squash: 0 };
+		const up = hop * HOP_UP;
+		if (d < up)
 			return {
-				lift: lift * swing(0, 1, d / tear),
-				squash: -lifting * Math.sin((Math.PI * d) / tear),
+				lift: lift * swing(0, 1, d / up),
+				squash: -lifting * Math.sin((Math.PI * d) / up),
 			};
-		const back = (d - tear) / (1 - tear);
+		const back = (d - up) / (hop - up);
 		return {
 			lift: lift * (1 - swing(0, 1, back)),
 			squash: lifting * Math.sin(Math.PI * back),

@@ -304,6 +304,40 @@ describe("how a full line goes", () => {
 		expect(squashes.at(-1)).toBeCloseTo(0);
 	});
 
+	test("the hop takes as long as its slider says, and is over before the fall", () => {
+		const bodies = [
+			[
+				{ x: 0, y: 0 },
+				{ x: 1, y: 0 },
+				{ x: 1, y: -1 },
+			],
+			[
+				{ x: 2, y: 0 },
+				{ x: 3, y: 0 },
+			],
+		];
+		const step = clearLines(bodies, 4, 1).steps[0];
+		if (!step) throw new Error("no clear");
+		const hopping = (ms: number): number => {
+			const { motion } = config;
+			const slow = {
+				...config,
+				motion: { ...motion, clearHop: { ...motion.clearHop, value: ms } },
+			};
+			let seen = 0;
+			for (let done = 0; done <= 1; done += 0.01) {
+				const { gives } = popped(step, done, bodies[1], 4, slow, 1, bodies);
+				const i = step.parts.findIndex((part) => part.some((c) => c.y === -1));
+				if (Math.abs(gives[i]?.sink ?? 0) > 1e-6) seen = done;
+			}
+			return seen;
+		};
+		expect(hopping(80)).toBeLessThan(hopping(200));
+		expect(hopping(200)).toBeLessThan(hopping(5000) + 1e-9);
+		// Even the longest is over before the squares are gone.
+		expect(hopping(5000)).toBeLessThan(1);
+	});
+
 	test("the squares start to go while the squash is still on its way out", () => {
 		const pops = frames().filter(({ vanishing }) => vanishing.length > 0);
 		const full = size * (1 + config.motion.clearSquish.value / 100);
