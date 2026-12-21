@@ -119,7 +119,7 @@ async function start(): Promise<void> {
 	let emptyFor = 0; // ticks, for the test rows to come back
 	const startAgain = new StartAgain(toTicks(config.speed.againAfter.value));
 	const clock = new FixedStep(config.speed.catchUp.value);
-	const startUp = new StartUp(config.speed.startWait.value * 1000);
+	const startUp = new StartUp();
 	const inBoard = new BoardWindow([vanishing, pile]);
 	const pieceWindow = new BoardWindow([falling]);
 	// The piece last: it comes out of the preview.
@@ -216,6 +216,14 @@ async function start(): Promise<void> {
 	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
 	let motion = new PieceMotion(game);
 	let injection = new Injection(game);
+	// A new game waits a moment, then the first piece's whole intro plays.
+	const beginIntro = (): void => {
+		const wait = current.speed.startWait.value * 1000;
+		startUp.begin(
+			wait + (lessMotion.matches ? 0 : injection.introMs(game, current)),
+		);
+	};
+	beginIntro();
 	let slam = new Slam();
 	let clearing = new LineClear();
 	let piled: readonly (readonly Cell[])[] = []; // what the pile shows
@@ -281,6 +289,13 @@ async function start(): Promise<void> {
 			part: clock.part,
 			elapsedMs,
 			lessMotion: lessMotion.matches,
+			introMs:
+				startUp.waitedMs === undefined
+					? undefined
+					: Math.max(
+							0,
+							startUp.waitedMs - current.speed.startWait.value * 1000,
+						),
 		});
 		if (waiting.type !== previewed) {
 			previewed = waiting.type;
@@ -346,6 +361,7 @@ async function start(): Promise<void> {
 		injection = new Injection(game);
 		slam = new Slam();
 		clearing = new LineClear();
+		beginIntro();
 		redraw();
 	};
 
@@ -370,7 +386,7 @@ async function start(): Promise<void> {
 		// elapsedMS is the real time: deltaMS is already capped by PixiJS.
 		// Hold Q in a build with the Debug panel: everything runs slower.
 		const slow = tab && keys.slowMotion() ? current.speed.slowMotion.value : 1;
-		const elapsed = startUp.frame(ticker.elapsedMS) / slow;
+		const elapsed = startUp.frame(ticker.elapsedMS / slow);
 		const ticks = clock.advance(elapsed);
 		for (let i = 0; i < ticks; i++) {
 			const before = game;

@@ -33,16 +33,31 @@ const START_FRAME_MS = 20; // at most, per frame, while starting
 const WAIT_FRAME_MS = 50; // at most, per frame, that counts as waiting
 
 /**
- * Waits `waitMs` after the page loads before the game runs at all, so the first
- * piece enters where it can be seen. The first frames can be very slow (shaders,
- * fonts), and the game would play that time at once: each counts as no more than
- * a normal one, both in the wait and just after it.
+ * Waits after the page loads (or a new setup starts) before the game runs at
+ * all, so the first piece's intro can be seen. The first frames can be very slow
+ * (shaders, fonts), and the game would play that time at once: each counts as no
+ * more than a normal one, both in the wait and just after it.
  */
 export class StartUp {
 	private waited = 0;
+	private waitMs = 0;
 	private frames = 0;
 
-	constructor(private readonly waitMs = 0) {}
+	constructor(waitMs = 0) {
+		this.begin(waitMs);
+	}
+
+	/** Starts waiting again, for `waitMs`. */
+	begin(waitMs: number): void {
+		this.waited = 0;
+		this.waitMs = waitMs;
+		this.frames = 0;
+	}
+
+	/** How long it has waited, if it is still waiting. */
+	get waitedMs(): number | undefined {
+		return this.waited < this.waitMs ? this.waited : undefined;
+	}
 
 	/** The time to play for a frame that took `elapsedMs`. */
 	frame(elapsedMs: number): number {

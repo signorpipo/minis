@@ -173,12 +173,38 @@ describe.each(PIECE_TYPES)("%s is injected", (type) => {
 });
 
 describe("around the injection", () => {
-	test("the first piece of a game rises out of the preview too", () => {
-		const frames = play(startGame(RULES, ["T", "I"]), 30);
-		expect(frames[0]?.waiting.type).toBe("T");
-		expect(frames[0]?.opacity).toBe(0);
-		expect(frames.some(({ waiting }) => waiting.lift > 0.2)).toBe(true);
-		expect(frames.at(-1)?.waiting.type).toBe("I");
+	// Designer, 2026-12-21: the first piece's intro was squeezed to half the
+	// time of a normal one: now it plays whole, and the game waits for it.
+	test("the first piece plays its whole intro before the game starts, then comes out at once", () => {
+		const game = startGame(RULES, ["T", "I"]);
+		const injection = new Injection(game);
+		const motion = new PieceMotion(game);
+		const length = injection.introMs(game, config);
+		const lead = Math.min(
+			config.motion.injectRiseTime.value +
+				config.motion.injectGoIn.value +
+				config.motion.injectHidden.value,
+			(RULES.ticksPerRow * (1000 / 60) * config.motion.injectLead.value) / 100,
+		);
+		expect(length).toBeCloseTo(lead);
+		const view = { config, part: 0, elapsedMs: HALF_TICK, lessMotion: false };
+		const seen = [];
+		for (let ms = 0; ms < length; ms += 8) {
+			const drawn = motion.draw(game, {
+				...view,
+				wayInMs: injection.wayInMs(game, config),
+			});
+			seen.push(
+				injection.draw(game, { ...view, drawn, top: TOP, introMs: ms }),
+			);
+		}
+		expect(seen.every((f) => f.opacity === 0 && f.flight === null)).toBe(true);
+		expect(seen[0]?.waiting.type).toBe("T");
+		expect(seen.some(({ waiting }) => waiting.lift > 0.2)).toBe(true);
+		// Then the game runs, and it comes out from the top line with no more wait.
+		const frames = play(game, 30);
+		expect(frames[0]?.waiting.type).toBe("I");
+		expect(frames.some(({ flight }) => flight)).toBe(true);
 		expect(frames.at(-1)?.opacity).toBe(1);
 	});
 

@@ -49,6 +49,11 @@ interface View {
 	/** Since the last picture. */
 	readonly elapsedMs: number;
 	readonly lessMotion: boolean;
+	/**
+	 * While the game waits for the first piece's intro: how long it has played.
+	 * Not given once the game runs.
+	 */
+	readonly introMs?: number;
 }
 
 /** From 0 to 1, starting and ending at the given speeds: 1 is the average. */
@@ -96,13 +101,16 @@ export class Injection {
 	private resting = false; // it has ground under it as it appears
 	private progress = 0; // of getting the next one out of sight, from 0 to 1
 	private setOff = 0; // how far it had got when this piece appeared
-	/** It came with no warning, so it shows at once. */
+	/** It came after a drop or a line: it flies in once the dropped one is down. */
 	private popping = false;
+	/** The first piece: its whole intro plays before the game starts. */
+	private intro = false;
 	/** Where the turning middle is, from the middle of the shape as it appears. */
 	private offset: Point = { x: 0, y: 0 };
 
 	constructor(game: Game) {
 		this.launch(game);
+		this.intro = this.flying;
 	}
 
 	private launch(game: Game): void {
@@ -128,10 +136,21 @@ export class Injection {
 		this.since++;
 		if (game.bodies === before.bodies) return;
 		this.launch(game);
-		// After a drop or a line there was no warning: it shows at once.
+		this.intro = false;
+		// After a drop or a line there was no warning: it flies in from the top
+		// line once the dropped piece is down.
 		this.popping =
-			(game.slam !== null || game.clears !== null) && game.piece !== null;
-		if (this.popping) this.flying = false;
+			(game.slam !== null || game.clears !== null) &&
+			game.piece !== null &&
+			this.flying;
+	}
+
+	/** How long the first piece's intro takes, before the game starts. */
+	introMs({ rules }: Game, { motion }: Config): number {
+		if (!this.intro) return 0;
+		const { whole } = parts(motion);
+		const stepMs = rules.ticksPerRow * MS_PER_TICK;
+		return Math.min(whole, (stepMs * motion.injectLead.value) / PERCENT);
 	}
 
 	/**
@@ -149,15 +168,20 @@ export class Injection {
 
 	/** How long until the piece in play is all in, from when it appeared. */
 	wayInMs({ rules }: Game, { motion }: Config): number {
-		if (this.popping) return motion.slamTime.value;
 		if (!this.flying) return 0;
 		const stepMs = rules.ticksPerRow * MS_PER_TICK;
-		return this.leftAbove(stepMs, motion) + entryTime(stepMs, motion);
+		return this.startAt(stepMs, motion) + entryTime(stepMs, motion);
+	}
+
+	/** When the piece starts to come out, from when it appeared. */
+	private startAt(stepMs: number, motion: Config["motion"]): number {
+		if (this.popping) return motion.slamTime.value;
+		return this.intro ? 0 : this.leftAbove(stepMs, motion);
 	}
 
 	draw(
 		game: Game,
-		{ config, drawn, top, part, elapsedMs, lessMotion }: View,
+		{ config, drawn, top, part, elapsedMs, lessMotion, introMs }: View,
 	): Injected {
 		const { piece, rules, bodies } = game;
 		const next = nextType(game);
@@ -195,11 +219,21 @@ export class Injection {
 		const most = (elapsedMs * motion.injectCatchUp.value) / PERCENT / lead;
 		this.progress += Math.min(most, Math.max(-most, wanted - this.progress));
 
-		const leftAbove = this.flying ? this.leftAbove(stepMs, motion) : 0;
-		const above = ms < leftAbove;
-		const done = above
-			? this.setOff + (1 - this.setOff) * (ms / leftAbove)
-			: this.progress;
+		// The first piece plays its intro before the game starts; a piece that
+		// came with no warning plays it as the game runs, squeezed into the room.
+		const introLength = this.intro ? this.introMs(game, config) : 0;
+		const introing =
+			this.intro && introMs !== undefined && introMs < introLength;
+		const leftAbove =
+			this.flying && !this.intro && !this.popping
+				? this.leftAbove(stepMs, motion)
+				: 0;
+		const above = introing || ms < leftAbove;
+		const done = introing
+			? (introMs ?? 0) / introLength
+			: above
+				? this.setOff + (1 - this.setOff) * (ms / leftAbove)
+				: this.progress;
 		// The preview holds the piece in play until that one is out of sight.
 		const type = above ? piece.type : next;
 		let waiting: Waiting = { ...still.waiting, type };
@@ -218,44 +252,27 @@ export class Injection {
 		} else if (!above) {
 			// The one after grows in once this one is on its way out.
 			const refillAt = motion.injectRefillAt.value / PERCENT;
-			const from = leftAbove + entryTime(stepMs, motion) * refillAt;
+			const from =
+				Math.max(leftAbove, this.startAt(stepMs, motion)) +
+				entryTime(stepMs, motion) * refillAt;
 			const grown = round((ms - from) / motion.injectRefill.value);
 			waiting = { ...waiting, width: grown, height: grown };
 		}
 
-		if (this.popping) {
-			// Unseen while the dropped one is on its way down, out of the same place.
-			const since = ms - motion.slamTime.value;
-			if (since < 0) return { waiting, flight: null, opacity: 0, soft: null };
-			const done = since / motion.injectBounceTime.value;
-			if (done >= 1) this.popping = false;
-			const grown = 1 + (motion.injectBounce.value / PERCENT) * bounce(done);
-			const flight = {
-				...drawn,
-				width: drawn.width * grown,
-				height: drawn.height * grown,
-			};
-			// Beside a body it grows no bigger than itself.
-			const bounces =
-				this.popping &&
-				isClear(pieceOnBoard(piece), bodies, flight, look.pieceGap.value);
-			return {
-				waiting,
-				flight: bounces ? flight : null,
-				opacity: 1,
-				soft: null,
-			};
-		}
 		if (!this.flying) return { waiting, flight: null, opacity: 1, soft: null };
-		if (above) return { waiting, flight: null, opacity: 0, soft: null };
+		// Unseen while the intro plays, or while the dropped piece is on its way down.
+		const start = this.startAt(stepMs, motion);
+		if (introing || ms < Math.max(leftAbove, start))
+			return { waiting, flight: null, opacity: 0, soft: null };
 		const entry = entryTime(stepMs, motion);
 		const settle = motion.injectBounceTime.value;
 		// Resting, it has its landing squash: a bounce too would double it.
 		const bulge = this.resting ? 0 : motion.injectBounce.value / PERCENT;
-		const out = Math.min(1, (ms - leftAbove) / entry);
-		const settled = bulge > 0 ? (ms - leftAbove - entry) / settle : out - 1;
+		const out = Math.min(1, (ms - start) / entry);
+		const settled = bulge > 0 ? (ms - start - entry) / settle : out - 1;
 		if (out >= 1 && settled >= 1) {
 			this.flying = false;
+			this.popping = false;
 			return { waiting, flight: null, opacity: 1, soft: null };
 		}
 
@@ -300,6 +317,7 @@ export class Injection {
 		// Where that would cover a body, it's in.
 		if (!clear(flight)) {
 			this.flying = false;
+			this.popping = false;
 			return { waiting, flight: null, opacity: 1, soft: null };
 		}
 		if (out >= 1) return { waiting, flight, opacity: 1, soft: null };

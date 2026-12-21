@@ -156,11 +156,16 @@ describe.each(PIECE_TYPES)("%s, hard dropped", (type) => {
 		}
 	});
 
-	test("the next piece shows at once after it, a little big, then as it is", () => {
-		const next = after.filter(({ tick }) => tick < 150);
+	// Designer, 2026-12-21: it flies in from the top line like after any lock.
+	test("the next piece flies in from the top after it is down, then is as it is", () => {
+		const next = after.filter(({ tick }) => tick < 170);
 		const unseen = next.filter(({ opacity }) => opacity === 0);
+		// Unseen while the dropped one is down, and as it starts to come out.
+		expect(unseen.length * (1000 / 120)).toBeGreaterThan(
+			config.motion.slamTime.value - 20,
+		);
 		expect(unseen.length * (1000 / 120)).toBeLessThan(
-			config.motion.slamTime.value + 20,
+			config.motion.slamTime.value + 40,
 		);
 		const widths = next.flatMap(({ flight, game }) =>
 			flight && game.piece
