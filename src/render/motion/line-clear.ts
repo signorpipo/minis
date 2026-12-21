@@ -127,6 +127,8 @@ interface Mood {
 	readonly turn: number;
 	/** How much it is still part of its piece, from 1 to 0. */
 	readonly joined: number;
+	/** How square its corners are where it was joined. */
+	readonly sharp: number;
 	/** Which of its sides were joined to its piece. */
 	readonly ties: Ties;
 }
@@ -171,6 +173,7 @@ function square(
 		round: mood.round,
 		turn: mood.turn,
 		joined: mood.joined,
+		sharp: mood.sharp,
 		ties: mood.ties,
 	};
 }
@@ -401,6 +404,8 @@ export function popped(
 			round: 1, // stays a rounded square, never a circle
 			turn: way * amount * angle * swing(0, 1, d),
 			joined,
+			// As soon as any square lets go, every one is rounded.
+			sharp: done > 0 ? 0 : joined ** 3,
 			ties: tiesOf(before, cell),
 		});
 	});

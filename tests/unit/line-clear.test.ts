@@ -243,6 +243,9 @@ describe("how a full line goes", () => {
 			left: true,
 		});
 		expect(at(0.99)[1]?.joined).toBe(0);
+		// Once the pop has started, every square has rounded corners, even a joined one.
+		expect(start?.sharp).toBe(1);
+		for (const square of at(0.01)) expect(square.sharp).toBe(0);
 		// It tears loose bit by bit, never back.
 		let last = 1;
 		for (let done = 0; done <= 1; done += 0.05) {

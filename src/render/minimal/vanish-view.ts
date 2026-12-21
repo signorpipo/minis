@@ -22,6 +22,8 @@ export interface Vanishing {
 	 * joined on, it reaches out to the piece and its corners are square.
 	 */
 	readonly joined: number;
+	/** How square the corners on its joined sides are, from 1 to 0. */
+	readonly sharp: number;
 	readonly ties: Ties;
 }
 
@@ -124,7 +126,7 @@ export class VanishView extends Container {
 			const bottom =
 				cells.y + (box.top + box.height) * cell + (ties.down ? upDown : 0);
 			const loose = (a: boolean, b: boolean): number =>
-				a || b ? radius * (1 - joined ** 3) : radius;
+				a || b ? radius * (1 - box.sharp) : radius;
 			this.shapes
 				.poly(
 					turnedBox(
