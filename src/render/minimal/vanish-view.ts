@@ -127,17 +127,22 @@ export class VanishView extends Container {
 			const left = cells.x + (box.left - joined * box.reach.left) * cell;
 			const right =
 				cells.x + (box.left + box.width + joined * box.reach.right) * cell;
-			const top = cells.y + box.top * cell - (ties.up ? upDown : 0);
-			const bottom =
-				cells.y + (box.top + box.height) * cell + (ties.down ? upDown : 0);
+			// A square that spans others of its piece is joined up and down only
+			// where its own cell is, so those joins are bridges, not the whole box.
+			const spans = joined > 0 && box.reach.left + box.reach.right > 0;
+			const raise = (tied: boolean): number => (tied && !spans ? upDown : 0);
+			const top = cells.y + box.top * cell - raise(ties.up);
+			const bottom = cells.y + (box.top + box.height) * cell + raise(ties.down);
 			// Only the sides toward a piece above or below stay square.
 			const loose = (tied: boolean): number =>
-				tied ? radius * (1 - box.sharp) : radius;
+				tied && !spans ? radius * (1 - box.sharp) : radius;
+			const middleX = (left + right) / 2;
+			const middleY = (top + bottom) / 2;
 			this.shapes
 				.poly(
 					turnedBox(
-						(left + right) / 2,
-						(top + bottom) / 2,
+						middleX,
+						middleY,
 						right - left,
 						bottom - top,
 						[
@@ -150,6 +155,28 @@ export class VanishView extends Container {
 					),
 				)
 				.fill(look.piece[theme]);
+			if (!spans) continue;
+			const own = {
+				left: cells.x + box.left * cell,
+				right: cells.x + (box.left + box.width) * cell,
+			};
+			const cos = Math.cos(box.turn);
+			const sin = Math.sin(box.turn);
+			const bridge = (from: number, to: number): void => {
+				const points = [
+					[own.left, from],
+					[own.right, from],
+					[own.right, to],
+					[own.left, to],
+				].flatMap(([x, y]) => {
+					const dx = (x ?? 0) - middleX;
+					const dy = (y ?? 0) - middleY;
+					return [middleX + dx * cos - dy * sin, middleY + dx * sin + dy * cos];
+				});
+				this.shapes.poly(points).fill(look.piece[theme]);
+			};
+			if (ties.up) bridge(top - upDown, top + radius);
+			if (ties.down) bridge(bottom - radius, bottom + upDown);
 		}
 		this.fadeSeams(boxes, cells, cell, scale, config, theme);
 		if (jellies.length === 0) return;
