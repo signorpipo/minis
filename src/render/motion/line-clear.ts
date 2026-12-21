@@ -38,24 +38,6 @@ export interface ClearDrawn {
 	/** While a dropped piece rushes down: how it is drawn. */
 	readonly press?: number;
 	readonly finishing?: SlamDrawn["finishing"] | null;
-	/** How far the inner corners of the pieces have gone hard, from 0 to 1. */
-	readonly hard?: number;
-}
-
-/** The look with the pieces' inner corners `hard` of the way to square. */
-export function hardened(config: Config, hard: number): Config {
-	if (hard <= 0) return config;
-	const { pieceInnerCorner } = config.look;
-	return {
-		...config,
-		look: {
-			...config.look,
-			pieceInnerCorner: {
-				...pieceInnerCorner,
-				value: pieceInnerCorner.value * (1 - hard),
-			},
-		},
-	};
 }
 
 const STILL: Give = { sink: 0, squash: 0 };
@@ -573,25 +555,6 @@ export class LineClear {
 	/** None when nothing is clearing. */
 	draw(
 		game: Game,
-		options: { config: Config; part: number; lessMotion: boolean },
-	): ClearDrawn | null {
-		this.hard = 0;
-		const drawn = this.drawing(game, options);
-		return drawn ? { ...drawn, hard: this.hard } : null;
-	}
-
-	/** How far the inner corners are hard in the picture being drawn. */
-	private hard = 0;
-
-	/** The inner corners go hard, ending at the moment the pieces split. */
-	private hardAt(at: number, go: number, config: Config): number {
-		const over = config.motion.clearHard.value;
-		if (over <= 0) return at >= go ? 1 : 0;
-		return swing(0, 1, Math.min(1, Math.max(0, (at - (go - over)) / over)));
-	}
-
-	private drawing(
-		game: Game,
 		{
 			config,
 			part,
@@ -688,14 +651,7 @@ export class LineClear {
 			const previous = this.steps[index - 1];
 			const board = previous ? this.fallen(index - 1, previous) : this.locked;
 			const landed = previous ? undefined : board.at(-1);
-			this.hard = index === 0 ? this.hardAt(at, go, config) : 1;
-			const drawn = squashed(
-				board,
-				step,
-				landed,
-				at / length,
-				hardened(config, this.hard),
-			);
+			const drawn = squashed(board, step, landed, at / length, config);
 			return {
 				...drawn,
 				bodies: this.list(`squash ${index} ${drawn.bodies.length}`, () => [
@@ -703,7 +659,6 @@ export class LineClear {
 				]),
 			};
 		}
-		this.hard = index === 0 ? this.hardAt(at, go, config) : 1;
 		const squash = wobble(at / length, config);
 		at -= go;
 		if (at < pop) {
@@ -737,9 +692,6 @@ export class LineClear {
 			);
 		}
 		at -= hold;
-		// The corners come back with the last landing.
-		if (index === count - 1 && at > fall)
-			this.hard = 1 - swing(0, 1, Math.min(1, (at - fall) / land));
 		const bodies = this.fallen(index, step);
 		const gives = bodies.map((body, i) => {
 			const rows = step.falls[i] ?? 0;

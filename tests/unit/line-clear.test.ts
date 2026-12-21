@@ -12,11 +12,7 @@ import {
 } from "../../src/core/game";
 import { type Cell, PIECE_TYPES } from "../../src/core/pieces";
 import { type Jelly, jelly } from "../../src/render/motion/jelly";
-import {
-	hardened,
-	LineClear,
-	popped,
-} from "../../src/render/motion/line-clear";
+import { LineClear, popped } from "../../src/render/motion/line-clear";
 
 // PLAN.md, feature 11. Whole boards written as pictures: a letter for each body.
 function board(...rows: string[]): Cell[][] {
@@ -320,16 +316,6 @@ describe("how a full line goes", () => {
 		// It fades as the pair lets go.
 		const later = popped(step, 0.5, bodies[2], 6, config, 1, bodies).vanishing;
 		expect(later.find((one) => one.x === 2)?.joined).toBe(0);
-	});
-
-	test("the inner corners go hard by the given share, and the look is untouched", () => {
-		const inner = config.look.pieceInnerCorner.value;
-		expect(hardened(config, 0)).toBe(config);
-		expect(hardened(config, 0.5).look.pieceInnerCorner.value).toBeCloseTo(
-			inner / 2,
-		);
-		expect(hardened(config, 1).look.pieceInnerCorner.value).toBe(0);
-		expect(config.look.pieceInnerCorner.value).toBe(inner);
 	});
 
 	test("a piece stacked on one that hops hops and squashes with it", () => {
