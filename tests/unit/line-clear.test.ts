@@ -287,6 +287,21 @@ describe("how a full line goes", () => {
 			expect(sinkOf(done, 3)).toBeGreaterThanOrEqual(-1e-9);
 		}
 		expect(sinkOf(1, 1)).toBeCloseTo(0);
+		// It stretches going up, squashes coming down, and ends at its own shape.
+		const squashes = Array.from({ length: 41 }, (_, i) => {
+			const { gives } = popped(step, i / 40, bodies[1], 6, config, 1, bodies);
+			const at = step.parts.findIndex((part) =>
+				part.some((cell) => cell.x === 1 && cell.y === -1),
+			);
+			return gives[at]?.squash ?? 0;
+		});
+		expect(Math.min(...squashes)).toBeLessThan(-0.02);
+		expect(Math.max(...squashes)).toBeGreaterThan(0.02);
+		expect(squashes.indexOf(Math.min(...squashes))).toBeLessThan(
+			squashes.indexOf(Math.max(...squashes)),
+		);
+		expect(squashes[0]).toBeCloseTo(0);
+		expect(squashes.at(-1)).toBeCloseTo(0);
 	});
 
 	test("the squares start to go while the squash is still on its way out", () => {

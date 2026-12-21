@@ -183,7 +183,7 @@ function sinks(
 	landed: Body | undefined,
 	{ motion }: Config,
 	strengthAt: (x: number) => number,
-	liftAt: (x: number) => number,
+	liftAt: (x: number) => { lift: number; squash: number },
 ): Give[] {
 	const flatest = motion.clearFlat.value / PERCENT;
 	return step.parts.map((body) => {
@@ -196,7 +196,11 @@ function sinks(
 			const strength = Math.max(...pushed.map(({ x }) => strengthAt(x)));
 			return { sink: flatest * strength * count, squash: 0 };
 		}
-		return { sink: -Math.max(...under.map(({ x }) => liftAt(x))), squash: 0 };
+		// The one that has risen furthest: it stretches going up, squashes coming down.
+		const [most] = under
+			.map(({ x }) => liftAt(x))
+			.sort((a, b) => b.lift - a.lift);
+		return { sink: -(most?.lift ?? 0), squash: most?.squash ?? 0 };
 	});
 }
 
@@ -262,6 +266,7 @@ export function popped(
 	const angle = (motion.clearTurn.value * Math.PI) / DEGREES;
 	const tear = motion.clearTear.value / PERCENT;
 	const lift = motion.clearLift.value / PERCENT;
+	const lifting = motion.clearLiftSquash.value / PERCENT;
 	const at = 0.4; // of its own way: as big as it gets
 	const cells = step.strips.flat();
 	const centre = landed?.map(({ x }) => x) ?? [(columns - 1) / 2];
@@ -296,15 +301,21 @@ export function popped(
 			ties: tiesOf(before, cell),
 		});
 	});
-	// Up as it tears loose, then back down into the place it falls from.
-	const liftAt = (x: number): number => {
+	// Up as it tears loose, stretching as it goes, then back down into the place
+	// it falls from, squashing as it lands.
+	const liftAt = (x: number): { lift: number; squash: number } => {
 		const d = own(x);
-		if (tear <= 0) return 0;
-		const up =
-			d < tear
-				? swing(0, 1, d / tear)
-				: 1 - swing(0, 1, (d - tear) / (1 - tear));
-		return lift * up;
+		if (tear <= 0 || d <= 0 || d >= 1) return { lift: 0, squash: 0 };
+		if (d < tear)
+			return {
+				lift: lift * swing(0, 1, d / tear),
+				squash: -lifting * Math.sin((Math.PI * d) / tear),
+			};
+		const back = (d - tear) / (1 - tear);
+		return {
+			lift: lift * (1 - swing(0, 1, back)),
+			squash: lifting * Math.sin(Math.PI * back),
+		};
 	};
 	return { vanishing, gives: sinks(step, landed, config, strengthAt, liftAt) };
 }
