@@ -284,10 +284,14 @@ export function popped(
 		held * (1 - swing(0, 1, own(x) / at));
 	const vanishing = cells.map((cell) => {
 		const d = own(cell.x);
+		// Joined to its piece as it starts, and torn loose over `tear` of its way.
+		const joined = tear > 0 ? 1 - swing(0, 1, d / tear) : 0;
+		// It doesn't swell beyond its piece while it is still part of it.
+		const bulge = swell * (1 - joined);
 		const scale =
 			d < at
-				? 1 + swell * Math.sin((Math.PI * d) / (2 * at))
-				: (1 + swell) * (1 - ((d - at) / (1 - at)) ** 2);
+				? 1 + bulge * Math.sin((Math.PI * d) / (2 * at))
+				: (1 + bulge) * (1 - ((d - at) / (1 - at)) ** 2);
 		// Each turns its own way, by its own amount.
 		const way = chance(cell.x, cell.y, salt + 1) < 0.5 ? -1 : 1;
 		const amount = 1 + (chance(cell.x, cell.y, salt + 2) - 0.5) * 2 * random;
@@ -296,8 +300,7 @@ export function popped(
 			scale,
 			round: 1, // stays a rounded square, never a circle
 			turn: way * amount * angle * swing(0, 1, d),
-			// Joined to its piece as it starts, and torn loose over `tear` of its way.
-			joined: tear > 0 ? 1 - swing(0, 1, d / tear) : 0,
+			joined,
 			ties: tiesOf(before, cell),
 		});
 	});
