@@ -8,11 +8,13 @@ import {
 	TEST_COLUMNS,
 	TEST_ORDER,
 	TEST_ROWS,
+	WALL_COLUMNS,
 	withTestRows,
 	withTestTetrominoes,
 	Z_COLUMNS,
 } from "../../src/app/test-board";
 import { startGame, stepGame } from "../../src/core/game";
+import type { PieceType } from "../../src/core/pieces";
 
 test.each([4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14])(
 	"%i wide: just dropping clears one line each time, eleven times",
@@ -239,8 +241,9 @@ test("a T turned backward in a 3-wide hole clears the second line, not the floor
 
 const dropped = (
 	columns: number,
-	type: "O" | "Ivert",
+	type: PieceType,
 	floor: Parameters<typeof withTestTetrominoes>[1],
+	shift: -1 | 0 = 0,
 ) =>
 	stepGame(
 		withTestTetrominoes(
@@ -258,7 +261,7 @@ const dropped = (
 			floor,
 		),
 		null,
-		0,
+		shift,
 		0,
 		true,
 	);
@@ -296,4 +299,19 @@ test("every setup starts with the piece it names, and has a name", () => {
 		expect(setup.name.length).toBeGreaterThan(0);
 		expect(game.piece?.type).toBe(setup.falling[0]);
 	}
+});
+
+test("a bar standing in a one-cell hole of a low floor clears one line", () => {
+	const game = dropped(BAR_UP_COLUMNS, "Ivert", "stub");
+	expect(game.lines).toBe(1);
+	// Only the three cells that stuck out above are left.
+	expect(game.bodies.flat()).toHaveLength(3);
+});
+
+test("bridge: the piece clears the top row, the shelf falls and completes the floor", () => {
+	expect(dropped(T_COLUMNS, "I3", "shelf").lines).toBe(2);
+});
+
+test("at the wall: a T moved to the left wall clears one line", () => {
+	expect(dropped(WALL_COLUMNS, "T", "wall", -1).lines).toBe(1);
 });

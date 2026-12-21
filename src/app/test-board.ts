@@ -18,9 +18,19 @@ export const Z_COLUMNS = 9; // 3 + 1 step + 2 hole + 3
 export const T_COLUMNS = 9; // 3 + 3 hole + 3
 export const O_COLUMNS = 8; // 3 + 2 hole + 3
 
+export const WALL_COLUMNS = 6; // a 3-wide hole at the wall + 3
 export const BAR_UP_COLUMNS = 7; // 3 + 1 hole + 3, for a bar standing up
 
-export type Floor = "none" | "step" | "plugs" | "gap" | "hole" | "split";
+export type Floor =
+	| "none"
+	| "step"
+	| "plugs"
+	| "gap"
+	| "hole"
+	| "split"
+	| "stub"
+	| "shelf"
+	| "wall";
 
 /** One thing to try: a board, what falls on it, and what else is on its floor. */
 export interface TestSetup {
@@ -35,6 +45,19 @@ export interface TestSetup {
  * (designer, 2026-12-21).
  */
 export const SETUPS: readonly TestSetup[] = [
+	// A bar stands in a one-cell hole of a low floor: one cell in the line, the
+	// other three stick out above, with nothing beside them.
+	{
+		name: "tall stub",
+		columns: BAR_UP_COLUMNS,
+		falling: ["Ivert"],
+		floor: "stub",
+	},
+	// The piece completes the top row of a shaft over a hanging shelf: the shelf
+	// then falls two rows, and lands as a full floor line (a chain with a long fall).
+	{ name: "bridge", columns: T_COLUMNS, falling: ["I3"], floor: "shelf" },
+	// A T at the left wall (press Left once): the pop runs out from the edge.
+	{ name: "at the wall", columns: WALL_COLUMNS, falling: ["T"], floor: "wall" },
 	// One clear drops a cell into a gap and completes a second line.
 	{ name: "chain", columns: O_COLUMNS, falling: ["O"], floor: "hole" },
 	// The floor and the third line go, the second stays between them.
@@ -204,14 +227,25 @@ export function withTestTetrominoes(game: Game, extra: Floor = "none"): Game {
 		(extra === "split" &&
 			cell.x === 2 &&
 			(cell.y === floor - 1 || cell.y === floor - 3));
+	if (extra === "stub") {
+		// Two bars of three along the floor, a one-cell hole between them.
+		const bar = (from: number): Cell[] =>
+			[0, 1, 2].map((i) => ({ x: from + i, y: floor }));
+		return { ...game, bodies: [bar(0), bar(columns - 3)] };
+	}
 	const bodies = [
-		...LEFT.map((tile) => place(tile, false).filter((c) => !missing(c))),
+		...(extra === "wall"
+			? []
+			: LEFT.map((tile) => place(tile, false).filter((c) => !missing(c)))),
 		...RIGHT.map((tile) => place(tile, true)),
 		// For a Z: one cell on the floor beside the left block, so the Z's top-left
 		// end hangs over it and its lower pair fills the two floor cells left.
 		...(extra === "step" ? [[{ x: 3, y: floor }]] : []),
 		// For the T turned backward: the floor is full but for one cell in the middle,
 		// and the T's bar sits on the plugs as its stem goes into the hole.
+		// For the bridge: a shelf of three hangs two rows over the floor, between the
+		// blocks, so a piece on it fills the top row of the shaft.
+		...(extra === "shelf" ? [[3, 4, 5].map((x) => ({ x, y: floor - 2 }))] : []),
 		...(extra === "plugs" ? [[{ x: 3, y: floor }], [{ x: 5, y: floor }]] : []),
 	];
 	return { ...game, bodies };
