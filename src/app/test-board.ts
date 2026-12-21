@@ -61,23 +61,68 @@ export function withTestRows(game: Game): Game {
 	return { ...game, bodies };
 }
 
+/** Cells as [column from the side, rows up from the floor]. */
+type Tile = readonly (readonly [number, number])[];
+
+// Each side is 3 wide and 4 high, filled with no gaps, so the lines beside the
+// first one can be filled too. The left one is two Ts and an L, the right one a
+// Z (mirrored, an S) and two Ls.
+const LEFT: readonly Tile[] = [
+	[
+		[0, 0],
+		[0, 1],
+		[0, 2],
+		[1, 1],
+	], // a T on its side
+	[
+		[1, 0],
+		[2, 0],
+		[2, 1],
+		[2, 2],
+	], // an L
+	[
+		[0, 3],
+		[1, 3],
+		[2, 3],
+		[1, 2],
+	], // a T upside down
+];
+const RIGHT: readonly Tile[] = [
+	[
+		[2, 0],
+		[2, 1],
+		[1, 1],
+		[1, 2],
+	], // an upright S, mirrored into a Z
+	[
+		[0, 0],
+		[1, 0],
+		[0, 1],
+		[0, 2],
+	], // an L
+	[
+		[0, 3],
+		[1, 3],
+		[2, 3],
+		[2, 2],
+	], // an L
+];
+
 /**
- * T and Z pieces at both sides (designer, 2026-12-21), for a board `TEST_COLUMNS`
- * wide and at least four rows high: each side is a T lying on the floor with a
- * Z on top, one upright on the left and one flat on the right.
+ * T, Z and other pieces at both sides (designer, 2026-12-21), for a board
+ * `TEST_COLUMNS` wide and at least four rows high.
  */
 export function withTestTetrominoes(game: Game): Game {
 	const { columns, rows } = game.rules;
 	const floor = rows - 1;
-	const at = (x: number, up: number): Cell => ({ x, y: floor - up });
-	const right = columns - 1;
-	const bodies: Cell[][] = [
-		// Left: a T flat on the floor, an upright Z leaning on it.
-		[at(0, 0), at(1, 0), at(2, 0), at(1, 1)],
-		[at(1, 3), at(1, 2), at(0, 2), at(0, 1)],
-		// Right: a T flat on the floor, a flat Z on top of it.
-		[at(right, 0), at(right - 1, 0), at(right - 2, 0), at(right - 1, 1)],
-		[at(right - 2, 3), at(right - 1, 3), at(right - 1, 2), at(right, 2)],
+	const place = (tile: Tile, mirror: boolean): Cell[] =>
+		tile.map(([column, up]) => ({
+			x: mirror ? columns - 1 - column : column,
+			y: floor - up,
+		}));
+	const bodies = [
+		...LEFT.map((tile) => place(tile, false)),
+		...RIGHT.map((tile) => place(tile, true)),
 	];
 	return { ...game, bodies };
 }
