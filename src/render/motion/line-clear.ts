@@ -8,7 +8,7 @@ import {
 	pieceOnBoard,
 } from "../../core/game";
 import type { Cell } from "../../core/pieces";
-import type { Vanishing } from "../minimal/vanish-view";
+import type { Ties, Vanishing } from "../minimal/vanish-view";
 import { fallPose } from "./fall-pose";
 import { glideLength } from "./glide";
 import { type Jelly, jelly } from "./jelly";
@@ -123,6 +123,10 @@ interface Mood {
 	readonly round: number;
 	/** How far it has turned, in radians. */
 	readonly turn: number;
+	/** How much it is still part of its piece, from 1 to 0. */
+	readonly joined: number;
+	/** Which of its sides were joined to its piece. */
+	readonly ties: Ties;
 }
 
 /** How many full rows lie one under the other from `row` on. */
@@ -164,6 +168,8 @@ function square(
 		height,
 		round: mood.round,
 		turn: mood.turn,
+		joined: mood.joined,
+		ties: mood.ties,
 	};
 }
 
@@ -211,6 +217,17 @@ function squashed(
 	};
 }
 
+/** The sides of a cell that touch the rest of its own piece. */
+function tiesOf(before: readonly Body[], { x, y }: Cell): Ties {
+	const body = before.find((one) => isIn(one, x, y));
+	return {
+		up: isIn(body, x, y - 1),
+		right: isIn(body, x + 1, y),
+		down: isIn(body, x, y + 1),
+		left: isIn(body, x - 1, y),
+	};
+}
+
 /** The same number between 0 and 1 for the same square, always. */
 function chance(x: number, y: number, salt: number): number {
 	const n = Math.sin(x * 12.9898 + y * 78.233 + salt * 37.719) * 43758.5453;
@@ -229,12 +246,14 @@ export function popped(
 	columns: number,
 	config: Config,
 	held: number,
+	before: readonly Body[],
 ): { vanishing: Vanishing[]; gives: Give[] } {
 	const { motion } = config;
 	const swell = motion.clearSwell.value / PERCENT;
 	const spread = motion.clearSpread.value / PERCENT;
 	const random = motion.clearRandom.value / PERCENT;
 	const angle = (motion.clearTurn.value * Math.PI) / DEGREES;
+	const tear = motion.clearTear.value / PERCENT;
 	const at = 0.4; // of its own way: as big as it gets
 	const cells = step.strips.flat();
 	const centre = landed?.map(({ x }) => x) ?? [(columns - 1) / 2];
@@ -264,6 +283,9 @@ export function popped(
 			scale,
 			round: 1, // stays a rounded square, never a circle
 			turn: way * amount * angle * swing(0, 1, d),
+			// Joined to its piece as it starts, and torn loose over `tear` of its way.
+			joined: tear > 0 ? 1 - swing(0, 1, d / tear) : 0,
+			ties: tiesOf(before, cell),
 		});
 	});
 	return { vanishing, gives: sinks(step, landed, config, strengthAt) };
@@ -423,6 +445,7 @@ export class LineClear {
 		const squash = wobble(at / length, config);
 		at -= go;
 		if (at < pop) {
+			const previous = this.steps[index - 1];
 			const bodies = this.list(`pop ${index}`, () => [...step.parts]);
 			const { vanishing, gives } = popped(
 				step,
@@ -431,6 +454,7 @@ export class LineClear {
 				game.rules.columns,
 				config,
 				index === 0 ? squash : 0,
+				previous ? this.fallen(index - 1, previous) : this.locked,
 			);
 			return { ...this.plain(bodies, gives), vanishing };
 		}

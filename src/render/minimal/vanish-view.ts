@@ -17,33 +17,55 @@ export interface Vanishing {
 	readonly round: number;
 	/** Turned about its middle by this many radians. */
 	readonly turn: number;
+	/**
+	 * How much it is still part of its piece, from 1 to 0: on the sides it was
+	 * joined on, it reaches out to the piece and its corners are square.
+	 */
+	readonly joined: number;
+	readonly ties: Ties;
+}
+
+/** The sides of a square that were joined to the rest of its piece. */
+export interface Ties {
+	readonly up: boolean;
+	readonly right: boolean;
+	readonly down: boolean;
+	readonly left: boolean;
 }
 
 const CORNER_STEPS = 6; // points of a rounded corner
 
-/** A rounded box turned about its middle, as the points of its outline. */
+/**
+ * A box with its own corners, turned about its middle, as the points of its
+ * outline. `radii` run clockwise from the top left.
+ */
 function turnedBox(
 	cx: number,
 	cy: number,
 	width: number,
 	height: number,
-	radius: number,
+	radii: readonly [number, number, number, number],
 	turn: number,
 ): number[] {
 	const hw = width / 2;
 	const hh = height / 2;
-	const r = Math.min(radius, hw, hh);
 	const cos = Math.cos(turn);
 	const sin = Math.sin(turn);
 	const points: number[] = [];
+	const [tl, tr, br, bl] = radii.map((r) => Math.min(r, hw, hh)) as [
+		number,
+		number,
+		number,
+		number,
+	];
 	// Each corner's arc, clockwise from the top right, then turned and moved.
 	const corners = [
-		{ x: hw - r, y: -hh + r, from: -Math.PI / 2 },
-		{ x: hw - r, y: hh - r, from: 0 },
-		{ x: -hw + r, y: hh - r, from: Math.PI / 2 },
-		{ x: -hw + r, y: -hh + r, from: Math.PI },
+		{ x: hw - tr, y: -hh + tr, r: tr, from: -Math.PI / 2 },
+		{ x: hw - br, y: hh - br, r: br, from: 0 },
+		{ x: -hw + bl, y: hh - bl, r: bl, from: Math.PI / 2 },
+		{ x: -hw + tl, y: -hh + tl, r: tl, from: Math.PI },
 	];
-	for (const { x, y, from } of corners) {
+	for (const { x, y, r, from } of corners) {
 		for (let i = 0; i <= CORNER_STEPS; i++) {
 			const angle = from + (Math.PI / 2) * (i / CORNER_STEPS);
 			const px = x + Math.cos(angle) * r;
@@ -80,25 +102,42 @@ export class VanishView extends Container {
 		const { look } = config;
 		const corner = (cell * look.pieceCorner.value) / PERCENT;
 		for (const box of boxes) {
+			const gap = (cell * look.pieceGap.value) / PERCENT;
 			const width = box.width * cell;
 			const height = box.height * cell;
 			if (width <= 0 || height <= 0) continue;
-			const x = cells.x + box.left * cell;
-			const y = cells.y + box.top * cell;
 			const half = Math.min(width, height) / 2;
 			const usual = Math.min(corner, half);
 			const radius =
 				box.round <= 1
 					? usual * box.round
 					: usual + (half - usual) * (box.round - 1);
+			// While it is still part of its piece it reaches the piece on the sides
+			// it was joined on, past the piece's own rounded corner.
+			const { ties, joined } = box;
+			const upDown = joined * (gap + corner);
+			const sideways = (joined * gap) / 2;
+			const left = cells.x + box.left * cell - (ties.left ? sideways : 0);
+			const right =
+				cells.x + (box.left + box.width) * cell + (ties.right ? sideways : 0);
+			const top = cells.y + box.top * cell - (ties.up ? upDown : 0);
+			const bottom =
+				cells.y + (box.top + box.height) * cell + (ties.down ? upDown : 0);
+			const loose = (a: boolean, b: boolean): number =>
+				a || b ? radius * (1 - joined) : radius;
 			this.shapes
 				.poly(
 					turnedBox(
-						x + width / 2,
-						y + height / 2,
-						width,
-						height,
-						radius,
+						(left + right) / 2,
+						(top + bottom) / 2,
+						right - left,
+						bottom - top,
+						[
+							loose(ties.up, ties.left),
+							loose(ties.up, ties.right),
+							loose(ties.down, ties.right),
+							loose(ties.down, ties.left),
+						],
 						box.turn,
 					),
 				)

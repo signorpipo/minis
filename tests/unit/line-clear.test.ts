@@ -203,7 +203,7 @@ describe("how a full line goes", () => {
 				.flat()
 				.map(({ x }, i) => [
 					x,
-					popped(step, done, landed, 6, config, 1).vanishing[i],
+					popped(step, done, landed, 6, config, 1, bodies).vanishing[i],
 				])
 				.filter(([, box]) => Math.abs((box as { turn: number }).turn) > 0)
 				.map(([x]) => x as number)
@@ -211,6 +211,45 @@ describe("how a full line goes", () => {
 		expect(moving(0.05)).toEqual([2, 3]);
 		expect(moving(0.3)).toEqual([1, 2, 3, 4]);
 		expect(moving(0.6)).toEqual([0, 1, 2, 3, 4, 5]);
+	});
+
+	test("a square is part of its piece as it starts, and tears loose from it", () => {
+		const bodies = [
+			[
+				{ x: 0, y: 0 },
+				{ x: 1, y: 0 },
+				{ x: 1, y: -1 },
+			],
+			[
+				{ x: 2, y: 0 },
+				{ x: 3, y: 0 },
+			],
+			[
+				{ x: 4, y: 0 },
+				{ x: 5, y: 0 },
+			],
+		];
+		const step = clearLines(bodies, 6, 1).steps[0];
+		if (!step) throw new Error("no clear");
+		const at = (done: number) =>
+			popped(step, done, bodies[1], 6, config, 1, bodies).vanishing;
+		// x = 1 has part of its piece above it, and its neighbour at the left.
+		const start = at(0)[1];
+		expect(start?.joined).toBe(1);
+		expect(start?.ties).toEqual({
+			up: true,
+			right: false,
+			down: false,
+			left: true,
+		});
+		expect(at(0.99)[1]?.joined).toBe(0);
+		// It tears loose bit by bit, never back.
+		let last = 1;
+		for (let done = 0; done <= 1; done += 0.05) {
+			const now = at(done)[1]?.joined ?? 0;
+			expect(now).toBeLessThanOrEqual(last + 1e-9);
+			last = now;
+		}
 	});
 
 	test("the squares start to go while the squash is still on its way out", () => {
