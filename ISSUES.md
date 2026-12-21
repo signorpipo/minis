@@ -250,7 +250,7 @@ Next number: **#35**
 - **Type:** tech · **Status:** doing · **Opened:** 2026-12-21
 - **What:** The same motion (squash, fall, fade, ease) is written again in the landing, the hard drop, each stage of a line clear, the entry and the pile's reaction, so a fix in one place leaves the others. Build a few shared blocks, with parameters where the cases differ, and move each situation to them on a separate branch, one at a time.
 - **Done when:** each block exists once, every situation uses it, the golden tests still pass unchanged (or a changed snapshot is named and approved), and the designer says it feels the same.
-- **Notes:** 2026-12-21: step 0 done on `prototype-1`: `tests/unit/motion-golden.test.ts` plays 15 scenes (the test setups, hard drops early and late, a clear, a chain, natural falls) through the motion code and pins every drawn number in a snapshot; it also checks all numbers are real and everything ends at rest. Seen failing with a fall curve, a landing curve and the settling curve changed. The refactor itself is not started; it goes on its own branch.
+- **Notes:** 2026-12-21: step 0 done on `prototype-1`: `tests/unit/motion-golden.test.ts` plays 15 scenes (the test setups, hard drops early and late, a clear, a chain, natural falls) through the motion code and pins every drawn number in a snapshot; it also checks all numbers are real and everything ends at rest. Seen failing with a fall curve, a landing curve and the settling curve changed. The refactor itself is not started; it goes on its own branch. 2026-12-21: the gaps the review found are closed (28 scenes; keys, reduced motion, other sampling and frame times, extreme settings); plan corrected in REFACTOR_MOTION.md.
 
 ## Done
 
