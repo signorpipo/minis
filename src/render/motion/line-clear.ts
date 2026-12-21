@@ -813,7 +813,13 @@ export class LineClear {
 		const later = length * IN;
 
 		const pop = motion.clearTime.value;
-		const fall = motion.clearFallTime.value;
+		// A longer fall takes longer, as a falling thing's does: the time grows with
+		// the square root of the rows (designer, 2026-12-21: two rows went too fast).
+		const fallOf = (rows: number): number =>
+			motion.clearFallTime.value * Math.sqrt(Math.max(1, rows));
+		const fall = fallOf(
+			Math.max(1, ...this.steps.flatMap(({ falls }) => falls)),
+		);
 		const land = motion.squishTime.value;
 		// The squares start to go while the piece is still squashing.
 		const go = (length * motion.clearGo.value) / PERCENT;
@@ -897,10 +903,11 @@ export class LineClear {
 		const bodies = this.fallen(index, step);
 		const gives = bodies.map((body, i) => {
 			const rows = step.falls[i] ?? 0;
-			if (at < fall) {
+			const mine = fallOf(rows);
+			if (at < mine) {
 				// Stretched by its speed on the way down, most near the end, and back to
 				// its shape as it lands.
-				const run = at / fall;
+				const run = at / mine;
 				const stretch =
 					(motion.clearFallStretch.value / PERCENT) *
 					Math.sin(Math.PI * run ** FALL_PEAK);
@@ -910,7 +917,7 @@ export class LineClear {
 				};
 			}
 			if (rows === 0) return STILL;
-			const size = stepSquish(at - fall, land, body, config);
+			const size = stepSquish(at - mine, land, body, config);
 			return { sink: 0, squash: 1 - size.height };
 		});
 		return this.plain(bodies, gives);
