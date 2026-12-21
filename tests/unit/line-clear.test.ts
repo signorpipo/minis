@@ -499,6 +499,42 @@ describe("how a full line goes", () => {
 		expect(end?.squash).toBeCloseTo(0, 5);
 	});
 
+	test("what is under that piece squashes the same, all the way down", () => {
+		const bodies = [
+			[
+				{ x: 0, y: 0 },
+				{ x: 1, y: 0 },
+			],
+			[
+				{ x: 2, y: 0 },
+				{ x: 2, y: 1 },
+			],
+			[
+				{ x: 2, y: 2 },
+				{ x: 2, y: 3 },
+			],
+			[
+				{ x: 3, y: 0 },
+				{ x: 4, y: 0 },
+			],
+		];
+		const step = clearLines(bodies, 5, 4).steps[0];
+		if (!step) throw new Error("no clear");
+		const at = (y: number) =>
+			step.parts.findIndex((part) =>
+				part.some((cell) => cell.x === 2 && cell.y === y),
+			);
+		let moved = false;
+		for (let done = 0; done <= 1; done += 0.05) {
+			const { gives } = popped(step, done, bodies[3], 5, config, 1, bodies);
+			expect(gives[at(3)]?.squash).toBeCloseTo(
+				gives[at(1)]?.squash ?? Number.NaN,
+			);
+			if ((gives[at(3)]?.squash ?? 0) > 0.01) moved = true;
+		}
+		expect(moved).toBe(true);
+	});
+
 	test("a piece standing still lifts a little out of its square, never sinks", () => {
 		const bodies = [
 			[

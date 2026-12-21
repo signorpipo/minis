@@ -319,16 +319,42 @@ function sinks(
  */
 function carried(step: Clear, gives: readonly Give[]): Give[] {
 	const out = [...gives];
-	const resting = step.parts.map((body) => {
-		const last = Math.max(...body.map(({ y }) => y));
-		return (
-			stack(step.rows, last + 1) > 0 ||
-			body.some(({ y }) => step.rows.includes(y - 1))
-		);
+	const lastOf = (body: Body): number => Math.max(...body.map(({ y }) => y));
+	const hanging = step.parts.map((body) =>
+		body.some(({ y }) => step.rows.includes(y - 1)),
+	);
+	const resting = step.parts.map(
+		(body, i) => stack(step.rows, lastOf(body) + 1) > 0 || hanging[i],
+	);
+	// What is under a part that squashes under a line squashes the same, all the
+	// way down: the opposite of what is stacked over a hopping part.
+	const mean = (list: readonly Give[], pick: (give: Give) => number) =>
+		list.reduce((sum, give) => sum + pick(give), 0) / list.length;
+	const low = new Set<number>();
+	step.parts.forEach((_, i) => {
+		if (hanging[i] && !(stack(step.rows, lastOf(step.parts[i] ?? [])) > 0))
+			low.add(i);
 	});
 	for (let pass = 0; pass < step.parts.length; pass++) {
 		step.parts.forEach((body, i) => {
-			if (resting[i]) return;
+			if (resting[i] || low.has(i)) return;
+			const over = [...low].filter((j) =>
+				step.parts[j]?.some(({ x, y }) => isIn(body, x, y + 1)),
+			);
+			if (over.length === 0) return;
+			out[i] = {
+				sink: 0,
+				squash: mean(
+					over.map((j) => out[j] ?? STILL),
+					(g) => g.squash,
+				),
+			};
+			low.add(i);
+		});
+	}
+	for (let pass = 0; pass < step.parts.length; pass++) {
+		step.parts.forEach((body, i) => {
+			if (resting[i] || low.has(i)) return;
 			const under = step.parts
 				.map((other, j) => ({ other, j }))
 				.filter(
@@ -337,9 +363,10 @@ function carried(step: Clear, gives: readonly Give[]): Give[] {
 				)
 				.map(({ j }) => out[j] ?? STILL);
 			if (under.length === 0) return;
-			const mean = (pick: (give: Give) => number) =>
-				under.reduce((sum, give) => sum + pick(give), 0) / under.length;
-			out[i] = { sink: mean((g) => g.sink), squash: mean((g) => g.squash) };
+			out[i] = {
+				sink: mean(under, (g) => g.sink),
+				squash: mean(under, (g) => g.squash),
+			};
 		});
 	}
 	return out;
