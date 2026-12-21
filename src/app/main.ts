@@ -13,7 +13,6 @@ import { type BoardLayout, layoutBoard } from "../render/minimal/layout";
 import { PileView } from "../render/minimal/pile-view";
 import { ReadoutsView } from "../render/minimal/readouts-view";
 import { VanishView } from "../render/minimal/vanish-view";
-import { drawnBox } from "../render/motion/clearance";
 import { entryWaitMs, Injection } from "../render/motion/injection";
 import { LineClear, latestInflateMs } from "../render/motion/line-clear";
 import { PieceMotion } from "../render/motion/piece-motion";
@@ -245,12 +244,9 @@ async function start(): Promise<void> {
 	let layout: BoardLayout;
 	const drawPile = (bodies: readonly (readonly Cell[])[]): void => {
 		piled = bodies;
-		inBoard.show(1, bodies.some(above) ? softTop() : null);
+		inBoard.show(1, softTop());
 		pile.redraw(bodies, layout, current, theme());
 	};
-	// What reaches above the board keeps the soft top line, so it's never cut.
-	const above = (cells: readonly Cell[]): boolean =>
-		cells.some(({ y }) => y < 0);
 	const softTop = (): number => current.motion.injectFade.value / 100;
 	const drawPiece = (): void => {
 		const shapes = game.piece ? [pieceOnBoard(game.piece)] : [];
@@ -298,7 +294,7 @@ async function start(): Promise<void> {
 			: (slamming ?? drawn);
 		pile.pose(bodies, gives, press, layout, current, finishing);
 		const { cells, card, cell } = layout;
-		const { waiting, flight, opacity, soft } = injection.draw(game, {
+		const { waiting, flight, opacity } = injection.draw(game, {
 			config: current,
 			drawn,
 			top: (card.y - cells.y) / cell,
@@ -319,22 +315,9 @@ async function start(): Promise<void> {
 			readouts.showNext(previewCells(), layout, current, theme());
 		}
 		readouts.poseNext(layout, waiting);
-		// The top fades out for as long as any of the piece, as drawn, is in the soft
-		// line, so the last square to come in fades too (designer, 2026-12-21). Fully
-		// below it the fade is gone: a piece standing there isn't blurred.
-		const cardTop = (card.y - cells.y) / cell;
-		const inLine =
-			game.piece !== null &&
-			drawnBox(
-				pieceOnBoard(game.piece),
-				{ ...(flight ?? drawn), about: drawn.about },
-				current.look.pieceGap.value,
-			).top <
-				cardTop + softTop();
-		pieceWindow.show(
-			clear?.hidesPiece ? 0 : opacity,
-			inLine ? softTop() : soft,
-		);
+		// The soft fade at the top is part of the board and always on (designer,
+		// 2026-12-21): a piece near the top is a little faded. To refine later.
+		pieceWindow.show(clear?.hidesPiece ? 0 : opacity, softTop());
 		if (!game.piece) return;
 		const pose = flight ?? drawn;
 		falling.spin(
