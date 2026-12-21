@@ -1,7 +1,9 @@
 import { expect, test } from "vitest";
 import {
 	BAR_COLUMNS,
+	BAR_UP_COLUMNS,
 	O_COLUMNS,
+	SETUPS,
 	T_COLUMNS,
 	TEST_COLUMNS,
 	TEST_ORDER,
@@ -233,4 +235,65 @@ test("a T turned backward in a 3-wide hole clears the second line, not the floor
 	const floor = TEST_ROWS - 1;
 	const cells = game.bodies.flat();
 	expect(cells.filter((c) => c.y === floor).length).toBeLessThan(Z_COLUMNS);
+});
+
+const dropped = (
+	columns: number,
+	type: "O" | "Ivert",
+	floor: Parameters<typeof withTestTetrominoes>[1],
+) =>
+	stepGame(
+		withTestTetrominoes(
+			startGame(
+				{
+					columns,
+					rows: TEST_ROWS,
+					ticksPerRow: 48,
+					softDrop: 20,
+					hiddenRows: 2,
+					maxLifts: 15,
+				},
+				[type],
+			),
+			floor,
+		),
+		null,
+		0,
+		0,
+		true,
+	);
+
+test("chain: a cell falls into the gap and completes a second line", () => {
+	expect(dropped(O_COLUMNS, "O", "hole").lines).toBe(2);
+});
+
+test("a bar standing up clears four lines", () => {
+	expect(dropped(BAR_UP_COLUMNS, "Ivert", "none").lines).toBe(4);
+});
+
+test("a bar standing up clears the floor and the third line, not the second", () => {
+	const game = dropped(BAR_UP_COLUMNS, "Ivert", "split");
+	expect(game.lines).toBe(2);
+	expect(game.bodies.flat().length).toBeGreaterThan(0);
+});
+
+test("every setup starts with the piece it names, and has a name", () => {
+	for (const setup of SETUPS) {
+		const game = withTestTetrominoes(
+			startGame(
+				{
+					columns: setup.columns,
+					rows: TEST_ROWS,
+					ticksPerRow: 48,
+					softDrop: 20,
+					hiddenRows: 2,
+					maxLifts: 15,
+				},
+				setup.falling,
+			),
+			setup.floor,
+		);
+		expect(setup.name.length).toBeGreaterThan(0);
+		expect(game.piece?.type).toBe(setup.falling[0]);
+	}
 });

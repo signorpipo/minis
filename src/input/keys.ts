@@ -4,6 +4,7 @@ import type { Down, Shift, Spin } from "../core/game";
 const SOFT_DROP = "ArrowDown";
 const HARD_DROP = "Space";
 const SLOW_MOTION = "KeyQ"; // a debug key: slow motion while it is held
+const NEXT_SETUP = "KeyR"; // a debug key: the dev test board's next setup
 const SIDES: Readonly<Record<string, -1 | 1>> = {
 	ArrowLeft: -1,
 	ArrowRight: 1,
@@ -26,6 +27,7 @@ export class Keys {
 	private spins: (-1 | 1)[] = []; // turns not yet read by a tick
 	private slams = 0; // hard drops not yet read by a tick
 	private slowing = false;
+	private swaps = 0; // setup swaps not yet read
 
 	constructor(
 		source: EventTarget,
@@ -41,6 +43,11 @@ export class Keys {
 				// A text field keeps its letters.
 				const field = (target as { tagName?: string } | null)?.tagName;
 				if (field !== "INPUT") this.slowing = true;
+				return;
+			}
+			if (code === NEXT_SETUP && !ctrlKey && !altKey && !metaKey) {
+				const field = (target as { tagName?: string } | null)?.tagName;
+				if (field !== "INPUT" && !repeat) this.swaps++;
 				return;
 			}
 			if (
@@ -128,6 +135,13 @@ export class Keys {
 	/** The side that is held, whether or not it moves in this tick. */
 	heldSide(): Shift {
 		return this.sides.at(-1) ?? 0;
+	}
+
+	/** Whether the setup key was pressed since the last call. */
+	nextSetup(): boolean {
+		if (this.swaps === 0) return false;
+		this.swaps = 0;
+		return true;
 	}
 
 	/** Whether the slow motion key is held. */

@@ -8,7 +8,7 @@ export interface Cell {
 
 export const PIECE_TYPES = ["I", "O", "T", "S", "Z", "J", "L"] as const;
 /** Pieces that are not in the game: only for dev test boards (a bar of three, a T turned backward). */
-export const TEST_TYPES = ["I3", "Tdown"] as const;
+export const TEST_TYPES = ["I3", "Tdown", "Ivert"] as const;
 export type PieceType =
 	(typeof PIECE_TYPES)[number] | (typeof TEST_TYPES)[number];
 
@@ -29,6 +29,8 @@ const APPEARS: Record<PieceType, readonly string[]> = {
 	I3: ["...", "XXX", "..."],
 	// A T turned backward: its stem points down.
 	Tdown: ["...", "XXX", ".X."],
+	// A bar that starts standing up.
+	Ivert: ["..X.", "..X.", "..X.", "..X."],
 };
 
 /** The middle of the square box a piece turns in, from the box's corner. */

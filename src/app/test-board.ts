@@ -18,36 +18,71 @@ export const Z_COLUMNS = 9; // 3 + 1 step + 2 hole + 3
 export const T_COLUMNS = 9; // 3 + 3 hole + 3
 export const O_COLUMNS = 8; // 3 + 2 hole + 3
 
-export type Floor = "none" | "step" | "plugs" | "gap";
+export const BAR_UP_COLUMNS = 7; // 3 + 1 hole + 3, for a bar standing up
 
-type Setup = "bar" | "z" | "t" | "tri" | "tdown" | "o" | "o1" | "tmid";
-/** Which one the dev server starts with (designer, 2026-12-21: a square now). */
-const SETUP = "tmid" as Setup;
-export const TEST_FALLING: readonly PieceType[] = {
-	bar: ["I"],
-	z: ["Z"],
-	t: ["T"],
-	tri: ["I3"], // a bar of three squares
-	tdown: ["Tdown"], // a T turned backward, into a one-cell hole
-	o: ["O"], // a square, into a 2-wide hole
-	tmid: ["Tdown"], // a T turned backward: clears the second line, not the floor
-	o1: ["O"], // the same square, but only the floor line completes
-}[SETUP] as readonly PieceType[];
-export const TETROMINO_COLUMNS =
-	SETUP === "bar"
-		? BAR_COLUMNS
-		: SETUP === "o" || SETUP === "o1"
-			? O_COLUMNS
-			: Z_COLUMNS;
-/** What else is on the floor: a step for the Z, two plugs around the T's hole. */
-export const TEST_FLOOR: Floor =
-	SETUP === "z"
-		? "step"
-		: SETUP === "tdown"
-			? "plugs"
-			: SETUP === "o1"
-				? "gap"
-				: "none";
+export type Floor = "none" | "step" | "plugs" | "gap" | "hole" | "split";
+
+/** One thing to try: a board, what falls on it, and what else is on its floor. */
+export interface TestSetup {
+	readonly name: string;
+	readonly columns: number;
+	readonly falling: readonly PieceType[];
+	readonly floor: Floor;
+}
+
+/**
+ * The setups, one after the other: R on the dev server swaps to the next
+ * (designer, 2026-12-21).
+ */
+export const SETUPS: readonly TestSetup[] = [
+	// One clear drops a cell into a gap and completes a second line.
+	{ name: "chain", columns: O_COLUMNS, falling: ["O"], floor: "hole" },
+	// The floor and the third line go, the second stays between them.
+	{
+		name: "two lines apart",
+		columns: BAR_UP_COLUMNS,
+		falling: ["Ivert"],
+		floor: "split",
+	},
+	// A bar standing up clears four lines at once.
+	{
+		name: "four lines",
+		columns: BAR_UP_COLUMNS,
+		falling: ["Ivert"],
+		floor: "none",
+	},
+	// A T turned backward: clears the second line, not the floor.
+	{
+		name: "T clears line 2",
+		columns: Z_COLUMNS,
+		falling: ["Tdown"],
+		floor: "none",
+	},
+	// A square clears only the floor line, its top half stays.
+	{
+		name: "square, one line",
+		columns: O_COLUMNS,
+		falling: ["O"],
+		floor: "gap",
+	},
+	{
+		name: "square, two lines",
+		columns: O_COLUMNS,
+		falling: ["O"],
+		floor: "none",
+	},
+	// A T turned backward into the one hole of a full floor.
+	{
+		name: "T into one hole",
+		columns: Z_COLUMNS,
+		falling: ["Tdown"],
+		floor: "plugs",
+	},
+	{ name: "bar of three", columns: Z_COLUMNS, falling: ["I3"], floor: "none" },
+	{ name: "T", columns: T_COLUMNS, falling: ["T"], floor: "none" },
+	{ name: "Z", columns: Z_COLUMNS, falling: ["Z"], floor: "step" },
+	{ name: "long bar", columns: BAR_COLUMNS, falling: ["I"], floor: "none" },
+];
 
 const HOLE = 4; // as wide as the I
 const ROOM = 3; // rows kept free above
@@ -150,7 +185,7 @@ const RIGHT: readonly Tile[] = [
 
 /**
  * T, Z and other pieces at both sides (designer, 2026-12-21), for a board
- * `TETROMINO_COLUMNS` wide and at least four rows high.
+ * the setup's columns wide and at least four rows high.
  */
 export function withTestTetrominoes(game: Game, extra: Floor = "none"): Game {
 	const { columns, rows } = game.rules;
@@ -164,7 +199,11 @@ export function withTestTetrominoes(game: Game, extra: Floor = "none"): Game {
 	// its inner column, so no cell can fall into the gap and the
 	// square clears the floor line only and its top half stays.
 	const missing = (cell: Cell): boolean =>
-		extra === "gap" && cell.x === 2 && cell.y < floor;
+		(extra === "gap" && cell.x === 2 && cell.y < floor) ||
+		(extra === "hole" && cell.x === 2 && cell.y === floor - 1) ||
+		(extra === "split" &&
+			cell.x === 2 &&
+			(cell.y === floor - 1 || cell.y === floor - 3));
 	const bodies = [
 		...LEFT.map((tile) => place(tile, false).filter((c) => !missing(c))),
 		...RIGHT.map((tile) => place(tile, true)),

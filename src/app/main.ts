@@ -21,10 +21,9 @@ import { FixedStep } from "./fixed-step";
 import { SAMPLE_READOUTS } from "./sample-readouts";
 import { StartAgain } from "./start-again";
 import {
-	TEST_FALLING,
-	TEST_FLOOR,
+	SETUPS,
 	TEST_ROWS,
-	TETROMINO_COLUMNS,
+	type TestSetup,
 	withTestTetrominoes,
 } from "./test-board";
 import { startUiMotion } from "./ui-motion";
@@ -97,21 +96,25 @@ async function start(): Promise<void> {
 	// On the dev server only: rows ready to be completed (test-board.ts). Not
 	// `DEV`, which is also true in the builds the browser tests make.
 	const testRows = import.meta.hot !== undefined;
+	// R swaps to the next setup (test-board.ts).
+	let setupAt = 0;
+	const setup = (): TestSetup => SETUPS[setupAt] as TestSetup;
 	const newGame = (values: Config) =>
 		testRows
-			? withTestTetrominoes(emptyGame(values, TEST_FALLING), TEST_FLOOR)
+			? withTestTetrominoes(emptyGame(values, setup().falling), setup().floor)
 			: emptyGame(values);
-	const { board: size } = config;
-	let current: Config = testRows
-		? {
-				...config,
-				board: {
-					...size,
-					columns: { ...size.columns, value: TETROMINO_COLUMNS },
-					rows: { ...size.rows, value: TEST_ROWS },
-				},
-			}
-		: config;
+	const withSetup = (values: Config): Config =>
+		testRows
+			? {
+					...values,
+					board: {
+						...values.board,
+						columns: { ...values.board.columns, value: setup().columns },
+						rows: { ...values.board.rows, value: TEST_ROWS },
+					},
+				}
+			: values;
+	let current: Config = withSetup(config);
 	let game = newGame(current);
 	let emptyFor = 0; // ticks, for the test rows to come back
 	const startAgain = new StartAgain(toTicks(config.speed.againAfter.value));
@@ -345,6 +348,14 @@ async function start(): Promise<void> {
 		redraw();
 	};
 
+	const nextSetup = (): void => {
+		setupAt = (setupAt + 1) % SETUPS.length;
+		current = withSetup(current);
+		document.title = `Minis: ${setup().name}`;
+		emptyFor = 0;
+		startOver();
+	};
+
 	window.addEventListener("resize", redraw);
 	prefersDark.addEventListener("change", redraw);
 	// A graphics reset empties every texture generated at run time, such as the shadow.
@@ -353,6 +364,7 @@ async function start(): Promise<void> {
 	redraw();
 
 	app.ticker.add((ticker) => {
+		if (testRows && keys.nextSetup()) nextSetup();
 		const shown = game;
 		// elapsedMS is the real time: deltaMS is already capped by PixiJS.
 		// Hold Q in a build with the Debug panel: everything runs slower.
@@ -375,7 +387,7 @@ async function start(): Promise<void> {
 			const cleared = game.locks > 0 && game.bodies.length === 0;
 			emptyFor = testRows && cleared ? emptyFor + 1 : 0;
 			if (emptyFor === TICKS_PER_SECOND)
-				game = withTestTetrominoes(game, TEST_FLOOR);
+				game = withTestTetrominoes(game, setup().floor);
 			motion.tick(before, game, down, keys.heldSide(), current);
 			slam.tick(game);
 			clearing.tick(before, game);
