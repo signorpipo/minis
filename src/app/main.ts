@@ -244,12 +244,11 @@ async function start(): Promise<void> {
 	let layout: BoardLayout;
 	const drawPile = (bodies: readonly (readonly Cell[])[]): void => {
 		piled = bodies;
-		inBoard.show(1, bodies.some(above) ? softTop() : null);
+		inBoard.show(1, softTop());
 		pile.redraw(bodies, layout, current, theme());
 	};
-	// What reaches above the board keeps the soft top line, so it's never cut.
-	const above = (cells: readonly Cell[]): boolean =>
-		cells.some(({ y }) => y < 0);
+	// The top of the board always fades out softly, as part of the board: what
+	// enters, or stands there, fades as it nears the edge (designer, 2026-12-21).
 	const softTop = (): number => current.motion.injectFade.value / 100;
 	const drawPiece = (): void => {
 		const shapes = game.piece ? [pieceOnBoard(game.piece)] : [];
@@ -297,7 +296,7 @@ async function start(): Promise<void> {
 			: (slamming ?? drawn);
 		pile.pose(bodies, gives, press, layout, current, finishing);
 		const { cells, card, cell } = layout;
-		const { waiting, flight, opacity, soft } = injection.draw(game, {
+		const { waiting, flight, opacity } = injection.draw(game, {
 			config: current,
 			drawn,
 			top: (card.y - cells.y) / cell,
@@ -318,9 +317,7 @@ async function start(): Promise<void> {
 			readouts.showNext(previewCells(), layout, current, theme());
 		}
 		readouts.poseNext(layout, waiting);
-		const onTop = game.piece !== null && above(pieceOnBoard(game.piece));
-		// Over the board its top fades out softly at the edge.
-		pieceWindow.show(clear?.hidesPiece ? 0 : opacity, onTop ? softTop() : soft);
+		pieceWindow.show(clear?.hidesPiece ? 0 : opacity, softTop());
 		if (!game.piece) return;
 		const pose = flight ?? drawn;
 		falling.spin(
