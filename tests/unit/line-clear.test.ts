@@ -517,6 +517,7 @@ describe.each([4, 6, 8])("whole games, %i wide", (columns) => {
 	test("the picture starts from the locked board and ends on the real one", () => {
 		let shown = new LineClear();
 		let seen = 0;
+		let stretched = false;
 		for (const [before, game] of plays(columns)) {
 			if (!game.clears || game.bodies === before.bodies) continue;
 			if (seen++ > 20) break;
@@ -531,6 +532,7 @@ describe.each([4, 6, 8])("whole games, %i wide", (columns) => {
 				const drawn = at(0);
 				if (!drawn) break;
 				expect(drawn.gives).toHaveLength(drawn.bodies.length);
+				if (drawn.gives.some(({ squash }) => squash < -0.01)) stretched = true;
 				last = drawn;
 			}
 			expect(at(0)).toBeNull();
@@ -541,5 +543,7 @@ describe.each([4, 6, 8])("whole games, %i wide", (columns) => {
 			expect(cells(last?.bodies ?? [])).toEqual(cells(game.bodies));
 		}
 		expect(seen).toBeGreaterThan(5);
+		// Pieces stretch with their speed as they fall.
+		expect(stretched).toBe(true);
 	});
 });

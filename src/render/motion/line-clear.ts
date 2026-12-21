@@ -97,6 +97,7 @@ function swing(from: number, to: number, done: number): number {
 // When the wobble turns, as shares of its time.
 const OUT = 0.2;
 const IN = 0.5;
+const FALL_PEAK = 1.6; // the stretch of a fall peaks at 0.65 of the way down
 const HOP_UP = 0.25; // of the hop it spends going up
 const WIDE = 0.85; // then it holds there until it goes
 
@@ -565,7 +566,18 @@ export class LineClear {
 		const bodies = this.fallen(index, step);
 		const gives = bodies.map((body, i) => {
 			const rows = step.falls[i] ?? 0;
-			if (at < fall) return { sink: -rows * (1 - (at / fall) ** 2), squash: 0 };
+			if (at < fall) {
+				// Stretched by its speed on the way down, most near the end, and back to
+				// its shape as it lands.
+				const run = at / fall;
+				const stretch =
+					(motion.clearFallStretch.value / PERCENT) *
+					Math.sin(Math.PI * run ** FALL_PEAK);
+				return {
+					sink: -rows * (1 - run ** 2),
+					squash: rows > 0 ? -stretch : 0,
+				};
+			}
 			if (rows === 0) return STILL;
 			const size = stepSquish(at - fall, land, body, config);
 			return { sink: 0, squash: 1 - size.height };
