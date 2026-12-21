@@ -261,6 +261,33 @@ describe("how a full line goes", () => {
 		}
 	});
 
+	test("a square whose neighbour has gone has a free edge there", () => {
+		const bodies = [
+			[
+				{ x: 2, y: 0 },
+				{ x: 3, y: 0 },
+			],
+			[
+				{ x: 0, y: 0 },
+				{ x: 1, y: 0 },
+			],
+			[
+				{ x: 4, y: 0 },
+				{ x: 5, y: 0 },
+			],
+		];
+		const step = clearLines(bodies, 6, 1).steps[0];
+		if (!step) throw new Error("no clear");
+		const at = (done: number) =>
+			popped(step, done, bodies[2], 6, config, 1, bodies).vanishing;
+		// x = 2 is the far end of its piece: joined to x = 3 until x = 3 goes.
+		const cellAt = (done: number, x: number) =>
+			at(done).find((_, i) => step.strips.flat()[i]?.x === x);
+		expect(cellAt(0, 2)?.ties.right).toBe(true);
+		expect(cellAt(0.2, 3)?.joined).toBeLessThan(1);
+		expect(cellAt(0.2, 2)?.ties.right).toBe(false);
+	});
+
 	test("a piece stacked on one that hops hops and squashes with it", () => {
 		const bodies = [
 			[

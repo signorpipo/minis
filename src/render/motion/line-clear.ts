@@ -409,6 +409,21 @@ export function popped(
 			delay / (1 + roundSpread);
 		return 1 - swing(0, 1, Math.min(1, Math.max(0, run)));
 	};
+	/**
+	 * A side is only joined while the square next to it on that side hasn't
+	 * started to go: after, it is a free edge, like a square's own.
+	 */
+	const letGo = (ties: Ties, { x, y }: Cell): Ties => {
+		const gone = (dx: number): boolean => {
+			const next = cells.find((one) => one.x === x + dx && one.y === y);
+			return next !== undefined && done > startAt(next.x);
+		};
+		return {
+			...ties,
+			left: ties.left && !gone(-1),
+			right: ties.right && !gone(1),
+		};
+	};
 	const vanishing = cells.map((cell) => {
 		const d = own(cell.x);
 		// Joined to its piece as it starts, and torn loose over `tear` of its way.
@@ -430,7 +445,7 @@ export function popped(
 			joined,
 			// As soon as any square lets go, every one is rounded.
 			sharp: Math.min(sharpOf(cell), joined ** SHARP_FADE),
-			ties: tiesOf(before, cell),
+			ties: letGo(tiesOf(before, cell), cell),
 		});
 	});
 	// The hop has its own time: it is not tied to how long the squares take.
