@@ -319,8 +319,8 @@ async function start(): Promise<void> {
 		}
 		readouts.poseNext(layout, waiting);
 		const onTop = game.piece !== null && above(pieceOnBoard(game.piece));
-		// Over the board its top is cut by the edge: only its bottom part shows.
-		pieceWindow.show(clear?.hidesPiece ? 0 : opacity, onTop ? null : soft);
+		// Over the board its top fades out softly at the edge.
+		pieceWindow.show(clear?.hidesPiece ? 0 : opacity, onTop ? softTop() : soft);
 		if (!game.piece) return;
 		const pose = flight ?? drawn;
 		falling.spin(
