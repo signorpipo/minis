@@ -213,3 +213,24 @@ test("a square into the 2-wide hole with a gap in the second row clears one line
 	game = stepGame(game, null, 0, 0, true);
 	expect(game.lines).toBe(1);
 });
+
+test("a T turned backward in a 3-wide hole clears the second line, not the floor", () => {
+	let game = withTestTetrominoes(
+		startGame(
+			{
+				columns: Z_COLUMNS,
+				rows: TEST_ROWS,
+				ticksPerRow: 48,
+				softDrop: 20,
+				hiddenRows: 2,
+				maxLifts: 15,
+			},
+			["Tdown"],
+		),
+	);
+	game = stepGame(game, null, 0, 0, true);
+	expect(game.lines).toBe(1);
+	const floor = TEST_ROWS - 1;
+	const cells = game.bodies.flat();
+	expect(cells.filter((c) => c.y === floor).length).toBeLessThan(Z_COLUMNS);
+});

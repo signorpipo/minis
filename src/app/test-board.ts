@@ -20,9 +20,9 @@ export const O_COLUMNS = 8; // 3 + 2 hole + 3
 
 export type Floor = "none" | "step" | "plugs" | "gap";
 
-type Setup = "bar" | "z" | "t" | "tri" | "tdown" | "o" | "o1";
+type Setup = "bar" | "z" | "t" | "tri" | "tdown" | "o" | "o1" | "tmid";
 /** Which one the dev server starts with (designer, 2026-12-21: a square now). */
-const SETUP = "o1" as Setup;
+const SETUP = "tmid" as Setup;
 export const TEST_FALLING: readonly PieceType[] = {
 	bar: ["I"],
 	z: ["Z"],
@@ -30,6 +30,7 @@ export const TEST_FALLING: readonly PieceType[] = {
 	tri: ["I3"], // a bar of three squares
 	tdown: ["Tdown"], // a T turned backward, into a one-cell hole
 	o: ["O"], // a square, into a 2-wide hole
+	tmid: ["Tdown"], // a T turned backward: clears the second line, not the floor
 	o1: ["O"], // the same square, but only the floor line completes
 }[SETUP] as readonly PieceType[];
 export const TETROMINO_COLUMNS =
