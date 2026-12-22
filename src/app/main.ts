@@ -125,7 +125,7 @@ async function start(): Promise<void> {
 	// right (not in the game).
 	const testLabel = document.createElement("div");
 	testLabel.style.cssText =
-		"position:fixed;font-family:Nunito,ui-rounded,system-ui,sans-serif;font-weight:800;transform:translate(-100%,-50%);pointer-events:none;z-index:5";
+		"position:fixed;font-family:Nunito,ui-rounded,system-ui,sans-serif;font-weight:800;transform:translate(-100%,-50%);pointer-events:none;z-index:0";
 	const labelSetup = (): void => {
 		testLabel.textContent = `${setupAt + 1} / ${SETUPS.length}`;
 	};
