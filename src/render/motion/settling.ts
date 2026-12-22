@@ -2,7 +2,7 @@ import type { Config } from "../../config";
 import type { Game } from "../../core/game";
 import { MS_PER_TICK } from "./ease";
 import { fallLeft } from "./fall";
-import type { Give } from "./reaction";
+import { type Give, sunkBy } from "./reaction";
 
 /**
  * Pieces still falling after a line clear when the next piece locks (picture
@@ -55,9 +55,7 @@ export class Settling {
 		}
 		const rest = fallLeft(done);
 		return gives.map((give, i) =>
-			(this.left[i] ?? 0) < 0
-				? { ...give, sink: give.sink + (this.left[i] ?? 0) * rest }
-				: give,
+			(this.left[i] ?? 0) < 0 ? sunkBy(give, (this.left[i] ?? 0) * rest) : give,
 		);
 	}
 }

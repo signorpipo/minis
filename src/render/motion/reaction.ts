@@ -9,7 +9,13 @@ export interface Give {
 	readonly squash: number;
 }
 
-const STILL: Give = { sink: 0, squash: 0 };
+/** No give: it neither sinks nor squashes. */
+export const STILL: Give = { sink: 0, squash: 0 };
+
+/** The same give, sunk `rows` further down. */
+export function sunkBy(give: Give, rows: number): Give {
+	return { ...give, sink: give.sink + rows };
+}
 
 /**
  * When a piece lands, everything under it squashes a little, less with each

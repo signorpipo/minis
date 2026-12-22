@@ -188,3 +188,14 @@ describe("a piece with air under it", () => {
 		expect(pile[1]?.sink).toBeLessThan(0.2);
 	});
 });
+
+describe("the shared gives", () => {
+	test("STILL is no give, and sunkBy only adds to the sink", async () => {
+		const { STILL, sunkBy } = await import("../../src/render/motion/reaction");
+		expect(STILL).toEqual({ sink: 0, squash: 0 });
+		expect(sunkBy({ sink: 0.5, squash: 0.06 }, 2)).toEqual({
+			sink: 2.5,
+			squash: 0.06,
+		});
+	});
+});

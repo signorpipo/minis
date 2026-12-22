@@ -13,7 +13,7 @@ import { fallLeft, fallStretch } from "./fall";
 import { fallPose } from "./fall-pose";
 import { glideLength } from "./glide";
 import { type Jelly, jelly } from "./jelly";
-import { type Give, reaction } from "./reaction";
+import { type Give, reaction, STILL } from "./reaction";
 import { Slam, type SlamDrawn } from "./slam";
 import { pressStrength, stepSquish } from "./squish";
 
@@ -49,8 +49,6 @@ export interface Ghost {
 	/** The piece that landed is copied as it is squashed, not as it was. */
 	readonly shape?: Jelly;
 }
-
-const STILL: Give = { sink: 0, squash: 0 };
 
 /**
  * What a piece that has landed presses on: the bodies under it squash a little
