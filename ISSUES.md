@@ -20,7 +20,7 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#36**
+Next number: **#37**
 
 ## Open
 
@@ -253,6 +253,11 @@ Next number: **#36**
 - **Notes:** 2026-12-21: step 0 done on `prototype-1`: `tests/unit/motion-golden.test.ts` plays 15 scenes (the test setups, hard drops early and late, a clear, a chain, natural falls) through the motion code and pins every drawn number in a snapshot; it also checks all numbers are real and everything ends at rest. Seen failing with a fall curve, a landing curve and the settling curve changed. The refactor itself is not started; it goes on its own branch. 2026-12-21: the gaps the review found are closed (28 scenes; keys, reduced motion, other sampling and frame times, extreme settings); plan corrected in REFACTOR_MOTION.md.
 
 ## Done
+
+### #36 · A piece landed on a floating one made it dip down and come back
+- **Type:** bug · **Status:** done · **Opened:** 2026-12-22 · **Closed:** 2026-12-22
+- **What:** The designer: hard drop on a floating piece (the test boards have them) and the floating pieces went briefly down, then back up. In `reaction.ts` a body with only air under it took its free room (rows of air) as how far it sinks, so it dipped by up to that many rows as the press came and went. Seen in the bridge scene as `2:0.06`, a sink of 2 rows.
+- **Fix:** a body with nothing to stand on sinks 0; it still squashes, and what is on it sinks only by that squash. Tests in `reaction.test.ts` (one failed before); the bridge golden scene changed on purpose.
 
 ### #35 · After a hard drop that clears a line, the pile under it stood still
 - **Type:** bug · **Status:** done · **Opened:** 2026-12-22 · **Closed:** 2026-12-22
