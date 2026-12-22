@@ -225,7 +225,7 @@ Next number: **#41**
 ### #29 · Tidy the motion and slider wiring
 - **Type:** chore · **Status:** todo · **Opened:** 2026-12-17
 - **What:** `src/render/motion/piece/piece-motion.ts` is 540 lines, and `src/app/main.ts` has one near-copy setter for each of the ten Debug sliders.
-- **Done when:** the file is split by job and one setter serves the sliders, with the same picture and all tests passing.
+- **Done when:** the file is split by job and one setter serves the sliders, with the same picture and all tests passing. (2026-12-22: the setters are done, in `app/debug-rows.ts`; `piece-motion.ts` is still 534 lines.)
 - **Notes:** No change of behaviour. Best before more sliders or motion are added.
 
 ### #30 · Two outdated lines in CLAUDE.md
@@ -251,6 +251,7 @@ Next number: **#41**
 - **What:** The same motion (squash, fall, fade, ease) is written again in the landing, the hard drop, each stage of a line clear, the entry and the pile's reaction, so a fix in one place leaves the others. Build a few shared blocks, with parameters where the cases differ, and move each situation to them on a separate branch, one at a time.
 - **Done when:** each block exists once, every situation uses it, the golden tests still pass unchanged (or a changed snapshot is named and approved), and the designer says it feels the same.
 - **Notes:** 2026-12-21: step 0 done on `prototype-1`: `tests/unit/motion-golden.test.ts` plays 15 scenes (the test setups, hard drops early and late, a clear, a chain, natural falls) through the motion code and pins every drawn number in a snapshot; it also checks all numbers are real and everything ends at rest. Seen failing with a fall curve, a landing curve and the settling curve changed. The refactor itself is not started; it goes on its own branch. 2026-12-21: the gaps the review found are closed (28 scenes; keys, reduced motion, other sampling and frame times, extreme settings); plan corrected in REFACTOR_MOTION.md.
+  - 2026-12-22: steps 1 to 8 done and merged into `main` (the designer approved each merge): curves, squash, fall, gives, timeline, `line-clear.ts` split in three, the motion files in four folders (`curves/`, `fall/`, `piece/`, `clear/`), and `main.ts` split (`debug-rows.ts`, `test-mode.ts`, `motion-set.ts`, `game-scene.ts`; 523 to 274 lines). Every step: golden scenes unchanged, full-precision numbers identical, and from 8.3 on 724 fixed-time screenshots identical (one-off script, not kept; it does not reach the settling wiring). Left: the designer says it feels the same, then close. Optional later: `emptyGame` and the loop out of `main.ts`.
 
 ### #39 · The restart after game over cuts the last animation short
 - **Type:** bug · **Status:** todo · **Opened:** 2026-12-22
