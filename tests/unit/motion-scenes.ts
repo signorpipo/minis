@@ -367,4 +367,56 @@ export const SCENES: readonly Scene[] = [
 		ticks: 200,
 		motion: { clearFallTime: 0, clearLift: 0, clearSquish: 0, squishBounce: 0 },
 	},
+	// Step 5.0 of the refactor (#34): branches of the line clear the scenes above missed.
+	...[
+		"two lines apart",
+		"square, one line",
+		"four lines",
+		"chain",
+		"bridge",
+		"T clears line 2",
+	].flatMap((setup) =>
+		[0, 25, 60].map((wait) => ({
+			name: `${setup}, soft drop held, locks after a wait of ${wait}`,
+			setup,
+			drops: [],
+			ticks: 700,
+			keys: (tick: number): Keys => ({
+				down: tick === 10 + wait ? "pressed" : tick > 10 + wait ? "held" : null,
+			}),
+		})),
+	),
+	{
+		name: "chain, next piece dropped during the hop",
+		setup: "chain",
+		drops: [30, 90],
+		ticks: 300,
+	},
+	{
+		name: "bridge, next piece dropped during the fall",
+		setup: "bridge",
+		drops: [30, 140],
+		ticks: 320,
+	},
+	{
+		name: "extreme settings: a clear with no hold, no hop",
+		setup: "chain",
+		drops: [30],
+		ticks: 300,
+		motion: { clearHop: 60, clearGo: 100 },
+	},
+	{
+		name: "extreme settings: a hard drop with no time down",
+		setup: "two lines apart",
+		drops: [30, 100],
+		ticks: 260,
+		motion: { slamTime: 0 },
+	},
+	{
+		name: "extreme settings: squares go at the start",
+		setup: "four lines",
+		drops: [30],
+		ticks: 260,
+		motion: { clearGo: 50, slamTime: 0 },
+	},
 ];
