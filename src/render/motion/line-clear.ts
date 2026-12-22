@@ -159,6 +159,19 @@ function wobble(done: number, { motion }: Config): number {
 	return swing(squeeze, 1, (done - IN) / (WIDE - IN));
 }
 
+/**
+ * How long a piece that came down on its own takes to settle into its cell
+ * before the wobble starts: its glide, and a few smoothing times. A hard drop
+ * and a piece that was already down have none.
+ */
+function settleOf(
+	fell: boolean,
+	stepMs: number,
+	motion: Config["motion"],
+): number {
+	return fell ? glideLength(stepMs, motion) + 3 * motion.smoothing.value : 0;
+}
+
 /** A longer fall takes longer, as a falling thing's does: the time grows with
  * the square root of the rows (designer, 2026-12-21: two rows went too fast). */
 function fallTimeOf(rows: number, motion: Config["motion"]): number {
@@ -196,7 +209,8 @@ function stageLengths(
 export function latestInflateMs(config: Config, stepMs: number): number {
 	const { motion } = config;
 	const at = motion.clearWobble.value * IN;
-	const settle = glideLength(stepMs, motion) + 3 * motion.smoothing.value;
+	// The longest it can be, so for a piece that fell: settleOf(true, ...).
+	const settle = settleOf(true, stepMs, motion);
 	return at + Math.max(motion.slamTime.value, settle);
 }
 
@@ -735,9 +749,7 @@ export class LineClear {
 		// A hard drop comes down first, then the wobble starts.
 		if (this.slam > 0) return motion.slamTime.value + at;
 		const stepMs = rules.ticksPerRow * MS_PER_TICK;
-		const settle = this.fell
-			? glideLength(stepMs, motion) + 3 * motion.smoothing.value
-			: 0;
+		const settle = settleOf(this.fell, stepMs, motion);
 		// It has been down for `already` of that before it locked.
 		return Math.max(0, at + settle - this.already);
 	}
@@ -766,9 +778,7 @@ export class LineClear {
 		const length = motion.clearWobble.value;
 		// The wobble starts once the piece is in its cell.
 		const stepMs = game.rules.ticksPerRow * MS_PER_TICK;
-		const settle = this.fell
-			? glideLength(stepMs, motion) + 3 * motion.smoothing.value
-			: 0;
+		const settle = settleOf(this.fell, stepMs, motion);
 
 		if (this.steps.length === 0) {
 			// Down on its line and not locked yet: it wobbles already.
