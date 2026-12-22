@@ -159,6 +159,36 @@ function wobble(done: number, { motion }: Config): number {
 	return swing(squeeze, 1, (done - IN) / (WIDE - IN));
 }
 
+/** A longer fall takes longer, as a falling thing's does: the time grows with
+ * the square root of the rows (designer, 2026-12-21: two rows went too fast). */
+function fallTimeOf(rows: number, motion: Config["motion"]): number {
+	return motion.clearFallTime.value * Math.sqrt(Math.max(1, rows));
+}
+
+/**
+ * How long each stage of a line clear lasts, in ms, and where the stages of the
+ * next line of a chain start. `length` is the landed piece's wobble; `fallRows`
+ * the most rows any square falls.
+ */
+function stageLengths(
+	motion: Config["motion"],
+	length: number,
+	fallRows: number,
+) {
+	// A later line of a chain has no landing: it starts as it stretches out.
+	const later = length * IN;
+	const pop = motion.clearTime.value;
+	const fall = fallTimeOf(fallRows, motion);
+	const land = motion.squishTime.value;
+	// The squares start to go while the piece is still squashing.
+	const go = (length * motion.clearGo.value) / PERCENT;
+	// The fall waits until every piece has finished its hop.
+	const spreadMs = (motion.clearSpread.value / PERCENT) * pop;
+	const hold = Math.max(0, spreadMs + motion.clearHop.value - pop);
+	const first = go + pop + hold + fall;
+	return { go, pop, hold, fall, land, first, later, each: first - later };
+}
+
 /**
  * The latest the landed piece starts to inflate after the lock, for any line:
  * a hard drop's fall, or a glide down to its line, whichever is longer.
@@ -806,26 +836,12 @@ export class LineClear {
 			}
 			ms -= settle;
 		}
-		// A later line of a chain has no landing: it starts as it stretches out.
-		const later = length * IN;
-
-		const pop = motion.clearTime.value;
-		// A longer fall takes longer, as a falling thing's does: the time grows with
-		// the square root of the rows (designer, 2026-12-21: two rows went too fast).
-		const fallOf = (rows: number): number =>
-			motion.clearFallTime.value * Math.sqrt(Math.max(1, rows));
-		const fall = fallOf(
+		const { go, pop, hold, land, first, later, each } = stageLengths(
+			motion,
+			length,
 			Math.max(1, ...this.steps.flatMap(({ falls }) => falls)),
 		);
-		const land = motion.squishTime.value;
-		// The squares start to go while the piece is still squashing.
-		const go = (length * motion.clearGo.value) / PERCENT;
-		// The fall waits until every piece has finished its hop.
-		const spreadMs = (motion.clearSpread.value / PERCENT) * pop;
-		const hold = Math.max(0, spreadMs + motion.clearHop.value - pop);
-		const first = go + pop + hold + fall;
-
-		const each = first - later;
+		const fallOf = (rows: number): number => fallTimeOf(rows, motion);
 		const count = this.steps.length;
 		const index =
 			ms < first ? 0 : Math.min(count - 1, 1 + Math.floor((ms - first) / each));
