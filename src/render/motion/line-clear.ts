@@ -172,6 +172,41 @@ function settleOf(
 	return fell ? glideLength(stepMs, motion) + 3 * motion.smoothing.value : 0;
 }
 
+/**
+ * The last stage of a step: what is left falls, stretched by its speed, then
+ * squashes as it lands. `at` is the time since the fall began.
+ */
+function fallGives(
+	bodies: readonly Body[],
+	step: Clear,
+	at: number,
+	land: number,
+	config: Config,
+): Give[] {
+	const { motion } = config;
+	return bodies.map((body, i) => {
+		const rows = step.falls[i] ?? 0;
+		const mine = fallTimeOf(rows, motion);
+		if (at < mine) {
+			// Stretched by its speed on the way down, most near the end, and back to
+			// its shape as it lands.
+			const run = at / mine;
+			const stretch = fallStretch(
+				run,
+				motion.clearFallStretch.value / PERCENT,
+				FALL_PEAK,
+			);
+			return {
+				sink: -rows * fallLeft(run),
+				squash: rows > 0 ? -stretch : 0,
+			};
+		}
+		if (rows === 0) return STILL;
+		const size = stepSquish(at - mine, land, body, config);
+		return { sink: 0, squash: 1 - size.height };
+	});
+}
+
 /** A longer fall takes longer, as a falling thing's does: the time grows with
  * the square root of the rows (designer, 2026-12-21: two rows went too fast). */
 function fallTimeOf(rows: number, motion: Config["motion"]): number {
@@ -851,7 +886,6 @@ export class LineClear {
 			length,
 			Math.max(1, ...this.steps.flatMap(({ falls }) => falls)),
 		);
-		const fallOf = (rows: number): number => fallTimeOf(rows, motion);
 		const count = this.steps.length;
 		const index =
 			ms < first ? 0 : Math.min(count - 1, 1 + Math.floor((ms - first) / each));
@@ -925,28 +959,7 @@ export class LineClear {
 		}
 		at -= hold;
 		const bodies = this.fallen(index, step);
-		const gives = bodies.map((body, i) => {
-			const rows = step.falls[i] ?? 0;
-			const mine = fallOf(rows);
-			if (at < mine) {
-				// Stretched by its speed on the way down, most near the end, and back to
-				// its shape as it lands.
-				const run = at / mine;
-				const stretch = fallStretch(
-					run,
-					motion.clearFallStretch.value / PERCENT,
-					FALL_PEAK,
-				);
-				return {
-					sink: -rows * fallLeft(run),
-					squash: rows > 0 ? -stretch : 0,
-				};
-			}
-			if (rows === 0) return STILL;
-			const size = stepSquish(at - mine, land, body, config);
-			return { sink: 0, squash: 1 - size.height };
-		});
-		return this.plain(bodies, gives);
+		return this.plain(bodies, fallGives(bodies, step, at, land, config));
 	}
 
 	private plain(bodies: readonly Body[], gives: readonly Give[]): ClearDrawn {

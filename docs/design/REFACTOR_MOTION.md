@@ -90,3 +90,8 @@ A generic `stageAt`, any change to the chain's overlap math, the waiting path's 
 ### At the end
 
 `npm run test:browser`, and the designer tries `?test=bridge`, `?test=chain`, `?test=four-lines`, `?test=two-lines-apart`.
+
+
+### Step 5 result (2026-12-22)
+
+Done as 5.0 to 5.3 on `refactor-motion`: 23 new golden scenes for missed branches; `stageLengths`, `settleOf` and `fallGives` in `line-clear.ts`. After each sub-step the numbers of every scene, at random frame times, were identical to full precision before and after, and the old snapshots did not change. Not done on purpose: a generic stage walker and any change to the chain overlap.
