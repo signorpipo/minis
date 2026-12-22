@@ -3,7 +3,7 @@ import { build, type PreviewServer, preview } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { config } from "../../src/config";
 import { layoutBoard } from "../../src/render/minimal/layout";
-import { holdGameTime } from "./game-time";
+import { holdGameTime, pressPlay } from "./game-time";
 
 // Designer, 2026-12-17: the text over the board, "especially the number", looked blurry.
 // Each text's own picture must be on screen pixel for pixel, not smeared between two.
@@ -76,6 +76,7 @@ describe.each([1, 1.25, 1.5, 2])("at pixel ratio %s", (ratio) => {
 				}
 			});
 			await page.goto(server.resolvedUrls?.local[0] ?? "");
+			await pressPlay(page);
 			await page.locator("canvas").waitFor();
 			await page.waitForTimeout(100);
 			const screen = await page.evaluate(

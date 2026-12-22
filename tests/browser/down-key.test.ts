@@ -3,7 +3,7 @@ import { build, type PreviewServer, preview } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { config } from "../../src/config";
 import { layoutBoard } from "../../src/render/minimal/layout";
-import { holdGameTime, playGameTime } from "./game-time";
+import { holdGameTime, playGameTime, pressPlay } from "./game-time";
 
 // The down key in the built game, also after the mouse used the panel (#21).
 const OUT_DIR = "node_modules/.cache/minis-browser-keys";
@@ -36,8 +36,9 @@ describe.each(["chrome", "msedge"])("in %s", (channel) => {
 				const page = await browser.newPage({ viewport: SIZE });
 				await holdGameTime(page);
 				await page.goto(server.resolvedUrls?.local[0] ?? "");
+				await pressPlay(page);
 				await page.locator("canvas").waitFor();
-				await playGameTime(page, 500);
+				await playGameTime(page, 3000, 20); // the start wait and the first piece's entry
 
 				const row = page.locator(".debug-panel label").nth(1);
 				if (clicked !== "nothing") {

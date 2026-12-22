@@ -3,7 +3,7 @@ import { build, type PreviewServer, preview } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { config } from "../../src/config";
 import { layoutBoard } from "../../src/render/minimal/layout";
-import { holdGameTime, playGameTime } from "./game-time";
+import { holdGameTime, playGameTime, pressPlay } from "./game-time";
 
 const OUT_DIR = "node_modules/.cache/minis-browser-panel";
 let server: PreviewServer;
@@ -49,8 +49,9 @@ describe.each(["no-preference", "reduce"] as const)(
 				const page = await browser.newPage({ reducedMotion });
 				await holdGameTime(page); // so only the slider can change the picture
 				await page.goto(server.resolvedUrls?.local[0] ?? "");
+				await pressPlay(page);
 				await page.locator("canvas").waitFor();
-				await playGameTime(page, 500); // so a piece has fallen in
+				await playGameTime(page, 3000, 20); // so a piece has fallen in
 				const panel = page.locator(".debug-panel");
 				const tab = page.locator(".debug-tab");
 				expect(await panel.isHidden()).toBe(true);
@@ -113,7 +114,8 @@ describe.each(["no-preference", "reduce"] as const)(
 				// The same gap as the tab has to the board, wherever it opens.
 				for (const [width, height, beside] of [
 					[1920, 1080, true],
-					[1024, 768, true],
+					[1280, 960, true],
+					[1024, 768, false], // the board is smaller since the readouts: no room beside
 					[800, 809, false], // not room for all of it: it doesn't shrink
 					[640, 480, false],
 					[375, 600, false],
@@ -144,7 +146,7 @@ describe.each(["no-preference", "reduce"] as const)(
 				// Narrowing the window, it never gets narrower to stay outside.
 				const sides = new Set<boolean>();
 				const widths: number[] = [];
-				for (let width = 900; width >= 500; width -= 10) {
+				for (let width = 1200; width >= 500; width -= 10) {
 					await page.setViewportSize({ width, height: 809 });
 					await page.evaluate(() => new Promise(requestAnimationFrame));
 					const sliding = await moving(page, ".debug-panel");
@@ -174,7 +176,7 @@ describe.each(["no-preference", "reduce"] as const)(
 				await panel.getByRole("button", { name: "Board" }).click();
 				await atRest(page);
 				const wide = await page.screenshot();
-				await panel.locator("input[max='20']").fill("3");
+				await panel.getByRole("slider", { name: "Rows" }).fill("3");
 				await playGameTime(page, 6000);
 				expect((await page.screenshot()).equals(wide)).toBe(false);
 				expect(errors).toEqual([]);
