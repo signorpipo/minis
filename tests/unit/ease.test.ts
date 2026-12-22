@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
 	bell,
+	between,
 	clamp01,
 	cosine,
 	cosineBack,
+	sineIn,
 	towards,
 } from "../../src/render/motion/ease";
 
