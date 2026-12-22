@@ -121,12 +121,13 @@ async function start(): Promise<void> {
 		new URLSearchParams(window.location.search).get("test"),
 	);
 	const setup = (): TestSetup => SETUPS[setupAt] as TestSetup;
-	// A small label on the test boards: which setup, and the keys (not in the game).
+	// A small label on the test boards: which setup, on the row of Best, at the
+	// right (not in the game).
 	const testLabel = document.createElement("div");
 	testLabel.style.cssText =
-		"position:fixed;left:8px;bottom:8px;padding:4px 8px;font:12px sans-serif;background:#fffc;border-radius:6px;pointer-events:none;z-index:5";
+		"position:fixed;font:14px sans-serif;color:#888;transform:translate(-100%,-50%);pointer-events:none;z-index:5";
 	const labelSetup = (): void => {
-		testLabel.textContent = `${setupAt + 1}/${SETUPS.length} ${setup().name}  |  R next, T again, Q slow`;
+		testLabel.textContent = `${setupAt + 1} / ${SETUPS.length}`;
 	};
 	if (testRows) {
 		labelSetup();
@@ -394,6 +395,9 @@ async function start(): Promise<void> {
 			next: previewCells(),
 		};
 		readouts.redraw(layout, current, theme(), values, pixelRatio());
+		const { footer } = layout;
+		testLabel.style.left = `${footer.x + footer.width - current.ui.readoutInset.value * layout.uiScale}px`;
+		testLabel.style.top = `${footer.y + footer.height / 2}px`;
 	};
 
 	const redraw = (): void => {
