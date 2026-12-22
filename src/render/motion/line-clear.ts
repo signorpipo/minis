@@ -8,7 +8,7 @@ import {
 } from "../../core/game";
 import type { Cell } from "../../core/pieces";
 import type { Ties, Vanishing } from "../minimal/vanish-view";
-import { clamp01, cosine, MS_PER_TICK } from "./ease";
+import { bell, between, clamp01, MS_PER_TICK, sineIn } from "./ease";
 import { fallPose } from "./fall-pose";
 import { glideLength } from "./glide";
 import { type Jelly, jelly } from "./jelly";
@@ -126,7 +126,7 @@ function arriving(
 
 /** From one value to another, starting and ending slowly. */
 function swing(from: number, to: number, done: number): number {
-	return from + (to - from) * cosine(clamp01(done));
+	return between(from, to, clamp01(done));
 }
 
 // When the wobble turns, as shares of its time.
@@ -155,7 +155,7 @@ function wobble(done: number, { motion }: Config): number {
 	const squeeze = -motion.clearIn.value / PERCENT;
 	if (done <= 0) return 0;
 	// Fast into the hit, as a landing is.
-	if (done < OUT) return hit * Math.sin((Math.PI * done) / (2 * OUT));
+	if (done < OUT) return hit * sineIn(done / OUT);
 	if (done < IN) return swing(hit, squeeze, (done - OUT) / (IN - OUT));
 	return swing(squeeze, 1, (done - IN) / (WIDE - IN));
 }
@@ -385,7 +385,7 @@ function carried(step: Clear, gives: readonly Give[]): Give[] {
  * The piece that landed squashes alone: out as it hits, squeezed in, and out
  * again, still one piece. Everything else stays as it is.
  */
-function squashed(
+function squashLanded(
 	board: readonly Body[],
 	step: Clear,
 	landed: Body | undefined,
@@ -445,12 +445,12 @@ function hopAt(config: Config, ms: number): { lift: number; squash: number } {
 	if (ms < up)
 		return {
 			lift: lift * swing(0, 1, ms / up),
-			squash: -lifting * Math.sin((Math.PI * ms) / up),
+			squash: -lifting * bell(ms / up),
 		};
 	const back = (ms - up) / (hop - up);
 	return {
 		lift: lift * (1 - swing(0, 1, back)),
-		squash: lifting * Math.sin(Math.PI * back),
+		squash: lifting * bell(back),
 	};
 }
 
@@ -604,7 +604,7 @@ export function popped(
 		const bulge = swell * (1 - joined);
 		const scale =
 			d < at
-				? 1 + bulge * Math.sin((Math.PI * d) / (2 * at))
+				? 1 + bulge * sineIn(d / at)
 				: (1 + bulge) * (1 - ((d - at) / (1 - at)) ** 2);
 		// Each turns its own way, by its own amount.
 		const way = chance(cell.x, cell.y, salt + 1) < 0.5 ? -1 : 1;
@@ -758,7 +758,7 @@ export class LineClear {
 			const drawn =
 				touched < settle
 					? arriving(board, touched, stepMs, config, game.rules.rows)
-					: squashed(
+					: squashLanded(
 							board,
 							step,
 							piece,
@@ -849,7 +849,7 @@ export class LineClear {
 				this.slam > 0
 					? -1
 					: at + (this.fell ? settle - glideLength(stepMs, motion) : 0);
-			const drawn = squashed(
+			const drawn = squashLanded(
 				board,
 				step,
 				landed,
@@ -907,8 +907,7 @@ export class LineClear {
 				// its shape as it lands.
 				const run = at / mine;
 				const stretch =
-					(motion.clearFallStretch.value / PERCENT) *
-					Math.sin(Math.PI * run ** FALL_PEAK);
+					(motion.clearFallStretch.value / PERCENT) * bell(run ** FALL_PEAK);
 				return {
 					sink: -rows * (1 - run ** 2),
 					squash: rows > 0 ? -stretch : 0,

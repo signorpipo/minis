@@ -31,3 +31,17 @@ describe("ease", () => {
 		expect(towards(5, 0)).toBe(1);
 	});
 });
+
+describe("between and sineIn", () => {
+	it("between goes from one value to another along cosine, without clamping", () => {
+		expect(between(10, 20, 0)).toBeCloseTo(10);
+		expect(between(10, 20, 0.5)).toBeCloseTo(15);
+		expect(between(10, 20, 1)).toBeCloseTo(20);
+		expect(between(10, 20, 2)).toBeCloseTo(10);
+	});
+	it("sineIn is fast at the start and still at the end", () => {
+		expect(sineIn(0)).toBeCloseTo(0);
+		expect(sineIn(1)).toBeCloseTo(1);
+		expect(sineIn(0.1)).toBeGreaterThan(0.1);
+	});
+});

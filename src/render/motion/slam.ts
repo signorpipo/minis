@@ -1,7 +1,7 @@
 import type { Config } from "../../config";
 import type { Game } from "../../core/game";
 import type { Cell } from "../../core/pieces";
-import { MS_PER_TICK } from "./ease";
+import { bell, MS_PER_TICK } from "./ease";
 import { type Give, reaction } from "./reaction";
 import { pressStrength, stepSquish } from "./squish";
 
@@ -88,7 +88,7 @@ export class Slam {
 			const tall = Math.max(...ys) - Math.min(...ys) + 1 - gap;
 			// It reaches back no further than where it set off.
 			const stretch = Math.min(
-				(motion.slamStretch.value / PERCENT) * Math.sin(Math.PI * done),
+				(motion.slamStretch.value / PERCENT) * bell(done),
 				(this.rows - lift) / tall,
 			);
 			return {

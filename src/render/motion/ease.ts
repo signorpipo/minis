@@ -13,6 +13,16 @@ export function cosine(done: number): number {
 	return (1 - Math.cos(Math.PI * done)) / 2;
 }
 
+/** From one value to another along `cosine`. Does not clamp. */
+export function between(from: number, to: number, done: number): number {
+	return from + (to - from) * cosine(done);
+}
+
+/** The first quarter of a sine: 0 to 1, fast at the start, no speed at the end. */
+export function sineIn(done: number): number {
+	return Math.sin((Math.PI * done) / 2);
+}
+
 /** The mirror of `cosine`: 1 to 0, gentle at both ends. Does not clamp. */
 export function cosineBack(done: number): number {
 	return (1 + Math.cos(Math.PI * done)) / 2;
