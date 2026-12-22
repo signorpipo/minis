@@ -19,7 +19,9 @@ import { PieceMotion } from "../render/motion/piece-motion";
 import { Settling } from "../render/motion/settling";
 import { Slam } from "../render/motion/slam";
 import { FixedStep, StartUp } from "./fixed-step";
+import { Flow } from "./flow";
 import { SAMPLE_READOUTS } from "./sample-readouts";
+import { Screens } from "./screens";
 import { StartAgain } from "./start-again";
 import {
 	SETUPS,
@@ -230,6 +232,9 @@ async function start(): Promise<void> {
 					{ title: "Slow motion (hold Q)", rows: [slowing] },
 				]);
 
+	// The game waits on the start screen, and while P holds it.
+	const flow = new Flow();
+	const screens = new Screens(flow, () => keys.releaseAll());
 	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
 	let motion = new PieceMotion(game);
 	let injection = new Injection(game);
@@ -380,6 +385,7 @@ async function start(): Promise<void> {
 		movePiece(0);
 		drawReadouts();
 		tab?.redraw(layout, current, theme());
+		screens.paint(current, theme());
 		app.render();
 	};
 
@@ -410,6 +416,12 @@ async function start(): Promise<void> {
 	redraw();
 
 	app.ticker.add((ticker) => {
+		if (keys.pause()) {
+			flow.togglePause();
+			keys.releaseAll(); // a held key would be stuck on after the pause
+			screens.update();
+		}
+		if (!flow.running) return; // frozen: the picture and the clock
 		if (testRows && keys.nextSetup()) nextSetup();
 		if (testRows && keys.restartSetup()) {
 			emptyFor = 0;
