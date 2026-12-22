@@ -135,3 +135,19 @@ test("Q is slow motion for as long as it is held, and no game key", () => {
 	send("blur");
 	expect(keys.slowMotion()).toBe(false);
 });
+
+test("P is read once, and key repeat is ignored", () => {
+	const { keys, send } = setup();
+	expect(keys.pause()).toBe(false);
+	send("keydown", { code: "KeyP" });
+	send("keydown", { code: "KeyP", repeat: true });
+	expect(keys.pause()).toBe(true);
+	expect(keys.pause()).toBe(false);
+});
+
+test("releaseAll lets go of held keys", () => {
+	const { keys, send } = setup();
+	send("keydown", { code: "ArrowLeft" });
+	keys.releaseAll();
+	expect(keys.heldSide()).toBe(0);
+});
