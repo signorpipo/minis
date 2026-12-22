@@ -198,6 +198,27 @@ const RIGHT: readonly Tile[] = [
 	], // a J
 ];
 
+/** Cells split into pieces whose cells touch by a side. */
+function apart(cells: readonly Cell[]): Cell[][] {
+	const pieces: Cell[][] = [];
+	const left = [...cells];
+	while (left.length > 0) {
+		const piece = [left.pop() as Cell];
+		for (let i = 0; i < piece.length; i++) {
+			const at = piece[i] as Cell;
+			for (let j = left.length - 1; j >= 0; j--) {
+				const next = left[j] as Cell;
+				if (Math.abs(next.x - at.x) + Math.abs(next.y - at.y) === 1) {
+					piece.push(next);
+					left.splice(j, 1);
+				}
+			}
+		}
+		pieces.push(piece);
+	}
+	return pieces;
+}
+
 /**
  * T, Z and other pieces at both sides (designer, 2026-12-21), for a board
  * the setup's columns wide and at least four rows high.
@@ -251,7 +272,12 @@ export function withTestTetrominoes(game: Game, extra: Floor = "none"): Game {
 	const bodies = [
 		...(extra === "wall"
 			? []
-			: LEFT.map((tile) => place(tile, false).filter((c) => !missing(c)))),
+			: LEFT.flatMap((tile) => {
+					const kept = place(tile, false).filter((c) => !missing(c));
+					// In the chain board the cut L leaves a pair on the floor and one
+					// cell high above: two pieces, not one that is not connected.
+					return extra === "hole" ? apart(kept) : [kept];
+				})),
 		...RIGHT.map((tile) => place(tile, true)),
 		// For a Z: one cell on the floor beside the left block, so the Z's top-left
 		// end hangs over it and its lower pair fills the two floor cells left.

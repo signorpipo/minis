@@ -359,3 +359,32 @@ test("an address names a setup: ?test=bridge", async () => {
 	for (const [i, setup] of SETUPS.entries())
 		expect(setupIndex(setupSlug(setup))).toBe(i);
 });
+
+test("the chain board: the cell above the hole is a piece of its own, not joined to the pair under it", () => {
+	const setup = SETUPS.find(({ name }) => name === "chain");
+	if (!setup) throw new Error("no chain setup");
+	const game = withTestTetrominoes(
+		startGame(
+			{
+				columns: O_COLUMNS,
+				rows: TEST_ROWS,
+				ticksPerRow: 48,
+				softDrop: 20,
+				hiddenRows: 2,
+				maxLifts: 15,
+			},
+			["O"],
+		),
+		setup.floor,
+	);
+	const floor = TEST_ROWS - 1;
+	const pair = game.bodies.find((body) =>
+		body.some(({ x, y }) => x === 2 && y === floor),
+	);
+	const single = game.bodies.find((body) =>
+		body.some(({ x, y }) => x === 2 && y === floor - 2),
+	);
+	expect(pair).toHaveLength(2);
+	expect(single).toHaveLength(1);
+	expect(pair).not.toBe(single);
+});
