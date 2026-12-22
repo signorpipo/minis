@@ -20,7 +20,7 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#37**
+Next number: **#38**
 
 ## Open
 
@@ -108,6 +108,12 @@ Next number: **#37**
   - 2026-12-17: Designer: **"I think I like it this way"**: test 1 is picked, the other two are deleted. Two changes: no more waiting once the pieces have stabilized, so **it already starts to animate then**, and **the fade starts at the board's top line**, not under the padding. Built.
   - 2026-12-17: Designer: **"Okay, it's mostly fine like this, so no need to work much on this for now, maybe later on."** The preview and the injection are accepted as they are. More polish only if they ask.
   - 2026-12-17: **End of session.** An audit (random keys, logic only) found #23 to #26, none fixed. It also showed that Claude's "you no longer steer it blind, only the first piece of a game still has to" was **wrong** (#25). Waiting on the designer: merging (#27), and hard drop with the wait before a lock (#28). Nothing after 0685320 is merged. Handoff rewritten in [docs/HANDOFF.md](docs/HANDOFF.md).
+
+### #37 · A landing's squash is cut short when the next piece lands soon after
+- **Type:** bug · **Status:** waiting on designer · **Opened:** 2026-12-22
+- **What:** The designer sees the pieces sometimes squash "very fast", mostly after a hard drop, sometimes after a normal one. Logic-only check (random play, about 950,000 frames): the pile's press falls by more than 30% in one frame 43 times, always within 40 ticks (about 0.67 s) of a lock. So when a new piece locks while the last landing's squash is still running, that squash is dropped at once instead of easing out. It is older than the refactor.
+- **Done when:** the old squash eases out (or carries on) when the next piece lands; a test that no frame drops the press by more than a small step.
+- **Notes:** Not fixed: asked the designer first. Not proved to be the only cause of what they saw.
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
