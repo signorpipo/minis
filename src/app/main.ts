@@ -423,14 +423,19 @@ async function start(): Promise<void> {
 		app.render();
 	};
 
-	const startOver = (): void => {
-		game = newGame(current);
+	// The six picture-side objects all start fresh with a new game.
+	const resetMotion = (): void => {
 		motion = new PieceMotion(game);
 		injection = new Injection(game);
 		slam = new Slam();
 		clearing = new LineClear();
 		settling = new Settling();
 		release = new Release();
+	};
+
+	const startOver = (): void => {
+		game = newGame(current);
+		resetMotion();
 		beginIntro();
 		redraw();
 	};
@@ -484,12 +489,7 @@ async function start(): Promise<void> {
 				// On the dev server it is the setup's board, not an empty one.
 				if (testRows) game = newGame(current);
 				emptyFor = 0;
-				motion = new PieceMotion(game);
-				injection = new Injection(game);
-				slam = new Slam();
-				clearing = new LineClear();
-				settling = new Settling();
-				release = new Release();
+				resetMotion();
 				beginIntro();
 				keys.newPressNeeded();
 				redraw();
