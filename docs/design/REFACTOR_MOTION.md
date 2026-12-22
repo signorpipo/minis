@@ -127,3 +127,16 @@ The 20 files of `src/render/motion/` moved into four folders with `git mv` (hist
 - 8.1 `app/debug-rows.ts`: the Debug panel's rows and one setter for all sliders (also the second half of #29).
 - 8.2 `app/test-mode.ts`: the test boards (`?test`, R, T), their label and the refill of the rows.
 - Checked: `npm run check` (2,345 tests, with new tests for both), 67 browser tests, and the preview (label 7/17 to 8/17 on R, title changes, board swaps).
+
+## Step 8.3 result (2026-12-22)
+
+The drawing left `main.ts`, in small commits on `refactor-draw`, merged into `main` with the designer's yes:
+- 1a `app/motion-set.ts`: the six picture-side objects in one holder, `reset(game)`.
+- 1b `MotionSet.tickInjection` and `MotionSet.tick`: two parts, because the test-board refill sits between them.
+- 1c `begin()` and `startOverTest()` replace copies of reset, intro and `emptyFor = 0`.
+- 2a, 2b `app/game-scene.ts`: `GameScene` holds `piled`, `previewed`, `layout` and the views; `movePiece` became `scene.move(frame)`, line for line, with a `Frame` (game, settings, theme, part, elapsedMs, lessMotion, waitedMs).
+- 3a, 3b `scene.drawReadouts` and `scene.redraw`. `main.ts` keeps the page, the canvas, the test label, the Debug tab, the start screen and `app.render()`.
+- `main.ts`: 523 lines at the start of step 8, 274 now; `game-scene.ts` 229.
+- Safety net: a one-off fixed-time screenshot script (724 pictures, byte-identical after every step; see HANDOFF.md section 10 and #41), plus `npm run check` (2,360 tests) and the 67 browser tests at the end of 2b and 3b. It does not reach the settling wiring.
+- Traps kept: `previewed` is never reset on a restart; the pile is compared by identity; the order inside `move` and `redraw` is fixed.
+

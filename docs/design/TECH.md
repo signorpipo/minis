@@ -72,13 +72,13 @@ src/
     rules     the approved values, and the trial changes on top
   render/   PixiJS scene; reads core state, never changes it
     minimal/  the prototype's minimal look
-    motion/   falling, landing, squish: plain functions of time, testable without drawing
+    motion/   plain functions of time, testable without drawing, in four folders: curves/ (ease, squish), fall/ (fall, glide, slam), piece/ (the held piece, injection, turns), clear/ (line clears)
     paper/    the layered-paper world: room, tank frame, pedestal, intakes, injector
     stickers/ pieces, eggs, labels, stamps: shapes, borders, shine, sticker actions
     minis/    the Minis: shapes, poses, signs, tags
   audio/    Web Audio wrapper and the generated sounds
   input/    keys and mouse → commands for core
-  app/      game loop, wiring, saving, screens
+  app/      the game loop and wiring (main.ts), the board's picture (game-scene.ts), the motion objects (motion-set.ts), the Debug rows (debug-rows.ts), the test boards (test-mode.ts), saving, screens
   debug/    tuning panel, stats, replay tools, test pages, the test bot (development and playtest builds)
 assets/     fonts; textures only if an artist provides them
 ```

@@ -20,7 +20,7 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#41**
+Next number: **#42**
 
 ## Open
 
@@ -258,6 +258,12 @@ Next number: **#41**
 - **What:** When the last piece ends the game (a full column, or the last clear on a stuck board), the game stops at once but its animation is still playing, and the restart comes one second after the lock, so it looks frozen and then restarts. Seen on `?test=tall-stub` (board 5) after several hard drops. Also on `refactor-motion`; not from the refactor.
 - **Done when:** the last clear finishes before the restart wait starts.
 - **Notes:** A fix exists on the branch `step6-parked` (commit `f8c784e`: `StartAgain` takes a `busy` flag, `LineClear.playing`), with a unit test. It was not tried in a browser by the designer and is parked with step 6 of #34. The last drop's own landing squash is not covered.
+
+### #41 · Keep the fixed-time screenshot check?
+- **Type:** task · **Status:** waiting on designer · **Opened:** 2026-12-22
+- **What:** For step 8.3 of #34 a one-off script (`tmp-shots.mjs`, git-excluded, outside the repo's history) took 724 screenshots with the game's clock frozen (test boards, hard drops, early drops, soft drop, Space tapping, slide, spin, pause, R, T, dark, reduced motion, a small window, the normal game). It caught a deliberate change (191 of 472 pictures) and repeats byte for byte. It would also guard later changes to `main.ts` and `game-scene.ts`, which no unit test can reach.
+- **Done when:** the designer decides: keep it as a real check (a script in `tests/`, run at check-ins, with the baselines stored or rebuilt from a chosen commit) or drop it.
+- **Notes:** It takes about 2.5 minutes, so it belongs at check-ins, not on every small feature. It does not reach the settling wiring or a single instant hard drop (see HANDOFF.md, section 7). Baselines were saved in `shots-a2`, `shots-soft-a` and `shots-tap-a` on the Desktop.
 
 ## Done
 

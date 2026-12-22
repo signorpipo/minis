@@ -1,20 +1,20 @@
 # Handoff: where the work stopped
 
-Rewritten 2026-12-21, at the end of the long session on feature 11 (line clears) and the piece entry. Earlier version: 2026-12-17.
+Rewritten 2026-12-22, at the end of the long session on the motion refactor (#34, steps 5 to 8.3) and the merge into `main`. Earlier versions: 2026-12-21 and 2026-12-17.
 It holds what the other docs don't, plus a map to them. It is a snapshot: **if it disagrees with [CLAUDE.md](../CLAUDE.md) or the design docs, they win.**
 
 ## 1. In one minute
 
-- **It plays:** pieces fall, move, turn, soft drop, hard drop (Space), land and pile up. Full lines clear and the pieces over them fall. The picture is plain-looking but heavily animated (squash, hop, pop of the squares, entry of the next piece).
-- **Not built:** landing grace, random piece order (feature 9 and 10), speed levels, start/pause/game over screens, sound, real Time and Best. Lines is real.
-- **`main` is at `bcc2c0b`. Everything later is only on `prototype-1`** (about 124 commits, head `04944af`). **There is no yes to merge it** (#27 is closed, but features 5 to 11 have not been approved for `main`). #31 and #33 stay open until the designer says the clear looks right.
-- **Work in progress: nothing uncommitted.** The working tree was clean at the end of the session.
+- **It plays:** a start screen with Play, pause with P, pieces fall, move, turn, soft drop, hard drop (Space), land and pile up. Full lines clear and the pieces over them fall. The picture is plain-looking but heavily animated (squash, hop, pop of the squares, entry of the next piece).
+- **Not built:** landing grace, random piece order (features 9 and 10), speed levels, game over screens, sound, real Time and Best. Lines is real. See PLAN.md.
+- **`main` is the base and holds everything** (head `8f962a6`, 2026-12-22). The designer said yes to merging `prototype-1` into it (175 commits). CLAUDE.md now says: short branches cut from `main`, merged only after the designer approves that piece. `prototype-1`, `refactor-motion` and `refactor-draw` are finished and inside `main`; not deleted yet (the question is open). `step6-parked` holds the #39 fix (`f8c784e`). `prototype-1-look` is old.
+- **Work in progress: nothing uncommitted.** One helper outside git: `tmp-shots.mjs` (see section 10) and its baselines on the Desktop.
 - No remote, nothing pushed, nothing published (#18).
 
 **Start the next session like this**
-1. Read this file, [ISSUES.md](../ISSUES.md) (#31, #33, #34) and [PLAN.md](design/PLAN.md) (feature 11 notes).
-2. Run `git status`, `git log --oneline -5` and `npm run check` (2,242 tests, about 10 s). Start the preview with the `minis` config (port 5173). The normal game is `http://localhost:5173/`. The line-clear test boards are on `http://localhost:5173/?test` (R = next setup, T = restart this one, Q = slow motion).
-3. Tell the designer in a few lines where things are, then wait. The designer's last open question: **start the motion refactor branch (#34)?** They said "that's fine" to closing the golden-test gaps and have not yet said to start the branch.
+1. Read this file and [ISSUES.md](../ISSUES.md) (#34 waiting for the designer's "it feels the same", #39, #41).
+2. Run `git status`, `git log --oneline -5` and `npm run check` (2,360 tests, about 6 s). `npm run test:browser` takes about 50 s (67 tests, installed Chrome). Start the preview with the `minis` config (port 5173): the normal game is `http://localhost:5173/`, the test boards are on `?test` (R = next setup, T = restart this one, Q = slow motion).
+3. Tell the designer in a few lines where things are, then wait. Their open questions are in section 12.
 
 ## 2. How the designer wants to work (learned the hard way)
 
@@ -33,6 +33,10 @@ The rules are in CLAUDE.md. These are the moments behind them.
 - **When a request is vague, say how you read it before building.** "Make the animation way faster" was read as the piece's entry and reverted: they meant that pieces still falling after a clear should hard-drop too. They explain it if asked.
 - **Give the reason in plain words and a picture; they said "explain with visuals and cards"** for the refactor.
 - They use they/them here: their pronouns haven't been stated.
+- **Small steps, a report after each, then wait for their "okay"** (2026-12-22): for the refactor they asked for one sub-step at a time, a report when it is built, then the first test, report, "okay", the next test, and so on. They ask "is it going to take much longer?" when a long run is silent: say a real time estimate, split long runs into parts so they can answer in between, and report the moment something finishes.
+- **A parked idea is not brought back:** "Do not bring back. Just do it as it was the first time": step 6 was proposed again and rebuilt fresh, with nothing cherry-picked from `step6-parked`.
+- **Say which branch you mean:** "merge" was first read as into `main`; they meant the prototype branch. Later they chose to merge everything into `main` and build the prototype from there.
+- **Show a thing in the side panel, not only a link:** open the game with `preview_start` and show the pane. Do not use the pane while they play (they once saw their board jump).
 
 ## 3. Where everything is written
 
@@ -51,52 +55,51 @@ The rules are in CLAUDE.md. These are the moments behind them.
 
 | File | What it does |
 |---|---|
-| `src/core/` | `pieces.ts` (the seven shapes, plus test-only `I3`, `Tdown`, `Ivert`), `game.ts` (`stepGame`; rules `lineWait`, `afterClear`, `spawnAbove`), `clear.ts` (full lines, cut bodies, fall), `turning.ts`. |
-| `src/config/` | One file per topic; every tunable value (about 90 for motion). |
-| `src/input/keys.ts` | Arrows, Z, Space, Q (slow motion), R and T (test boards only). |
-| `src/app/main.ts` | Wires it all. `testRows` (the test boards) is true only on the dev server with `?test`. |
-| `src/app/test-board.ts` | The test setups (`SETUPS`), `?test` only. Delete when the designer is done with them. |
-| `src/app/start-again.ts`, `fixed-step.ts` | Restart after a loss; the fixed-step clock and `StartUp` (waits 0.1 s, caps the first frames). |
-| `src/render/motion/line-clear.ts` | The whole line-clear picture (about 950 lines): wobble, pop, hop, fall. `Settling` (`settling.ts`) lets pieces still falling finish at hard-drop speed when the next piece locks. |
-| `src/render/motion/injection.ts` | The next piece's intro and entry (rise, go down, fly in; waits for the landed piece to inflate after a clear). |
-| `src/render/motion/slam.ts`, `piece-motion.ts`, `fall-pose.ts`, `squish.ts`, `swing.ts`, `run-stretch.ts` | Hard drop, the moving piece, landing, turns, run stretch. |
+| `src/core/` | The rules: `pieces.ts`, `game.ts` (`stepGame`; rules `lineWait`, `afterClear`, `spawnAbove`), `clear.ts`, `turning.ts`. |
+| `src/config/` | One file per topic; every tunable value. |
+| `src/input/keys.ts` | Arrows, Z, Space, Q (slow motion), P (pause), R and T (test boards only). |
+| `src/app/main.ts` (274 lines) | The shell: fonts, the PixiJS app, the game loop (ticker), restart, `begin()`/`startOver()`/`startOverTest()`, the rules setup `emptyGame`. |
+| `src/app/game-scene.ts` | **The board's picture** (`GameScene`): the views, what it last showed (`piled`, `previewed`, `layout`), `move(frame)`, `redraw(...)`, `drawReadouts`, `drawPile`, `drawPiece`. `Frame` is what one frame needs from outside. |
+| `src/app/motion-set.ts` | The six picture-side objects (`piece`, `injection`, `slam`, `clearing`, `settling`, `release`): `reset(game)` and a tick in two parts (the test-board refill sits between them). |
+| `src/app/debug-rows.ts` | The Debug panel's rows, one setter for every slider (`Tuning`). |
+| `src/app/test-mode.ts`, `test-board.ts` | The test boards (`?test`, R, T), their "N / 17" label and the refill. Dev server only. |
+| `src/app/start-again.ts`, `fixed-step.ts`, `flow.ts`, `screens.ts` | Restart after a loss; the fixed-step clock and `StartUp`; the start screen and pause. |
+| `src/render/motion/` | `curves/` (ease, jelly, squish, reaction), `fall/` (fall, fall-pose, glide, run-stretch, slam), `piece/` (piece-motion, swing, sideways, entry, injection, release, clearance), `clear/` (line-clear, clear-pop, clear-common, settling). |
 | `src/render/minimal/` | Board, pile, piece, readouts, fade masks (`BoardWindow`). |
-| `tests/unit/motion-golden.test.ts` + `motion-scenes.ts` | **The safety net for the refactor**: 28 scenes played through the motion code, every drawn number pinned in `__snapshots__`. |
+| `tests/unit/motion-golden.test.ts` + `motion-scenes.ts` | **The refactor's safety net**: 51 scenes through the motion code, every drawn number pinned in `__snapshots__`. |
 
 Both links (`/` and `/prototype`) still load the same `main.ts`.
 
-## 5. What the designer has approved, and what is just built
+## 5. What the designer has approved
 
-- Approved and merged earlier: features 1 to 4 and 7.
-- Built and liked while playing, **not approved for `main`**: features 5, 6, 8 (hard drop), 11 (lines clear), the injection, the whole line-clear look, the piece entry rework below.
-- Decisions of this session (details in PLAN.md, feature 11):
-  - A new piece enters with only its bottom row on the board and comes in as it falls (`spawnAbove`; modern games do it too).
-  - The first piece plays a whole intro after a 0.1 s wait; the restart after a loss goes through the same path.
-  - After a clear, the next piece starts to come in as the landed piece inflates, and falls later by `afterClear`.
-  - The soft fade at the top of the board is always on (they know it blurs a piece near the top; "we will take care of this later").
-  - A longer fall after a clear takes longer (square root of the rows). The designer said it "fits more".
-  - A piece that comes in already on its line squashes only after it is all in.
-  - Pieces still falling when the next piece hard-drops finish the fall at hard-drop speed. If the drop comes **earlier** (during the pop or the vanish), the pile still jumps to its end state: known, not done.
+- Approved and merged: features 1 to 4 and 7 earlier; then **everything on `prototype-1`, merged into `main` on 2026-12-22 with their yes** (features 5, 6, 8 hard drop, 11 line clears, the injection, the line-clear look, the piece entry rework, the whole refactor so far).
+- Not yet said: that the refactor **feels the same** as before (#34 stays open until they do), and that the line-clear look is right (#31, #33).
+- Decisions from earlier sessions (details in PLAN.md, feature 11): a new piece enters with only its bottom row on the board (`spawnAbove`); the first piece plays a whole intro after a 0.1 s wait; after a clear the next piece starts to come in as the landed piece inflates; the soft fade at the top is always on; a longer fall takes longer (square root of the rows); pieces still falling when the next piece hard-drops finish at hard-drop speed.
 
 ## 6. Lines in the docs that are ahead of the code
 
-- **CLAUDE.md:** "shows up in the debug panel by itself", and "about 10 s" for the browser tests (#30). Ask before rewording.
+- **CLAUDE.md:** "shows up in the debug panel by itself", and "about 10 s" for the browser tests (they take about 50 s; #30). Ask before rewording.
 - **TECH.md, "Tuning", "Tests", "Code layout", "Two games, always playable":** much of it is the destination, not built.
-- **ISSUES.md #31 and #33 notes** do not list everything above; PLAN.md feature 11 has the details.
 
 ## 7. Known problems and loose ends
 
-- **#23 to #26, #29:** as before (see ISSUES.md).
-- The pile jumps to its end state if the next piece hard-drops before the previous clear starts to fall (section 5).
-- A piece near the top of the board is a little faded, always (designer's choice for now).
-- The dev test boards: the full-board setups do not refill by themselves (they came back under the entering piece); press T.
-- The refactor idea (#34) was reviewed by an independent reviewer; its corrections are in the plan.
+- **#39:** the restart after game over cuts the last animation short (seen on `?test=tall-stub` after several hard drops). A fix exists on `step6-parked` (`f8c784e`: `StartAgain` takes a `busy` flag, `LineClear.playing`, a unit test), never tried in a browser by the designer. Do it as its own small branch from `main`.
+- **The screenshot check cannot see the settling wiring** (`settling.watch` and `settling.apply` in `GameScene.move`): removing either changed none of the 724 pictures. `Settling` itself is guarded by the golden tests.
+- **Still long:** `piece-motion.ts` (534 lines, #29) and `main.ts` (274: `emptyGame`, the loop, restart). Optional.
+- **The browser tests take about 50 s** because of browser × theme × pixel-ratio combinations (not duplicated tests). An optional trim to about 25 to 30 s (drop pixel ratios 1.25 and 1.75, Edge only in the graphics-reset test) was offered and not decided.
+- **The Debug panel's layout at small windows** was left on purpose: it is a debug tool.
+- A piece near the top of the board is a little faded, always (designer's choice for now). The full-board test setups do not refill by themselves; press T.
+- Closed in this stretch: #35, #36, #37, #38 (a mistake in the test board, not the game), #40 (the outdated falling browser test was removed).
+- **#23 to #26** as before (see ISSUES.md).
 
 ## 8. Possible next steps
 
-- **#34, share the motion code:** read [REFACTOR_MOTION.md](design/REFACTOR_MOTION.md) (the plan, reviewed and corrected). Five steps (curves, squash, fall, gives after a spike, timeline), each one commit on a **new branch `refactor-motion`** cut from `prototype-1`, each must leave the 28 golden scenes unchanged. Open decisions for the designer: keep the hard drop's and the clear's falls as two parameter sets (recommended) or make them one; all five steps or stop after three. A card version of the plan was shown in chat.
-- Or: update the PLAN.md and ISSUES.md notes, run the check-in (`npm run test:browser`, screenshots, fps), and ask the designer about the merge into `main`.
-- Then features 9 (landing grace), 10 (piece order), 12 (the picture catches up), 13 (replays).
+1. Ask the designer whether the refactor feels the same (play the boards, 7, 9 and 10 especially); if yes, close #34.
+2. **#39** as its own small branch from `main`.
+3. Decide #41: keep the fixed-time screenshot check as a real browser test (or as a script in `tests/`), or drop it.
+4. Optional tidy: `piece-motion.ts` by job, `emptyGame` and the loop out of `main.ts`.
+5. Delete the finished branches, if they agree.
+6. Then features 9 (landing grace), 10 (piece order), 12 (the picture catches up), 13 (replays). Run a check-in first (section 11).
 
 Load the skill for the work first (CLAUDE.md, "Skills").
 
@@ -149,18 +152,23 @@ Then remove the built page's script and stylesheet tags, put the CSS in a `<styl
 - **The preview pane can report about 31 fps falsely.** Show it and measure again, or use Playwright.
 - **`Breakout Orbit.html`** on the designer's Desktop is the look reference. Read only, never edit it (SHA-256 starts `cd16a1ac9a0abbde`).
 - **Only stop processes you started, by id.** An interrupted test run leaves Vitest and headless Chrome running.
-
+- **The dev server can serve a stale or half-written module after big edits or file moves** (2026-12-22: it froze the game with "pressStrength is not defined"; the code on disk was right). After moving or splitting files: `preview_stop`, `preview_start` the `minis` config, reload the page. The browser tests and the screenshot script use their own servers, so they cannot see this.
+- **The start screen covers the game:** browser tests and scripts press the Play button first (`pressPlay`). The test boards (`?test`, `?test=chain`, R, T) exist only on the dev server (`import.meta.hot`), not in builds.
+- **Old against new, exactly:** a `git worktree add ../tetris-base HEAD`, a junction for `node_modules` (`cmd //c "mklink /J ..\\tetris-base\\node_modules node_modules"`), the same one-off test in both, `cmp` the JSON. Remove the junction with `rmdir` before `git worktree remove`.
+- **Scripted moves and Biome's unsafe fix remove imports that are used later:** run `npx tsc --noEmit` after each, and look at the diff of any search-and-replace (one turned a comment "release.ts" into "set.release.ts").
+- **The fixed-time screenshot check (2026-12-22, one-off, not in the repo):** `tmp-shots.mjs` (git-excluded, on the Desktop of the repo folder) starts its own Vite server, freezes the game's clock (as `holdGameTime`), plays boards and takes 724 screenshots in three sets: all (472), soft drop (180, `soft`), Space tapping (72, `tap`). Two runs on the same code are byte-identical. It was proven to catch a change (a piece made twice as tall changed 191 of 472). **It does not reach the settling wiring** and a single instant hard drop. Baselines were in `shots-a2`, `shots-soft-a`, `shots-tap-a` on the Desktop. See #41.
 ## 11. Checked, and never checked
 
-- 2026-12-21: `npm run check` passes (2,242 tests). Many features were looked at in the preview (the pane's clock can be frozen: check with a real tab if timing matters).
-- **Not since the early merges:** `npm run test:browser`, the screenshot sweep (light and dark, small and 1080p), draw calls and fps, Edge by eye. All are due at the check-in before any merge.
+- 2026-12-22: `npm run check` passes (2,360 tests), `npm run test:browser` passes (67), the fixed-time screenshots are identical after every step of 8.3, the game was played on boards 1, 7, 8 and 9 in the preview.
+- **Not since the early merges:** the screenshot sweep (light and dark, small window and 1080p, both links), draw calls and fps, Edge by eye. All are due at the check-in before the next big piece of work.
 - **Never:** a weak laptop, Firefox and Safari, a screen reader, long-session memory, sound, play by anyone but the designer.
 
 ## 12. Waiting on the designer, and loose ends
 
-- The refactor branch (#34): go or not.
-- The merge of `prototype-1` into `main` (needs a full check-in first; no yes yet).
+- #34: does it feel the same? Then close it.
+- #39: go (own branch from `main`)?
+- #41: keep the screenshot check?
+- Delete `prototype-1`, `refactor-motion`, `refactor-draw`? (`step6-parked` stays until #39 is done.)
 - #28 the hard-drop question is answered by play (it is built), #30 two CLAUDE.md lines.
 - #5 rename the folder to `minis`, #6 the domain, #18 publishing ("decide later, publish nothing meanwhile").
 - Design questions: GAME_DESIGN.md, "Open questions".
-- The branch `prototype-1-look` is old and merged. It stays.
