@@ -1,3 +1,4 @@
+import type { Config } from "../config";
 import type { Game } from "../core/game";
 import { LineClear } from "../render/motion/clear/line-clear";
 import { Settling } from "../render/motion/clear/settling";
@@ -35,5 +36,27 @@ export class MotionSet {
 		this.clearing = new LineClear();
 		this.settling = new Settling();
 		this.release = new Release();
+	}
+
+	/**
+	 * First part of a tick: the next piece's way in. It sees the game as the
+	 * rules left it, before the test boards may put their rows back.
+	 */
+	tickInjection(before: Game, game: Game): void {
+		this.injection.tick(before, game);
+	}
+
+	/** Second part of a tick, with the game as it is now. The order matters. */
+	tick(
+		before: Game,
+		game: Game,
+		down: Parameters<PieceMotion["tick"]>[2],
+		held: Parameters<PieceMotion["tick"]>[3],
+		config: Config,
+	): void {
+		this.piece.tick(before, game, down, held, config);
+		this.slam.tick(game);
+		this.clearing.tick(before, game);
+		this.settling.tick(before, game);
 	}
 }

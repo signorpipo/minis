@@ -361,14 +361,11 @@ async function start(): Promise<void> {
 				break;
 			}
 			if (game.bodies !== before.bodies) keys.newPressNeeded();
-			set.injection.tick(before, game);
+			set.tickInjection(before, game);
 			// Once all are cleared and seen to fall, the test rows come back.
 			emptyFor = test.emptied(game) ? emptyFor + 1 : 0;
 			if (emptyFor === TICKS_PER_SECOND) game = test.refill(game);
-			set.piece.tick(before, game, down, keys.heldSide(), current);
-			set.slam.tick(game);
-			set.clearing.tick(before, game);
-			set.settling.tick(before, game);
+			set.tick(before, game, down, keys.heldSide(), current);
 		}
 		// The app draws every frame, so only what changed needs new shapes.
 		if (game.lines !== shown.lines) drawReadouts();
