@@ -274,9 +274,9 @@ export function withTestTetrominoes(game: Game, extra: Floor = "none"): Game {
 			? []
 			: LEFT.flatMap((tile) => {
 					const kept = place(tile, false).filter((c) => !missing(c));
-					// In the chain board the cut L leaves a pair on the floor and one
+					// In the chain and two-lines-apart boards the cut L leaves a pair on the floor and one
 					// cell high above: two pieces, not one that is not connected.
-					return extra === "hole" ? apart(kept) : [kept];
+					return extra === "hole" || extra === "split" ? apart(kept) : [kept];
 				})),
 		...RIGHT.map((tile) => place(tile, true)),
 		// For a Z: one cell on the floor beside the left block, so the Z's top-left

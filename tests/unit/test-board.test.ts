@@ -388,3 +388,40 @@ test("the chain board: the cell above the hole is a piece of its own, not joined
 	expect(single).toHaveLength(1);
 	expect(pair).not.toBe(single);
 });
+
+test("on every board, each piece's cells touch: no piece is joined across a gap", () => {
+	const broken: string[] = [];
+	for (const setup of SETUPS) {
+		const game = withTestTetrominoes(
+			startGame(
+				{
+					columns: setup.columns,
+					rows: TEST_ROWS,
+					ticksPerRow: 48,
+					softDrop: 20,
+					hiddenRows: 4,
+					maxLifts: 15,
+				},
+				[...setup.falling],
+			),
+			setup.floor,
+		);
+		for (const body of game.bodies) {
+			const seen = new Set([0]);
+			const queue = [0];
+			while (queue.length > 0) {
+				const at = body[queue.pop() as number];
+				body.forEach((cell, i) => {
+					const next = at && Math.abs(cell.x - at.x) + Math.abs(cell.y - at.y);
+					if (next === 1 && !seen.has(i)) {
+						seen.add(i);
+						queue.push(i);
+					}
+				});
+			}
+			if (seen.size !== body.length)
+				broken.push(`${setup.name}: ${JSON.stringify(body)}`);
+		}
+	}
+	expect(broken).toEqual([]);
+});

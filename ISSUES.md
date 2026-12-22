@@ -258,7 +258,7 @@ Next number: **#39**
 - **Type:** bug · **Status:** done · **Opened:** 2026-12-22 · **Closed:** 2026-12-22
 - **What:** On `?test=chain` after the hard drop the floating square dipped, a dot and bar hung in the hole, and cut cells rose. **Cause: the test board.** Cutting a cell out of the left L left one piece of three cells that do not touch (the pair on the floor and the cell above the hole), and the game treated it as one piece.
 - **Fix:** the chain board now has two pieces there, a pair and a single cell. A test checks it. Six golden scenes on the chain board changed on purpose (the board changed); nothing else did.
-- **Notes:** Two attempts to change the clear's ghost copy were reverted (they changed other boards). Other boards that cut a cell out of an L (`gap`, `split`) may also leave a disconnected piece: not checked.
+- **Notes:** Two attempts to change the clear's ghost copy were reverted (they changed other boards). A test now checks every piece of all 17 boards is connected. Only "two lines apart" (`split`) had the same fault; it is split into two pieces too, and its 12 golden scenes changed on purpose.
 
 ### #37 · A landing's squash is cut short when the next piece lands soon after
 - **Type:** bug · **Status:** done · **Opened:** 2026-12-22 · **Closed:** 2026-12-22

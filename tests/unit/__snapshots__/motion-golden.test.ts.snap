@@ -5053,21 +5053,21 @@ t24 | piece 0.001,1.016,0.983,0 | press 0 | wait 0,1,1 | in 1/-1 | gives
 t26 | piece 0,1.008,0.992,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t28 | piece 0,1.004,0.996,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t30 | piece 0,1.002,0.998,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
-t32 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 5.235,1,1.197 | clear 7b 0v 0j
-t34 | piece 0,0.998,1.002,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 1.833,1,1.15 | clear 7b 0v 0j
-t36 | piece 0,0.995,1.005,0 | press 0.34 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t38 | piece 0,0.99,1.01,0 | press 0.772 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t40 | piece 0,0.983,1.017,0 | press 0.988 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t42 | piece 0,0.975,1.025,0 | press 0.959 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t44 | piece 0,0.965,1.035,0 | press 0.777 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t46 | piece 0,0.953,1.047,0 | press 0.506 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t48 | piece 0,0.942,1.058,0 | press 0.233 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t50 | piece 0,0.93,1.07,0 | press 0.046 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t52 | piece 0,0.919,1.081,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t54 | piece 0,0.909,1.091,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t56 | piece 0,0.899,1.101,0 | press 0 | wait 0.078,0.961,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t58 | piece 0,0.892,1.108,0 | press 0 | wait 0.266,0.867,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t60 | piece 0,0.887,1.113,0 | press 0 | wait 0.488,0.756,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
+t32 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 5.235,1,1.197 | clear 8b 0v 0j
+t34 | piece 0,0.998,1.002,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 1.833,1,1.15 | clear 8b 0v 0j
+t36 | piece 0,0.995,1.005,0 | press 0.34 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t38 | piece 0,0.99,1.01,0 | press 0.772 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t40 | piece 0,0.983,1.017,0 | press 0.988 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t42 | piece 0,0.975,1.025,0 | press 0.959 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t44 | piece 0,0.965,1.035,0 | press 0.777 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t46 | piece 0,0.953,1.047,0 | press 0.506 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t48 | piece 0,0.942,1.058,0 | press 0.233 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t50 | piece 0,0.93,1.07,0 | press 0.046 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t52 | piece 0,0.919,1.081,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t54 | piece 0,0.909,1.091,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t56 | piece 0,0.899,1.101,0 | press 0 | wait 0.078,0.961,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t58 | piece 0,0.892,1.108,0 | press 0 | wait 0.266,0.867,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t60 | piece 0,0.887,1.113,0 | press 0 | wait 0.488,0.756,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
 t62 | piece 0,0.883,1.117,0 | press 1 | wait 0.654,0.673,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0.033:-0.016 0.033:-0.016 | clear 7b 14v 0j
 t64 | piece 0,0.883,1.117,0 | press 1 | wait 0.696,0.65,0.995 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0.046:-0.072 0.046:-0.072 | clear 7b 14v 0j
 t66 | piece 0,0.884,1.116,0 | press 1 | wait 0.574,0.65,0.82 | in 0/-1 | gives 0:0 0:0 0:0 0:-0.01 0:-0.003 0.028:-0.071 0.028:-0.071 | clear 7b 14v 0j
@@ -5156,19 +5156,19 @@ t24 | piece 0.001,1.012,0.987,0 | press 0 | wait 0,1,1 | in 1/-1 | gives
 t26 | piece 0,1.006,0.994,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t28 | piece 0,1.003,0.997,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t30 | piece 0,1.002,0.998,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
-t32 | piece 0,1,1,0 | press 0.39 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t34 | piece 0,0.998,1.002,0 | press 0.805 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t36 | piece 0,0.995,1.005,0 | press 0.995 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t38 | piece 0,0.989,1.011,0 | press 0.947 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t40 | piece 0,0.981,1.019,0 | press 0.752 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t42 | piece 0,0.971,1.029,0 | press 0.477 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t44 | piece 0,0.96,1.04,0 | press 0.209 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t46 | piece 0,0.948,1.052,0 | press 0.035 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t48 | piece 0,0.935,1.065,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t50 | piece 0,0.923,1.077,0 | press 0 | wait 0.002,0.999,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t52 | piece 0,0.912,1.088,0 | press 0 | wait 0.093,0.954,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t54 | piece 0,0.902,1.098,0 | press 0 | wait 0.288,0.856,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t56 | piece 0,0.893,1.107,0 | press 0 | wait 0.509,0.746,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
+t32 | piece 0,1,1,0 | press 0.39 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t34 | piece 0,0.998,1.002,0 | press 0.805 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t36 | piece 0,0.995,1.005,0 | press 0.995 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t38 | piece 0,0.989,1.011,0 | press 0.947 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t40 | piece 0,0.981,1.019,0 | press 0.752 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t42 | piece 0,0.971,1.029,0 | press 0.477 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t44 | piece 0,0.96,1.04,0 | press 0.209 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t46 | piece 0,0.948,1.052,0 | press 0.035 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t48 | piece 0,0.935,1.065,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t50 | piece 0,0.923,1.077,0 | press 0 | wait 0.002,0.999,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t52 | piece 0,0.912,1.088,0 | press 0 | wait 0.093,0.954,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t54 | piece 0,0.902,1.098,0 | press 0 | wait 0.288,0.856,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t56 | piece 0,0.893,1.107,0 | press 0 | wait 0.509,0.746,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
 t58 | piece 0,0.887,1.113,0 | press 1 | wait 0.665,0.668,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0.033:-0.023 0.033:-0.023 | clear 7b 14v 0j
 t60 | piece 0,0.884,1.116,0 | press 1 | wait 0.692,0.65,0.988 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0.006:-0.075 0.006:-0.075 | clear 7b 14v 0j
 t62 | piece 0,0.883,1.117,0 | press 1 | wait 0.554,0.65,0.792 | in 0/-1 | gives 0:0 0:0 0:0 -0.001:-0.017 0:-0.006 -0.068:-0.067 -0.068:-0.067 | clear 7b 14v 0j
@@ -8859,22 +8859,22 @@ t23 | piece 0.017,1.014,0.968,0 | press 0 | wait 0,1,1 | in 1/-1 | gives
 t25 | piece 0,1.011,0.989,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t27 | piece 0,1.005,0.995,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t29 | piece 0,1.003,0.997,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
-t31 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 6,1,1 | clear 7b 0v 0j
-t33 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 4.639,1,1.299 | clear 7b 0v 0j
-t35 | piece 0,0.998,1.002,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.558,1,1.045 | clear 7b 0v 0j
-t37 | piece 0,0.994,1.006,0 | press 0.463 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t39 | piece 0,0.989,1.011,0 | press 0.85 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t41 | piece 0,0.981,1.019,0 | press 1 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t43 | piece 0,0.972,1.028,0 | press 0.926 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t45 | piece 0,0.962,1.038,0 | press 0.714 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t47 | piece 0,0.951,1.049,0 | press 0.434 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t49 | piece 0,0.939,1.061,0 | press 0.175 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t51 | piece 0,0.927,1.073,0 | press 0.021 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t53 | piece 0,0.916,1.084,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t55 | piece 0,0.906,1.094,0 | press 0 | wait 0.007,0.997,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t57 | piece 0,0.897,1.103,0 | press 0 | wait 0.117,0.942,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t59 | piece 0,0.89,1.11,0 | press 0 | wait 0.322,0.839,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t61 | piece 0,0.886,1.114,0 | press 0 | wait 0.538,0.731,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
+t31 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 6,1,1 | clear 8b 0v 0j
+t33 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 4.639,1,1.299 | clear 8b 0v 0j
+t35 | piece 0,0.998,1.002,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.558,1,1.045 | clear 8b 0v 0j
+t37 | piece 0,0.994,1.006,0 | press 0.463 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t39 | piece 0,0.989,1.011,0 | press 0.85 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t41 | piece 0,0.981,1.019,0 | press 1 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t43 | piece 0,0.972,1.028,0 | press 0.926 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t45 | piece 0,0.962,1.038,0 | press 0.714 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t47 | piece 0,0.951,1.049,0 | press 0.434 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t49 | piece 0,0.939,1.061,0 | press 0.175 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t51 | piece 0,0.927,1.073,0 | press 0.021 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t53 | piece 0,0.916,1.084,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t55 | piece 0,0.906,1.094,0 | press 0 | wait 0.007,0.997,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t57 | piece 0,0.897,1.103,0 | press 0 | wait 0.117,0.942,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t59 | piece 0,0.89,1.11,0 | press 0 | wait 0.322,0.839,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t61 | piece 0,0.886,1.114,0 | press 0 | wait 0.538,0.731,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
 t63 | piece 0,0.883,1.117,0 | press 1 | wait 0.678,0.661,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0.034:-0.033 0.034:-0.033 | clear 7b 14v 0j
 t65 | piece 0,0.883,1.117,0 | press 1 | wait 0.681,0.65,0.973 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 -0.004:-0.078 -0.004:-0.078 | clear 7b 14v 0j
 t67 | piece 0,0.885,1.115,0 | press 1 | wait 0.522,0.65,0.745 | in 0/-1 | gives 0:0 0:0 0:0 -0.004:-0.028 -0.001:-0.009 -0.079:-0.06 -0.079:-0.06 | clear 7b 14v 0j
@@ -8963,21 +8963,21 @@ t24 | piece 0,0.998,1.002,0 | press 0 | wait 0,1,1 | in 1/-1 | gives
 t26 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t28 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t30 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
-t32 | piece 0,0.999,1.001,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 4.772,1,1.297 | clear 7b 0v 0j
-t34 | piece 0,0.996,1.004,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.827,1,1.067 | clear 7b 0v 0j
-t36 | piece 0,0.991,1.009,0 | press 0.439 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t38 | piece 0,0.983,1.017,0 | press 0.835 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t40 | piece 0,0.974,1.026,0 | press 0.999 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t42 | piece 0,0.963,1.037,0 | press 0.933 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t44 | piece 0,0.951,1.049,0 | press 0.727 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t46 | piece 0,0.939,1.061,0 | press 0.448 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t48 | piece 0,0.927,1.073,0 | press 0.186 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t50 | piece 0,0.915,1.085,0 | press 0.025 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t52 | piece 0,0.905,1.095,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t54 | piece 0,0.896,1.104,0 | press 0 | wait 0.005,0.998,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t56 | piece 0,0.888,1.112,0 | press 0 | wait 0.109,0.946,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t58 | piece 0,0.883,1.117,0 | press 0 | wait 0.311,0.845,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t60 | piece 0,0.881,1.119,0 | press 0 | wait 0.528,0.736,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
+t32 | piece 0,0.999,1.001,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 4.772,1,1.297 | clear 8b 0v 0j
+t34 | piece 0,0.996,1.004,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.827,1,1.067 | clear 8b 0v 0j
+t36 | piece 0,0.991,1.009,0 | press 0.439 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t38 | piece 0,0.983,1.017,0 | press 0.835 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t40 | piece 0,0.974,1.026,0 | press 0.999 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t42 | piece 0,0.963,1.037,0 | press 0.933 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t44 | piece 0,0.951,1.049,0 | press 0.727 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t46 | piece 0,0.939,1.061,0 | press 0.448 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t48 | piece 0,0.927,1.073,0 | press 0.186 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t50 | piece 0,0.915,1.085,0 | press 0.025 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t52 | piece 0,0.905,1.095,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t54 | piece 0,0.896,1.104,0 | press 0 | wait 0.005,0.998,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t56 | piece 0,0.888,1.112,0 | press 0 | wait 0.109,0.946,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t58 | piece 0,0.883,1.117,0 | press 0 | wait 0.311,0.845,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t60 | piece 0,0.881,1.119,0 | press 0 | wait 0.528,0.736,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
 t62 | piece 0,0.88,1.12,0 | press 1 | wait 0.674,0.663,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0.034:-0.03 0.034:-0.03 | clear 7b 14v 0j
 t64 | piece 0,0.883,1.117,0 | press 1 | wait 0.685,0.65,0.979 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:-0.077 0:-0.077 | clear 7b 14v 0j
 t66 | piece 0,0.887,1.113,0 | press 1 | wait 0.533,0.65,0.761 | in 0/-1 | gives 0:0 0:0 0:0 -0.003:-0.024 -0.001:-0.008 -0.075:-0.063 -0.075:-0.063 | clear 7b 14v 0j
@@ -9066,21 +9066,21 @@ t24 | piece 0.001,1.012,0.987,0 | press 0 | wait 0,1,1 | in 1/-1 | gives
 t26 | piece 0,1.006,0.994,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t28 | piece 0,1.003,0.997,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t30 | piece 0,1.002,0.998,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
-t32 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 5.235,1,1.197 | clear 7b 0v 0j
-t34 | piece 0,0.998,1.002,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 1.833,1,1.15 | clear 7b 0v 0j
-t36 | piece 0,0.995,1.005,0 | press 0.34 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t38 | piece 0,0.99,1.01,0 | press 0.772 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t40 | piece 0,0.983,1.017,0 | press 0.988 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t42 | piece 0,0.975,1.025,0 | press 0.959 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t44 | piece 0,0.965,1.035,0 | press 0.777 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t46 | piece 0,0.953,1.047,0 | press 0.506 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t48 | piece 0,0.942,1.058,0 | press 0.233 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t50 | piece 0,0.93,1.07,0 | press 0.046 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t52 | piece 0,0.919,1.081,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t54 | piece 0,0.909,1.091,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t56 | piece 0,0.899,1.101,0 | press 0 | wait 0.078,0.961,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t58 | piece 0,0.892,1.108,0 | press 0 | wait 0.266,0.867,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t60 | piece 0,0.887,1.113,0 | press 0 | wait 0.488,0.756,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
+t32 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 5.235,1,1.197 | clear 8b 0v 0j
+t34 | piece 0,0.998,1.002,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 1.833,1,1.15 | clear 8b 0v 0j
+t36 | piece 0,0.995,1.005,0 | press 0.34 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t38 | piece 0,0.99,1.01,0 | press 0.772 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t40 | piece 0,0.983,1.017,0 | press 0.988 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t42 | piece 0,0.975,1.025,0 | press 0.959 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t44 | piece 0,0.965,1.035,0 | press 0.777 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t46 | piece 0,0.953,1.047,0 | press 0.506 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t48 | piece 0,0.942,1.058,0 | press 0.233 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t50 | piece 0,0.93,1.07,0 | press 0.046 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t52 | piece 0,0.919,1.081,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t54 | piece 0,0.909,1.091,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t56 | piece 0,0.899,1.101,0 | press 0 | wait 0.078,0.961,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t58 | piece 0,0.892,1.108,0 | press 0 | wait 0.266,0.867,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t60 | piece 0,0.887,1.113,0 | press 0 | wait 0.488,0.756,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
 t62 | piece 0,0.883,1.117,0 | press 1 | wait 0.654,0.673,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0.032:-0.016 0.032:-0.016 | clear 7b 14v 0j
 t64 | piece 0,0.883,1.117,0 | press 1 | wait 0.696,0.65,0.995 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0.012:-0.072 0.012:-0.072 | clear 7b 14v 0j
 t66 | piece 0,0.884,1.116,0 | press 1 | wait 0.574,0.65,0.82 | in 0/-1 | gives 0:0 0:0 0:0 0:-0.01 0:-0.003 -0.06:-0.071 -0.06:-0.071 | clear 7b 14v 0j
@@ -9209,21 +9209,21 @@ t24 | piece 0.001,1.012,0.987,0 | press 0 | wait 0,1,1 | in 1/-1 | gives
 t26 | piece 0,1.006,0.994,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t28 | piece 0,1.003,0.997,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t30 | piece 0,1.002,0.998,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
-t32 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 5.235,1,1.197 | clear 7b 0v 0j
-t34 | piece 0,0.998,1.002,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 1.833,1,1.15 | clear 7b 0v 0j
-t36 | piece 0,0.995,1.005,0 | press 0.34 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t38 | piece 0,0.99,1.01,0 | press 0.772 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t40 | piece 0,0.983,1.017,0 | press 0.988 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t42 | piece 0,0.975,1.025,0 | press 0.959 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t44 | piece 0,0.965,1.035,0 | press 0.777 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t46 | piece 0,0.953,1.047,0 | press 0.506 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t48 | piece 0,0.942,1.058,0 | press 0.233 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t50 | piece 0,0.93,1.07,0 | press 0.046 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t52 | piece 0,0.919,1.081,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t54 | piece 0,0.909,1.091,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t56 | piece 0,0.899,1.101,0 | press 0 | wait 0.078,0.961,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t58 | piece 0,0.892,1.108,0 | press 0 | wait 0.266,0.867,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t60 | piece 0,0.887,1.113,0 | press 0 | wait 0.488,0.756,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
+t32 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 5.235,1,1.197 | clear 8b 0v 0j
+t34 | piece 0,0.998,1.002,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 1.833,1,1.15 | clear 8b 0v 0j
+t36 | piece 0,0.995,1.005,0 | press 0.34 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t38 | piece 0,0.99,1.01,0 | press 0.772 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t40 | piece 0,0.983,1.017,0 | press 0.988 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t42 | piece 0,0.975,1.025,0 | press 0.959 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t44 | piece 0,0.965,1.035,0 | press 0.777 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t46 | piece 0,0.953,1.047,0 | press 0.506 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t48 | piece 0,0.942,1.058,0 | press 0.233 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t50 | piece 0,0.93,1.07,0 | press 0.046 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t52 | piece 0,0.919,1.081,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t54 | piece 0,0.909,1.091,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t56 | piece 0,0.899,1.101,0 | press 0 | wait 0.078,0.961,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t58 | piece 0,0.892,1.108,0 | press 0 | wait 0.266,0.867,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t60 | piece 0,0.887,1.113,0 | press 0 | wait 0.488,0.756,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
 t62 | piece 0,0.883,1.117,0 | press 1 | wait 0.654,0.673,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0.032:-0.016 0.032:-0.016 | clear 7b 14v 0j
 t64 | piece 0,1,1,0 | press 0 | wait 0.041,0.98,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0.037:0.06 0:0.042 0.089:0 | fin 3.49,1,1.132
 t66 | piece 0,1,1,0 | press 0 | wait 0.202,0.899,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0.037:0.06 0:0.042 0.089:0 | fin 1.222,1,1.15
@@ -9342,21 +9342,21 @@ t24 | piece 0.001,1.012,0.987,0 | press 0 | wait 0,1,1 | in 1/-1 | gives
 t26 | piece 0,1.006,0.994,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t28 | piece 0,1.003,0.997,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t30 | piece 0,1.002,0.998,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
-t32 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 5.235,1,1.197 | clear 7b 0v 0j
-t34 | piece 0,0.998,1.002,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 1.833,1,1.15 | clear 7b 0v 0j
-t36 | piece 0,0.995,1.005,0 | press 0.34 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t38 | piece 0,0.99,1.01,0 | press 0.772 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t40 | piece 0,0.983,1.017,0 | press 0.988 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t42 | piece 0,0.975,1.025,0 | press 0.959 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t44 | piece 0,0.965,1.035,0 | press 0.777 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t46 | piece 0,0.953,1.047,0 | press 0.506 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t48 | piece 0,0.942,1.058,0 | press 0.233 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t50 | piece 0,0.93,1.07,0 | press 0.046 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t52 | piece 0,0.919,1.081,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t54 | piece 0,0.909,1.091,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t56 | piece 0,0.899,1.101,0 | press 0 | wait 0.078,0.961,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t58 | piece 0,0.892,1.108,0 | press 0 | wait 0.266,0.867,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t60 | piece 0,0.887,1.113,0 | press 0 | wait 0.488,0.756,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
+t32 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 5.235,1,1.197 | clear 8b 0v 0j
+t34 | piece 0,0.998,1.002,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 1.833,1,1.15 | clear 8b 0v 0j
+t36 | piece 0,0.995,1.005,0 | press 0.34 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t38 | piece 0,0.99,1.01,0 | press 0.772 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t40 | piece 0,0.983,1.017,0 | press 0.988 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t42 | piece 0,0.975,1.025,0 | press 0.959 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t44 | piece 0,0.965,1.035,0 | press 0.777 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t46 | piece 0,0.953,1.047,0 | press 0.506 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t48 | piece 0,0.942,1.058,0 | press 0.233 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t50 | piece 0,0.93,1.07,0 | press 0.046 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t52 | piece 0,0.919,1.081,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t54 | piece 0,0.909,1.091,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t56 | piece 0,0.899,1.101,0 | press 0 | wait 0.078,0.961,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t58 | piece 0,0.892,1.108,0 | press 0 | wait 0.266,0.867,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t60 | piece 0,0.887,1.113,0 | press 0 | wait 0.488,0.756,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
 t62 | piece 0,0.883,1.117,0 | press 1 | wait 0.654,0.673,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0.032:-0.016 0.032:-0.016 | clear 7b 14v 0j
 t64 | piece 0,0.883,1.117,0 | press 1 | wait 0.696,0.65,0.995 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0.012:-0.072 0.012:-0.072 | clear 7b 14v 0j
 t66 | piece 0,0.884,1.116,0 | press 1 | wait 0.574,0.65,0.82 | in 0/-1 | gives 0:0 0:0 0:0 0:-0.01 0:-0.003 -0.06:-0.071 -0.06:-0.071 | clear 7b 14v 0j
@@ -9495,21 +9495,21 @@ t24 | piece 0.001,1.012,0.987,0 | press 0 | wait 0,1,1 | in 1/-1 | gives
 t26 | piece 0,1.006,0.994,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t28 | piece 0,1.003,0.997,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t30 | piece 0,1.002,0.998,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
-t32 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 5.235,1,1.197 | clear 7b 0v 0j
-t34 | piece 0,0.998,1.002,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 1.833,1,1.15 | clear 7b 0v 0j
-t36 | piece 0,0.995,1.005,0 | press 0.34 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t38 | piece 0,0.99,1.01,0 | press 0.772 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t40 | piece 0,0.983,1.017,0 | press 0.988 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t42 | piece 0,0.975,1.025,0 | press 0.959 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t44 | piece 0,0.965,1.035,0 | press 0.777 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t46 | piece 0,0.953,1.047,0 | press 0.506 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t48 | piece 0,0.942,1.058,0 | press 0.233 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t50 | piece 0,0.93,1.07,0 | press 0.046 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t52 | piece 0,0.919,1.081,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t54 | piece 0,0.909,1.091,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t56 | piece 0,0.899,1.101,0 | press 0 | wait 0.078,0.961,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t58 | piece 0,0.892,1.108,0 | press 0 | wait 0.266,0.867,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t60 | piece 0,0.887,1.113,0 | press 0 | wait 0.488,0.756,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
+t32 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 5.235,1,1.197 | clear 8b 0v 0j
+t34 | piece 0,0.998,1.002,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 1.833,1,1.15 | clear 8b 0v 0j
+t36 | piece 0,0.995,1.005,0 | press 0.34 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t38 | piece 0,0.99,1.01,0 | press 0.772 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t40 | piece 0,0.983,1.017,0 | press 0.988 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t42 | piece 0,0.975,1.025,0 | press 0.959 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t44 | piece 0,0.965,1.035,0 | press 0.777 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t46 | piece 0,0.953,1.047,0 | press 0.506 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t48 | piece 0,0.942,1.058,0 | press 0.233 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t50 | piece 0,0.93,1.07,0 | press 0.046 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t52 | piece 0,0.919,1.081,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t54 | piece 0,0.909,1.091,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t56 | piece 0,0.899,1.101,0 | press 0 | wait 0.078,0.961,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t58 | piece 0,0.892,1.108,0 | press 0 | wait 0.266,0.867,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t60 | piece 0,0.887,1.113,0 | press 0 | wait 0.488,0.756,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
 t62 | piece 0,0.883,1.117,0 | press 1 | wait 0.654,0.673,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0.032:-0.016 0.032:-0.016 | clear 7b 14v 0j
 t64 | piece 0,0.883,1.117,0 | press 1 | wait 0.696,0.65,0.995 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0.012:-0.072 0.012:-0.072 | clear 7b 14v 0j
 t66 | piece 0,0.884,1.116,0 | press 1 | wait 0.574,0.65,0.82 | in 0/-1 | gives 0:0 0:0 0:0 0:-0.01 0:-0.003 -0.06:-0.071 -0.06:-0.071 | clear 7b 14v 0j
@@ -9638,21 +9638,21 @@ t24 | piece 0.001,1.012,0.987,0 | press 0 | wait 0,1,1 | in 1/-1 | gives
 t26 | piece 0,1.006,0.994,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t28 | piece 0,1.003,0.997,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t30 | piece 0,1.002,0.998,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
-t32 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 5.235,1,1.197 | clear 7b 0v 0j
-t34 | piece 0,0.998,1.002,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 1.833,1,1.15 | clear 7b 0v 0j
-t36 | piece 0,0.995,1.005,0 | press 0.34 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t38 | piece 0,0.99,1.01,0 | press 0.772 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t40 | piece 0,0.983,1.017,0 | press 0.988 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t42 | piece 0,0.975,1.025,0 | press 0.959 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t44 | piece 0,0.965,1.035,0 | press 0.777 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t46 | piece 0,0.953,1.047,0 | press 0.506 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t48 | piece 0,0.942,1.058,0 | press 0.233 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t50 | piece 0,0.93,1.07,0 | press 0.046 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t52 | piece 0,0.919,1.081,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t54 | piece 0,0.909,1.091,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t56 | piece 0,0.899,1.101,0 | press 0 | wait 0.078,0.961,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t58 | piece 0,0.892,1.108,0 | press 0 | wait 0.266,0.867,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
-t60 | piece 0,0.887,1.113,0 | press 0 | wait 0.488,0.756,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j
+t32 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 5.235,1,1.197 | clear 8b 0v 0j
+t34 | piece 0,0.998,1.002,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 1.833,1,1.15 | clear 8b 0v 0j
+t36 | piece 0,0.995,1.005,0 | press 0.34 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t38 | piece 0,0.99,1.01,0 | press 0.772 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t40 | piece 0,0.983,1.017,0 | press 0.988 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t42 | piece 0,0.975,1.025,0 | press 0.959 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t44 | piece 0,0.965,1.035,0 | press 0.777 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t46 | piece 0,0.953,1.047,0 | press 0.506 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t48 | piece 0,0.942,1.058,0 | press 0.233 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t50 | piece 0,0.93,1.07,0 | press 0.046 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t52 | piece 0,0.919,1.081,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t54 | piece 0,0.909,1.091,0 | press 0 | wait 0,1,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t56 | piece 0,0.899,1.101,0 | press 0 | wait 0.078,0.961,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t58 | piece 0,0.892,1.108,0 | press 0 | wait 0.266,0.867,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
+t60 | piece 0,0.887,1.113,0 | press 0 | wait 0.488,0.756,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j
 t62 | piece 0,0.883,1.117,0 | press 1 | wait 0.654,0.673,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0.032:-0.016 0.032:-0.016 | clear 7b 14v 0j
 t64 | piece 0,0.883,1.117,0 | press 1 | wait 0.696,0.65,0.995 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0.012:-0.072 0.012:-0.072 | clear 7b 14v 0j
 t66 | piece 0,0.884,1.116,0 | press 1 | wait 0.574,0.65,0.82 | in 0/-1 | gives 0:0 0:0 0:0 0:-0.01 0:-0.003 -0.06:-0.071 -0.06:-0.071 | clear 7b 14v 0j
@@ -9768,29 +9768,29 @@ t18 | piece 0.949,0.852,1.075,0 | press 0 | wait 0,1,1 | in 1/-1 | gives
 t20 | piece 1.134,0.853,1.08,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t22 | piece 1.275,0.869,1.103,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t24 | piece 1.298,0.907,1.093,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
-t26 | piece 0.666,0.961,1.039,0 | press 0.29 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0
-t28 | piece 0.342,1.012,0.988,0 | press 0.737 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0
-t30 | piece 0.176,1.052,0.948,0 | press 0.978 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0
-t32 | piece 0.09,1.073,0.927,0 | press 0.97 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0
-t34 | piece 0.046,1.069,0.931,0 | press 0.8 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0
-t36 | piece 0.024,1.045,0.955,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.453,0.898,1.102 | clear 7b 0v 0j hides
-t38 | piece 0.012,1.021,0.979,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.306,0.931,1.069 | clear 7b 0v 0j hides
-t40 | piece 0.006,1.009,0.991,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.121,0.973,1.027 | clear 7b 0v 0j hides
-t42 | piece 0.003,1.005,0.995,0 | press 0.463 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.034,0.992,1.008 | clear 7b 0v 0j hides
-t44 | piece 0.002,1.002,0.998,0 | press 0.85 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.009,0.998,1.002 | clear 7b 0v 0j hides
-t46 | piece 0.001,1.001,0.999,0 | press 1 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t48 | piece 0,1.001,0.999,0 | press 0.926 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t50 | piece 0,1,1,0 | press 0.714 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t52 | piece 0,1,1,0 | press 0.434 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t54 | piece 0,1,1,0 | press 0.175 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t56 | piece 0,1,1,0 | press 0.021 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t58 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t60 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t62 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t64 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t66 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t68 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t70 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
+t26 | piece 0.666,0.961,1.039,0 | press 0.29 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+t28 | piece 0.342,1.012,0.988,0 | press 0.737 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+t30 | piece 0.176,1.052,0.948,0 | press 0.978 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+t32 | piece 0.09,1.073,0.927,0 | press 0.97 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+t34 | piece 0.046,1.069,0.931,0 | press 0.8 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+t36 | piece 0.024,1.045,0.955,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.453,0.898,1.102 | clear 8b 0v 0j hides
+t38 | piece 0.012,1.021,0.979,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.306,0.931,1.069 | clear 8b 0v 0j hides
+t40 | piece 0.006,1.009,0.991,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.121,0.973,1.027 | clear 8b 0v 0j hides
+t42 | piece 0.003,1.005,0.995,0 | press 0.463 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.034,0.992,1.008 | clear 8b 0v 0j hides
+t44 | piece 0.002,1.002,0.998,0 | press 0.85 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.009,0.998,1.002 | clear 8b 0v 0j hides
+t46 | piece 0.001,1.001,0.999,0 | press 1 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t48 | piece 0,1.001,0.999,0 | press 0.926 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t50 | piece 0,1,1,0 | press 0.714 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t52 | piece 0,1,1,0 | press 0.434 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t54 | piece 0,1,1,0 | press 0.175 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t56 | piece 0,1,1,0 | press 0.021 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t58 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t60 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t62 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t64 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t66 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t68 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t70 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
 t72 | piece 0,0.999,1.001,0 | press 1 | wait 0.041,0.98,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0.032:-0.016 0.032:-0.016 | clear 7b 14v 0j
 t74 | piece 0,0.996,1.004,0 | press 1 | wait 0.202,0.899,1 | in 0/-1 | gives 0:0 0:0 0:0 0:0 0:0 0.012:-0.072 0.012:-0.072 | clear 7b 14v 0j
 t76 | piece 0.76,0.939,1.061,0 | press 1 | wait 0.423,0.788,1 | in 0/-1 | gives 0:0 0:0 0:0 0:-0.01 0:-0.003 -0.06:-0.071 -0.06:-0.071 | clear 7b 14v 0j
@@ -10132,30 +10132,30 @@ t40 | piece 0.946,0.903,1.097,0 | press 0 | wait 0,1,1 | in 1/-1 | gives
 t42 | piece 1.226,0.892,1.108,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t44 | piece 1.476,0.886,1.114,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t46 | piece 1.66,0.883,1.117,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
-t48 | piece 1.731,0.889,1.111,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.518,0.884,1.116 | clear 7b 0v 0j hides
-t50 | piece 0.93,0.934,1.066,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.402,0.91,1.09 | clear 7b 0v 0j hides
-t52 | piece 0.477,0.987,1.013,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.246,0.945,1.055 | clear 7b 0v 0j hides
-t54 | piece 0.245,1.034,0.966,0 | press 0.133 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.075,0.983,1.017 | clear 7b 0v 0j hides
-t56 | piece 0.126,1.065,0.935,0 | press 0.619 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.021,0.995,1.005 | clear 7b 0v 0j hides
-t58 | piece 0.065,1.074,0.926,0 | press 0.933 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t60 | piece 0.033,1.058,0.942,0 | press 0.992 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t62 | piece 0.017,1.032,0.968,0 | press 0.865 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t64 | piece 0.009,1.014,0.986,0 | press 0.62 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t66 | piece 0.004,1.006,0.994,0 | press 0.336 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t68 | piece 0.002,1.003,0.997,0 | press 0.106 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t70 | piece 0.001,1.002,0.998,0 | press 0.002 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t72 | piece 0.001,1.001,0.999,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t74 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t76 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t78 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t80 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t82 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t84 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t86 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t88 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t90 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t92 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t94 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
+t48 | piece 1.731,0.889,1.111,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.518,0.884,1.116 | clear 8b 0v 0j hides
+t50 | piece 0.93,0.934,1.066,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.402,0.91,1.09 | clear 8b 0v 0j hides
+t52 | piece 0.477,0.987,1.013,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.246,0.945,1.055 | clear 8b 0v 0j hides
+t54 | piece 0.245,1.034,0.966,0 | press 0.133 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.075,0.983,1.017 | clear 8b 0v 0j hides
+t56 | piece 0.126,1.065,0.935,0 | press 0.619 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.021,0.995,1.005 | clear 8b 0v 0j hides
+t58 | piece 0.065,1.074,0.926,0 | press 0.933 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t60 | piece 0.033,1.058,0.942,0 | press 0.992 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t62 | piece 0.017,1.032,0.968,0 | press 0.865 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t64 | piece 0.009,1.014,0.986,0 | press 0.62 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t66 | piece 0.004,1.006,0.994,0 | press 0.336 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t68 | piece 0.002,1.003,0.997,0 | press 0.106 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t70 | piece 0.001,1.002,0.998,0 | press 0.002 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t72 | piece 0.001,1.001,0.999,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t74 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t76 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t78 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t80 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t82 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t84 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t86 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t88 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t90 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t92 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t94 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
 t96 | piece 0,1,1,0 | press 1 | wait 0.005,0.998,1 | in 0/-1 | gives -0.022:-0.039 -0.022:-0.039 -0.022:-0.039 -0.12:0.003 -0.055:-0.025 -0.107:0.05 -0.107:0.05 | clear 7b 14v 0j
 t98 | piece 0,0.998,1.002,0 | press 1 | wait 0.109,0.946,1 | in 0/-1 | gives -0.05:-0.043 -0.05:-0.043 -0.05:-0.043 -0.117:0.027 -0.072:-0.02 -0.093:0.067 -0.093:0.067 | clear 7b 14v 0j
 t100 | piece 0.929,0.963,1.037,0 | press 1 | wait 0.311,0.845,1 | in 0/-1 | gives -0.08:-0.037 -0.08:-0.037 -0.08:-0.037 -0.108:0.049 -0.089:-0.009 -0.076:0.077 -0.076:0.077 | clear 7b 14v 0j
@@ -10502,30 +10502,30 @@ t74 | piece 1.271,0.913,1.087,0 | press 0 | wait 0,1,1 | in 1/-1 | gives
 t76 | piece 1.595,0.897,1.103,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t78 | piece 0.878,0.889,1.111,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
 t80 | piece 1.069,0.884,1.116,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 
-t82 | piece 1.205,0.909,1.091,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.468,0.895,1.105 | clear 7b 0v 0j hides
-t84 | piece 0.619,0.962,1.038,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.326,0.927,1.073 | clear 7b 0v 0j hides
-t86 | piece 0.318,1.012,0.988,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.163,0.963,1.037 | clear 7b 0v 0j hides
-t88 | piece 0.163,1.052,0.948,0 | press 0.39 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.04,0.991,1.009 | clear 7b 0v 0j hides
-t90 | piece 0.084,1.073,0.927,0 | press 0.805 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.011,0.998,1.002 | clear 7b 0v 0j hides
-t92 | piece 0.043,1.069,0.931,0 | press 0.995 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t94 | piece 0.022,1.045,0.955,0 | press 0.947 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t96 | piece 0.011,1.021,0.979,0 | press 0.752 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t98 | piece 0.006,1.009,0.991,0 | press 0.477 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t100 | piece 0.003,1.005,0.995,0 | press 0.209 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t102 | piece 0.002,1.002,0.998,0 | press 0.035 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t104 | piece 0.001,1.001,0.999,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t106 | piece 0,1.001,0.999,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t108 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t110 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t112 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t114 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t116 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t118 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t120 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t122 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t124 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t126 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
-t128 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 | clear 6b 0v 1j hides
+t82 | piece 1.205,0.909,1.091,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.468,0.895,1.105 | clear 8b 0v 0j hides
+t84 | piece 0.619,0.962,1.038,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.326,0.927,1.073 | clear 8b 0v 0j hides
+t86 | piece 0.318,1.012,0.988,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.163,0.963,1.037 | clear 8b 0v 0j hides
+t88 | piece 0.163,1.052,0.948,0 | press 0.39 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.04,0.991,1.009 | clear 8b 0v 0j hides
+t90 | piece 0.084,1.073,0.927,0 | press 0.805 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | fin 0.011,0.998,1.002 | clear 8b 0v 0j hides
+t92 | piece 0.043,1.069,0.931,0 | press 0.995 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t94 | piece 0.022,1.045,0.955,0 | press 0.947 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t96 | piece 0.011,1.021,0.979,0 | press 0.752 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t98 | piece 0.006,1.009,0.991,0 | press 0.477 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t100 | piece 0.003,1.005,0.995,0 | press 0.209 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t102 | piece 0.002,1.002,0.998,0 | press 0.035 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t104 | piece 0.001,1.001,0.999,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t106 | piece 0,1.001,0.999,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t108 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t110 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t112 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t114 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t116 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t118 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t120 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t122 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t124 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t126 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
+t128 | piece 0,1,1,0 | press 0 | wait 0,1,1 | in 1/-1 | gives 0:0 0:0 0:0 0:0 0:0 0:0 0:0 | clear 7b 0v 1j hides
 t130 | piece 0,0.999,1.001,0 | press 1 | wait 0.041,0.98,1 | in 0/-1 | gives -0.036:-0.039 -0.036:-0.039 -0.036:-0.039 -0.119:0.015 -0.064:-0.021 -0.1:0.059 -0.1:0.059 | clear 7b 14v 0j
 t132 | piece 0,0.996,1.004,0 | press 1 | wait 0.202,0.899,1 | in 0/-1 | gives -0.065:-0.045 -0.065:-0.045 -0.065:-0.045 -0.113:0.038 -0.081:-0.017 -0.085:0.073 -0.085:0.073 | clear 7b 14v 0j
 t134 | piece 0.76,0.939,1.061,0 | press 1 | wait 0.423,0.788,1 | in 0/-1 | gives -0.093:-0.033 -0.093:-0.033 -0.093:-0.033 -0.101:0.058 -0.096:-0.003 -0.067:0.079 -0.067:0.079 | clear 7b 14v 0j
