@@ -120,3 +120,10 @@ The 20 files of `src/render/motion/` moved into four folders with `git mv` (hist
 - `piece/`: piece-motion, swing, sideways, entry, injection, release, clearance
 - `clear/`: line-clear, clear-pop, clear-common, settling
 - Checked: `npm run check` (2,337 tests), golden scenes unchanged, full-precision numbers identical, 67 browser tests pass. Docs and ISSUES paths updated.
+
+## Step 8 result (2026-12-22)
+
+`main.ts` went from 523 to 398 lines (the biggest piece, the drawing, is left for later):
+- 8.1 `app/debug-rows.ts`: the Debug panel's rows and one setter for all sliders (also the second half of #29).
+- 8.2 `app/test-mode.ts`: the test boards (`?test`, R, T), their label and the refill of the rows.
+- Checked: `npm run check` (2,345 tests, with new tests for both), 67 browser tests, and the preview (label 7/17 to 8/17 on R, title changes, board swaps).

@@ -25,14 +25,7 @@ import { Flow } from "./flow";
 import { SAMPLE_READOUTS } from "./sample-readouts";
 import { Screens } from "./screens";
 import { StartAgain } from "./start-again";
-import {
-	SETUPS,
-	setupIndex,
-	TEST_HIDDEN_ROWS,
-	TEST_ROWS,
-	type TestSetup,
-	withTestTetrominoes,
-} from "./test-board";
+import { TestMode } from "./test-mode";
 import { startUiMotion } from "./ui-motion";
 import "./style.css";
 
@@ -110,48 +103,10 @@ async function start(): Promise<void> {
 			order,
 		);
 	};
-	// The test boards (test-board.ts) only on the dev server, and only when asked
-	// for with `?test` in the address: the game itself is the normal board. Not
-	// `DEV`, which is also true in the builds the browser tests make.
-	const testRows =
-		import.meta.hot !== undefined &&
-		new URLSearchParams(window.location.search).has("test");
-	// R swaps to the next setup (test-board.ts).
-	// `?test=bridge` opens that setup; plain `?test` the first.
-	let setupAt = setupIndex(
-		new URLSearchParams(window.location.search).get("test"),
-	);
-	const setup = (): TestSetup => SETUPS[setupAt] as TestSetup;
-	// A small label on the test boards: which setup, on the row of Best, at the
-	// right (not in the game).
-	const testLabel = document.createElement("div");
-	testLabel.style.cssText =
-		"position:fixed;font-family:Nunito,ui-rounded,system-ui,sans-serif;font-weight:800;transform:translate(-100%,-50%);pointer-events:none;z-index:0";
-	const labelSetup = (): void => {
-		testLabel.textContent = `${setupAt + 1} / ${SETUPS.length}`;
-	};
-	if (testRows) {
-		labelSetup();
-		document.body.append(testLabel);
-	}
-	const newGame = (values: Config) =>
-		testRows
-			? withTestTetrominoes(emptyGame(values, setup().falling), setup().floor)
-			: emptyGame(values);
-	const withSetup = (values: Config): Config =>
-		testRows
-			? {
-					...values,
-					board: {
-						...values.board,
-						columns: { ...values.board.columns, value: setup().columns },
-						rows: { ...values.board.rows, value: TEST_ROWS },
-						// Room over the board for a bar standing up.
-						hiddenRows: { ...values.board.hiddenRows, value: TEST_HIDDEN_ROWS },
-					},
-				}
-			: values;
-	let current: Config = withSetup(config);
+	const test = new TestMode();
+	const testRows = test.on;
+	const newGame = (values: Config) => test.newGame(values, emptyGame);
+	let current: Config = test.withSetup(config);
 	let game = newGame(current);
 	let emptyFor = 0; // ticks, for the test rows to come back
 	const startAgain = new StartAgain(toTicks(config.speed.againAfter.value));
@@ -324,10 +279,12 @@ async function start(): Promise<void> {
 		};
 		readouts.redraw(layout, current, theme(), values, pixelRatio());
 		const { footer } = layout;
-		testLabel.style.left = `${footer.x + footer.width - current.ui.readoutInset.value * layout.uiScale}px`;
-		testLabel.style.fontSize = `${current.ui.textSize.value * layout.uiScale}px`;
-		testLabel.style.color = current.look.label[theme()];
-		testLabel.style.top = `${footer.y + footer.height / 2}px`;
+		test.placeLabel(
+			footer.x + footer.width - current.ui.readoutInset.value * layout.uiScale,
+			footer.y + footer.height / 2,
+			current.ui.textSize.value * layout.uiScale,
+			current.look.label[theme()],
+		);
 	};
 
 	const redraw = (): void => {
@@ -369,10 +326,8 @@ async function start(): Promise<void> {
 	};
 
 	const nextSetup = (): void => {
-		setupAt = (setupAt + 1) % SETUPS.length;
-		current = withSetup(current);
-		document.title = `Minis: ${setup().name}`;
-		labelSetup();
+		test.next();
+		current = test.withSetup(current);
 		emptyFor = 0;
 		startOver();
 	};
@@ -425,17 +380,9 @@ async function start(): Promise<void> {
 			}
 			if (game.bodies !== before.bodies) keys.newPressNeeded();
 			injection.tick(before, game);
-			// Once all are cleared and seen to fall, the test rows come back, except on
-			// the full board: it came back while the next piece was entering, and went
-			// again at once (designer, 2026-12-21). R brings it back.
-			const cleared =
-				game.locks > 0 &&
-				game.bodies.length === 0 &&
-				setup().floor !== "topgap" &&
-				setup().floor !== "topgapT";
-			emptyFor = testRows && cleared ? emptyFor + 1 : 0;
-			if (emptyFor === TICKS_PER_SECOND)
-				game = withTestTetrominoes(game, setup().floor);
+			// Once all are cleared and seen to fall, the test rows come back.
+			emptyFor = test.emptied(game) ? emptyFor + 1 : 0;
+			if (emptyFor === TICKS_PER_SECOND) game = test.refill(game);
 			motion.tick(before, game, down, keys.heldSide(), current);
 			slam.tick(game);
 			clearing.tick(before, game);
