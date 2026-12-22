@@ -323,7 +323,7 @@ describe("how a full line goes", () => {
 		expect(later.find((one) => one.x === 2)?.joined).toBe(0);
 	});
 
-	test("each piece cut away whole leaves a copy that shrinks away as it lets go", () => {
+	test("each piece being cut leaves a whole copy that shrinks away as it lets go", () => {
 		const bodies = [
 			[
 				{ x: 0, y: 0 },
@@ -343,11 +343,13 @@ describe("how a full line goes", () => {
 		if (!step) throw new Error("no clear");
 		const ghostsAt = (done: number) =>
 			popped(step, done, bodies[1], 4, config, 1, bodies).ghosts;
-		// Only a piece that is cut away whole has a copy. The L-shaped one keeps a
-		// cell above the line, so it has none: its copy shrank toward a point in the
-		// gap and moved the cut cells (issue #38).
-		expect(ghostsAt(0)).toHaveLength(1);
-		expect(ghostsAt(0).map(({ body }) => body.length)).toEqual([2]);
+		// Only the two pieces in the line, whole, as they were.
+		expect(ghostsAt(0)).toHaveLength(2);
+		expect(
+			ghostsAt(0)
+				.map(({ body }) => body.length)
+				.sort(),
+		).toEqual([2, 3]);
 		expect(ghostsAt(0).every(({ scale }) => scale === 1)).toBe(true);
 		// The piece that landed is copied as squashed, the others as they were.
 		const shaped = ghostsAt(0).filter(({ shape }) => shape !== undefined);

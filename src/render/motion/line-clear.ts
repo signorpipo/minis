@@ -705,16 +705,8 @@ export function popped(
 	const liftAt = (x: number) => hopAt(config, (done - startAt(x)) * popMs);
 	// Each piece being cut leaves a whole copy of itself, which shrinks toward its
 	// middle as the piece lets go, so the shape it had never snaps.
-	// A piece that keeps some cells has none: its copy would shrink toward a point
-	// in the gap and move the cut cells (an L cut to one cell rose to it).
 	const ghosts = before
-		.filter(
-			(body) =>
-				cells.some(({ x, y }) => isIn(body, x, y)) &&
-				body.every(({ x, y }) =>
-					cells.some((one) => one.x === x && one.y === y),
-				),
-		)
+		.filter((body) => cells.some(({ x, y }) => isIn(body, x, y)))
 		.map((body) => {
 			const cell = cells.find(({ x, y }) => isIn(body, x, y));
 			const scale = cell ? gripOf(cell) : 0;
