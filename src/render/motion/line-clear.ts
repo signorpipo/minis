@@ -845,10 +845,11 @@ export class LineClear {
 			const board = previous ? this.fallen(index - 1, previous) : this.locked;
 			const landed = previous ? undefined : board.at(-1);
 			// The landed piece arrived a few smoothing times before the wobble began.
-			// A hard drop pressed on the pile already, in its own motion.
+			// A hard drop's own motion only comes down: it presses on the pile from here,
+			// as any landing does (it was left out, so the pile stood still).
 			const sinceMs =
 				this.slam > 0
-					? -1
+					? at
 					: at + (this.fell ? settle - glideLength(stepMs, motion) : 0);
 			const drawn = squashLanded(
 				board,

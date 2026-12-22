@@ -20,7 +20,7 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#35**
+Next number: **#36**
 
 ## Open
 
@@ -253,6 +253,11 @@ Next number: **#35**
 - **Notes:** 2026-12-21: step 0 done on `prototype-1`: `tests/unit/motion-golden.test.ts` plays 15 scenes (the test setups, hard drops early and late, a clear, a chain, natural falls) through the motion code and pins every drawn number in a snapshot; it also checks all numbers are real and everything ends at rest. Seen failing with a fall curve, a landing curve and the settling curve changed. The refactor itself is not started; it goes on its own branch. 2026-12-21: the gaps the review found are closed (28 scenes; keys, reduced motion, other sampling and frame times, extreme settings); plan corrected in REFACTOR_MOTION.md.
 
 ## Done
+
+### #35 · After a hard drop that clears a line, the pile under it stood still
+- **Type:** bug · **Status:** done · **Opened:** 2026-12-22 · **Closed:** 2026-12-22
+- **What:** The designer found that after a hard drop the piece below did not squash, while a normal drop squashes it a little. A hard drop that completes a line only drew the rush down (70 ms, no press); the press on the pile was then given `sinceMs = -1` in `line-clear.ts`, so it never came. A hard drop that clears nothing was fine (checked in the preview).
+- **Fix:** the press starts at the landing, as for any landing. A test fails with the old code (`line-clear.test.ts`). 18 golden scenes changed on purpose, in the `press` numbers only.
 
 ### #32 · Line-clear tests were out of date
 - **Type:** task · **Status:** done · **Opened:** 2026-12-18 · **Closed:** 2026-12-18
