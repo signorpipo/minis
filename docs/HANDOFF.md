@@ -15,6 +15,7 @@ It holds what the other docs don't, plus a map to them. It is a snapshot: **if i
 1. Read this file and [ISSUES.md](../ISSUES.md) (#34 waiting for the designer's "it feels the same", #39, #41).
 2. Run `git status`, `git log --oneline -5` and `npm run check` (2,360 tests, about 6 s). `npm run test:browser` takes about 50 s (67 tests, installed Chrome). Start the preview with the `minis` config (port 5173): the normal game is `http://localhost:5173/`, the test boards are on `?test` (R = next setup, T = restart this one, Q = slow motion).
 3. Tell the designer in a few lines where things are, then wait. Their open questions are in section 12.
+4. **When the designer asks "what do we do next?", remind them of what they said at the end of this session (2026-12-22): they still want to check whether there are more refactor chances** (more to split or group, better folders), before moving on to features. Look first (file sizes, long functions, duplicated code), propose with a picture, and wait for their yes. Candidates already noted in section 7: `piece-motion.ts` (534 lines, #29), `emptyGame` and the loop in `main.ts`.
 
 ## 2. How the designer wants to work (learned the hard way)
 
