@@ -16,6 +16,7 @@ import { VanishView } from "../render/minimal/vanish-view";
 import { entryWaitMs, Injection } from "../render/motion/injection";
 import { LineClear, latestInflateMs } from "../render/motion/line-clear";
 import { PieceMotion } from "../render/motion/piece-motion";
+import { Release } from "../render/motion/release";
 import { Settling } from "../render/motion/settling";
 import { Slam } from "../render/motion/slam";
 import { FixedStep, StartUp } from "./fixed-step";
@@ -253,6 +254,7 @@ async function start(): Promise<void> {
 	let slam = new Slam();
 	let clearing = new LineClear();
 	let settling = new Settling();
+	let release = new Release();
 	let piled: readonly (readonly Cell[])[] = []; // what the pile shows
 	let previewed: PieceType | null = nextType(game); // the shape above the board
 	let layout: BoardLayout;
@@ -308,13 +310,24 @@ async function start(): Promise<void> {
 				}
 			: (slamming ?? drawn);
 		settling.watch(clear?.gives ?? null);
+		// A landing's squash that the next landing would cut eases out (release.ts).
+		const posed = release.apply(
+			bodies,
+			{
+				gives: settling.apply(gives, current, clock.part),
+				press,
+				finishing,
+			},
+			lessMotion.matches ? 0 : elapsedMs,
+			current,
+		);
 		pile.pose(
 			bodies,
-			settling.apply(gives, current, clock.part),
-			press,
+			posed.gives,
+			posed.press,
 			layout,
 			current,
-			finishing,
+			posed.finishing,
 		);
 		const { cells, card, cell } = layout;
 		const { waiting, flight, opacity } = injection.draw(game, {
@@ -400,6 +413,7 @@ async function start(): Promise<void> {
 		slam = new Slam();
 		clearing = new LineClear();
 		settling = new Settling();
+		release = new Release();
 		beginIntro();
 		redraw();
 	};
@@ -457,6 +471,7 @@ async function start(): Promise<void> {
 				slam = new Slam();
 				clearing = new LineClear();
 				settling = new Settling();
+				release = new Release();
 				beginIntro();
 				keys.newPressNeeded();
 				redraw();

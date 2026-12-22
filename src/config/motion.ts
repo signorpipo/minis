@@ -37,6 +37,7 @@ export const motion = {
   clearSwell: slider("Line clear, squares swell before they go", 22, { min: 0, max: 80, step: 2, unit: "%" }),
   clearFallTime: slider("Line clear, time to fall", 150, { min: 10, max: 400, step: 10, unit: "ms" }),
   pileSquash: slider("Pile squash", 6, { min: 0, max: 20, step: 1, unit: "%" }),
+  pressRelease: slider("Old squash easing out, when the next piece lands", 150, { min: 0, max: 500, step: 10, unit: "ms" }),
   pileFade: slider("Pile squash, kept per piece down", 70, { min: 0, max: 100, step: 5, unit: "%" }),
   sideGlideTime: slider("Sideways glide time", 50, { min: 0, max: 150, step: 10, unit: "ms" }),
   sideSquish: slider("Side squash", 10, { min: 0, max: 30, step: 1, unit: "%" }),

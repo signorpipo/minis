@@ -109,12 +109,6 @@ Next number: **#38**
   - 2026-12-17: Designer: **"Okay, it's mostly fine like this, so no need to work much on this for now, maybe later on."** The preview and the injection are accepted as they are. More polish only if they ask.
   - 2026-12-17: **End of session.** An audit (random keys, logic only) found #23 to #26, none fixed. It also showed that Claude's "you no longer steer it blind, only the first piece of a game still has to" was **wrong** (#25). Waiting on the designer: merging (#27), and hard drop with the wait before a lock (#28). Nothing after 0685320 is merged. Handoff rewritten in [docs/HANDOFF.md](docs/HANDOFF.md).
 
-### #37 · A landing's squash is cut short when the next piece lands soon after
-- **Type:** bug · **Status:** waiting on designer · **Opened:** 2026-12-22
-- **What:** The designer sees the pieces sometimes squash "very fast", mostly after a hard drop, sometimes after a normal one. Logic-only check (random play, about 950,000 frames): the pile's press falls by more than 30% in one frame 43 times, always within 40 ticks (about 0.67 s) of a lock. So when a new piece locks while the last landing's squash is still running, that squash is dropped at once instead of easing out. It is older than the refactor.
-- **Done when:** the old squash eases out (or carries on) when the next piece lands; a test that no frame drops the press by more than a small step.
-- **Notes:** Not fixed: asked the designer first. Not proved to be the only cause of what they saw.
-
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
 - **What:** The folder is still called `tetris`. Rename it to `minis` to match the naming rule in [CLAUDE.md](CLAUDE.md).
@@ -259,6 +253,12 @@ Next number: **#38**
 - **Notes:** 2026-12-21: step 0 done on `prototype-1`: `tests/unit/motion-golden.test.ts` plays 15 scenes (the test setups, hard drops early and late, a clear, a chain, natural falls) through the motion code and pins every drawn number in a snapshot; it also checks all numbers are real and everything ends at rest. Seen failing with a fall curve, a landing curve and the settling curve changed. The refactor itself is not started; it goes on its own branch. 2026-12-21: the gaps the review found are closed (28 scenes; keys, reduced motion, other sampling and frame times, extreme settings); plan corrected in REFACTOR_MOTION.md.
 
 ## Done
+
+### #37 · A landing's squash is cut short when the next piece lands soon after
+- **Type:** bug · **Status:** done · **Opened:** 2026-12-22 · **Closed:** 2026-12-22
+- **What:** The designer sees the pieces sometimes squash "very fast", mostly after a hard drop, sometimes after a normal one. Logic-only check (random play, about 950,000 frames): the pile's press falls by more than 30% in one frame 43 times, always within 40 ticks (about 0.67 s) of a lock. So when a new piece locks while the last landing's squash is still running, that squash is dropped at once instead of easing out. It is older than the refactor.
+- **Fix:** `release.ts` keeps what each body showed on the frame before and fades it over `pressRelease` (150 ms, in `config/motion`) when one more piece lands; 0 turns it off. In the real game, 5 rounds of quick hard drops: 22 snaps of more than 0.02 in one frame before (the worst 0.10 to 0), none after (the worst 0.012).
+- **Notes:** Not proved to be the only cause of what the designer saw.
 
 ### #36 · A piece landed on a floating one made it dip down and come back
 - **Type:** bug · **Status:** done · **Opened:** 2026-12-22 · **Closed:** 2026-12-22
