@@ -74,7 +74,7 @@ Before recommending a rule or a number:
 ## Git
 
 - Commit after each finished step, with a clear message. Never push without asking (there is no remote yet).
-- Work on a branch (now `prototype-1`). `main` gets only what the designer approved: merge locally after they approve that piece of work. Approving a plan, or liking something, isn't approving a merge; if unsure, ask.
+- `main` is the base (2026-12-22: `prototype-1` was merged into it, and the prototype is built from `main` on). Each feature or refactor step goes on a short branch cut from `main` (now `refactor-draw`, for the optional step 8.3 of #34), and is merged into `main` locally only after the designer approves that piece of work. Approving a plan, or liking something, isn't approving a merge; if unsure, ask.
 - Ignored: `node_modules/`, `dist/`, `.claude/timelog.csv`.
 
 ## Issues
