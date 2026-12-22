@@ -13,15 +13,12 @@ import { type BoardLayout, layoutBoard } from "../render/minimal/layout";
 import { PileView } from "../render/minimal/pile-view";
 import { ReadoutsView } from "../render/minimal/readouts-view";
 import { VanishView } from "../render/minimal/vanish-view";
-import { LineClear, latestInflateMs } from "../render/motion/clear/line-clear";
-import { Settling } from "../render/motion/clear/settling";
-import { Slam } from "../render/motion/fall/slam";
-import { entryWaitMs, Injection } from "../render/motion/piece/injection";
-import { PieceMotion } from "../render/motion/piece/piece-motion";
-import { Release } from "../render/motion/piece/release";
+import { latestInflateMs } from "../render/motion/clear/line-clear";
+import { entryWaitMs } from "../render/motion/piece/injection";
 import { debugSections } from "./debug-rows";
 import { FixedStep, StartUp } from "./fixed-step";
 import { Flow } from "./flow";
+import { MotionSet } from "./motion-set";
 import { SAMPLE_READOUTS } from "./sample-readouts";
 import { Screens } from "./screens";
 import { StartAgain } from "./start-again";
@@ -136,20 +133,15 @@ async function start(): Promise<void> {
 	const flow = new Flow();
 	const screens = new Screens(flow, () => keys.releaseAll());
 	const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
-	let motion = new PieceMotion(game);
-	let injection = new Injection(game);
+	const set = new MotionSet(game);
 	// A new game waits a moment, then the first piece's whole intro plays.
 	const beginIntro = (): void => {
 		const wait = current.speed.startWait.value * 1000;
 		startUp.begin(
-			wait + (lessMotion.matches ? 0 : injection.introMs(game, current)),
+			wait + (lessMotion.matches ? 0 : set.injection.introMs(game, current)),
 		);
 	};
 	beginIntro();
-	let slam = new Slam();
-	let clearing = new LineClear();
-	let settling = new Settling();
-	let release = new Release();
 	let piled: readonly (readonly Cell[])[] = []; // what the pile shows
 	let previewed: PieceType | null = nextType(game); // the shape above the board
 	let layout: BoardLayout;
@@ -167,25 +159,25 @@ async function start(): Promise<void> {
 	// Only the picture moves between cells: the game is always on one.
 	const movePiece = (elapsedMs: number): void => {
 		// After a line, the next piece starts to come in as the landed one inflates.
-		const holdMs = clearing.inflatesAfterMs(game, current) ?? 0;
-		const drawn = motion.draw(game, {
+		const holdMs = set.clearing.inflatesAfterMs(game, current) ?? 0;
+		const drawn = set.piece.draw(game, {
 			config: current,
 			part: clock.part,
 			elapsedMs,
 			lessMotion: lessMotion.matches,
-			wayInMs: injection.wayInMs(game, current, holdMs),
+			wayInMs: set.injection.wayInMs(game, current, holdMs),
 		});
 		// A hard drop lands in the pile, where the next piece's motion doesn't reach.
-		const slamming = slam.draw(game, {
+		const slamming = set.slam.draw(game, {
 			config: current,
 			part: clock.part,
 			lessMotion: lessMotion.matches,
 		});
-		const clear = clearing.draw(game, {
+		const clear = set.clearing.draw(game, {
 			config: current,
 			part: clock.part,
 			lessMotion: lessMotion.matches,
-			wayInMs: injection.wayInMs(game, current, holdMs),
+			wayInMs: set.injection.wayInMs(game, current, holdMs),
 		});
 		const bodies = clear?.bodies ?? game.bodies;
 		if (bodies !== piled) drawPile(bodies);
@@ -204,12 +196,12 @@ async function start(): Promise<void> {
 					finishing: clear.finishing ?? null,
 				}
 			: (slamming ?? drawn);
-		settling.watch(clear?.gives ?? null);
+		set.settling.watch(clear?.gives ?? null);
 		// A landing's squash that the next landing would cut eases out (release.ts).
-		const posed = release.apply(
+		const posed = set.release.apply(
 			bodies,
 			{
-				gives: settling.apply(gives, current, clock.part),
+				gives: set.settling.apply(gives, current, clock.part),
 				press,
 				finishing,
 			},
@@ -225,7 +217,7 @@ async function start(): Promise<void> {
 			posed.finishing,
 		);
 		const { cells, card, cell } = layout;
-		const { waiting, flight, opacity } = injection.draw(game, {
+		const { waiting, flight, opacity } = set.injection.draw(game, {
 			config: current,
 			drawn,
 			top: (card.y - cells.y) / cell,
@@ -308,19 +300,9 @@ async function start(): Promise<void> {
 		app.render();
 	};
 
-	// The six picture-side objects all start fresh with a new game.
-	const resetMotion = (): void => {
-		motion = new PieceMotion(game);
-		injection = new Injection(game);
-		slam = new Slam();
-		clearing = new LineClear();
-		settling = new Settling();
-		release = new Release();
-	};
-
 	const startOver = (): void => {
 		game = newGame(current);
-		resetMotion();
+		set.reset(game);
 		beginIntro();
 		redraw();
 	};
@@ -372,21 +354,21 @@ async function start(): Promise<void> {
 				// On the dev server it is the setup's board, not an empty one.
 				if (testRows) game = newGame(current);
 				emptyFor = 0;
-				resetMotion();
+				set.reset(game);
 				beginIntro();
 				keys.newPressNeeded();
 				redraw();
 				break;
 			}
 			if (game.bodies !== before.bodies) keys.newPressNeeded();
-			injection.tick(before, game);
+			set.injection.tick(before, game);
 			// Once all are cleared and seen to fall, the test rows come back.
 			emptyFor = test.emptied(game) ? emptyFor + 1 : 0;
 			if (emptyFor === TICKS_PER_SECOND) game = test.refill(game);
-			motion.tick(before, game, down, keys.heldSide(), current);
-			slam.tick(game);
-			clearing.tick(before, game);
-			settling.tick(before, game);
+			set.piece.tick(before, game, down, keys.heldSide(), current);
+			set.slam.tick(game);
+			set.clearing.tick(before, game);
+			set.settling.tick(before, game);
 		}
 		// The app draws every frame, so only what changed needs new shapes.
 		if (game.lines !== shown.lines) drawReadouts();
