@@ -7,6 +7,7 @@ import {
 	type Placed,
 	type Point,
 } from "./clearance";
+import { cosineBack } from "./ease";
 
 const PERCENT = 100;
 const QUARTER = Math.PI / 2;
@@ -69,7 +70,7 @@ function roomRound(
 export function swingLeft(ms: number, { turnTime }: Config["motion"]): number {
 	const length = turnTime.value;
 	if (ms >= length) return 0;
-	return (1 + Math.cos((Math.PI * Math.max(0, ms)) / length)) / 2;
+	return cosineBack(Math.max(0, ms) / length);
 }
 
 /** The swing with `left` of it to go. */

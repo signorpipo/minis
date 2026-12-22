@@ -1,9 +1,7 @@
 import type { Config } from "../../config";
-import { TICKS_PER_SECOND } from "../../config/ticks";
 import type { Game } from "../../core/game";
+import { MS_PER_TICK } from "./ease";
 import type { Give } from "./reaction";
-
-const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 
 /**
  * Pieces still falling after a line clear when the next piece locks (picture

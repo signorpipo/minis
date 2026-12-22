@@ -1,5 +1,6 @@
 import type { Config } from "../../config";
 import type { Cell } from "../../core/pieces";
+import { bell, clamp01 } from "./ease";
 import { glideLength, glideLift } from "./glide";
 import { pressStrength, squashed, stepSquish } from "./squish";
 
@@ -83,8 +84,8 @@ export function fallPose(
 	if (enterMs !== undefined && !canFall) {
 		const from = (enterMs * motion.restSquashFrom.value) / PERCENT;
 		const length = Math.min(motion.restSquashTime.value, stepMs - from);
-		const done = Math.min(1, Math.max(0, (sinceMs - from) / length));
-		const strength = done < 1 ? Math.sin(Math.PI * done) ** 2 : 0;
+		const done = clamp01((sinceMs - from) / length);
+		const strength = done < 1 ? bell(done, 2) : 0;
 		return {
 			lift: 0,
 			...squashed(strength, cells, values),
@@ -97,7 +98,7 @@ export function fallPose(
 		// Long like a shot, until it arrives.
 		const done = Math.max(0, sinceMs) / arrival;
 		// From no stretch to none: it sets off as the shape the preview had.
-		return stretched(most * Math.sin(Math.PI * done) ** 2, 0);
+		return stretched(most * bell(done, 2), 0);
 	}
 	if (!entering && sinceMs < arrival) {
 		// Let go: it sets off exactly as stretched as it was.

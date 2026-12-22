@@ -1,5 +1,6 @@
 import type { Config } from "../../config";
 import type { Cell } from "../../core/pieces";
+import { clamp01 } from "./ease";
 import { squishStrength } from "./squish";
 
 const PERCENT = 100;
@@ -46,6 +47,6 @@ export function sideSquash(
 		width: 1 - squash,
 		// Taller by no more than its own half of the gap above.
 		height: 1 + Math.min(most, gap / 2 / tall) * strength,
-		strength: Math.min(1, Math.max(0, strength)),
+		strength: clamp01(strength),
 	};
 }

@@ -1,5 +1,4 @@
 import type { Config } from "../../config";
-import { TICKS_PER_SECOND } from "../../config/ticks";
 import {
 	afterLock,
 	canFall,
@@ -11,9 +10,9 @@ import {
 } from "../../core/game";
 import { type PieceType, pieceCells, turnMiddle } from "../../core/pieces";
 import { isClear, type Placed, type Point } from "./clearance";
+import { clamp01, cosine, MS_PER_TICK } from "./ease";
 import { entryTime, hasWayIn } from "./entry";
 
-const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 const PERCENT = 100;
 
 /** The preview above the board: scaled about its middle, then lifted. */
@@ -71,8 +70,7 @@ function carryOn(done: number, atStart: number, atEnd: number): number {
 
 /** A slow start and a slow end. */
 function round(done: number): number {
-	const clamped = Math.min(1, Math.max(0, done));
-	return (1 - Math.cos(Math.PI * clamped)) / 2;
+	return cosine(clamp01(done));
 }
 
 /**
@@ -293,7 +291,7 @@ export class Injection {
 		let waiting: Waiting = { ...still.waiting, type };
 		if (type && done > 0) {
 			const up = round(done / risen);
-			const going = Math.min(1, Math.max(0, (done - risen) / (gone - risen)));
+			const going = clamp01((done - risen) / (gone - risen));
 			const scale = 1 - (1 - small) * up;
 			// Solid on the way up: it fades only as it comes back down.
 			waiting = {

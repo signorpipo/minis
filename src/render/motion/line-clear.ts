@@ -1,5 +1,4 @@
 import type { Config } from "../../config";
-import { TICKS_PER_SECOND } from "../../config/ticks";
 import { type Clear, clearLines } from "../../core/clear";
 import {
 	canFall,
@@ -9,6 +8,7 @@ import {
 } from "../../core/game";
 import type { Cell } from "../../core/pieces";
 import type { Ties, Vanishing } from "../minimal/vanish-view";
+import { clamp01, cosine, MS_PER_TICK } from "./ease";
 import { fallPose } from "./fall-pose";
 import { glideLength } from "./glide";
 import { type Jelly, jelly } from "./jelly";
@@ -16,7 +16,6 @@ import { type Give, reaction } from "./reaction";
 import { Slam, type SlamDrawn } from "./slam";
 import { pressStrength, stepSquish } from "./squish";
 
-const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 const PERCENT = 100;
 const DEGREES = 180;
 const EASE_STEP = 4; // ms, fine enough to look smooth
@@ -127,8 +126,7 @@ function arriving(
 
 /** From one value to another, starting and ending slowly. */
 function swing(from: number, to: number, done: number): number {
-	const t = Math.min(1, Math.max(0, done));
-	return from + ((to - from) * (1 - Math.cos(Math.PI * t))) / 2;
+	return from + (to - from) * cosine(clamp01(done));
 }
 
 // When the wobble turns, as shares of its time.
@@ -526,7 +524,7 @@ export function popped(
 	const salt = step.rows[0] ?? 0;
 	/** Where a square is in its own pop: always the nearest first. */
 	const own = (x: number): number => {
-		return Math.min(1, Math.max(0, (done - startAt(x)) / (1 - spread)));
+		return clamp01((done - startAt(x)) / (1 - spread));
 	};
 	// The squash goes on while they go: `held` is how far it has got.
 	const strengthAt = (x: number): number =>
@@ -557,7 +555,7 @@ export function popped(
 		const run =
 			(done - first) / (roundFor * (1 + roundSpread)) -
 			delay / (1 + roundSpread);
-		return 1 - swing(0, 1, Math.min(1, Math.max(0, run)));
+		return 1 - swing(0, 1, clamp01(run));
 	};
 	/**
 	 * The cells of its own piece it still spans as it starts: the run it is in,

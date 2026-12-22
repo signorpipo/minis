@@ -1,5 +1,4 @@
 import type { Config } from "../../config";
-import { TICKS_PER_SECOND } from "../../config/ticks";
 import {
 	canFall,
 	canShift,
@@ -10,6 +9,7 @@ import {
 } from "../../core/game";
 import { type Cell, TURNS, turnMiddle } from "../../core/pieces";
 import { isClear, type Placed, type Point } from "./clearance";
+import { cosineBack, MS_PER_TICK, towards } from "./ease";
 import { entryTime, hasWayIn } from "./entry";
 import { fallPose } from "./fall-pose";
 import { glideLength, glideLift } from "./glide";
@@ -27,7 +27,6 @@ import {
 	swingLeft,
 } from "./swing";
 
-const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 const NEVER = Number.POSITIVE_INFINITY;
 const STILL: Placed = { aside: 0, lift: 0, width: 1, height: 1 };
 
@@ -58,11 +57,6 @@ interface View {
 	readonly lessMotion: boolean;
 	/** How long the injection takes, if it knows. */
 	readonly wayInMs?: number;
-}
-
-/** How much of the way a value goes in `ms`, easing toward where it should be. */
-function toward(ms: number, timeMs: number): number {
-	return timeMs > 0 ? 1 - Math.exp(-ms / timeMs) : 1;
 }
 
 /**
@@ -335,7 +329,7 @@ export class PieceMotion {
 			this.finish = null;
 			return null;
 		}
-		const left = (1 + Math.cos(Math.PI * done)) / 2;
+		const left = cosineBack(done);
 		const turning = {
 			about: from.about,
 			angle: from.angle * left,
@@ -389,7 +383,7 @@ export class PieceMotion {
 			time(this.sinceTurn) < motion.calmFor.value;
 		this.calm +=
 			((sideways ? 0 : 1) - this.calm) *
-			toward(elapsedMs, motion.calmEase.value);
+			towards(elapsedMs, motion.calmEase.value);
 		// On the move there's no squish or stretch on each step. Landing always squishes.
 		const hurried = time(this.sinceRush) < motion.calmFor.value;
 		const squish = !falls ? 1 : hurried ? 0 : this.calm;
@@ -453,7 +447,7 @@ export class PieceMotion {
 					lift: this.shown.lift + piece.y - this.shown.y,
 				}
 			: wanted;
-		const share = toward(elapsedMs, motion.smoothing.value);
+		const share = towards(elapsedMs, motion.smoothing.value);
 		const ease = (a: number, b: number): number => a + (b - a) * share;
 		const eased: Placed = {
 			aside: ease(last.aside, wanted.aside),
@@ -521,7 +515,7 @@ export class PieceMotion {
 		this.press = here
 			? hit
 			: this.press +
-				(0 - this.press) * toward(elapsedMs, motion.calmEase.value);
+				(0 - this.press) * towards(elapsedMs, motion.calmEase.value);
 		if (this.press === 0 || this.pressed.length === 0)
 			return { ...placed, angle, about, gives: [], press: 0, finishing };
 		const gives = reaction(this.pressed, bodies, rules.rows, config);

@@ -1,11 +1,10 @@
 import type { Config } from "../../config";
-import { TICKS_PER_SECOND } from "../../config/ticks";
 import type { Game } from "../../core/game";
 import type { Cell } from "../../core/pieces";
+import { MS_PER_TICK } from "./ease";
 import { type Give, reaction } from "./reaction";
 import { pressStrength, stepSquish } from "./squish";
 
-const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 const PERCENT = 100;
 
 /** The pile while a slammed piece lands in it. The piece is a body already. */

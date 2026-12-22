@@ -1,5 +1,6 @@
 import type { Config } from "../../config";
 import type { Cell } from "../../core/pieces";
+import { cosine } from "./ease";
 
 const PERCENT = 100;
 
@@ -12,7 +13,7 @@ const REST: Size = { width: 1, height: 1 };
 
 /** Eases from one value to another, at no speed at both ends: no corner. */
 function swing(from: number, to: number, done: number): number {
-	return from + ((to - from) * (1 - Math.cos(Math.PI * done))) / 2;
+	return from + (to - from) * cosine(done);
 }
 
 /** Down into the squash, giving way as it goes: slowest at the deepest point. */
