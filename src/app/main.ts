@@ -121,6 +121,17 @@ async function start(): Promise<void> {
 		new URLSearchParams(window.location.search).get("test"),
 	);
 	const setup = (): TestSetup => SETUPS[setupAt] as TestSetup;
+	// A small label on the test boards: which setup, and the keys (not in the game).
+	const testLabel = document.createElement("div");
+	testLabel.style.cssText =
+		"position:fixed;left:8px;bottom:8px;padding:4px 8px;font:12px sans-serif;background:#fffc;border-radius:6px;pointer-events:none;z-index:5";
+	const labelSetup = (): void => {
+		testLabel.textContent = `${setupAt + 1}/${SETUPS.length} ${setup().name}  |  R next, T again, Q slow`;
+	};
+	if (testRows) {
+		labelSetup();
+		document.body.append(testLabel);
+	}
 	const newGame = (values: Config) =>
 		testRows
 			? withTestTetrominoes(emptyGame(values, setup().falling), setup().floor)
@@ -422,6 +433,7 @@ async function start(): Promise<void> {
 		setupAt = (setupAt + 1) % SETUPS.length;
 		current = withSetup(current);
 		document.title = `Minis: ${setup().name}`;
+		labelSetup();
 		emptyFor = 0;
 		startOver();
 	};
