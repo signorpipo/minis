@@ -103,3 +103,11 @@ Tried and set aside by the designer; the work is kept on the branch `step6-parke
 - 6.2: `line-clear.ts` split, 986 to 434 lines (`clear-pop.ts`, `clear-common.ts`); every scene's numbers identical to full precision.
 - Also on that branch: the fix for #39 (the restart after game over waits for the last line clear).
 Not merged and not tested by the designer in the browser. Still open after it: splitting `main.ts` (debug panel and test boards).
+
+## Step 6 result (2026-12-22)
+
+Built fresh on `refactor-motion`; nothing taken from `step6-parked`.
+- 6.1: `resetMotion()` in `main.ts` resets the six picture-side objects; `startOver` and the restart path both call it.
+- 6.2: `line-clear.ts` (986 lines) split in three: `line-clear.ts` (440, the stages and the `LineClear` class), `clear-pop.ts` (538, how the squares pop) and `clear-common.ts` (45, shared constants, `swing`, `wobble`, `widening`). `line-clear.ts` still exports `ClearDrawn`, `Ghost`, `popped` and `pressedBy`.
+- Checked: golden scenes unchanged, full-precision numbers of all scenes identical old vs new, `npm run check` (2,337 tests) and `npm run test:browser` (67) pass.
+- #39 (game over cuts the last animation) is still open and not part of this step.
