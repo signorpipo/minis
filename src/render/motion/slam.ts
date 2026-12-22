@@ -1,7 +1,8 @@
 import type { Config } from "../../config";
 import type { Game } from "../../core/game";
 import type { Cell } from "../../core/pieces";
-import { bell, MS_PER_TICK } from "./ease";
+import { MS_PER_TICK } from "./ease";
+import { fallLeft, fallStretch } from "./fall";
 import { type Give, reaction } from "./reaction";
 import { pressStrength, stepSquish } from "./squish";
 
@@ -82,13 +83,13 @@ export class Slam {
 		});
 		if (ms < travel) {
 			const done = ms / travel;
-			const lift = this.rows * (1 - done * done); // faster all the way
+			const lift = this.rows * fallLeft(done); // faster all the way
 			const ys = body.map(({ y }) => y);
 			const gap = look.pieceGap.value / PERCENT;
 			const tall = Math.max(...ys) - Math.min(...ys) + 1 - gap;
 			// It reaches back no further than where it set off.
 			const stretch = Math.min(
-				(motion.slamStretch.value / PERCENT) * bell(done),
+				fallStretch(done, motion.slamStretch.value / PERCENT),
 				(this.rows - lift) / tall,
 			);
 			return {

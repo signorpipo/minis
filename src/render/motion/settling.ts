@@ -1,6 +1,7 @@
 import type { Config } from "../../config";
 import type { Game } from "../../core/game";
 import { MS_PER_TICK } from "./ease";
+import { fallLeft } from "./fall";
 import type { Give } from "./reaction";
 
 /**
@@ -52,7 +53,7 @@ export class Settling {
 			this.left = [];
 			return gives;
 		}
-		const rest = 1 - done * done;
+		const rest = fallLeft(done);
 		return gives.map((give, i) =>
 			(this.left[i] ?? 0) < 0
 				? { ...give, sink: give.sink + (this.left[i] ?? 0) * rest }

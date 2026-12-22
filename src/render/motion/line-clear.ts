@@ -9,6 +9,7 @@ import {
 import type { Cell } from "../../core/pieces";
 import type { Ties, Vanishing } from "../minimal/vanish-view";
 import { bell, between, clamp01, MS_PER_TICK, sineIn } from "./ease";
+import { fallLeft, fallStretch } from "./fall";
 import { fallPose } from "./fall-pose";
 import { glideLength } from "./glide";
 import { type Jelly, jelly } from "./jelly";
@@ -906,10 +907,13 @@ export class LineClear {
 				// Stretched by its speed on the way down, most near the end, and back to
 				// its shape as it lands.
 				const run = at / mine;
-				const stretch =
-					(motion.clearFallStretch.value / PERCENT) * bell(run ** FALL_PEAK);
+				const stretch = fallStretch(
+					run,
+					motion.clearFallStretch.value / PERCENT,
+					FALL_PEAK,
+				);
 				return {
-					sink: -rows * (1 - run ** 2),
+					sink: -rows * fallLeft(run),
 					squash: rows > 0 ? -stretch : 0,
 				};
 			}

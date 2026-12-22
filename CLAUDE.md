@@ -105,6 +105,7 @@ Before recommending a rule or a number:
 
 **Explaining**
 - **Show, don't list.** For plans and mechanics use pictures, ideally small animations, one idea per card to go through one by one (the designer loved [plan-cards](docs/art/plan-cards/index.html)). A long table or wall of text doesn't land.
+- **After each change to motion, name a test setup** (`?test`, R for the next one; small boards are fine) and draw what to look for (designer, 2026-12-22).
 - **After each refactor step (#34), draw what changed** (a before and after picture in the chat) before asking about the next step (designer, 2026-12-22).
 - Short, plain sentences and everyday words ("slides aside to turn" before "wall kick").
 - **End replies with an ELI5:** one `---` line to set it apart, `**ELI5**`, then 3 or 4 short phrases told like talking, each on its own line with a blank line between, and a few key words in bold: what was asked, what you did, found or fixed, and last what the designer must do. Quick to read. No headings, bullet points, or dividers inside (both were tried and rejected, and so were bare one-liners).
