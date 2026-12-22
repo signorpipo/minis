@@ -398,7 +398,7 @@ async function start(): Promise<void> {
 		const { footer } = layout;
 		testLabel.style.left = `${footer.x + footer.width - current.ui.readoutInset.value * layout.uiScale}px`;
 		testLabel.style.fontSize = `${current.ui.textSize.value * layout.uiScale}px`;
-		testLabel.style.color = current.look.ink[theme()];
+		testLabel.style.color = current.look.label[theme()];
 		testLabel.style.top = `${footer.y + footer.height / 2}px`;
 	};
 
