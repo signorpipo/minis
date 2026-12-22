@@ -300,18 +300,28 @@ async function start(): Promise<void> {
 		app.render();
 	};
 
-	const startOver = (): void => {
-		game = newGame(current);
+	// A new game, whichever way its first state came: fresh motion, then the intro.
+	const begin = (): void => {
 		set.reset(game);
 		beginIntro();
+	};
+
+	const startOver = (): void => {
+		game = newGame(current);
+		begin();
 		redraw();
+	};
+
+	// On the test boards a new game also waits for the rows to come back.
+	const startOverTest = (): void => {
+		emptyFor = 0;
+		startOver();
 	};
 
 	const nextSetup = (): void => {
 		test.next();
 		current = test.withSetup(current);
-		emptyFor = 0;
-		startOver();
+		startOverTest();
 	};
 
 	window.addEventListener("resize", redraw);
@@ -329,10 +339,7 @@ async function start(): Promise<void> {
 		}
 		if (!flow.running) return; // frozen: the picture and the clock
 		if (testRows && keys.nextSetup()) nextSetup();
-		if (testRows && keys.restartSetup()) {
-			emptyFor = 0;
-			startOver();
-		}
+		if (testRows && keys.restartSetup()) startOverTest();
 		const shown = game;
 		// elapsedMS is the real time: deltaMS is already capped by PixiJS.
 		// Hold Q in a build with the Debug panel: everything runs slower.
@@ -354,8 +361,7 @@ async function start(): Promise<void> {
 				// On the dev server it is the setup's board, not an empty one.
 				if (testRows) game = newGame(current);
 				emptyFor = 0;
-				set.reset(game);
-				beginIntro();
+				begin();
 				keys.newPressNeeded();
 				redraw();
 				break;
