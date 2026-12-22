@@ -1,10 +1,10 @@
 import type { Config } from "../config";
 import { type Game, nextType, pieceOnBoard } from "../core/game";
 import { type Cell, type PieceType, pieceCells } from "../core/pieces";
-import type { Theme } from "../render/minimal/board-view";
+import type { BoardView, Theme } from "../render/minimal/board-view";
 import type { BoardWindow } from "../render/minimal/board-window";
 import { type BodiesView, bottomMiddle } from "../render/minimal/bodies-view";
-import type { BoardLayout } from "../render/minimal/layout";
+import { type BoardLayout, layoutBoard } from "../render/minimal/layout";
 import type { PileView } from "../render/minimal/pile-view";
 import type { ReadoutsView } from "../render/minimal/readouts-view";
 import type { VanishView } from "../render/minimal/vanish-view";
@@ -13,6 +13,7 @@ import { SAMPLE_READOUTS } from "./sample-readouts";
 
 /** What the board's picture is made of: the views, which the scene draws into. */
 export interface SceneViews {
+	readonly board: BoardView;
 	readonly pile: PileView;
 	readonly falling: BodiesView;
 	/** The window over the pile and the vanishing squares. */
@@ -53,6 +54,27 @@ export class GameScene {
 		game: Game,
 	) {
 		this.previewed = nextType(game);
+	}
+
+	/**
+	 * Everything again, for a new size or look: the layout first, then each part
+	 * in the order they are drawn. The page and the canvas are the caller's.
+	 */
+	redraw(
+		width: number,
+		height: number,
+		frame: Frame,
+		pixelRatio: number,
+	): void {
+		const { game, config, theme } = frame;
+		this.layout = layoutBoard(width, height, config);
+		this.views.board.redraw(this.layout, config, theme);
+		this.views.inBoard.redraw(this.layout, config, theme);
+		this.views.pieceWindow.redraw(this.layout, config, theme);
+		this.drawPile(game.bodies, config, theme);
+		this.drawPiece(game, config, theme);
+		this.move(frame);
+		this.drawReadouts(game, config, theme, pixelRatio);
 	}
 
 	/** The soft fade at the top of the board, as a share of a cell. */

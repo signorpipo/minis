@@ -143,7 +143,7 @@ async function start(): Promise<void> {
 	};
 	beginIntro();
 	const scene = new GameScene(
-		{ pile, falling, inBoard, vanishing, readouts, pieceWindow },
+		{ board, pile, falling, inBoard, vanishing, readouts, pieceWindow },
 		set,
 		layoutBoard(window.innerWidth, window.innerHeight, current),
 		game,
@@ -159,17 +159,21 @@ async function start(): Promise<void> {
 		waitedMs: startUp.waitedMs,
 	});
 
-	const drawReadouts = (): void => {
-		scene.drawReadouts(game, current, theme(), pixelRatio());
-		const { footer } = scene.layout;
+	// The test boards' label sits on the row of Best, at the right.
+	const placeLabel = (): void => {
+		const { layout } = scene;
+		const { footer } = layout;
 		test.placeLabel(
-			footer.x +
-				footer.width -
-				current.ui.readoutInset.value * scene.layout.uiScale,
+			footer.x + footer.width - current.ui.readoutInset.value * layout.uiScale,
 			footer.y + footer.height / 2,
-			current.ui.textSize.value * scene.layout.uiScale,
+			current.ui.textSize.value * layout.uiScale,
 			current.look.label[theme()],
 		);
+	};
+
+	const drawReadouts = (): void => {
+		scene.drawReadouts(game, current, theme(), pixelRatio());
+		placeLabel();
 	};
 
 	const redraw = (): void => {
@@ -180,14 +184,8 @@ async function start(): Promise<void> {
 		app.renderer.background.color = page;
 		app.renderer.resize(width, height, pixelRatio());
 
-		scene.layout = layoutBoard(width, height, current);
-		board.redraw(scene.layout, current, theme());
-		inBoard.redraw(scene.layout, current, theme());
-		pieceWindow.redraw(scene.layout, current, theme());
-		scene.drawPile(game.bodies, current, theme());
-		scene.drawPiece(game, current, theme());
-		scene.move(frame(0));
-		drawReadouts();
+		scene.redraw(width, height, frame(0), pixelRatio());
+		placeLabel();
 		tab?.redraw(scene.layout, current, theme());
 		screens.paint(current, theme());
 		app.render();

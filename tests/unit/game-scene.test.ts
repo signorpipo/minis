@@ -8,7 +8,7 @@ import { MotionSet } from "../../src/app/motion-set";
 import { config } from "../../src/config";
 import { nextType, startGame } from "../../src/core/game";
 import { pieceCells } from "../../src/core/pieces";
-import type { BoardLayout } from "../../src/render/minimal/layout";
+import { type BoardLayout, layoutBoard } from "../../src/render/minimal/layout";
 
 const game = () =>
 	startGame({
@@ -182,5 +182,94 @@ describe("the readouts", () => {
 		scene.previewed = null;
 		scene.drawReadouts(g, config, "light", 1);
 		expect(v.readouts.redraw.mock.calls[0]?.[3]).toMatchObject({ next: [] });
+	});
+});
+
+describe("drawing everything again", () => {
+	/** Fake views that note, in order, which part is drawn. */
+	function logged() {
+		const log: string[] = [];
+		const part = (name: string, methods: string[]) =>
+			Object.fromEntries(
+				methods.map((m) => [
+					m,
+					vi.fn((..._: unknown[]) => void log.push(`${name}.${m}`)),
+				]),
+			);
+		const views = {
+			board: part("board", ["redraw"]),
+			pile: part("pile", ["redraw", "pose"]),
+			falling: part("falling", ["redraw", "spin", "pose"]),
+			inBoard: part("inBoard", ["show", "redraw"]),
+			vanishing: part("vanishing", ["show"]),
+			readouts: part("readouts", ["redraw", "showNext", "poseNext"]),
+			pieceWindow: part("pieceWindow", ["show", "redraw"]),
+		};
+		return { log, views };
+	}
+	const frameFor = (g: ReturnType<typeof game>): Frame => ({
+		game: g,
+		config,
+		theme: "light",
+		part: 0,
+		elapsedMs: 0,
+		lessMotion: false,
+		waitedMs: undefined,
+	});
+
+	test("the layout is made first, for the new size, and every part draws on it", () => {
+		const { views } = logged();
+		const g = game();
+		const scene = new GameScene(
+			views as never as SceneViews,
+			new MotionSet(g),
+			layout,
+			g,
+		);
+		scene.redraw(900, 700, frameFor(g), 2);
+		expect(scene.layout).toEqual(layoutBoard(900, 700, config));
+		expect(views.board.redraw).toHaveBeenCalledWith(
+			scene.layout,
+			config,
+			"light",
+		);
+		expect(views.inBoard.redraw).toHaveBeenCalledWith(
+			scene.layout,
+			config,
+			"light",
+		);
+		expect(views.pieceWindow.redraw).toHaveBeenCalledWith(
+			scene.layout,
+			config,
+			"light",
+		);
+		const readouts = (
+			views.readouts.redraw as unknown as { mock: { calls: unknown[][] } }
+		).mock.calls[0];
+		expect(readouts?.[0]).toBe(scene.layout);
+		expect(readouts?.[4]).toBe(2);
+	});
+
+	test("the parts are drawn in this order: board, windows, pile, piece, the moving picture, readouts", () => {
+		const { log, views } = logged();
+		const g = game();
+		new GameScene(
+			views as never as SceneViews,
+			new MotionSet(g),
+			layout,
+			g,
+		).redraw(900, 700, frameFor(g), 1);
+		const at = (entry: string) => log.indexOf(entry);
+		const order = [
+			"board.redraw",
+			"inBoard.redraw",
+			"pieceWindow.redraw",
+			"pile.redraw",
+			"falling.redraw",
+			"vanishing.show",
+			"readouts.redraw",
+		].map(at);
+		expect(order.every((i) => i >= 0)).toBe(true);
+		expect(order).toEqual([...order].sort((a, b) => a - b));
 	});
 });
