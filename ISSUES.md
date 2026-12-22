@@ -252,13 +252,14 @@ Next number: **#39**
 - **Done when:** each block exists once, every situation uses it, the golden tests still pass unchanged (or a changed snapshot is named and approved), and the designer says it feels the same.
 - **Notes:** 2026-12-21: step 0 done on `prototype-1`: `tests/unit/motion-golden.test.ts` plays 15 scenes (the test setups, hard drops early and late, a clear, a chain, natural falls) through the motion code and pins every drawn number in a snapshot; it also checks all numbers are real and everything ends at rest. Seen failing with a fall curve, a landing curve and the settling curve changed. The refactor itself is not started; it goes on its own branch. 2026-12-21: the gaps the review found are closed (28 scenes; keys, reduced motion, other sampling and frame times, extreme settings); plan corrected in REFACTOR_MOTION.md.
 
-## Done
+### #38 · Bits, dip and rising cells when a clear cuts a piece (board 9, "chain")
+- **Type:** bug · **Status:** todo · **Opened:** 2026-12-22
+- **What:** On `?test=chain`, after the hard drop the floating square dips down, a dot and bar hang in the hole, and the cut cells of an L piece rise toward its one cell above the line. All of it comes from the whole copy a cut piece leaves (`ghosts` in `popped`), which shrinks toward the piece's middle, in the gap. Also on `prototype-1`, so older than the refactor.
+- **Tried, and reverted:** (1) shrink the copy toward the cells that stay: the L's cells rose. (2) no copy for a piece that keeps cells: fixed board 9, but the designer said it broke other things. Neither is in the code now.
+- **Done when:** board 9 has no dip, bits or rising cells, and the other boards look as before.
+- **Notes:** Ask the designer which board or look changed with try (2).
 
-### #38 · Pieces tear and bits hang when a clear cuts a piece (board 9, "chain")
-- **Type:** bug · **Status:** done · **Opened:** 2026-12-22 · **Closed:** 2026-12-22
-- **What:** On `?test=chain`, after the hard drop the floating square dipped down, a dot and bar hung in the hole, and the cut cells of an L piece rose toward its one cell above the line. All of it is the whole copy a cut piece leaves, which shrank toward the piece's middle (in the gap) and moved the cut cells. Also on `prototype-1`, so older than the refactor. A first try (shrink toward the cells that stay) made the L's cells rise, so it was reverted.
-- **Fix:** a piece that keeps some cells above the line has no copy; only a piece cut away whole does. The existing ghost test changed to say so (a named behaviour fix); the golden scenes did not change.
-- **Notes:** Looked at in the real game in slow motion on `?test=chain`; the other boards were not looked at. The squashed look of a landed piece that keeps cells now comes from its squares alone.
+## Done
 
 ### #37 · A landing's squash is cut short when the next piece lands soon after
 - **Type:** bug · **Status:** done · **Opened:** 2026-12-22 · **Closed:** 2026-12-22
