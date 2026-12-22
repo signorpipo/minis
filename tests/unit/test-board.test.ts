@@ -345,3 +345,17 @@ test("the topgapT board has a notch for a T's stem, and a T with its stem down c
 	game = stepGame(game, null, 0, 0, true);
 	expect(game.lines).toBe(TEST_ROWS);
 });
+
+test("an address names a setup: ?test=bridge", async () => {
+	const { SETUPS, setupIndex, setupSlug } = await import(
+		"../../src/app/test-board"
+	);
+	expect(SETUPS[setupIndex("bridge")]?.name).toBe("bridge");
+	expect(SETUPS[setupIndex("two-lines-apart")]?.name).toBe("two lines apart");
+	expect(setupIndex(null)).toBe(0);
+	expect(setupIndex("")).toBe(0);
+	expect(setupIndex("no-such-setup")).toBe(0);
+	// Every setup can be asked for by its own slug.
+	for (const [i, setup] of SETUPS.entries())
+		expect(setupIndex(setupSlug(setup))).toBe(i);
+});

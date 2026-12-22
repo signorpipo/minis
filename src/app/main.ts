@@ -25,6 +25,7 @@ import { Screens } from "./screens";
 import { StartAgain } from "./start-again";
 import {
 	SETUPS,
+	setupIndex,
 	TEST_HIDDEN_ROWS,
 	TEST_ROWS,
 	type TestSetup,
@@ -114,7 +115,10 @@ async function start(): Promise<void> {
 		import.meta.hot !== undefined &&
 		new URLSearchParams(window.location.search).has("test");
 	// R swaps to the next setup (test-board.ts).
-	let setupAt = 0;
+	// `?test=bridge` opens that setup; plain `?test` the first.
+	let setupAt = setupIndex(
+		new URLSearchParams(window.location.search).get("test"),
+	);
 	const setup = (): TestSetup => SETUPS[setupAt] as TestSetup;
 	const newGame = (values: Config) =>
 		testRows
