@@ -132,6 +132,20 @@ export const SETUPS: readonly TestSetup[] = [
 	{ name: "long bar", columns: BAR_COLUMNS, falling: ["I"], floor: "none" },
 ];
 
+/** A setup's name as it goes in an address: `?test=bridge`, `?test=two-lines-apart`. */
+export function setupSlug(setup: TestSetup): string {
+	return setup.name
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-|-$/g, "");
+}
+
+/** Which setup an address asks for (`?test=bridge`); the first when it names none. */
+export function setupIndex(slug: string | null): number {
+	const at = SETUPS.findIndex((setup) => setupSlug(setup) === slug);
+	return Math.max(0, at);
+}
+
 /** A short board, so a piece is soon down. */
 export const TEST_ROWS = 7;
 /** Rows over it, for a piece that starts above the board: a bar standing up is four tall. */
