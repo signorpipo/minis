@@ -3,13 +3,13 @@ import "@fontsource/nunito/latin-800.css";
 import { Application } from "pixi.js";
 import { type Config, config } from "../config";
 import { softDropUnits, TICKS_PER_SECOND, toTicks } from "../config/ticks";
-import { nextType, pieceOnBoard, startGame } from "../core/game";
-import { type Cell, type PieceType, pieceCells } from "../core/pieces";
+import { pieceOnBoard, startGame } from "../core/game";
+import type { PieceType } from "../core/pieces";
 import { Keys } from "../input/keys";
 import { BoardView, type Theme } from "../render/minimal/board-view";
 import { BoardWindow } from "../render/minimal/board-window";
 import { BodiesView, bottomMiddle } from "../render/minimal/bodies-view";
-import { type BoardLayout, layoutBoard } from "../render/minimal/layout";
+import { layoutBoard } from "../render/minimal/layout";
 import { PileView } from "../render/minimal/pile-view";
 import { ReadoutsView } from "../render/minimal/readouts-view";
 import { VanishView } from "../render/minimal/vanish-view";
@@ -18,6 +18,7 @@ import { entryWaitMs } from "../render/motion/piece/injection";
 import { debugSections } from "./debug-rows";
 import { FixedStep, StartUp } from "./fixed-step";
 import { Flow } from "./flow";
+import { GameScene } from "./game-scene";
 import { MotionSet } from "./motion-set";
 import { SAMPLE_READOUTS } from "./sample-readouts";
 import { Screens } from "./screens";
@@ -142,19 +143,11 @@ async function start(): Promise<void> {
 		);
 	};
 	beginIntro();
-	let piled: readonly (readonly Cell[])[] = []; // what the pile shows
-	let previewed: PieceType | null = nextType(game); // the shape above the board
-	let layout: BoardLayout;
-	const drawPile = (bodies: readonly (readonly Cell[])[]): void => {
-		piled = bodies;
-		inBoard.show(1, softTop());
-		pile.redraw(bodies, layout, current, theme());
-	};
-	const softTop = (): number => current.motion.injectFade.value / 100;
-	const drawPiece = (): void => {
-		const shapes = game.piece ? [pieceOnBoard(game.piece)] : [];
-		falling.redraw(shapes, layout, current, theme());
-	};
+	const scene = new GameScene(
+		{ pile, falling, inBoard },
+		layoutBoard(window.innerWidth, window.innerHeight, current),
+		game,
+	);
 
 	// Only the picture moves between cells: the game is always on one.
 	const movePiece = (elapsedMs: number): void => {
@@ -180,10 +173,10 @@ async function start(): Promise<void> {
 			wayInMs: set.injection.wayInMs(game, current, holdMs),
 		});
 		const bodies = clear?.bodies ?? game.bodies;
-		if (bodies !== piled) drawPile(bodies);
+		if (bodies !== scene.piled) scene.drawPile(bodies, current, theme());
 		vanishing.show(
 			clear?.vanishing ?? [],
-			layout,
+			scene.layout,
 			current,
 			theme(),
 			clear?.jelly,
@@ -212,11 +205,11 @@ async function start(): Promise<void> {
 			bodies,
 			posed.gives,
 			posed.press,
-			layout,
+			scene.layout,
 			current,
 			posed.finishing,
 		);
-		const { cells, card, cell } = layout;
+		const { cells, card, cell } = scene.layout;
 		const { waiting, flight, opacity } = set.injection.draw(game, {
 			config: current,
 			drawn,
@@ -233,48 +226,46 @@ async function start(): Promise<void> {
 							startUp.waitedMs - current.speed.startWait.value * 1000,
 						),
 		});
-		if (waiting.type !== previewed) {
-			previewed = waiting.type;
-			readouts.showNext(previewCells(), layout, current, theme());
+		if (waiting.type !== scene.previewed) {
+			scene.previewed = waiting.type;
+			readouts.showNext(scene.previewCells(), scene.layout, current, theme());
 		}
-		readouts.poseNext(layout, waiting);
+		readouts.poseNext(scene.layout, waiting);
 		// The soft fade at the top is part of the board and always on (designer,
 		// 2026-12-21): a piece near the top is a little faded. To refine later.
-		pieceWindow.show(clear?.hidesPiece ? 0 : opacity, softTop());
+		pieceWindow.show(clear?.hidesPiece ? 0 : opacity, scene.softTop(current));
 		if (!game.piece) return;
 		const pose = flight ?? drawn;
 		falling.spin(
 			{
-				x: layout.cells.x + drawn.about.x * layout.cell,
-				y: layout.cells.y + drawn.about.y * layout.cell,
+				x: scene.layout.cells.x + drawn.about.x * scene.layout.cell,
+				y: scene.layout.cells.y + drawn.about.y * scene.layout.cell,
 			},
 			drawn.angle,
 		);
 		falling.pose(
-			bottomMiddle(pieceOnBoard(game.piece), layout, current),
-			pose.lift * layout.cell,
+			bottomMiddle(pieceOnBoard(game.piece), scene.layout, current),
+			pose.lift * scene.layout.cell,
 			pose.width,
 			pose.height,
-			pose.aside * layout.cell,
+			pose.aside * scene.layout.cell,
 		);
 	};
-
-	// The piece above the board, as it will appear.
-	const previewCells = (): readonly Cell[] =>
-		previewed ? pieceCells(previewed, 0) : [];
 
 	const drawReadouts = (): void => {
 		const values = {
 			...SAMPLE_READOUTS,
 			lines: game.lines,
-			next: previewCells(),
+			next: scene.previewCells(),
 		};
-		readouts.redraw(layout, current, theme(), values, pixelRatio());
-		const { footer } = layout;
+		readouts.redraw(scene.layout, current, theme(), values, pixelRatio());
+		const { footer } = scene.layout;
 		test.placeLabel(
-			footer.x + footer.width - current.ui.readoutInset.value * layout.uiScale,
+			footer.x +
+				footer.width -
+				current.ui.readoutInset.value * scene.layout.uiScale,
 			footer.y + footer.height / 2,
-			current.ui.textSize.value * layout.uiScale,
+			current.ui.textSize.value * scene.layout.uiScale,
 			current.look.label[theme()],
 		);
 	};
@@ -287,15 +278,15 @@ async function start(): Promise<void> {
 		app.renderer.background.color = page;
 		app.renderer.resize(width, height, pixelRatio());
 
-		layout = layoutBoard(width, height, current);
-		board.redraw(layout, current, theme());
-		inBoard.redraw(layout, current, theme());
-		pieceWindow.redraw(layout, current, theme());
-		drawPile(game.bodies);
-		drawPiece();
+		scene.layout = layoutBoard(width, height, current);
+		board.redraw(scene.layout, current, theme());
+		inBoard.redraw(scene.layout, current, theme());
+		pieceWindow.redraw(scene.layout, current, theme());
+		scene.drawPile(game.bodies, current, theme());
+		scene.drawPiece(game, current, theme());
 		movePiece(0);
 		drawReadouts();
-		tab?.redraw(layout, current, theme());
+		tab?.redraw(scene.layout, current, theme());
 		screens.paint(current, theme());
 		app.render();
 	};
@@ -375,7 +366,7 @@ async function start(): Promise<void> {
 		}
 		// The app draws every frame, so only what changed needs new shapes.
 		if (game.lines !== shown.lines) drawReadouts();
-		if (game.piece !== shown.piece) drawPiece();
+		if (game.piece !== shown.piece) scene.drawPiece(game, current, theme());
 		movePiece(elapsed);
 	});
 }
