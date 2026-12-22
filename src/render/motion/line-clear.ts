@@ -46,11 +46,6 @@ export interface ClearDrawn {
 export interface Ghost {
 	readonly body: Body;
 	readonly scale: number;
-	/**
-	 * What it shrinks toward: the middle of the cells that stay, so the cut part
-	 * draws back into them. Its own middle when nothing stays.
-	 */
-	readonly middle: { readonly x: number; readonly y: number };
 	/** The piece that landed is copied as it is squashed, not as it was. */
 	readonly shape?: Jelly;
 }
@@ -720,15 +715,7 @@ export function popped(
 				body === landed
 					? jelly(body, step.rows, held, config, undefined, true)
 					: undefined;
-			const staying = body.filter(
-				({ x, y }) => !cells.some((one) => one.x === x && one.y === y),
-			);
-			const around = staying.length > 0 ? staying : body;
-			const middle = {
-				x: around.reduce((sum, { x }) => sum + x + 0.5, 0) / around.length,
-				y: around.reduce((sum, { y }) => sum + y + 0.5, 0) / around.length,
-			};
-			return { body, scale, middle, shape };
+			return { body, scale, shape };
 		});
 	return {
 		vanishing,
