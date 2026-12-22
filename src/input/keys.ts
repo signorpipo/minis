@@ -6,6 +6,7 @@ const HARD_DROP = "Space";
 const SLOW_MOTION = "KeyQ"; // a debug key: slow motion while it is held
 const RESTART_SETUP = "KeyT"; // a debug key: the same setup again
 const NEXT_SETUP = "KeyR"; // a debug key: the dev test board's next setup
+const PAUSE = "KeyP";
 const SIDES: Readonly<Record<string, -1 | 1>> = {
 	ArrowLeft: -1,
 	ArrowRight: 1,
@@ -30,6 +31,7 @@ export class Keys {
 	private slowing = false;
 	private swaps = 0; // setup swaps not yet read
 	private restarts = 0; // T: the same setup again, not yet read
+	private pauses = 0; // P, not yet read
 
 	constructor(
 		source: EventTarget,
@@ -45,6 +47,11 @@ export class Keys {
 				// A text field keeps its letters.
 				const field = (target as { tagName?: string } | null)?.tagName;
 				if (field !== "INPUT") this.slowing = true;
+				return;
+			}
+			if (code === PAUSE && !ctrlKey && !altKey && !metaKey) {
+				const field = (target as { tagName?: string } | null)?.tagName;
+				if (field !== "INPUT" && !repeat) this.pauses++;
 				return;
 			}
 			if (code === RESTART_SETUP && !ctrlKey && !altKey && !metaKey) {
@@ -93,14 +100,24 @@ export class Keys {
 			if (this.sides.at(-1) === side) this.untilRepeat = this.waitTicks;
 			this.sides = this.sides.filter((held) => held !== side);
 		});
-		source.addEventListener("blur", () => {
-			this.newPressNeeded();
-			this.sides = [];
-			this.presses = [];
-			this.spins = [];
-			this.slams = 0;
-			this.slowing = false;
-		});
+		source.addEventListener("blur", () => this.releaseAll());
+	}
+
+	/** Lets go of every key, as when the window is left or the game pauses. */
+	releaseAll(): void {
+		this.newPressNeeded();
+		this.sides = [];
+		this.presses = [];
+		this.spins = [];
+		this.slams = 0;
+		this.slowing = false;
+	}
+
+	/** Whether P was pressed since the last call. */
+	pause(): boolean {
+		if (this.pauses === 0) return false;
+		this.pauses = 0;
+		return true;
 	}
 
 	/** Soft drop, for one tick. */

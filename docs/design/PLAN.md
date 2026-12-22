@@ -89,7 +89,8 @@ Animated version, one card per feature: [plan cards](../art/plan-cards/index.htm
 - [ ] **14. Speed levels.** It gets faster every 10 lines. The panel can start at any level.
   - Checked by: the right speed at all ten levels.
   - With it: 48, 38, 30, 24, 19, 15, 12, 10, 8 and 6 ticks per row; a start-level slider.
-- [ ] **15. Start, pause, game over.** Three simple screens over the board, like your Breakout. It pauses if you leave the window.
+- [ ] **15. Start, pause, game over.** Three simple screens over the board, like your Breakout. It pauses if you leave the window.
+  - Built early (designer, 2026-12-22): a **start screen** (title and Play) and **pause with P** (Resume), in Breakout Orbit's menu style (`src/app/screens.ts`, `flow.ts`). The game is frozen until Play. Not built: game over, pause when the window is left.
   - Checked by: whole games from start to restart.
   - With it: the restart guard of 0.6 s.
 - [ ] **16. Time and best lines.** The last fake numbers become real, and your record survives a reload.
