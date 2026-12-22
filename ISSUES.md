@@ -20,7 +20,7 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#38**
+Next number: **#39**
 
 ## Open
 
@@ -253,6 +253,12 @@ Next number: **#38**
 - **Notes:** 2026-12-21: step 0 done on `prototype-1`: `tests/unit/motion-golden.test.ts` plays 15 scenes (the test setups, hard drops early and late, a clear, a chain, natural falls) through the motion code and pins every drawn number in a snapshot; it also checks all numbers are real and everything ends at rest. Seen failing with a fall curve, a landing curve and the settling curve changed. The refactor itself is not started; it goes on its own branch. 2026-12-21: the gaps the review found are closed (28 scenes; keys, reduced motion, other sampling and frame times, extreme settings); plan corrected in REFACTOR_MOTION.md.
 
 ## Done
+
+### #38 · Pieces tear and bits hang when a clear cuts a piece (board 9, "chain")
+- **Type:** bug · **Status:** done · **Opened:** 2026-12-22 · **Closed:** 2026-12-22
+- **What:** On `?test=chain`, after the hard drop the floating square dipped down, a dot and bar hung in the hole, and the cut cells of an L piece rose toward its one cell above the line. All of it is the whole copy a cut piece leaves, which shrank toward the piece's middle (in the gap) and moved the cut cells. Also on `prototype-1`, so older than the refactor. A first try (shrink toward the cells that stay) made the L's cells rise, so it was reverted.
+- **Fix:** a piece that keeps some cells above the line has no copy; only a piece cut away whole does. The existing ghost test changed to say so (a named behaviour fix); the golden scenes did not change.
+- **Notes:** Looked at in the real game in slow motion on `?test=chain`; the other boards were not looked at. The squashed look of a landed piece that keeps cells now comes from its squares alone.
 
 ### #37 · A landing's squash is cut short when the next piece lands soon after
 - **Type:** bug · **Status:** done · **Opened:** 2026-12-22 · **Closed:** 2026-12-22
