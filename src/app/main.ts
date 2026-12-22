@@ -19,6 +19,7 @@ import { Slam } from "../render/motion/fall/slam";
 import { entryWaitMs, Injection } from "../render/motion/piece/injection";
 import { PieceMotion } from "../render/motion/piece/piece-motion";
 import { Release } from "../render/motion/piece/release";
+import { debugSections } from "./debug-rows";
 import { FixedStep, StartUp } from "./fixed-step";
 import { Flow } from "./flow";
 import { SAMPLE_READOUTS } from "./sample-readouts";
@@ -162,92 +163,19 @@ async function start(): Promise<void> {
 	app.stage.addChild(board, inBoard, readouts, pieceWindow);
 
 	// Left out of release builds: players don't get the debug panel.
-	const setPieceGap = (value: number): void => {
-		const { look } = current;
-		current = {
-			...current,
-			look: { ...look, pieceGap: { ...look.pieceGap, value } },
-		};
-		redraw();
-	};
-	/** A slider for the board's size: it starts a new game on the new board. */
-	const sized = (key: "columns" | "rows") => ({
-		setting: current.board[key],
-		onRelease: true,
-		change: (value: number): void => {
-			const { board } = current;
-			current = {
-				...current,
-				board: { ...board, [key]: { ...board[key], value } },
-			};
-			startOver();
-		},
-	});
-	/** Also a rule of the game, so it starts a new one. */
-	const lineWait = {
-		setting: config.speed.lineWait,
-		onRelease: true,
-		change: (value: number): void => {
-			const { speed } = current;
-			current = {
-				...current,
-				speed: { ...speed, lineWait: { ...speed.lineWait, value } },
-			};
-			startOver();
-		},
-	};
-	/** How slow the game runs while Q is held. */
-	const slowing = {
-		setting: config.speed.slowMotion,
-		change: (value: number): void => {
-			const { speed } = current;
-			current = {
-				...current,
-				speed: { ...speed, slowMotion: { ...speed.slowMotion, value } },
-			};
-		},
-	};
-	/** A slider for one of the motion's values. */
-	const moving = (key: keyof Config["motion"]) => ({
-		setting: config.motion[key],
-		change: (value: number): void => {
-			const { motion } = current;
-			current = {
-				...current,
-				motion: { ...motion, [key]: { ...motion[key], value } },
-			};
-		},
-	});
 	const tab =
 		import.meta.env.MODE === "production"
 			? null
-			: new (await import("../debug/tab")).DebugTab([
-					{
-						title: "Pieces",
-						rows: [
-							{ setting: config.look.pieceGap, change: setPieceGap },
-							moving("squish"),
-							lineWait,
-						],
-					},
-					{
-						title: "Line clear",
-						rows: [
-							moving("clearWobble"),
-							moving("clearTime"),
-							moving("clearHop"),
-							moving("clearLift"),
-							moving("clearFallStretch"),
-							moving("clearTurn"),
-						],
-					},
-					{
-						title: "Next piece",
-						rows: [moving("enterTime"), moving("injectBounce")],
-					},
-					{ title: "Board", rows: [sized("columns"), sized("rows")] },
-					{ title: "Slow motion (hold Q)", rows: [slowing] },
-				]);
+			: new (await import("../debug/tab")).DebugTab(
+					debugSections({
+						current: () => current,
+						replace: (next) => {
+							current = next;
+						},
+						redraw: () => redraw(),
+						startOver: () => startOver(),
+					}),
+				);
 
 	// The game waits on the start screen, and while P holds it.
 	const flow = new Flow();
