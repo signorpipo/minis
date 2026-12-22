@@ -125,7 +125,7 @@ async function start(): Promise<void> {
 	// right (not in the game).
 	const testLabel = document.createElement("div");
 	testLabel.style.cssText =
-		"position:fixed;font:14px sans-serif;color:#888;transform:translate(-100%,-50%);pointer-events:none;z-index:5";
+		"position:fixed;font-family:Nunito,ui-rounded,system-ui,sans-serif;font-weight:800;transform:translate(-100%,-50%);pointer-events:none;z-index:5";
 	const labelSetup = (): void => {
 		testLabel.textContent = `${setupAt + 1} / ${SETUPS.length}`;
 	};
@@ -397,6 +397,8 @@ async function start(): Promise<void> {
 		readouts.redraw(layout, current, theme(), values, pixelRatio());
 		const { footer } = layout;
 		testLabel.style.left = `${footer.x + footer.width - current.ui.readoutInset.value * layout.uiScale}px`;
+		testLabel.style.fontSize = `${current.ui.textSize.value * layout.uiScale}px`;
+		testLabel.style.color = current.look.ink[theme()];
 		testLabel.style.top = `${footer.y + footer.height / 2}px`;
 	};
 
