@@ -148,3 +148,39 @@ describe("one frame of the picture", () => {
 		expect(v.falling.spin).not.toHaveBeenCalled();
 	});
 });
+
+describe("the readouts", () => {
+	test("show the game's lines and the picture's next piece, on the layout", () => {
+		const v = { readouts: { redraw: vi.fn() } };
+		const g = { ...game(), lines: 7 };
+		const scene = new GameScene(
+			v as never as SceneViews,
+			{} as never,
+			layout,
+			g,
+		);
+		scene.drawReadouts(g, config, "dark", 2);
+		expect(v.readouts.redraw).toHaveBeenCalledTimes(1);
+		const [lay, cfg, theme, values, ratio] = v.readouts.redraw.mock
+			.calls[0] as never[];
+		expect(lay).toBe(layout);
+		expect(cfg).toBe(config);
+		expect(theme).toBe("dark");
+		expect(ratio).toBe(2);
+		expect(values).toMatchObject({ lines: 7, next: scene.previewCells() });
+	});
+
+	test("show the next piece the picture has, not the game's", () => {
+		const v = { readouts: { redraw: vi.fn() } };
+		const g = game();
+		const scene = new GameScene(
+			v as never as SceneViews,
+			{} as never,
+			layout,
+			g,
+		);
+		scene.previewed = null;
+		scene.drawReadouts(g, config, "light", 1);
+		expect(v.readouts.redraw.mock.calls[0]?.[3]).toMatchObject({ next: [] });
+	});
+});

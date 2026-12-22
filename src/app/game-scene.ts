@@ -9,6 +9,7 @@ import type { PileView } from "../render/minimal/pile-view";
 import type { ReadoutsView } from "../render/minimal/readouts-view";
 import type { VanishView } from "../render/minimal/vanish-view";
 import type { MotionSet } from "./motion-set";
+import { SAMPLE_READOUTS } from "./sample-readouts";
 
 /** What the board's picture is made of: the views, which the scene draws into. */
 export interface SceneViews {
@@ -72,6 +73,21 @@ export class GameScene {
 	drawPiece(game: Game, config: Config, theme: Theme): void {
 		const shapes = game.piece ? [pieceOnBoard(game.piece)] : [];
 		this.views.falling.redraw(shapes, this.layout, config, theme);
+	}
+
+	/** The readouts: the lines and the next piece, as the picture shows it. */
+	drawReadouts(
+		game: Game,
+		config: Config,
+		theme: Theme,
+		pixelRatio: number,
+	): void {
+		const values = {
+			...SAMPLE_READOUTS,
+			lines: game.lines,
+			next: this.previewCells(),
+		};
+		this.views.readouts.redraw(this.layout, config, theme, values, pixelRatio);
 	}
 
 	/** The piece above the board, as it will appear. */

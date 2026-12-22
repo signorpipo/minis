@@ -20,7 +20,6 @@ import { FixedStep, StartUp } from "./fixed-step";
 import { Flow } from "./flow";
 import { type Frame, GameScene } from "./game-scene";
 import { MotionSet } from "./motion-set";
-import { SAMPLE_READOUTS } from "./sample-readouts";
 import { Screens } from "./screens";
 import { StartAgain } from "./start-again";
 import { TestMode } from "./test-mode";
@@ -161,12 +160,7 @@ async function start(): Promise<void> {
 	});
 
 	const drawReadouts = (): void => {
-		const values = {
-			...SAMPLE_READOUTS,
-			lines: game.lines,
-			next: scene.previewCells(),
-		};
-		readouts.redraw(scene.layout, current, theme(), values, pixelRatio());
+		scene.drawReadouts(game, current, theme(), pixelRatio());
 		const { footer } = scene.layout;
 		test.placeLabel(
 			footer.x +
