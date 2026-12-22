@@ -105,6 +105,7 @@ Before recommending a rule or a number:
 
 **Explaining**
 - **Show, don't list.** For plans and mechanics use pictures, ideally small animations, one idea per card to go through one by one (the designer loved [plan-cards](docs/art/plan-cards/index.html)). A long table or wall of text doesn't land.
+- **Explain a change with pictures of the game itself: moving cubes on a small board, and a few plain lines beside them. Not box-and-arrow diagrams** (designer, 2026-12-22: they don't help).
 - **After each change to motion, name a test setup** (`?test`, R for the next one; small boards are fine) and draw what to look for (designer, 2026-12-22).
 - **After each refactor step (#34), draw what changed** (a before and after picture in the chat) before asking about the next step (designer, 2026-12-22).
 - Short, plain sentences and everyday words ("slides aside to turn" before "wall kick").
