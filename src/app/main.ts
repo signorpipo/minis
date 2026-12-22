@@ -3,12 +3,12 @@ import "@fontsource/nunito/latin-800.css";
 import { Application } from "pixi.js";
 import { type Config, config } from "../config";
 import { softDropUnits, TICKS_PER_SECOND, toTicks } from "../config/ticks";
-import { pieceOnBoard, startGame } from "../core/game";
+import { startGame } from "../core/game";
 import type { PieceType } from "../core/pieces";
 import { Keys } from "../input/keys";
 import { BoardView, type Theme } from "../render/minimal/board-view";
 import { BoardWindow } from "../render/minimal/board-window";
-import { BodiesView, bottomMiddle } from "../render/minimal/bodies-view";
+import { BodiesView } from "../render/minimal/bodies-view";
 import { layoutBoard } from "../render/minimal/layout";
 import { PileView } from "../render/minimal/pile-view";
 import { ReadoutsView } from "../render/minimal/readouts-view";
@@ -18,7 +18,7 @@ import { entryWaitMs } from "../render/motion/piece/injection";
 import { debugSections } from "./debug-rows";
 import { FixedStep, StartUp } from "./fixed-step";
 import { Flow } from "./flow";
-import { GameScene } from "./game-scene";
+import { type Frame, GameScene } from "./game-scene";
 import { MotionSet } from "./motion-set";
 import { SAMPLE_READOUTS } from "./sample-readouts";
 import { Screens } from "./screens";
@@ -144,113 +144,21 @@ async function start(): Promise<void> {
 	};
 	beginIntro();
 	const scene = new GameScene(
-		{ pile, falling, inBoard },
+		{ pile, falling, inBoard, vanishing, readouts, pieceWindow },
+		set,
 		layoutBoard(window.innerWidth, window.innerHeight, current),
 		game,
 	);
 
-	// Only the picture moves between cells: the game is always on one.
-	const movePiece = (elapsedMs: number): void => {
-		// After a line, the next piece starts to come in as the landed one inflates.
-		const holdMs = set.clearing.inflatesAfterMs(game, current) ?? 0;
-		const drawn = set.piece.draw(game, {
-			config: current,
-			part: clock.part,
-			elapsedMs,
-			lessMotion: lessMotion.matches,
-			wayInMs: set.injection.wayInMs(game, current, holdMs),
-		});
-		// A hard drop lands in the pile, where the next piece's motion doesn't reach.
-		const slamming = set.slam.draw(game, {
-			config: current,
-			part: clock.part,
-			lessMotion: lessMotion.matches,
-		});
-		const clear = set.clearing.draw(game, {
-			config: current,
-			part: clock.part,
-			lessMotion: lessMotion.matches,
-			wayInMs: set.injection.wayInMs(game, current, holdMs),
-		});
-		const bodies = clear?.bodies ?? game.bodies;
-		if (bodies !== scene.piled) scene.drawPile(bodies, current, theme());
-		vanishing.show(
-			clear?.vanishing ?? [],
-			scene.layout,
-			current,
-			theme(),
-			clear?.jelly,
-			clear?.ghosts,
-		);
-		const { gives, press, finishing } = clear
-			? {
-					gives: clear.gives,
-					press: clear.press ?? 1,
-					finishing: clear.finishing ?? null,
-				}
-			: (slamming ?? drawn);
-		set.settling.watch(clear?.gives ?? null);
-		// A landing's squash that the next landing would cut eases out (release.ts).
-		const posed = set.release.apply(
-			bodies,
-			{
-				gives: set.settling.apply(gives, current, clock.part),
-				press,
-				finishing,
-			},
-			lessMotion.matches ? 0 : elapsedMs,
-			current,
-		);
-		pile.pose(
-			bodies,
-			posed.gives,
-			posed.press,
-			scene.layout,
-			current,
-			posed.finishing,
-		);
-		const { cells, card, cell } = scene.layout;
-		const { waiting, flight, opacity } = set.injection.draw(game, {
-			config: current,
-			drawn,
-			top: (card.y - cells.y) / cell,
-			part: clock.part,
-			elapsedMs,
-			lessMotion: lessMotion.matches,
-			holdMs,
-			introMs:
-				startUp.waitedMs === undefined
-					? undefined
-					: Math.max(
-							0,
-							startUp.waitedMs - current.speed.startWait.value * 1000,
-						),
-		});
-		if (waiting.type !== scene.previewed) {
-			scene.previewed = waiting.type;
-			readouts.showNext(scene.previewCells(), scene.layout, current, theme());
-		}
-		readouts.poseNext(scene.layout, waiting);
-		// The soft fade at the top is part of the board and always on (designer,
-		// 2026-12-21): a piece near the top is a little faded. To refine later.
-		pieceWindow.show(clear?.hidesPiece ? 0 : opacity, scene.softTop(current));
-		if (!game.piece) return;
-		const pose = flight ?? drawn;
-		falling.spin(
-			{
-				x: scene.layout.cells.x + drawn.about.x * scene.layout.cell,
-				y: scene.layout.cells.y + drawn.about.y * scene.layout.cell,
-			},
-			drawn.angle,
-		);
-		falling.pose(
-			bottomMiddle(pieceOnBoard(game.piece), scene.layout, current),
-			pose.lift * scene.layout.cell,
-			pose.width,
-			pose.height,
-			pose.aside * scene.layout.cell,
-		);
-	};
+	const frame = (elapsedMs: number): Frame => ({
+		game,
+		config: current,
+		theme: theme(),
+		part: clock.part,
+		elapsedMs,
+		lessMotion: lessMotion.matches,
+		waitedMs: startUp.waitedMs,
+	});
 
 	const drawReadouts = (): void => {
 		const values = {
@@ -284,7 +192,7 @@ async function start(): Promise<void> {
 		pieceWindow.redraw(scene.layout, current, theme());
 		scene.drawPile(game.bodies, current, theme());
 		scene.drawPiece(game, current, theme());
-		movePiece(0);
+		scene.move(frame(0));
 		drawReadouts();
 		tab?.redraw(scene.layout, current, theme());
 		screens.paint(current, theme());
@@ -367,7 +275,7 @@ async function start(): Promise<void> {
 		// The app draws every frame, so only what changed needs new shapes.
 		if (game.lines !== shown.lines) drawReadouts();
 		if (game.piece !== shown.piece) scene.drawPiece(game, current, theme());
-		movePiece(elapsed);
+		scene.move(frame(elapsed));
 	});
 }
 

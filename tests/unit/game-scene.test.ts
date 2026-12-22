@@ -1,5 +1,10 @@
 import { describe, expect, test, vi } from "vitest";
-import { GameScene, type SceneViews } from "../../src/app/game-scene";
+import {
+	type Frame,
+	GameScene,
+	type SceneViews,
+} from "../../src/app/game-scene";
+import { MotionSet } from "../../src/app/motion-set";
 import { config } from "../../src/config";
 import { nextType, startGame } from "../../src/core/game";
 import { pieceCells } from "../../src/core/pieces";
@@ -30,7 +35,7 @@ function scene() {
 	return {
 		views,
 		g,
-		scene: new GameScene(views as never as SceneViews, layout, g),
+		scene: new GameScene(views as never as SceneViews, {} as never, layout, g),
 	};
 }
 
@@ -77,5 +82,69 @@ describe("the board's picture", () => {
 		s.drawPiece(g, config, "dark");
 		const shapes = views.falling.redraw.mock.calls.at(-1)?.[0] as unknown[];
 		expect(shapes).toHaveLength(g.piece ? 1 : 0);
+	});
+});
+
+describe("one frame of the picture", () => {
+	const views = () => ({
+		pile: { redraw: vi.fn(), pose: vi.fn() },
+		falling: { redraw: vi.fn(), spin: vi.fn(), pose: vi.fn() },
+		inBoard: { show: vi.fn() },
+		vanishing: { show: vi.fn() },
+		readouts: { showNext: vi.fn(), poseNext: vi.fn() },
+		pieceWindow: { show: vi.fn() },
+	});
+	const frameOf = (g: ReturnType<typeof game>): Frame => ({
+		game: g,
+		config,
+		theme: "light",
+		part: 0,
+		elapsedMs: 16,
+		lessMotion: false,
+		waitedMs: undefined,
+	});
+	const sceneOf = () => {
+		const v = views();
+		const g = game();
+		const l = {
+			cell: 10,
+			cells: { x: 0, y: 0 },
+			card: { y: 0 },
+		} as BoardLayout;
+		return {
+			v,
+			g,
+			scene: new GameScene(v as never as SceneViews, new MotionSet(g), l, g),
+		};
+	};
+
+	test("every part of the picture is posed once, and the pile is not redrawn when it is the same", () => {
+		const { v, g, scene } = sceneOf();
+		scene.piled = g.bodies; // already showing these
+		scene.move(frameOf(g));
+		expect(v.pile.redraw).not.toHaveBeenCalled();
+		expect(v.pile.pose).toHaveBeenCalledTimes(1);
+		expect(v.vanishing.show).toHaveBeenCalledTimes(1);
+		expect(v.readouts.poseNext).toHaveBeenCalledTimes(1);
+		expect(v.pieceWindow.show).toHaveBeenCalledTimes(1);
+	});
+
+	test("other bodies redraw the pile first, and the new next piece is shown once", () => {
+		const { v, g, scene } = sceneOf();
+		scene.move(frameOf(g)); // `piled` starts empty: different from the game's bodies
+		expect(v.pile.redraw).toHaveBeenCalledTimes(1);
+		expect(scene.piled).toBe(g.bodies);
+		scene.previewed = null; // the picture shows another piece than the game's next
+		scene.move(frameOf(g));
+		const shown = v.readouts.showNext.mock.calls.length;
+		scene.move(frameOf(g));
+		expect(v.readouts.showNext.mock.calls.length).toBe(shown); // not again
+	});
+
+	test("with no piece, nothing is posed for it", () => {
+		const { v, g, scene } = sceneOf();
+		scene.move(frameOf({ ...g, piece: null }));
+		expect(v.falling.pose).not.toHaveBeenCalled();
+		expect(v.falling.spin).not.toHaveBeenCalled();
 	});
 });
