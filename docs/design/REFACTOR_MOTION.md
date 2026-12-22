@@ -95,3 +95,11 @@ A generic `stageAt`, any change to the chain's overlap math, the waiting path's 
 ### Step 5 result (2026-12-22)
 
 Done as 5.0 to 5.3 on `refactor-motion`: 23 new golden scenes for missed branches; `stageLengths`, `settleOf` and `fallGives` in `line-clear.ts`. After each sub-step the numbers of every scene, at random frame times, were identical to full precision before and after, and the old snapshots did not change. Not done on purpose: a generic stage walker and any change to the chain overlap.
+
+### Step 6, parked (2026-12-22)
+
+Tried and set aside by the designer; the work is kept on the branch `step6-parked` (cut from `refactor-motion` at `a46b840`) in case we want it again:
+- 6.1: one `resetMotion()` in `main.ts` for the six picture-side objects (they were reset in two places).
+- 6.2: `line-clear.ts` split, 986 to 434 lines (`clear-pop.ts`, `clear-common.ts`); every scene's numbers identical to full precision.
+- Also on that branch: the fix for #39 (the restart after game over waits for the last line clear).
+Not merged and not tested by the designer in the browser. Still open after it: splitting `main.ts` (debug panel and test boards).
