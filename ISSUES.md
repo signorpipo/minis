@@ -20,7 +20,7 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#40**
+Next number: **#41**
 
 ## Open
 
@@ -259,6 +259,11 @@ Next number: **#40**
 - **Notes:** A fix exists on the branch `step6-parked` (commit `f8c784e`: `StartAgain` takes a `busy` flag, `LineClear.playing`), with a unit test. It was not tried in a browser by the designer and is parked with step 6 of #34. The last drop's own landing squash is not covered.
 
 ## Done
+
+### #40 · Browser test for falling pieces dropped
+- **Type:** chore · **Status:** done · **Opened:** 2026-12-22 · **Closed:** 2026-12-22
+- **What:** `tests/browser/falling.test.ts` described an older game (fixed piece order, no glide, lock delay or entry animation) and its 4 tests failed. The designer chose to drop it: the unit tests cover the rules. 67 browser tests in 5 files pass.
+- **Notes:** The Debug panel's position and slider list at small windows were left as they are, as it is a debug tool only (designer, 2026-12-22).
 
 ### #38 · Bits, dip and rising cells on the chain board (board 9)
 - **Type:** bug · **Status:** done · **Opened:** 2026-12-22 · **Closed:** 2026-12-22
