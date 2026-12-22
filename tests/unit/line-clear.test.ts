@@ -17,6 +17,7 @@ import {
 	popped,
 	pressedBy,
 } from "../../src/render/motion/line-clear";
+import { reaction } from "../../src/render/motion/reaction";
 
 // PLAN.md, feature 11. Whole boards written as pictures: a letter for each body.
 function board(...rows: string[]): Cell[][] {
@@ -856,5 +857,38 @@ describe.each([4, 6, 8])("whole games, %i wide", (columns) => {
 		expect(seen).toBeGreaterThan(5);
 		// Pieces stretch with their speed as they fall.
 		expect(stretched).toBe(true);
+	});
+});
+
+// Designer, 2026-12-22: after a hard drop that clears a line, the pieces under
+// the landed one stood still; after a normal drop they squash a little.
+describe("a hard drop that clears a line", () => {
+	test("presses on the pile under it, as a normal landing does", () => {
+		let wanted = 0;
+		for (const [before, game] of plays(4)) {
+			if (!game.clears || !game.slam || game.bodies === before.bodies) continue;
+			const { locked } = game.clears;
+			const landed = locked.at(-1);
+			if (!landed) continue;
+			const gives = reaction(landed, locked.slice(0, -1), 14, config).pile;
+			if (!gives.some(({ sink, squash }) => sink !== 0 || squash !== 0))
+				continue;
+			wanted++;
+			const shown = new LineClear();
+			shown.tick(before, game);
+			let pressed = false;
+			for (let tick = 0; tick < 600; tick++) {
+				const drawn = shown.draw(game, { config, part: 0, lessMotion: false });
+				if (!drawn) break;
+				if (
+					(drawn.press ?? 0) > 0.5 &&
+					drawn.gives.some(({ sink, squash }) => sink !== 0 || squash !== 0)
+				)
+					pressed = true;
+				shown.tick(game, game);
+			}
+			expect(pressed).toBe(true);
+		}
+		expect(wanted).toBeGreaterThan(0);
 	});
 });
