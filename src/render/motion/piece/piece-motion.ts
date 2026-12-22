@@ -1,4 +1,4 @@
-import type { Config } from "../../config";
+import type { Config } from "../../../config";
 import {
 	canFall,
 	canShift,
@@ -6,17 +6,17 @@ import {
 	type Game,
 	pieceOnBoard,
 	type Shift,
-} from "../../core/game";
-import { type Cell, TURNS, turnMiddle } from "../../core/pieces";
+} from "../../../core/game";
+import { type Cell, TURNS, turnMiddle } from "../../../core/pieces";
+import { cosineBack, MS_PER_TICK, towards } from "../curves/ease";
+import { type Give, reaction } from "../curves/reaction";
+import { stepSquish } from "../curves/squish";
+import { fallPose } from "../fall/fall-pose";
+import { glideLength, glideLift } from "../fall/glide";
+import { RunStretch } from "../fall/run-stretch";
 import { isClear, type Placed, type Point } from "./clearance";
-import { cosineBack, MS_PER_TICK, towards } from "./ease";
 import { entryTime, hasWayIn } from "./entry";
-import { fallPose } from "./fall-pose";
-import { glideLength, glideLift } from "./glide";
-import { type Give, reaction } from "./reaction";
-import { RunStretch } from "./run-stretch";
 import { sideSquash } from "./sideways";
-import { stepSquish } from "./squish";
 import {
 	chooseSwing,
 	nearestClear,

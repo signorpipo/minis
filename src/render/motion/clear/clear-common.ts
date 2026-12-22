@@ -1,6 +1,6 @@
-import type { Config } from "../../config";
-import type { Cell } from "../../core/pieces";
-import { between, clamp01, sineIn } from "./ease";
+import type { Config } from "../../../config";
+import type { Cell } from "../../../core/pieces";
+import { between, clamp01, sineIn } from "../curves/ease";
 
 export const PERCENT = 100;
 export const DEGREES = 180;

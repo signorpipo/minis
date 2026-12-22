@@ -1,4 +1,4 @@
-import { TICKS_PER_SECOND } from "../../config/ticks";
+import { TICKS_PER_SECOND } from "../../../config/ticks";
 
 /** How long one rule tick lasts, in milliseconds. */
 export const MS_PER_TICK = 1000 / TICKS_PER_SECOND;

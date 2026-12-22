@@ -13,11 +13,11 @@ import {
 	startGame,
 	stepGame,
 } from "../../src/core/game";
-import { Injection } from "../../src/render/motion/injection";
-import { LineClear } from "../../src/render/motion/line-clear";
-import { PieceMotion } from "../../src/render/motion/piece-motion";
-import { Settling } from "../../src/render/motion/settling";
-import { Slam } from "../../src/render/motion/slam";
+import { LineClear } from "../../src/render/motion/clear/line-clear";
+import { Settling } from "../../src/render/motion/clear/settling";
+import { Slam } from "../../src/render/motion/fall/slam";
+import { Injection } from "../../src/render/motion/piece/injection";
+import { PieceMotion } from "../../src/render/motion/piece/piece-motion";
 
 // Plays whole scenes through the motion code the way main.ts does, and writes down
 // what is drawn, frame by frame. The golden tests pin these numbers, and the

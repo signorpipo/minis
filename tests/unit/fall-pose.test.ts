@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { config } from "../../src/config";
 import { PIECE_TYPES, pieceCells, TURNS } from "../../src/core/pieces";
-import { hasWayIn } from "../../src/render/motion/entry";
-import { fallPose } from "../../src/render/motion/fall-pose";
+import { fallPose } from "../../src/render/motion/fall/fall-pose";
+import { hasWayIn } from "../../src/render/motion/piece/entry";
 
 // The values these tests rely on.
 const set = <T extends { value: number }>(setting: T, value: number): T => ({

@@ -1,5 +1,6 @@
-import type { Config } from "../../config";
-import type { Cell } from "../../core/pieces";
+import type { Config } from "../../../config";
+import type { Cell } from "../../../core/pieces";
+import { cosineBack } from "../curves/ease";
 import {
 	drawnBox,
 	type Edges,
@@ -7,7 +8,6 @@ import {
 	type Placed,
 	type Point,
 } from "./clearance";
-import { cosineBack } from "./ease";
 
 const PERCENT = 100;
 const QUARTER = Math.PI / 2;

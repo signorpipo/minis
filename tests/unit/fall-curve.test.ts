@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { fallLeft, fallStretch } from "../../src/render/motion/fall";
+import { fallLeft, fallStretch } from "../../src/render/motion/fall/fall";
 
 test("a fall speeds up all the way: all to go at the start, none at the end", () => {
 	expect(fallLeft(0)).toBe(1);

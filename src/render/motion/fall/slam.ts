@@ -1,10 +1,10 @@
-import type { Config } from "../../config";
-import type { Game } from "../../core/game";
-import type { Cell } from "../../core/pieces";
-import { MS_PER_TICK } from "./ease";
+import type { Config } from "../../../config";
+import type { Game } from "../../../core/game";
+import type { Cell } from "../../../core/pieces";
+import { MS_PER_TICK } from "../curves/ease";
+import { type Give, reaction } from "../curves/reaction";
+import { pressStrength, stepSquish } from "../curves/squish";
 import { fallLeft, fallStretch } from "./fall";
-import { type Give, reaction } from "./reaction";
-import { pressStrength, stepSquish } from "./squish";
 
 const PERCENT = 100;
 

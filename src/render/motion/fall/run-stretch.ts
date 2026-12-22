@@ -1,6 +1,6 @@
-import type { Config } from "../../config";
-import type { Cell } from "../../core/pieces";
-import { type Edges, isClear, type Placed } from "./clearance";
+import type { Config } from "../../../config";
+import type { Cell } from "../../../core/pieces";
+import { type Edges, isClear, type Placed } from "../piece/clearance";
 
 const PERCENT = 100;
 const SEARCH = 8; // halvings, to under 1% of the stretch

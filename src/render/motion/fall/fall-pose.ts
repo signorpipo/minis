@@ -1,8 +1,8 @@
-import type { Config } from "../../config";
-import type { Cell } from "../../core/pieces";
-import { bell, clamp01 } from "./ease";
+import type { Config } from "../../../config";
+import type { Cell } from "../../../core/pieces";
+import { bell, clamp01 } from "../curves/ease";
+import { pressStrength, squashed, stepSquish } from "../curves/squish";
 import { glideLength, glideLift } from "./glide";
-import { pressStrength, squashed, stepSquish } from "./squish";
 
 const PERCENT = 100;
 

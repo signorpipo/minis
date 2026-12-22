@@ -1,4 +1,4 @@
-import { bell } from "./ease";
+import { bell } from "../curves/ease";
 
 /**
  * How much of a fall is still to go, `run` from 0 to 1: it speeds up all the

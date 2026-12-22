@@ -1,5 +1,5 @@
-import type { Config } from "../../config";
-import type { Cell } from "../../core/pieces";
+import type { Config } from "../../../config";
+import type { Cell } from "../../../core/pieces";
 import { between, sineIn } from "./ease";
 
 const PERCENT = 100;

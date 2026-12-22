@@ -11,8 +11,8 @@ import {
 	stepGame,
 } from "../../src/core/game";
 import { pieceCells, TURNS } from "../../src/core/pieces";
-import { isClear } from "../../src/render/motion/clearance";
-import { PieceMotion } from "../../src/render/motion/piece-motion";
+import { isClear } from "../../src/render/motion/piece/clearance";
+import { PieceMotion } from "../../src/render/motion/piece/piece-motion";
 
 // Designer, 2026-12-17: quick moves gave "lots of fast squish and squash".
 const RULES = {

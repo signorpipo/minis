@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { config } from "../../src/config";
-import type { Give } from "../../src/render/motion/reaction";
-import { Release } from "../../src/render/motion/release";
+import type { Give } from "../../src/render/motion/curves/reaction";
+import { Release } from "../../src/render/motion/piece/release";
 
 // #37: a landing's squash was cut at once when the next piece landed.
 const A = [{ x: 0, y: 1 }];

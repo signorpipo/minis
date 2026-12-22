@@ -1,6 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { config } from "../../src/config";
-import { pressStrength, squishStrength } from "../../src/render/motion/squish";
+import {
+	pressStrength,
+	squishStrength,
+} from "../../src/render/motion/curves/squish";
 
 // Designer, 2026-12-17: the squash felt "too quick, too sudden, too spiky, not round".
 const LENGTH = 360;

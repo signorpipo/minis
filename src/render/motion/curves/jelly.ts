@@ -1,12 +1,12 @@
-import type { Config } from "../../config";
-import type { Cell } from "../../core/pieces";
-import type { Point } from "../minimal/grid";
+import type { Config } from "../../../config";
+import type { Cell } from "../../../core/pieces";
+import type { Point } from "../../minimal/grid";
 import {
 	insetLoop,
 	isOuterCorner,
 	seams,
 	traceOutline,
-} from "../minimal/outline";
+} from "../../minimal/outline";
 
 const PERCENT = 100;
 const STEP = 0.1; // cells between the points of an edge, so it can bend

@@ -1,4 +1,4 @@
-import type { Config } from "../../config";
+import type { Config } from "../../../config";
 import {
 	afterLock,
 	canFall,
@@ -7,10 +7,10 @@ import {
 	nextAppears,
 	nextType,
 	pieceOnBoard,
-} from "../../core/game";
-import { type PieceType, pieceCells, turnMiddle } from "../../core/pieces";
+} from "../../../core/game";
+import { type PieceType, pieceCells, turnMiddle } from "../../../core/pieces";
+import { clamp01, cosine, MS_PER_TICK } from "../curves/ease";
 import { isClear, type Placed, type Point } from "./clearance";
-import { clamp01, cosine, MS_PER_TICK } from "./ease";
 import { entryTime, hasWayIn } from "./entry";
 
 const PERCENT = 100;

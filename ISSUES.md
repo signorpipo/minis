@@ -209,7 +209,7 @@ Next number: **#41**
 - **Type:** bug · **Status:** todo · **Opened:** 2026-12-17
 - **What:** At the bottom of the Injection time slider, `Injection.draw` returns NaN for position and size on a frame that falls exactly as the piece starts to come out.
 - **Done when:** every value it returns is a number at both ends of the slider, with a test seen failing first.
-- **Notes:** `src/render/motion/injection.ts`: `out = (ms - leftAbove) / entryTime(...)` is 0/0.
+- **Notes:** `src/render/motion/piece/injection.ts`: `out = (ms - leftAbove) / entryTime(...)` is 0/0.
   - 2026-12-17: Reproduced: a new game, `enterTime` 0, `part` 0, tick 24. None at `part` 0.001 or at 10 ms. The default (170) is safe. Not seen on screen.
 
 ### #28 · Hard drop, and the wait before a lock
@@ -224,7 +224,7 @@ Next number: **#41**
 
 ### #29 · Tidy the motion and slider wiring
 - **Type:** chore · **Status:** todo · **Opened:** 2026-12-17
-- **What:** `src/render/motion/piece-motion.ts` is 540 lines, and `src/app/main.ts` has one near-copy setter for each of the ten Debug sliders.
+- **What:** `src/render/motion/piece/piece-motion.ts` is 540 lines, and `src/app/main.ts` has one near-copy setter for each of the ten Debug sliders.
 - **Done when:** the file is split by job and one setter serves the sliders, with the same picture and all tests passing.
 - **Notes:** No change of behaviour. Best before more sliders or motion are added.
 

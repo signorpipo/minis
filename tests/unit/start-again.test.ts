@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { StartAgain } from "../../src/app/start-again";
 import { config } from "../../src/config";
 import { startGame } from "../../src/core/game";
-import { Injection } from "../../src/render/motion/injection";
+import { Injection } from "../../src/render/motion/piece/injection";
 
 test("a full board waits exactly a second, then empties, every time", () => {
 	const start = startGame({

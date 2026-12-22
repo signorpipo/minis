@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js";
 import type { Config } from "../../config";
 import type { Cell } from "../../core/pieces";
-import type { Jelly } from "../motion/jelly";
+import type { Jelly } from "../motion/curves/jelly";
 import type { Theme } from "./board-view";
 import { addBody, strokeSeams } from "./body-shape";
 import type { BoardLayout } from "./layout";

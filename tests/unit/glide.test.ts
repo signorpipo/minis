@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { config } from "../../src/config";
-import { glideLength, glideLift } from "../../src/render/motion/glide";
+import { glideLength, glideLift } from "../../src/render/motion/fall/glide";
 
 // The values these tests rely on.
 const motion = {

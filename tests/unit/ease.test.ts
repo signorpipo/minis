@@ -7,7 +7,7 @@ import {
 	cosineBack,
 	sineIn,
 	towards,
-} from "../../src/render/motion/ease";
+} from "../../src/render/motion/curves/ease";
 
 describe("ease", () => {
 	it("clamps to 0..1", () => {

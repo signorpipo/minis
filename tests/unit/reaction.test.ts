@@ -6,8 +6,8 @@ import {
 	pieceCells,
 	TURNS,
 } from "../../src/core/pieces";
-import { reaction } from "../../src/render/motion/reaction";
-import { stepSquish } from "../../src/render/motion/squish";
+import { reaction } from "../../src/render/motion/curves/reaction";
+import { stepSquish } from "../../src/render/motion/curves/squish";
 
 // The values these tests rely on.
 const values = (pile: number, gap = 12.5) => ({
@@ -191,7 +191,9 @@ describe("a piece with air under it", () => {
 
 describe("the shared gives", () => {
 	test("STILL is no give, and sunkBy only adds to the sink", async () => {
-		const { STILL, sunkBy } = await import("../../src/render/motion/reaction");
+		const { STILL, sunkBy } = await import(
+			"../../src/render/motion/curves/reaction"
+		);
 		expect(STILL).toEqual({ sink: 0, squash: 0 });
 		expect(sunkBy({ sink: 0.5, squash: 0.06 }, 2)).toEqual({
 			sink: 2.5,

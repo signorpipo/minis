@@ -111,3 +111,12 @@ Built fresh on `refactor-motion`; nothing taken from `step6-parked`.
 - 6.2: `line-clear.ts` (986 lines) split in three: `line-clear.ts` (440, the stages and the `LineClear` class), `clear-pop.ts` (538, how the squares pop) and `clear-common.ts` (45, shared constants, `swing`, `wobble`, `widening`). `line-clear.ts` still exports `ClearDrawn`, `Ghost`, `popped` and `pressedBy`.
 - Checked: golden scenes unchanged, full-precision numbers of all scenes identical old vs new, `npm run check` (2,337 tests) and `npm run test:browser` (67) pass.
 - #39 (game over cuts the last animation) is still open and not part of this step.
+
+## Step 7 result (2026-12-22)
+
+The 20 files of `src/render/motion/` moved into four folders with `git mv` (history kept), and only the imports changed:
+- `curves/`: ease, jelly, squish, reaction
+- `fall/`: fall, fall-pose, glide, run-stretch, slam
+- `piece/`: piece-motion, swing, sideways, entry, injection, release, clearance
+- `clear/`: line-clear, clear-pop, clear-common, settling
+- Checked: `npm run check` (2,337 tests), golden scenes unchanged, full-precision numbers identical, 67 browser tests pass. Docs and ISSUES paths updated.

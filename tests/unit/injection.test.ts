@@ -12,10 +12,13 @@ import {
 	stepGame,
 } from "../../src/core/game";
 import { PIECE_TYPES } from "../../src/core/pieces";
-import { drawnBox, isClear } from "../../src/render/motion/clearance";
-import { entryWaitMs, Injection } from "../../src/render/motion/injection";
-import { LineClear } from "../../src/render/motion/line-clear";
-import { PieceMotion } from "../../src/render/motion/piece-motion";
+import { LineClear } from "../../src/render/motion/clear/line-clear";
+import { drawnBox, isClear } from "../../src/render/motion/piece/clearance";
+import {
+	entryWaitMs,
+	Injection,
+} from "../../src/render/motion/piece/injection";
+import { PieceMotion } from "../../src/render/motion/piece/piece-motion";
 
 // Designer, 2026-12-18: all of it fades as it shrinks, "like it's going back into a
 // fog", and fades in as it grows: no line. 2026-12-17: "There should be not much more waiting after the pieces have stabilized. So

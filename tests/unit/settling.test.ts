@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { config } from "../../src/config";
 import type { Game } from "../../src/core/game";
-import { Settling } from "../../src/render/motion/settling";
+import { Settling } from "../../src/render/motion/clear/settling";
 
 // Designer, 2026-12-21: when the next piece hard-drops while the pieces over a
 // cleared line are still falling, they fall on like a hard drop, and don't snap.

@@ -1,8 +1,8 @@
-import type { Config } from "../../config";
-import type { Game } from "../../core/game";
-import { MS_PER_TICK } from "./ease";
-import { fallLeft } from "./fall";
-import { type Give, sunkBy } from "./reaction";
+import type { Config } from "../../../config";
+import type { Game } from "../../../core/game";
+import { MS_PER_TICK } from "../curves/ease";
+import { type Give, sunkBy } from "../curves/reaction";
+import { fallLeft } from "../fall/fall";
 
 /**
  * Pieces still falling after a line clear when the next piece locks (picture

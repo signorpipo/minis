@@ -10,10 +10,10 @@ import {
 } from "../../src/core/game";
 import { PIECE_TYPES } from "../../src/core/pieces";
 import { Keys } from "../../src/input/keys";
-import { drawnBox, isClear } from "../../src/render/motion/clearance";
-import { Injection } from "../../src/render/motion/injection";
-import { PieceMotion } from "../../src/render/motion/piece-motion";
-import { Slam } from "../../src/render/motion/slam";
+import { Slam } from "../../src/render/motion/fall/slam";
+import { drawnBox, isClear } from "../../src/render/motion/piece/clearance";
+import { Injection } from "../../src/render/motion/piece/injection";
+import { PieceMotion } from "../../src/render/motion/piece/piece-motion";
 
 // PLAN.md, feature 8. Designer, 2026-12-18: "go with a hard drop".
 const RULES = {

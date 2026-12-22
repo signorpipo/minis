@@ -11,13 +11,13 @@ import {
 	stepGame,
 } from "../../src/core/game";
 import { type Cell, PIECE_TYPES } from "../../src/core/pieces";
-import { type Jelly, jelly } from "../../src/render/motion/jelly";
 import {
 	LineClear,
 	popped,
 	pressedBy,
-} from "../../src/render/motion/line-clear";
-import { reaction } from "../../src/render/motion/reaction";
+} from "../../src/render/motion/clear/line-clear";
+import { type Jelly, jelly } from "../../src/render/motion/curves/jelly";
+import { reaction } from "../../src/render/motion/curves/reaction";
 
 // PLAN.md, feature 11. Whole boards written as pictures: a letter for each body.
 function board(...rows: string[]): Cell[][] {

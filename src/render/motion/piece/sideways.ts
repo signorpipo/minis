@@ -1,7 +1,7 @@
-import type { Config } from "../../config";
-import type { Cell } from "../../core/pieces";
-import { clamp01 } from "./ease";
-import { squishStrength } from "./squish";
+import type { Config } from "../../../config";
+import type { Cell } from "../../../core/pieces";
+import { clamp01 } from "../curves/ease";
+import { squishStrength } from "../curves/squish";
 
 const PERCENT = 100;
 

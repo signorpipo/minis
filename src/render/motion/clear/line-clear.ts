@@ -1,11 +1,18 @@
-import type { Config } from "../../config";
-import { type Clear, clearLines } from "../../core/clear";
+import type { Config } from "../../../config";
+import { type Clear, clearLines } from "../../../core/clear";
 import {
 	canFall,
 	completesLine,
 	type Game,
 	pieceOnBoard,
-} from "../../core/game";
+} from "../../../core/game";
+import { MS_PER_TICK } from "../curves/ease";
+import { type Give, STILL } from "../curves/reaction";
+import { stepSquish } from "../curves/squish";
+import { fallLeft, fallStretch } from "../fall/fall";
+import { fallPose } from "../fall/fall-pose";
+import { glideLength } from "../fall/glide";
+import { Slam } from "../fall/slam";
 import {
 	type Body,
 	EASE_STEP,
@@ -22,13 +29,6 @@ import {
 	pressedBy,
 	squashLanded,
 } from "./clear-pop";
-import { MS_PER_TICK } from "./ease";
-import { fallLeft, fallStretch } from "./fall";
-import { fallPose } from "./fall-pose";
-import { glideLength } from "./glide";
-import { type Give, STILL } from "./reaction";
-import { Slam } from "./slam";
-import { stepSquish } from "./squish";
 
 /**
  * A piece still coming into its cell, `ms` after it set off: as it moves into

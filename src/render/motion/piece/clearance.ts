@@ -1,4 +1,4 @@
-import type { Cell } from "../../core/pieces";
+import type { Cell } from "../../../core/pieces";
 
 const PERCENT = 100;
 const TOUCHING = 1e-4; // cells: meeting exactly isn't covering

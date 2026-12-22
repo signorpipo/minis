@@ -1,6 +1,6 @@
-import type { Config } from "../../config";
-import { clamp01, cosine } from "./ease";
-import { type Give, STILL } from "./reaction";
+import type { Config } from "../../../config";
+import { clamp01, cosine } from "../curves/ease";
+import { type Give, STILL } from "../curves/reaction";
 
 /** The one body that finishes a turn or a landing on its own. */
 type Finishing = {

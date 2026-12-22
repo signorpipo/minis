@@ -1,7 +1,12 @@
-import type { Config } from "../../config";
-import type { Clear } from "../../core/clear";
-import type { Cell } from "../../core/pieces";
-import type { Ties, Vanishing } from "../minimal/vanish-view";
+import type { Config } from "../../../config";
+import type { Clear } from "../../../core/clear";
+import type { Cell } from "../../../core/pieces";
+import type { Ties, Vanishing } from "../../minimal/vanish-view";
+import { bell, clamp01, sineIn } from "../curves/ease";
+import { type Jelly, jelly } from "../curves/jelly";
+import { type Give, reaction, STILL } from "../curves/reaction";
+import { pressStrength } from "../curves/squish";
+import type { SlamDrawn } from "../fall/slam";
 import {
 	type Body,
 	DEGREES,
@@ -12,11 +17,6 @@ import {
 	widening,
 	wobble,
 } from "./clear-common";
-import { bell, clamp01, sineIn } from "./ease";
-import { type Jelly, jelly } from "./jelly";
-import { type Give, reaction, STILL } from "./reaction";
-import type { SlamDrawn } from "./slam";
-import { pressStrength } from "./squish";
 
 /** The pile while its full lines go and the rest comes down. */
 export interface ClearDrawn {

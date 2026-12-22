@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { config } from "../../src/config";
 import { PIECE_TYPES, pieceCells, TURNS } from "../../src/core/pieces";
-import { stepSquish } from "../../src/render/motion/squish";
+import { stepSquish } from "../../src/render/motion/curves/squish";
 
 // The values these tests rely on.
 const values = (squish: number, gap = 12.5) => ({
