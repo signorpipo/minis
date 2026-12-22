@@ -155,3 +155,36 @@ describe("the pieces below react", () => {
 		},
 	);
 });
+
+// Designer, 2026-12-22: a piece hard dropped on one that floats made the floating
+// piece dip down a long way and come back (its free room counted as sink).
+describe("a piece with air under it", () => {
+	test("does not sink into the air when something lands on it", () => {
+		const floating = flat(8);
+		const { pile, piece } = reaction(flat(7), [floating], ROWS, values(10));
+		expect(pile[0]?.sink).toBe(0);
+		expect(pile[0]?.squash).toBeCloseTo(0.1);
+		// What lands on it sinks only by how much it squashes.
+		expect(piece.sink).toBeLessThan(0.15);
+	});
+
+	test("a piece standing on one that gives still sinks with it", () => {
+		const { pile } = reaction(flat(11), [flat(13), flat(12)], ROWS, values(10));
+		expect(pile[1]?.sink).toBeGreaterThan(0);
+	});
+
+	test("a piece resting partly on air and partly on a body still sinks with the body", () => {
+		const base = [
+			{ x: 3, y: 13 },
+			{ x: 4, y: 13 },
+		];
+		const overhang = [
+			{ x: 3, y: 12 },
+			{ x: 4, y: 12 },
+			{ x: 5, y: 12 },
+		];
+		const { pile } = reaction(flat(11, 3), [base, overhang], ROWS, values(10));
+		expect(pile[1]?.sink).toBeGreaterThan(0);
+		expect(pile[1]?.sink).toBeLessThan(0.2);
+	});
+});

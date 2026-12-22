@@ -78,7 +78,12 @@ export function reaction(
 			}
 			return { hang: bottom - edge, room };
 		});
-		const sink = Math.min(...rooms.map(({ room }) => room));
+		// A body with nothing to stand on (only air under it) has nothing to sink with:
+		// its free room is not a give. It was, and it dipped down and came back.
+		const held = (unders[i] ?? []).some(
+			({ empty, below }) => empty === 0 && below !== undefined,
+		);
+		const sink = held ? Math.min(...rooms.map(({ room }) => room)) : 0;
 		let squash = hit[i] as number;
 		for (const { hang, room } of rooms) {
 			if (hang > 0) squash = Math.min(squash, (room + gap - sink) / hang);
