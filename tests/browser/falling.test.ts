@@ -3,7 +3,7 @@ import { build, type PreviewServer, preview } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { config } from "../../src/config";
 import { layoutBoard } from "../../src/render/minimal/layout";
-import { holdGameTime, playGameTime } from "./game-time";
+import { holdGameTime, playGameTime, pressPlay } from "./game-time";
 
 // PLAN.md features 3 and 4, in the built game: what is on screen while pieces fall and pile up.
 const OUT_DIR = "node_modules/.cache/minis-browser-fall";
@@ -99,6 +99,7 @@ describe.each(["chrome", "msedge"])("in %s", (channel) => {
 				await holdGameTime(page);
 				await page.goto(origin + path);
 				await page.locator("canvas").waitFor();
+				await pressPlay(page);
 				const seen = () => filledCells(page, colorScheme === "dark");
 
 				await playGameTime(page, 0);

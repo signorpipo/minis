@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import { build, type PreviewServer, preview } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { holdGameTime } from "./game-time";
+import { holdGameTime, pressPlay } from "./game-time";
 
 // Designer, 2026-12-17: some slider lines looked thicker than others.
 const OUT_DIR = "node_modules/.cache/minis-browser-lines";
@@ -43,6 +43,7 @@ describe.each([1, 1.25, 1.5, 1.75, 2])("at pixel ratio %s", (ratio) => {
 				});
 				await holdGameTime(page);
 				await page.goto(server.resolvedUrls?.local[0] ?? "");
+				await pressPlay(page);
 				await page.locator(".debug-tab").click();
 				await page.mouse.move(1, 1);
 				await page.waitForTimeout(100);
@@ -62,11 +63,12 @@ describe.each([1, 1.25, 1.5, 1.75, 2])("at pixel ratio %s", (ratio) => {
 					}
 				});
 				const lines: number[][] = [];
-				// When the rows don't all fit it scrolls: measure at both ends, whole rows only.
-				for (const end of [false, true]) {
-					await panel.evaluate((element, toEnd) => {
-						element.scrollTop = toEnd ? element.scrollHeight : 0;
-					}, end);
+				// When the rows don't all fit it scrolls: measure at several places down it (with more rows, both ends miss some), whole rows only.
+				for (const along of [0, 0.25, 0.5, 0.75, 1]) {
+					await panel.evaluate((element, fraction) => {
+						element.scrollTop =
+							(element.scrollHeight - element.clientHeight) * fraction;
+					}, along);
 					await page.waitForTimeout(100);
 					const png = (await page.screenshot()).toString("base64");
 					// Down the filled end of each slider: how dark each pixel is.

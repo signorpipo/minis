@@ -36,3 +36,8 @@ export async function playGameTime(
 		[ms, frameMs] as const,
 	);
 }
+
+/** Presses the start screen's Play button, as a player does, so the game runs. */
+export async function pressPlay(page: Page): Promise<void> {
+	await page.getByRole("button", { name: "Play" }).click();
+}
