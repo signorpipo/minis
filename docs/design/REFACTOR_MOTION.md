@@ -56,3 +56,39 @@ New animation, new sliders, the render layer (`src/render/minimal`), and `core`.
 1. The two falls differ today (the hard drop's travel and the clear's fall). **Keep both as parameters** (recommended), or make them one?
 2. Branch name `refactor-motion`: ok?
 3. Go through all five steps, or stop after 1 to 3 and see?
+
+## Step 5 plan: stages in time (written 2026-12-22, before the review)
+
+Status after steps 1 to 4 (all on `refactor-motion`, golden scenes unchanged): the curves are shared (`ease.ts`, `fall.ts`), `STILL` and `sunkBy` are shared (`reaction.ts`). Two bug fixes went in on the way and are **not** refactor (#35, #36, #37; the golden scenes changed on purpose for #35 and #36).
+
+### Where the time arithmetic is written today (`line-clear.ts`)
+
+| Place | What it does by hand |
+|---|---|
+| `draw`, waiting path (l.743-775) | `touched` since the piece was down, `touched < settle`, `(touched - settle) / length` |
+| `draw`, before the steps (l.778-808) | a hard drop: `ms < slamTime`, then `ms - slamTime`; else `ms += already`, `ms < settle`, `ms -= settle` |
+| `draw`, which step of a chain (l.809-838) | `go`, `pop`, `hold`, `fall`, `first`, `each`, `later`, `index`, `at` |
+| `draw`, inside one step (l.840-924) | `at < go`; then `at -= go`; `at < pop`; `at -= pop`; `at < hold`; `at -= hold`; then the fall |
+| `inflatesAfterMs` (l.702) and `latestInflateMs` (l.166) | the same `settle` and `at` sums again, to tell the next piece when to come in |
+| `settle` itself | `fell ? glideLength + 3 * smoothing : 0` is written three times |
+
+### What step 5 does, in small commits (each one: tests green, golden unchanged, nothing hand-edited in a snapshot)
+
+- **5.0 Before touching anything:** count which branches of `draw` the 28 golden scenes reach (temporary counters, then removed). Add a scene for any branch they miss (a chain of three steps, `hold` above 0, `fell` with the settle, a hard drop onto a waiting line). Without this a wrong edit could pass.
+- **5.1 `settleOf(fell, stepMs, motion)`:** one function for the settle sum (three places). Bit-equal by construction.
+- **5.2 `timeline.ts`:** `stageAt(ms, lengths)`: it goes through the stages **subtracting one after another, in the same order and with the same `<`** as today, and returns which stage, how far into it, and the time since the start. A test plays it against the old inline arithmetic on thousands of random numbers and checks **identical** results (not close), at the edges too: exactly on a boundary, a stage of length 0, negative or very large times.
+- **5.3 Use it inside one step** (go, pop, hold, fall): `draw` asks `stageAt` instead of `at -= go; at -= pop; at -= hold`. The wobble keeps the time since the step began (it runs on through the pop); the per-body fall time (`mine`) stays where it is, since it differs by body.
+- **5.4 Use it for the chain** (`first`, `each`, `later`, which step) the same way.
+- **5.5 `inflatesAfterMs` and `latestInflateMs`** call the same `settleOf` and stage lengths, so the next piece's entry can no longer drift from the clear.
+
+### What stays as it is on purpose
+
+The cached lists and their keys (`pop 0`, `fallen 1`: they keep what is redrawn), the per-body fall and landing squash, every config value, and the waiting path's drawing (only its `settle` call changes).
+
+### Checks
+
+After each commit `npm run check`; the golden scenes must show no diff. At the end: `npm run test:browser`, and the designer tries `?test=bridge`, `?test=chain`, `?test=four-lines`, `?test=two-lines-apart` (hard drop with Space, and the soft landing).
+
+### Why it can go wrong, and what catches it
+
+Float order (the same sequential subtraction), a boundary flipping (`<` kept, boundary tests), a stage of length 0 (kept as today), a branch the scenes don't reach (5.0), `lessMotion` and pause (no change: neither is in these lines).
