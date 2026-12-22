@@ -1,6 +1,5 @@
 .debug-tab {
 	position: fixed;
-	z-index: 2; /* over the start and pause screens */
 	box-sizing: border-box;
 	display: grid;
 	place-items: center;
@@ -24,7 +23,6 @@
 
 /* Breakout Orbit's menu row: the name and its number, the slider under both. */
 .debug-panel {
-	z-index: 2;
 	/* A whole even number, so its middle is on a whole pixel. */
 	--arrow: round(0.8em, 2px);
 	position: fixed;

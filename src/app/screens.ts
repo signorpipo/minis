@@ -60,5 +60,6 @@ export class Screens {
 		style.setProperty("--ink", look.ink[theme]);
 		style.setProperty("--soft", look.label[theme]);
 		style.setProperty("--board", look.card[theme]);
+		style.setProperty("--cover", `${look.screenCover.value}%`);
 	}
 }
