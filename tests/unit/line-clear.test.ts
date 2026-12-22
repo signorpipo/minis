@@ -365,6 +365,30 @@ describe("how a full line goes", () => {
 		expect(ghostsAt(0.99).every(({ scale }) => scale === 0)).toBe(true);
 	});
 
+	test("a copy shrinks toward the cells that stay, so no bits hang in the gap", () => {
+		// A piece with one cell above the line: the copy draws back into that cell.
+		const bodies = [
+			[
+				{ x: 0, y: 0 },
+				{ x: 1, y: 0 },
+				{ x: 1, y: -1 },
+			],
+			[
+				{ x: 2, y: 0 },
+				{ x: 3, y: 0 },
+			],
+		];
+		const step = clearLines(bodies, 4, 1).steps[0];
+		if (!step) throw new Error("no clear");
+		const ghosts = popped(step, 0.5, bodies[1], 4, config, 1, bodies).ghosts;
+		const cut = ghosts.find(({ body }) => body === bodies[0]);
+		// The one cell that stays is at x 1, y -1: its middle, not the piece's.
+		expect(cut?.middle).toEqual({ x: 1.5, y: -0.5 });
+		// A piece with nothing left shrinks toward its own middle.
+		const gone = ghosts.find(({ body }) => body === bodies[1]);
+		expect(gone?.middle).toEqual({ x: 3, y: 0.5 });
+	});
+
 	test("a landed piece squashes whole, even the part above the line", () => {
 		// A flat Z: its top pair is a row above the full line.
 		const z = [

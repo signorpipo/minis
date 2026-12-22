@@ -20,7 +20,7 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#38**
+Next number: **#39**
 
 ## Open
 
@@ -253,6 +253,12 @@ Next number: **#38**
 - **Notes:** 2026-12-21: step 0 done on `prototype-1`: `tests/unit/motion-golden.test.ts` plays 15 scenes (the test setups, hard drops early and late, a clear, a chain, natural falls) through the motion code and pins every drawn number in a snapshot; it also checks all numbers are real and everything ends at rest. Seen failing with a fall curve, a landing curve and the settling curve changed. The refactor itself is not started; it goes on its own branch. 2026-12-21: the gaps the review found are closed (28 scenes; keys, reduced motion, other sampling and frame times, extreme settings); plan corrected in REFACTOR_MOTION.md.
 
 ## Done
+
+### #38 · Bits hang in the gap after a clear (board 9, "chain")
+- **Type:** bug · **Status:** done · **Opened:** 2026-12-22 · **Closed:** 2026-12-22
+- **What:** On `?test=chain`, after the hard drop a small dot and bar hang in the hole where the cleared half of the landed square was. They are the shrinking copy of the cut piece, which shrank toward its own middle, and that middle was in the gap. Also on `prototype-1`, so older than the refactor.
+- **Fix:** the copy now shrinks toward the middle of the cells that stay (its own middle when nothing stays), so it draws back behind them. A test in `line-clear.test.ts`; the golden scenes did not change.
+- **Notes:** Looked at in the real game in slow motion on `?test=chain`; the other boards were not looked at.
 
 ### #37 · A landing's squash is cut short when the next piece lands soon after
 - **Type:** bug · **Status:** done · **Opened:** 2026-12-22 · **Closed:** 2026-12-22
