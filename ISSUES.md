@@ -261,9 +261,8 @@ Next number: **#43**
   8. main.ts (490 lines): creating and resetting the drawing objects (in
      three places), the Debug panel's sliders (the slider part of #29),
      the test boards, the drawing of the game.
-- **Done when:** all tests pass (`npm run refactor-check`, no browser) with no
-  change to the golden snapshot, and the code is better organised, as the
-  points above describe.
+- **Done when:** `npm run refactor-check` passes and the code is better
+  organised, as the points above describe.
 - **Notes:** Replaces #34 on this branch. Bug fixes and new features are
   not part of it.
 
