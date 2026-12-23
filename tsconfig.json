@@ -14,5 +14,11 @@
 		"skipLibCheck": true,
 		"noEmit": true
 	},
-	"include": ["src", "tests", "vite.config.ts", "vitest.browser.config.ts", "vitest.refactor.config.ts"]
+	"include": [
+		"src",
+		"tests",
+		"vite.config.ts",
+		"vitest.browser.config.ts",
+		"vitest.refactor.config.ts"
+	]
 }
