@@ -339,7 +339,7 @@ async function start(): Promise<void> {
 		}
 		readouts.poseNext(layout, waiting);
 		// The soft fade at the top is part of the board and always on (designer,
-		// 2026-12-21): a piece near the top is a little faded. To refine later.
+		// 2026-12-21): a piece near the top is a little faded.
 		pieceWindow.show(clear?.hidesPiece ? 0 : opacity, softTop());
 		if (!game.piece) return;
 		const pose = flight ?? drawn;

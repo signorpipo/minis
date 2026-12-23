@@ -1,4 +1,4 @@
-// Pieces fall cell by cell, land and pile up (PLAN.md, features 3 and 4).
+// Pieces fall cell by cell, land and pile up.
 
 import { type Cleared, clearLines } from "./clear";
 import {
@@ -57,7 +57,7 @@ export interface Piece {
 
 export interface Game {
 	readonly rules: Rules;
-	/** The shapes take turns, until the order is random (PLAN.md, feature 10). */
+	/** The shapes take turns, until the order is random. */
 	readonly order: readonly PieceType[];
 	/** How many pieces have locked. */
 	readonly locks: number;

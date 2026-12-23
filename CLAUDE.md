@@ -5,16 +5,14 @@ The look: a glass culture tank in a **bright, pastel lab built as a layered-pape
 
 **Name:** the full title is **Minis: A Tetromino Experiment** (title screen, store page). Everywhere a short name or ID is needed (project, package, code, folders, file names), use **Minis** / `minis`. Never use "Tetris" or a "-tris" name as a name, or in anything players will see (title, store page, menus, code identifiers): it is a trademark. Internal design notes may compare the game to it. "Tetromino" is a free maths word. The reasoning is in [GAME_DESIGN.md](docs/design/GAME_DESIGN.md#name).
 
-Phase: building **prototype 1, the falling-block core** (issue #4: no merging, eggs or Minis; those start with #17), **one feature at a time from [PLAN.md](docs/design/PLAN.md)**. Build only the feature the designer asked for, then stop for them to try it. What is done is ticked in PLAN.md, so check there instead of assuming: many rules below describe things that are planned and not built yet. Nothing is published until the designer decides (#18).
+Phase: **prototype 1, the falling-block core** (no merging, eggs or Minis). Build only the feature the designer asked for, then stop for them to try it. Nothing is published until the designer decides.
 Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, WebGPU or WebGL), Vite. (three.js was the plan until December 2026; it remains only in the look tests.)
 
 ## Sources of truth
 
-- [docs/design/GAME_DESIGN.md](docs/design/GAME_DESIGN.md): the gameplay rules, open questions and the build plan. Read it before any gameplay work.
+- [docs/design/GAME_DESIGN.md](docs/design/GAME_DESIGN.md): the gameplay rules. Read it before any gameplay work.
 - [docs/design/VISUAL_STYLE.md](docs/design/VISUAL_STYLE.md): the visual direction, the rules every screen must follow, the Mini design, and the evidence. **Read it before any visual work** (rendering, materials, colors, effects, menus, Minis).
-- [docs/design/PLAN.md](docs/design/PLAN.md): prototype 1 feature by feature, in build order, with what is done. Read it before building, and keep its ticks current.
 - [docs/design/TECH.md](docs/design/TECH.md): the stack, code layout, game loop, rendering playbook, tuning, audio, saving and tests. Read it before setting up or changing code structure.
-- [ISSUES.md](ISSUES.md): the project's issue list (bugs, tasks, chores). No online tracker is used. See "Issues" below.
 - If code and these docs disagree, the docs win. When we decide something new in chat, update the matching doc in the same step (no extra confirmation needed). **Except** when the designer says not to save or to wait, or during a grilling: then hold the changes, say what is held, and write it all up when they say so.
 
 ## Design rules that are never broken
@@ -30,8 +28,7 @@ Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, W
 - `lookdev/`: the old 3D look test (TypeScript + Vite + three.js 0.170, WebGL, dusk look). History only (the game is 2D now). Run with `npm --prefix lookdev run dev`.
 - `docs/design/`: the living design docs.
 - `docs/presentations/`: the PDFs and slideshow made to discuss the game, with the scripts that build them. They predate the name, the collecting story and the current paper-sticker look: history, not sources of truth.
-- `docs/art/`: concept art (`concept/`: the designer's PNG images set the world, layout and colours; `v1`-`v7` and `gen*.py` are the old dusk frames), reference game pickers (`visual-inspiration/`), the shader pickers (`shader-picker/`), the board size comparer (`board-size/`), the 10×14 mockup of the bright look (`mockup/`), the comic look tests (`comic-test/`, `comic-test-2/`, `comic-test-3/` = sticker diorama, `comic-test-4/` = paper shadow-box), the minimal playtest look (`prototype-look/`), the animated plan cards (`plan-cards/`), the long-text font check (`long-text/`) and the first 3D mood test (`mood-test/`).
-- `ISSUES.md` at the root: the issue list.
+- `docs/art/`: concept art (`concept/`: the designer's PNG images set the world, layout and colours; `v1`-`v7` and `gen*.py` are the old dusk frames), reference game pickers (`visual-inspiration/`), the shader pickers (`shader-picker/`), the board size comparer (`board-size/`), the 10×14 mockup of the bright look (`mockup/`), the comic look tests (`comic-test/`, `comic-test-2/`, `comic-test-3/` = sticker diorama, `comic-test-4/` = paper shadow-box), the minimal playtest look (`prototype-look/`), the long-text font check (`long-text/`) and the first 3D mood test (`mood-test/`).
 - The prototype's look comes from the designer's old game, `Breakout Orbit.html` (outside this repo, on their Desktop; never edit it). The values taken from it are in TECH.md, "First step".
 - `.claude/skills/`: copied skills (see Skills below). `worktime.sh` estimates work time from `.claude/timelog.csv`.
 
@@ -52,15 +49,15 @@ Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, W
 
 The designer wants quick turns (2026-12-17: "I don't want to wait 5 minutes every time for each new small feature"):
 - **Small feature (the default):** its logic tests, `npm run check` (seconds), and one look in the preview. Then hand it over and say what wasn't checked. No extra browser scripts, size sweeps, fps readings or putting bugs back.
-- **Check-in (before a merge into `main`, and at the three play stops):** the slower checks below marked "check-in".
+- **Check-in (before a merge into `main`,:** the slower checks below marked "check-in".
 
 Before saying something is done:
-- **On this branch (`refactor-attempt`)**, only tests that run on their own without a browser count (designer, 2026-12-23). `npm run refactor-check` is `npm run check` (typecheck, lint, tests) plus `npm run test:refactor`, the structure rules of #42, which fail until the refactor is done. The browser tests and the screenshot comparison are not run here unless the designer asks, so the drawing on screen is not checked by any test.
+- **On this branch**, only tests that run on their own without a browser count (designer, 2026-12-23). `npm run check:all` is `npm run check` (typecheck, lint, tests) plus `npm run test:structure`, the rules on how the code is laid out. The browser tests and the screenshot comparison are not run here unless the designer asks, so the drawing on screen is not checked by any test.
 - **Tests are written as we go, for mostly everything:** the whole game, each mechanic, and motion (falling, landing, squish). Every feature lands in the same commit as its test. Besides unit tests, every mechanic gets broad logic-only scenario runs that play a sequence and check it against the rules (TECH.md, "Tests").
-- All tests run on their own from npm. Run `npm run check` (typecheck, lint, all tests) before each commit of code, and at a check-in `npm run test:bot` once it exists (PLAN.md feature 4).
-- Check-in (not on `refactor-attempt`, see above): run `npm run test:browser` (installed Chrome and Edge, about 10 s) if drawing, textures or startup changed. Anything cached in a texture must survive a graphics reset (#20).
+- All tests run on their own from npm. Run `npm run check` (typecheck, lint, all tests) before each commit of code.
+- Check-in (not on this branch, see above): run `npm run test:browser` (installed Chrome and Edge, about 10 s) if drawing, textures or startup changed. Anything cached in a texture must survive a graphics reset.
 - A test for a bug must be seen failing with the bug put back. Never change an expected result just to make a test pass.
-- Check-in, for visual changes: open the preview in the browser and **look at** screenshots: light and dark, a small window and 1080p, both links. Earlier bugs (a cut-off shadow, nearly invisible lines in dark mode, pictures breaking the rules) all passed the tests and showed only in screenshots.
+- Check-in, for visual changes: open the preview in the browser and **look at** screenshots: light and dark, a small window and 1080p, both links.
 - Headless Chrome on Windows can't make a window narrower than about 500 px: test narrow layouts in the preview pane or with a fixed-width page.
 - The browser preview pane **may have no internet** (Google Fonts did load there in December 2026, so check). If pages that load three.js from a CDN (the pickers in `docs/art/`) stay blank there, test them with the `static` config in `.claude/launch.json` and a temporary copy whose import map points to `/lookdev/node_modules/three/` (same version, 0.170), then delete the copy.
 - Check-in, for rendering changes: check fps and draw calls. Show the preview pane first and measure more than once: a single reading can be far off (31 fps once, where four repeats gave 120).
@@ -69,7 +66,7 @@ Say plainly what was checked and what was not.
 Before recommending a rule or a number:
 - **Try it against edge cases first** with a small throwaway script in the scratchpad: floor, walls, top of the board, fastest level, whole ticks, neighbouring pieces. Rules that sounded right failed this way ("never push a piece upward" broke 26% of turns on the floor).
 - **Simulations are signals, not proof.** Say what the bot can't do, and check that a comparison is fair to every option before quoting it.
-- **Look up what standard falling-block games do** and explain it, as a reference for feel and controls. Don't copy their name, look or identity (#18).
+- **Look up what standard falling-block games do** and explain it, as a reference for feel and controls. Don't copy their name, look or identity.
 - **When an earlier claim or recommendation turns out wrong, say so first and plainly,** with the corrected number.
 
 ## Git
@@ -77,15 +74,6 @@ Before recommending a rule or a number:
 - Commit after each finished step, with a clear message. Never push without asking (there is no remote yet).
 - Work on a branch (now `prototype-1`). `main` gets only what the designer approved: merge locally after they approve that piece of work. Approving a plan, or liking something, isn't approving a merge; if unsure, ask.
 - Ignored: `node_modules/`, `dist/`, `.claude/timelog.csv`.
-
-## Issues
-
-[ISSUES.md](ISSUES.md) is the issue tracker. Keep it current without being asked:
-- **Read it** at the start of any work session, and check whether the task at hand matches an open issue.
-- **Add an issue** for anything found that is to do or fix and isn't done right away: bugs, follow-ups, chores, things waiting on the designer. Use the template in the file, take the "Next number" and raise it by one. Numbers are never reused.
-- **Update it** as work moves: status, findings and decisions go in the issue's notes.
-- **Close it** by moving it to Done with the date and the commit hash, in the same commit as the work when possible. Mention the issue number in the commit message (for example "Closes #4").
-- Design questions stay in the open-question lists of GAME_DESIGN.md and VISUAL_STYLE.md, not here.
 
 ## Working together
 
@@ -105,7 +93,7 @@ Before recommending a rule or a number:
 - Say clearly at the end whether the designer needs to answer anything, and what happens if they do.
 
 **Explaining**
-- **Show, don't list.** For plans and mechanics use pictures, ideally small animations, one idea per card to go through one by one (the designer loved [plan-cards](docs/art/plan-cards/index.html)). A long table or wall of text doesn't land.
+- **Show, don't list.** For plans and mechanics use pictures, ideally small animations, one idea per card to go through one by one. A long table or wall of text doesn't land.
 - Short, plain sentences and everyday words ("slides aside to turn" before "wall kick").
 - **End replies with an ELI5:** one `---` line to set it apart, `**ELI5**`, then 3 or 4 short phrases told like talking, each on its own line with a blank line between, and a few key words in bold: what was asked, what you did, found or fixed, and last what the designer must do. Quick to read. No headings, bullet points, or dividers inside (both were tried and rejected, and so were bare one-liners).
 - The designer's messages can contain dictation slips ("Thetis" for Tetris, "ClodeMD" for CLAUDE.md). Read for the intent; when a slip could change a decision, say how you read it.
@@ -121,19 +109,18 @@ Before recommending a rule or a number:
 
 The skills are in `.claude/skills/`. **Before each piece of work below, load its skill with the Skill tool** (not from memory), read the reference it points to, and say in the report what was checked against it. They are written for many engines: take the rules, not the Godot or Unity code. **Where a skill and our docs disagree, our docs win.**
 
-| Work (PLAN.md feature) | Skill | Take from it | Ignore, because we decided otherwise |
+| Work | Skill | Take from it | Ignore, because we decided otherwise |
 |---|---|---|---|
-| Anything on screen: readouts, shapes, panel, screens (1, 2, 15, 16) | `game-ui-ux` | text size and contrast minimums, scaling, focus, readouts driven by events, never colour alone | gamepad, safe areas and phones (PC only); HUD patterns in the real game (diegetic only) |
-| Rules: landing, clears, chains, bot, replays (4, 11, 12, 13) | `puzzle` | resolve until stable, the view plays back events, seeded tests over many boards | locking input during a chain (rules now, picture after); undo; match-3 rules |
-| Randomness and seeds (3, 10, 13) | `procedural-gen` | our own generator with its first outputs pinned in a test, a separate stream per system, seed sweeps | maps, noise, dungeons |
-| Keys (2, 3, 5 to 9, 15) | `input-systems` | named actions, physical key positions, no lost taps, ignore the system's key repeat, clear held keys on pause | press buffering (held keys only); gamepad and touch |
-| Any PixiJS drawing: shapes, textures, effects (1 to 4, 12, 17 to 21) | `pixijs-rendering` | v8 API traps, destroying what is removed, textures lost on a graphics reset | game logic in the ticker with delta time (fixed ticks in `core`); `window.app` in the game; `resizeTo` (we lay out ourselves) |
-| Playing the built game: each feature with input, each check-in, the tester build (4 to 16, 25) | `web-game-playtest` | real keys in Chrome and Edge, before, input and after, screenshots that get looked at | phones and touch; downloading browsers (use `--channel chrome` or `msedge`); it never replaces the designer playing |
-| Motion and juice (17 to 21) | `game-feel` | feedback in small, medium and large tiers, easing, always back to exact rest, reduced motion | screen shake; white flashes (white is for Minis); freezes on a hard drop |
-| Sound (22 to 24) | `audio-design` | buses, a squared volume slider, small pitch variation, headroom, a limit on sounds at once | music and ducking |
-| The brief and each playtest verdict (26) | `prototype-fast` | one question, keep or kill signals, the written verdict | "throwaway" and "greybox only": this prototype is kept, and juice is part of it |
+| Anything on screen: readouts, shapes, panel, screens | `game-ui-ux` | text size and contrast minimums, scaling, focus, readouts driven by events, never colour alone | gamepad, safe areas and phones (PC only); HUD patterns in the real game (diegetic only) |
+| Rules: landing, clears, chains, bot, replays | `puzzle` | resolve until stable, the view plays back events, seeded tests over many boards | locking input during a chain (rules now, picture after); undo; match-3 rules |
+| Randomness and seeds | `procedural-gen` | our own generator with its first outputs pinned in a test, a separate stream per system, seed sweeps | maps, noise, dungeons |
+| Keys | `input-systems` | named actions, physical key positions, no lost taps, ignore the system's key repeat, clear held keys on pause | press buffering (held keys only); gamepad and touch |
+| Any PixiJS drawing: shapes, textures, effects | `pixijs-rendering` | v8 API traps, destroying what is removed, textures lost on a graphics reset | game logic in the ticker with delta time (fixed ticks in `core`); `window.app` in the game; `resizeTo` (we lay out ourselves) |
+| Playing the built game: each feature with input, each check-in, the tester build | `web-game-playtest` | real keys in Chrome and Edge, before, input and after, screenshots that get looked at | phones and touch; downloading browsers (use `--channel chrome` or `msedge`); it never replaces the designer playing |
+| Motion and juice | `game-feel` | feedback in small, medium and large tiers, easing, always back to exact rest, reduced motion | screen shake; white flashes (white is for Minis); freezes on a hard drop |
+| Sound | `audio-design` | buses, a squared volume slider, small pitch variation, headroom, a limit on sounds at once | music and ducking |
+| The brief and each playtest verdict | `prototype-fast` | one question, keep or kill signals, the written verdict | "throwaway" and "greybox only": this prototype is kept, and juice is part of it |
 | Docs after a feature or playtest | `game-docs` | sync numbers with the code, run its checker with `--gdd GAME_DESIGN.md` on `docs/design` | its folder layout, and "don't commit unless asked" |
 | When the designer asks to be grilled | `grilling` | walk every open decision, recommend an answer | asking everything in one round (see "Asking questions") |
 
-Later: `game-ai` when Minis start moving (prototype 3).
 Not for the game: the website-design skills (`hallmark`, `design-taste-frontend`, `impeccable`, `ui-ux-pro-max`, `web-design-guidelines`). The game's look follows VISUAL_STYLE.md and TECH.md, "First step".

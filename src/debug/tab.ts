@@ -59,7 +59,7 @@ export class DebugTab {
 		text.textContent = "Debug";
 		this.element.append(text);
 		this.element.addEventListener("click", (event) => {
-			// After the mouse, the keys go back to the game (#21). Not after Enter.
+			// After the mouse, the keys go back to the game. Not after Enter.
 			if (event.detail > 0) this.element.blur();
 			const closed = this.panel.classList.toggle("is-closed");
 			this.element.setAttribute("aria-expanded", String(!closed));
@@ -82,7 +82,7 @@ export class DebugTab {
 		button.append(name);
 		button.setAttribute("aria-expanded", "false");
 		button.addEventListener("click", (event) => {
-			// After the mouse, the keys go back to the game (#21).
+			// After the mouse, the keys go back to the game.
 			if (event.detail > 0) button.blur();
 			this.open(section);
 		});
@@ -214,7 +214,7 @@ export class DebugTab {
 		}
 		// So the keys don't keep moving the slider after a drag.
 		input.addEventListener("pointerup", () => input.blur());
-		// A click on the name would give the slider the keys (#21).
+		// A click on the name would give the slider the keys.
 		line.addEventListener("click", (event) => {
 			if (event.target !== input) event.preventDefault();
 		});

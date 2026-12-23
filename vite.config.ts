@@ -38,7 +38,7 @@ export default defineConfig({
 	},
 	test: {
 		include: ["tests/**/*.test.ts"],
-		// npm test never needs a browser, and passes before the refactor is done.
-		exclude: ["tests/browser/**", "tests/refactor/**", "node_modules/**"],
+		// npm test never needs a browser. The structure rules have their own command.
+		exclude: ["tests/browser/**", "tests/structure/**", "node_modules/**"],
 	},
 });

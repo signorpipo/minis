@@ -8,7 +8,6 @@ import {
 } from "../core/game";
 
 // So the pile can be watched without reloading.
-// Delete this file when R restarts the run (PLAN.md, feature 4).
 
 /** Steps the game, and empties the board once it has been full for `waitTicks`. */
 export class StartAgain {

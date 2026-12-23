@@ -217,20 +217,3 @@ The Minis don't escape: the lab collects them as specimens.
 | Minis climbing 2 cells alone | One step at a time; taller steps need a living staircase |
 | Big-head Minis, arms, pupils, a mouth, random variations | The simple round blob stays |
 | 5 countdown bulbs | 3 |
-
-## 7. Still open
-- **Egg design:** the puffy egg sticker reads as a coin. Options explored: a pointier egg with a visible embryo, a growing crack, a blister capsule, a stamped specimen number, eyes peeking before hatching.
-- **Stone Mini design:** the grey cutout is temporary. Options explored: a faded, peeling sticker; a carved pebble; a plaster cast; an ink stamp.
-- **Frame colour:** navy or dusty rose.
-- **Seventh piece colour:** periwinkle (used in the tests) or deep sky.
-- **Halftone dots:** on the background, or not at all.
-- **The room in paper:** the window, weather light, props, jars and conveyor, all as layered paper. The wall colour (peach in the tests, powder blue in the concept images).
-- **Poppable body treatment** beyond sparkles.
-- **The flip panel:** the layout of each side and the flip itself.
-- **Game over:** the moment and the report.
-- **Panicked Mini:** check the red-orange tint reads at 41 px.
-- **Where the eye looks:** combo needle at the bottom, small bulbs, a moving conveyor at the edges.
-- **Escalation:** check in play that sun-to-rain plus the lit tank feels tense enough.
-- **In motion:** soft shadows and sticker borders during slaps, peels and squish, at 60 fps (the motion test, issue #16).
-- **The dark-but-cute layer:** ageing stickers, later.
-- **A proper sound direction** (only notes so far).

@@ -8,7 +8,7 @@ Decided with the designer in question sessions (December 2026). The stack was se
 - **Browser first**, PC (keyboard and mouse).
 - **Steam maybe later**, through a desktop wrapper (Electron or Tauri, to choose then). Until then, use nothing that would block a wrapper (no reliance on a web server, no browser-only services).
 - **A normal build doesn't open by double-click** (Chrome blocks module scripts from `file://`). The tester build is **one HTML file** with scripts, styles and fonts inside, built in playtest mode; a trial of it opened and saved in Chrome and Edge (2026-12-16).
-- Builds stay on the dev PC for now, apart from sharing with playtesters. **Nothing is published** until the designer decides (2026-12-16; issue #18). Public or private hosting is decided then.
+- Builds stay on the dev PC for now, apart from sharing with playtesters. **Nothing is published** until the designer decides (2026-12-16). Public or private hosting is decided then.
 
 ## Stack
 | Part | Choice |
@@ -43,7 +43,7 @@ The prototype and the real game live together. Building the real game never repl
 - **Players never get trial rules**, so they have one best score, whichever look they play. Trial runs never write to it: they keep their own record (best lines in prototype 1).
 - **A key flips the look** while developing, in the middle of a run. The board and the rules stay as they were (only the debug panel can change a rule value during a run). So a view never holds game state, and anything with no sticker art yet is drawn in the minimal style.
 - **Both links are playable from the first build.** Until the sticker look exists, `/` is the game with approved rules drawn in the minimal look. At the start both rule sets hold the same falling-block core; they differ from the first trial rule (prototype 2).
-- **Both ship to players,** once the game is published (not decided yet, #18). The prototype is not a dev-only tool, so it has to keep working in release builds.
+- **Both ship to players,** once the game is published (not decided yet). The prototype is not a dev-only tool, so it has to keep working in release builds.
 
 ## Code layout
 One package at the project root.
@@ -105,7 +105,7 @@ assets/     fonts; textures only if an artist provides them
 
 ## Tuning
 **Everything is easy to fine-tune (decided 2026-12-16):** speeds, drops, chances, and visual values like the squash, in both games.
-- **The panel starts small (decided 2026-12-16):** it opened with one value and has ten sliders since 2026-12-17, each wired by hand (#29) and none saved. The rest of this section is where it is heading: add each part only when we need it, not ahead.
+- **The panel starts small (decided 2026-12-16):** it opened with one value and has ten sliders since 2026-12-17, each wired by hand and none saved. Add each part only when we need it, not ahead.
 - **Each value is described once** in `config`: value, unit, range, step and a plain-language label. The debug panel and the test pages build their sliders, switches and colour pickers from that, so a new value needs no panel code.
 - **Trial rules are only the differences** from the approved values, so promoting a rule means moving one line. Motion, effects, sound and look are not rules: each look has its own values, whichever rules are running.
 - **Changes apply live.** The few that can't (board size, seed) say "restarts the run".
@@ -194,14 +194,14 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
 - Step one tick, slow motion.
 
 ## First step: prototype 1
-"Does the falling-block core feel good?" (the build plan in [GAME_DESIGN.md](GAME_DESIGN.md)). **The features, their order and their progress are in [PLAN.md](PLAN.md).**
+"Does the falling-block core feel good?".
 - Built **inside the real project**: set up the stack above and write `core` with tests for pieces, movement, rotation, line clears and falling bodies.
 - **In this order, stopping after each for the designer to play:** (1) the core working, (2) motion and squish, (3) generated sounds. Each step brings its tests and test pages. All three belong to prototype 1. No music yet.
 - **No merging, no eggs and no Minis yet.** The core is made to work and feel juicy first; the other mechanics are added on top, one prototype at a time.
 - **Prototype look (decided 2026-12-16):** a **very simple, minimal look**, taken from the designer's old game Breakout Orbit. It is for playtesting; the real visuals come afterwards. Still mockup: [prototype-look](../art/prototype-look/index.html) ([artifact](https://claude.ai/artifact/2PBqUNbwgcqeonDZeAA1X1)).
   - **Colours:** warm beige page (`#e6e2d4`), lighter board (`#eeebdf`), dark olive ink (`#3b392f`), grey-olive labels (`#636050`, darker than Breakout Orbit's so they can be read; dark version `#a5a18e`), every piece and body in **one olive shade** (`#847e6b`, dark version `#bcb69f`), told apart by the gaps between them. Dark version follows the system (`#2a2924`, `#33322b`, `#ece8d8`, `#a5a18e`).
   - **Type:** Nunito 700 and 800, uppercase and letter-spaced, bundled with the game. **18 px at 1080p** for readouts and the Debug tab. **The Debug panel is half that, 9 px** (designer, 2026-12-17: smaller is fine there even against the UI rules, since it's only for debugging).
-  - **Readable (decided 2026-12-16, #19):** text at least 4.5:1 against its background and pieces at least 3:1, in both themes. A test guards this and the 18 px (the Debug panel is exempt from the size, not from the contrast).
+  - **Readable (decided 2026-12-16):** text at least 4.5:1 against its background and pieces at least 3:1, in both themes. A test guards this and the 18 px (the Debug panel is exempt from the size, not from the contrast).
   - **Shapes:** a board card with 32 px corners and one soft shadow, flat rounded bodies, pill buttons. No stickers, borders, shine or textures. A body is one fused shape: the gap between two bodies is 12.5% of a cell (about 6 px at 1080p), outer corners 27%, inner corners 14%, and short faint seams show its cells so they can be counted (all in `config`).
   - **Cell lines (added 2026-12-16, at the designer's request):** faint dotted lines between the cells, like the dotted orbit in Breakout Orbit. Only in the prototype's look: the real tank has no grid.
   - **Screens:** a thin row of readouts above the board (lines, next piece, time), with the best lines centred below it; start, pause and game over as a veil over the board with one title and one button.

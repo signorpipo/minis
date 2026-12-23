@@ -1,4 +1,4 @@
-// Safety net for the motion and drawing refactor (#42, #41): screenshots of the
+// Safety net for the motion and drawing code: screenshots of the
 // game with its clock frozen, compared byte for byte.
 //
 //   npm run test:shots            the first run saves the baseline, later runs compare

@@ -184,7 +184,7 @@ describe("quick moves are one smooth movement", () => {
 	});
 });
 
-describe("every touchdown presses on what's below (#22)", () => {
+describe("every touchdown presses on what's below", () => {
 	test("a Z that catches, slides off and lands again", () => {
 		const under = [0, 1, 2, 3].map((x) => ({ x, y: 13 }));
 		const post = [12, 13].map((y) => ({ x: 6, y }));

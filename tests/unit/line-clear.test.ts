@@ -18,7 +18,7 @@ import {
 	pressedBy,
 } from "../../src/render/motion/line-clear";
 
-// PLAN.md, feature 11. Whole boards written as pictures: a letter for each body.
+// Whole boards written as pictures: a letter for each body.
 function board(...rows: string[]): Cell[][] {
 	const bodies = new Map<string, Cell[]>();
 	rows.forEach((row, y) => {

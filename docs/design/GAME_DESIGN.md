@@ -150,19 +150,7 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - The best score is saved. Until there is a score (before Minis), the **best lines** are saved instead.
 - There are a lot of timers (eggs, Mini life, intakes, combo, fall speed). That fits a stressful game, but each timer must be easy to read. To be checked in play.
 
-## Open questions
-- **Can Minis still reach the intakes?** Intakes sit at 3/4 height and Minis now only hop 1 cell, so every collection needs a built stair or a living staircase. Watch in the first Mini prototype whether collections are too rare (fallbacks: lower intakes early in a run, or let the teaching phase start with a low intake).
-- **Do walking Minis block each other?** Minis are about 0.8 of a cell wide. Proposal: walking Minis can pass through each other; only stopped Minis (platforms) are solid. To confirm.
-- **Picture catching up:** does a fast drop during a chain look fine, or glitchy? Check in prototype 1. Fully live chains are only worth another look if instant rules feel flat.
-- **What drives the speed** once Minis exist: lines, time, or the Minis themselves.
-- **Board size:** 10×14 to start; confirm against 10×12 and 10×16 in prototype 1 (see Board).
-- **Soft pieces and no ghost piece:** do stretching, wobbly pieces make players misjudge drops at speed? Check while playing.
-- Readability: mostly answered in [VISUAL_STYLE.md](VISUAL_STYLE.md) (debris, stone, poppable, panicked Minis, intake countdowns, Mini life by color). Still to check in play: minimum sizes and how readable it all is at speed.
-- Pop rule (4 eggs and half full): fair, or too punishing? To test.
-- Keeping eggs on merge: does it make popping too easy? To test.
-- How long the intake timers are, and how often both are open.
-
-### Prototype 1 brief (grilled and agreed 2026-12-16; being built feature by feature, see [PLAN.md](PLAN.md))
+## Prototype 1 brief (grilled and agreed 2026-12-16)
 - **Question:** does the falling-block core feel good?
 - **Steps:** (1) the core working, (2) motion and squish, (3) sounds. Playable after each, at both links.
 - **Timebox:** those three steps, with a stop after each for the designer to play.
@@ -178,33 +166,6 @@ The full visual direction, its rules and the evidence behind it are in [VISUAL_S
 - **Small details filled in by Claude** (shown to the designer, change freely):
   - two bodies that only hold each other up fall together, so nothing floats;
   - which way a turn slides, how pieces appear, what happens after the 15th grace reset, the ten speeds, rounding to ticks and a new ↓ press per piece, all written in the sections above.
-
-### To settle before prototype 2, merge, eggs and popping (proposals, not decisions)
-- **No pressure without Minis (known risk).** An auto-pop leaves nothing, so an unmerged piece clears itself about 7.5 s after landing and the board tends to empty. Proposal: judge only the feel of merging and popping there, and judge difficulty once Minis and stone are in.
-- **Fall speed against egg time.** A lone 4 is gone about 7.5 s after landing. If the next piece falls slower than about 0.55 s per row, its merge partner can't arrive in time without a drop. Proposal: both on sliders.
-- **Which partner merges** when a body touches several equal ones? Proposal: one only; the body below first, then the longest shared edge.
-- **What a manual pop gives** with no Minis. Proposal: a "popped" counter, for the playtest only.
-- **Clicking while the picture catches up.** The rules are already on the final board while the player still sees the old one. Proposal: a click pops what is under the pointer in the picture, if that body still exists.
-- **Debris** is listed with the intakes, but pops and line clears already create it here. Proposal: include it, with the fallback as a switch.
-- **Bodies falling onto the active piece** after a pop (the one case where something falls while a piece is in play). The designer said yes to this on 2026-12-16 for live chains, to confirm for pops: they rest on it until it moves or lands.
-- **A merged body's colour.** Proposal: that of the body that was already there (moot in the prototype, which uses one shade for all; revisit whether shade should show cell count once bodies merge).
-- **Keep and kill signals.** Proposal: keep if a new player pops on purpose and replays unprompted; kill if it is only fun after explanation.
-
-## Ideas parked for later
-- Line clears releasing a Mini (removed for now: a line is just a clear).
-- Touch screen version.
-- A pop could break nearby stone (rejected for now: only lines remove stone).
-- Minis collect items before being collected.
-- Handmade levels with goals.
-
-## Build plan
-The prototype stays playable next to the real game (TECH.md, "Two games, always playable"). New rules are **trial rules** there until they prove fun; then they are **approved** and reach the real game. Players only ever get approved rules, in both looks.
-
-One question per prototype, each with a short brief (question, keep-if, kill-if, timebox), played by someone who didn't design it:
-1. "Does the falling-block core feel good?" (feature by feature in [PLAN.md](PLAN.md)) Pieces, controls, line clears and juice: **motion and squish first, then sounds, both in this phase**. **No merging, no eggs and no Minis** (decided 2026-12-16). The next mechanics start only once this works and feels juicy.
-2. "Is merge + eggs + popping fun on its own?"
-3. "Do the Minis read clearly and feel fair?" (one intake)
-4. "What intake rhythm feels good?" (two intakes, debris, rolling stone, ball knock)
 
 ## Note
 The old `index.html` prototype (old scoring, one exit, no living staircase, old "Peeps" name) was deleted; it is still in the first git commit if ever needed.

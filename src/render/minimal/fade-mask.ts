@@ -23,7 +23,7 @@ function fadeTexture(): Texture {
 			pixels.set([value, value, value, OPAQUE], at);
 		}
 	}
-	// Kept in memory, so a graphics reset gets it back (#20).
+	// Kept in memory, so a graphics reset gets it back.
 	const source = new BufferImageSource({
 		resource: pixels,
 		width: WIDE,

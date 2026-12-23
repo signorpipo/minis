@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { config } from "../../src/config";
 import { layoutBoard } from "../../src/render/minimal/layout";
 
-// These minimums guard the defaults on purpose (issue #19, from the game-ui-ux skill).
+// These minimums guard the defaults on purpose (from the game-ui-ux skill).
 const TEXT_CONTRAST = 4.5;
 const SHAPE_CONTRAST = 3;
 const TEXT_PX_AT_1080P = 18;

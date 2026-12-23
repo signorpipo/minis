@@ -21,8 +21,7 @@ import { Slam } from "../../src/render/motion/slam";
 
 // Plays whole scenes through the motion code the way main.ts does, and writes down
 // what is drawn, frame by frame. The golden tests pin these numbers, and the
-// invariant tests check what must hold for every one of them: so a refactor of the
-// motion code (shared squash, fall and fade blocks) can be shown to draw the same.
+// invariant tests check what must hold for every one of them.
 
 const HALF_TICK = 1000 / 120;
 const TOP = -0.3; // the card's edge, in cells

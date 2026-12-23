@@ -8,7 +8,7 @@ import {
 } from "../../src/core/game";
 import { PIECE_TYPES } from "../../src/core/pieces";
 
-// Whole runs of PLAN.md feature 4, with no keys: they play until the board is full.
+// Whole runs with no keys: they play until the board is full.
 
 /** Each body shows as the letter of its shape. */
 function picture({ bodies, rules, order }: Game): string[] {

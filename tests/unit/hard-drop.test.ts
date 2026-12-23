@@ -15,7 +15,7 @@ import { Injection } from "../../src/render/motion/injection";
 import { PieceMotion } from "../../src/render/motion/piece-motion";
 import { Slam } from "../../src/render/motion/slam";
 
-// PLAN.md, feature 8. Designer, 2026-12-18: "go with a hard drop".
+// Designer, 2026-12-18: "go with a hard drop".
 const RULES = {
 	columns: 10,
 	rows: 14,
@@ -148,7 +148,7 @@ describe.each(PIECE_TYPES)("%s, hard dropped", (type) => {
 
 	test("on the way down it covers nothing", () => {
 		for (const { landing: drawn, game } of landing) {
-			if (drawn.press > 0) continue; // pressing, the pile gives with it (#24)
+			if (drawn.press > 0) continue; // pressing, the pile gives with it
 			const { index } = drawn.finishing;
 			const body = game.bodies[index] ?? [];
 			const others = game.bodies.filter((_, i) => i !== index);

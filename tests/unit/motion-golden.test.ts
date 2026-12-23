@@ -1,10 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { play, SCENES } from "./motion-scenes";
 
-// The motion code before it is refactored into shared blocks (squash, fall,
-// fade, timeline): what each scene draws, frame by frame, in a snapshot. After a
-// refactor these must not change. When a change of feel is wanted on purpose,
-// update the snapshot in the same commit and say so (designer, 2026-12-21).
+// What each scene draws, frame by frame, in a snapshot. It must only change
+// when a change of feel is wanted on purpose: then update the snapshot in the
+// same commit and say so (designer, 2026-12-21).
 describe.each(SCENES)("$name", (scene) => {
 	const frames = play(scene);
 

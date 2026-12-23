@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { nextType, startGame, stepGame } from "../../src/core/game";
 import { PIECE_TYPES } from "../../src/core/pieces";
 
-// What the picture above the board promises is what comes (PLAN.md, feature 10, early).
+// What the picture above the board promises is what comes.
 const RULES = {
 	columns: 10,
 	rows: 14,

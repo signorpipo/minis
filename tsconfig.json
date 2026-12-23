@@ -19,6 +19,6 @@
 		"tests",
 		"vite.config.ts",
 		"vitest.browser.config.ts",
-		"vitest.refactor.config.ts"
+		"vitest.structure.config.ts"
 	]
 }

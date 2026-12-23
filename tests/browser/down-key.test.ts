@@ -5,7 +5,7 @@ import { config } from "../../src/config";
 import { layoutBoard } from "../../src/render/minimal/layout";
 import { holdGameTime, playGameTime, pressPlay } from "./game-time";
 
-// The down key in the built game, also after the mouse used the panel (#21).
+// The down key in the built game, also after the mouse used the panel.
 const OUT_DIR = "node_modules/.cache/minis-browser-keys";
 const SIZE = { width: 1920, height: 1080 }; // the panel is beside the board
 let server: PreviewServer;

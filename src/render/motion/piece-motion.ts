@@ -111,7 +111,7 @@ export class PieceMotion {
 	private shown: (Placed & { x: number; y: number }) | null = null;
 	private press = 0;
 	private pressed: readonly Cell[] = []; // where it last pressed on the pile
-	private toPress = true; // each touchdown presses where it is (#22)
+	private toPress = true; // each touchdown presses where it is
 
 	constructor(game: Game) {
 		this.restart(game);

@@ -1,5 +1,5 @@
 // The ways a tunable value can be described (TECH.md, "Tuning").
-// The debug panel will build itself from these descriptions.
+// The debug panel is built from these descriptions.
 
 export interface Slider {
 	readonly kind: "slider";

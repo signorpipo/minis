@@ -1,6 +1,5 @@
-// What the refactor (ISSUES.md #42) must change in the code. These fail until it
-// is done: run them with `npm run test:refactor`. `npm test` leaves them out, so
-// it keeps passing while the work goes on.
+// Rules on how the code is laid out: run them with `npm run test:structure`.
+// `npm test` leaves them out.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

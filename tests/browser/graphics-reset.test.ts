@@ -3,7 +3,7 @@ import { build, type PreviewServer, preview } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { holdGameTime, playGameTime, pressPlay } from "./game-time";
 
-// Regression for #20: the board lost its shadow after a WebGL context loss.
+// The board must keep its shadow after a WebGL context loss.
 // The built game runs in a real browser, with a fresh profile, on this PC only.
 const OUT_DIR = "node_modules/.cache/minis-browser-test";
 const SIZE = { width: 900, height: 700 };
