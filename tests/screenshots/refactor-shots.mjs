@@ -221,6 +221,10 @@ for (const slug of [
 }
 writeFileSync(`${out}/hashes.json`, JSON.stringify(hashes, null, 1));
 console.log(`${shotNo} screenshots in ${out}`);
+if (!comparing)
+	console.log(
+		"No baseline yet: these are now the baseline, nothing was compared.",
+	);
 await browser.close();
 await server.close();
 if (comparing) {

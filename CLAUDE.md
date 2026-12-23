@@ -55,6 +55,7 @@ The designer wants quick turns (2026-12-17: "I don't want to wait 5 minutes ever
 - **Check-in (before a merge into `main`, and at the three play stops):** the slower checks below marked "check-in".
 
 Before saying something is done:
+- **On this branch (`refactor-attempt`)**, `npm run refactor-check` runs everything: typecheck, lint, tests, browser tests (Chrome and Edge) and the screenshot comparison, about 7 minutes. The screenshot baseline must come from the code before the refactor (`tests/screenshots/baseline/`, not in git).
 - **Tests are written as we go, for mostly everything:** the whole game, each mechanic, and motion (falling, landing, squish). Every feature lands in the same commit as its test. Besides unit tests, every mechanic gets broad logic-only scenario runs that play a sequence and check it against the rules (TECH.md, "Tests").
 - All tests run on their own from npm. Run `npm run check` (typecheck, lint, all tests) before each commit of code, and at a check-in `npm run test:bot` once it exists (PLAN.md feature 4).
 - Check-in: run `npm run test:browser` (installed Chrome and Edge, about 10 s) if drawing, textures or startup changed. Anything cached in a texture must survive a graphics reset (#20).
