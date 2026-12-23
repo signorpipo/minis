@@ -261,8 +261,21 @@ Next number: **#43**
   8. main.ts (490 lines): creating and resetting the drawing objects (in
      three places), the Debug panel's sliders (the slider part of #29),
      the test boards, the drawing of the game.
-- **Done when:** `npm run refactor-check` passes and the code is better
-  organised, as the points above describe.
+- **Done when:** `npm run refactor-check` passes. It includes
+  `npm run test:refactor` (tests/refactor/structure.test.ts), which checks:
+  - `src/render/motion` has only the subfolders `curves`, `fall`, `piece` and
+    `clear`, with no file directly in it.
+  - No motion file, and not `main.ts`, is longer than 300 lines.
+  - Each shared value is written once: the tick's length in ms
+    (`src/config/ticks.ts`), `PERCENT` (`src/config/units.ts`), a body at rest
+    (`motion/curves/rest.ts`).
+  - The curve maths is only in `motion/curves/ease.ts`: holding a number between
+    0 and 1, slow start and end, smooth step, bell, easing toward a target.
+  - Each of the five drawing objects (`PieceMotion`, `Injection`, `Slam`,
+    `LineClear`, `Settling`) is created in one place.
+
+  Not checked by a test: that the squash and the fall (points 2 and 3) are
+  brought together.
 - **Notes:** Bug fixes and new features are
   not part of it.
 
