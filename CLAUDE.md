@@ -33,7 +33,7 @@ Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, W
 - `docs/art/`: concept art (`concept/`: the designer's PNG images set the world, layout and colours; `v1`-`v7` and `gen*.py` are the old dusk frames), reference game pickers (`visual-inspiration/`), the shader pickers (`shader-picker/`), the board size comparer (`board-size/`), the 10×14 mockup of the bright look (`mockup/`), the comic look tests (`comic-test/`, `comic-test-2/`, `comic-test-3/` = sticker diorama, `comic-test-4/` = paper shadow-box), the minimal playtest look (`prototype-look/`), the animated plan cards (`plan-cards/`), the long-text font check (`long-text/`) and the first 3D mood test (`mood-test/`).
 - `ISSUES.md` at the root: the issue list.
 - The prototype's look comes from the designer's old game, `Breakout Orbit.html` (outside this repo, on their Desktop; never edit it). The values taken from it are in TECH.md, "First step".
-- `.claude/skills/`: copied skills (see Skills below). `worktime.sh` estimates work time from `.claude/timelog.csv`.
+- `.claude/skills/`: skills copied from others (see Skills below). Kept on this PC only, not in the repository. `worktime.sh` estimates work time from `.claude/timelog.csv`.
 
 ## Code rules
 
@@ -121,7 +121,7 @@ Before recommending a rule or a number:
 
 ## Skills
 
-The skills are in `.claude/skills/`. **Before each piece of work below, load its skill with the Skill tool** (not from memory), read the reference it points to, and say in the report what was checked against it. They are written for many engines: take the rules, not the Godot or Unity code. **Where a skill and our docs disagree, our docs win.**
+The skills are in `.claude/skills/` (local only: a fresh clone does not have them). **Before each piece of work below, load its skill with the Skill tool** (not from memory), read the reference it points to, and say in the report what was checked against it. They are written for many engines: take the rules, not the Godot or Unity code. **Where a skill and our docs disagree, our docs win.**
 
 | Work (PLAN.md feature) | Skill | Take from it | Ignore, because we decided otherwise |
 |---|---|---|---|

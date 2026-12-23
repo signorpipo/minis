@@ -7,7 +7,7 @@ It holds what the other docs don't, plus a map to them. It is a snapshot: **if i
 
 - **It plays:** a start screen with Play, pause with P, pieces fall, move, turn, soft drop, hard drop (Space), land and pile up. Full lines clear and the pieces over them fall. The picture is plain-looking but heavily animated (squash, hop, pop of the squares, entry of the next piece).
 - **Not built:** landing grace, random piece order (features 9 and 10), speed levels, game over screens, sound, real Time and Best. Lines is real. See PLAN.md.
-- **`main` is the base and holds everything** (head `8f962a6`, 2026-12-22). The designer said yes to merging `prototype-1` into it (175 commits). CLAUDE.md now says: short branches cut from `main`, merged only after the designer approves that piece. `prototype-1`, `refactor-motion` and `refactor-draw` are finished and inside `main`; not deleted yet (the question is open). `step6-parked` holds the #39 fix (`f8c784e`). `prototype-1-look` is old.
+- **`main` is the base and holds everything** (head `4a08cef`, 2026-12-22). The designer said yes to merging `prototype-1` into it (175 commits). CLAUDE.md now says: short branches cut from `main`, merged only after the designer approves that piece. `prototype-1`, `refactor-motion` and `refactor-draw` are finished and inside `main`; not deleted yet (the question is open). `step6-parked` holds the #39 fix (`f35c201`). `prototype-1-look` is old.
 - **Work in progress: nothing uncommitted.** One helper outside git: `tmp-shots.mjs` (see section 10) and its baselines on the Desktop.
 - No remote, nothing pushed, nothing published (#18).
 
@@ -50,7 +50,7 @@ The rules are in CLAUDE.md. These are the moments behind them.
 | Stack, tests, the prototype's look, UI motion | [TECH.md](design/TECH.md) |
 | The real game's look (not the prototype's) | [VISUAL_STYLE.md](design/VISUAL_STYLE.md) |
 | History and decisions by date | [ISSUES.md](../ISSUES.md), #4 |
-| Where the skills were copied from | [SOURCES.md](../.claude/skills/SOURCES.md) |
+| Where the skills were copied from | `.claude/skills/SOURCES.md` (local only, not in the repository) |
 
 ## 4. The code today
 
@@ -84,7 +84,7 @@ Both links (`/` and `/prototype`) still load the same `main.ts`.
 
 ## 7. Known problems and loose ends
 
-- **#39:** the restart after game over cuts the last animation short (seen on `?test=tall-stub` after several hard drops). A fix exists on `step6-parked` (`f8c784e`: `StartAgain` takes a `busy` flag, `LineClear.playing`, a unit test), never tried in a browser by the designer. Do it as its own small branch from `main`.
+- **#39:** the restart after game over cuts the last animation short (seen on `?test=tall-stub` after several hard drops). A fix exists on `step6-parked` (`f35c201`: `StartAgain` takes a `busy` flag, `LineClear.playing`, a unit test), never tried in a browser by the designer. Do it as its own small branch from `main`.
 - **The screenshot check cannot see the settling wiring** (`settling.watch` and `settling.apply` in `GameScene.move`): removing either changed none of the 724 pictures. `Settling` itself is guarded by the golden tests.
 - **Still long:** `piece-motion.ts` (534 lines, #29) and `main.ts` (274: `emptyGame`, the loop, restart). Optional.
 - **The browser tests take about 50 s** because of browser × theme × pixel-ratio combinations (not duplicated tests). An optional trim to about 25 to 30 s (drop pixel ratios 1.25 and 1.75, Edge only in the graphics-reset test) was offered and not decided.

@@ -6,3 +6,6 @@ dist/
 .DS_Store
 Thumbs.db
 __pycache__/
+
+# Third-party Claude skills: kept on this PC, not part of the repository
+.claude/skills/

@@ -31,7 +31,7 @@ The same motion is written again in several places, so a fix in one leaves the o
 
 | # | Step | Risk | Check |
 |---|---|---|---|
-| 0 | Golden tests (done, `3bad2dc`; the gate below done 2026-12-21: 28 scenes now, with keys, reduced motion, two sampling points and frame times, extreme settings, and the missing boards; a change in `swing.ts` and one in `run-stretch.ts` were each seen failing). The gate was: the scenes have no input at all today, so add scenes with a slide, a turn, soft drop and a rush (`piece-motion`, `swing`, `run-stretch`, `sideways`, `fall-pose` are unpinned); a reduced-motion run; a second pass with `part` 0 and 0.9, odd ticks and another frame time; one run with extreme config values (squish bounce 0, fall time 0, tau 0); and the scenes `at the wall`, `T into one hole`, `square, two lines`, a slid-off piece, a piece resting on entry | none | snapshots written, and one shared mutation per branch seen failing |
+| 0 | Golden tests (done, `29c4802`; the gate below done 2026-12-21: 28 scenes now, with keys, reduced motion, two sampling points and frame times, extreme settings, and the missing boards; a change in `swing.ts` and one in `run-stretch.ts` were each seen failing). The gate was: the scenes have no input at all today, so add scenes with a slide, a turn, soft drop and a rush (`piece-motion`, `swing`, `run-stretch`, `sideways`, `fall-pose` are unpinned); a reduced-motion run; a second pass with `part` 0 and 0.9, odd ticks and another frame time; one run with extreme config values (squish bounce 0, fall time 0, tau 0); and the scenes `at the wall`, `T into one hole`, `square, two lines`, a slid-off piece, a piece resting on entry | none | snapshots written, and one shared mutation per branch seen failing |
 | 1 | `ease.ts`; replace each copy with a call | very low | golden unchanged (to the snapshot's rounding) |
 | 2 | `squash.ts`; the landing, hard drop, entry and pile's press onto it (not the hop) | low | golden unchanged |
 | 3 | `fall.ts` (needs step 1, not 2); the hard drop, the fall after a clear, `settling.ts` | medium: the hard drop's travel and the clear's fall have different curves today (`slamStretch`, `FALL_PEAK`). Each stays as it is through its spec, or the designer picks one | golden unchanged, or a named, approved change |
@@ -98,7 +98,7 @@ Done as 5.0 to 5.3 on `refactor-motion`: 23 new golden scenes for missed branche
 
 ### Step 6, parked (2026-12-22)
 
-Tried and set aside by the designer; the work is kept on the branch `step6-parked` (cut from `refactor-motion` at `a46b840`) in case we want it again:
+Tried and set aside by the designer; the work is kept on the branch `step6-parked` (cut from `refactor-motion` at `22e2bed`) in case we want it again:
 - 6.1: one `resetMotion()` in `main.ts` for the six picture-side objects (they were reset in two places).
 - 6.2: `line-clear.ts` split, 986 to 434 lines (`clear-pop.ts`, `clear-common.ts`); every scene's numbers identical to full precision.
 - Also on that branch: the fix for #39 (the restart after game over waits for the last line clear).
