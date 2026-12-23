@@ -6,3 +6,7 @@ dist/
 .DS_Store
 Thumbs.db
 __pycache__/
+
+# Screenshot check: pictures are made on this PC, not kept in git
+tests/screenshots/baseline*/
+tests/screenshots/latest*/

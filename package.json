@@ -18,6 +18,7 @@
 		"test:unit": "vitest run tests/unit",
 		"test:runs": "vitest run tests/runs",
 		"test:watch": "vitest",
+		"test:shots": "node tests/screenshots/refactor-shots.mjs",
 		"test:browser": "vitest run --config vitest.browser.config.ts",
 		"check": "npm run typecheck && npm run lint && npm test"
 	},
