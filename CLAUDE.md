@@ -55,10 +55,10 @@ The designer wants quick turns (2026-12-17: "I don't want to wait 5 minutes ever
 - **Check-in (before a merge into `main`, and at the three play stops):** the slower checks below marked "check-in".
 
 Before saying something is done:
-- **On this branch (`refactor-attempt`)**, `npm run refactor-check` runs everything: typecheck, lint, tests, browser tests (Chrome and Edge) and the screenshot comparison, about 7 minutes. The screenshot baseline must come from the code before the refactor (`tests/screenshots/baseline/`, not in git).
+- **On this branch (`refactor-attempt`)**, only tests that run on their own without a browser count (designer, 2026-12-23). `npm run refactor-check` is `npm run check`: typecheck, lint, tests. The browser tests and the screenshot comparison are not run here unless the designer asks, so the drawing on screen is not checked by any test.
 - **Tests are written as we go, for mostly everything:** the whole game, each mechanic, and motion (falling, landing, squish). Every feature lands in the same commit as its test. Besides unit tests, every mechanic gets broad logic-only scenario runs that play a sequence and check it against the rules (TECH.md, "Tests").
 - All tests run on their own from npm. Run `npm run check` (typecheck, lint, all tests) before each commit of code, and at a check-in `npm run test:bot` once it exists (PLAN.md feature 4).
-- Check-in: run `npm run test:browser` (installed Chrome and Edge, about 10 s) if drawing, textures or startup changed. Anything cached in a texture must survive a graphics reset (#20).
+- Check-in (not on `refactor-attempt`, see above): run `npm run test:browser` (installed Chrome and Edge, about 10 s) if drawing, textures or startup changed. Anything cached in a texture must survive a graphics reset (#20).
 - A test for a bug must be seen failing with the bug put back. Never change an expected result just to make a test pass.
 - Check-in, for visual changes: open the preview in the browser and **look at** screenshots: light and dark, a small window and 1080p, both links. Earlier bugs (a cut-off shadow, nearly invisible lines in dark mode, pictures breaking the rules) all passed the tests and showed only in screenshots.
 - Headless Chrome on Windows can't make a window narrower than about 500 px: test narrow layouts in the preview pane or with a fixed-width page.
