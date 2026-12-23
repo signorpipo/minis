@@ -15,7 +15,7 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": [
         "--prefix",
-        "lookdev",
+        "docs/art/lookdev",
         "run",
         "dev"
       ],
@@ -26,7 +26,7 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": [
         "--prefix",
-        "lookdev-bright",
+        "docs/art/lookdev-bright",
         "run",
         "dev"
       ],

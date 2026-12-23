@@ -208,4 +208,4 @@ One question per prototype, each with a short brief (question, keep-if, kill-if,
 
 ## Note
 The old `index.html` prototype (old scoring, one exit, no living staircase, old "Peeps" name) was deleted; it is still in the first git commit if ever needed.
-The `lookdev/` and `lookdev-bright/` folders are old 3D visual tests (three.js), not gameplay. The game is 2D with PixiJS now (TECH.md); they are kept as history.
+The `docs/art/lookdev/` and `docs/art/lookdev-bright/` folders are old 3D visual tests (three.js), not gameplay. The game is 2D with PixiJS now (TECH.md); they are kept as history.

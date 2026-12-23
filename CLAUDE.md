@@ -26,8 +26,8 @@ Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, W
 ## Project layout
 
 - `src/`, `package.json`, `index.html` at the root: the real game; `prototype/index.html`: the prototype's link. Run with `npm run dev` (port 5173, `/` and `/prototype`; preview config `minis`). `tests/`: the automatic tests (`npm test`; `npm run check` for everything). Folders inside `src/` and `assets/` are described in TECH.md and created when first needed.
-- `lookdev-bright/`: the failed real-time 3D render of the bright look (three.js 0.187, WebGPU, TSL). History only. Run with `npm --prefix lookdev-bright run dev` (port 5175).
-- `lookdev/`: the old 3D look test (TypeScript + Vite + three.js 0.170, WebGL, dusk look). History only (the game is 2D now). Run with `npm --prefix lookdev run dev`.
+- `docs/art/lookdev-bright/`: the failed real-time 3D render of the bright look (three.js 0.187, WebGPU, TSL). History only. Run with `npm --prefix docs/art/lookdev-bright run dev` (port 5175).
+- `docs/art/lookdev/`: the old 3D look test (TypeScript + Vite + three.js 0.170, WebGL, dusk look). History only (the game is 2D now). Run with `npm --prefix docs/art/lookdev run dev`.
 - `docs/design/`: the living design docs.
 - `docs/presentations/`: the PDFs and slideshow made to discuss the game, with the scripts that build them. They predate the name, the collecting story and the current paper-sticker look: history, not sources of truth.
 - `docs/art/`: concept art (`concept/`: the designer's PNG images set the world, layout and colours; `v1`-`v7` and `gen*.py` are the old dusk frames), the shader pickers (`shader-picker/`), the board size comparer (`board-size/`), the 10×14 mockup of the bright look (`mockup/`), the comic look tests (`comic-test/`, `comic-test-2/`, `comic-test-3/` = sticker diorama, `comic-test-4/` = paper shadow-box), the minimal playtest look (`prototype-look/`), the animated plan cards (`plan-cards/`), the long-text font check (`long-text/`) and the first 3D mood test (`mood-test/`).
@@ -62,7 +62,7 @@ Before saying something is done:
 - A test for a bug must be seen failing with the bug put back. Never change an expected result just to make a test pass.
 - Check-in, for visual changes: open the preview in the browser and **look at** screenshots: light and dark, a small window and 1080p, both links. Earlier bugs (a cut-off shadow, nearly invisible lines in dark mode, pictures breaking the rules) all passed the tests and showed only in screenshots.
 - Headless Chrome on Windows can't make a window narrower than about 500 px: test narrow layouts in the preview pane or with a fixed-width page.
-- The browser preview pane **may have no internet** (Google Fonts did load there in December 2026, so check). If pages that load three.js from a CDN (the pickers in `docs/art/`) stay blank there, test them with the `static` config in `.claude/launch.json` and a temporary copy whose import map points to `/lookdev/node_modules/three/` (same version, 0.170), then delete the copy.
+- The browser preview pane **may have no internet** (Google Fonts did load there in December 2026, so check). If pages that load three.js from a CDN (the pickers in `docs/art/`) stay blank there, test them with the `static` config in `.claude/launch.json` and a temporary copy whose import map points to `/docs/art/lookdev/node_modules/three/` (same version, 0.170), then delete the copy.
 - Check-in, for rendering changes: check fps and draw calls. Show the preview pane first and measure more than once: a single reading can be far off (31 fps once, where four repeats gave 120).
 Say plainly what was checked and what was not.
 

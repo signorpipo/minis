@@ -54,7 +54,7 @@ Built with TypeScript, [PixiJS](https://pixijs.com) and [Vite](https://vite.dev)
 | `tests` | Automatic tests |
 | `docs` | Design notes and art |
 
-`lookdev` and `lookdev-bright` are old visual experiments, kept for history.
+`docs/art/lookdev` and `docs/art/lookdev-bright` are old visual experiments, kept for history.
 
 ## License
 

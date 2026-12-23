@@ -25,7 +25,7 @@ Decided with the designer in question sessions (December 2026). The stack was se
 | Audio | Our own small Web Audio wrapper |
 | Debug panel | Our own, in the style of Breakout Orbit's, built automatically from `config` (replaces lil-gui, which was planned). With an fps and draw-call counter. Development and playtest builds |
 
-Libraries: small ones may be added freely (say so); ask before a big one. Start on the latest versions. `lookdev/` and `lookdev-bright/` stay on their old versions as frozen history.
+Libraries: small ones may be added freely (say so); ask before a big one. Start on the latest versions. `docs/art/lookdev/` and `docs/art/lookdev-bright/` stay on their old versions as frozen history.
 
 **Why PixiJS:** the camera never moves and the look is layered paper and stickers, so 2D is enough and much easier to make look good. PixiJS draws thousands of sprites on WebGPU or WebGL, has vector `Graphics`, text, masks, filters (blur for soft shadows) and render-to-texture, which is what the paper and sticker look needs. **PixiJS v8 changed a lot from v7** (async `app.init()`, the new `Graphics` API, renamed classes): check every API against the pinned version's docs before using it.
 
@@ -216,5 +216,5 @@ How the look in [VISUAL_STYLE.md](VISUAL_STYLE.md) is drawn. The still tests in 
 
 ## History: the 3D plan (superseded December 2026)
 - The game was planned in **three.js** (0.187, `WebGPURenderer`, TSL node materials, `RenderPipeline` post-processing), with Blender-scripted models, baked lighting and an ink-and-dither or soft-toy look.
-- `lookdev/` (three.js 0.170, WebGL, dusk look) and `lookdev-bright/` (three.js 0.187, WebGPU, soft toy look, milestone 1: 120 fps and 115 draw calls at 1080p) are the two 3D tests. Both are frozen history.
+- `docs/art/lookdev/` (three.js 0.170, WebGL, dusk look) and `docs/art/lookdev-bright/` (three.js 0.187, WebGPU, soft toy look, milestone 1: 120 fps and 115 draw calls at 1080p) are the two 3D tests. Both are frozen history.
 - Lessons kept: check every API against the pinned version (in three.js 0.187, `PostProcessing` was renamed `RenderPipeline`; `renderer.init()` must run before `PMREMGenerator.fromScene()`); AgX tone mapping greyed the pastels (Neutral was better); real-time light alone looked hard and basic next to offline-rendered concept art.
