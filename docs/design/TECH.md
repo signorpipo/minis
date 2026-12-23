@@ -8,7 +8,7 @@ Decided with the designer in question sessions (December 2026). The stack was se
 - **Browser first**, PC (keyboard and mouse).
 - **Steam maybe later**, through a desktop wrapper (Electron or Tauri, to choose then). Until then, use nothing that would block a wrapper (no reliance on a web server, no browser-only services).
 - **A normal build doesn't open by double-click** (Chrome blocks module scripts from `file://`). The tester build is **one HTML file** with scripts, styles and fonts inside, built in playtest mode; a trial of it opened and saved in Chrome and Edge (2026-12-16).
-- Builds stay on the dev PC for now, apart from sharing with playtesters. **Nothing is published** until the designer decides (2026-12-16; issue #18). Public or private hosting is decided then.
+- The source code is public on GitHub (designer, 2026-12-23). Builds stay on the dev PC for now, apart from sharing with playtesters: **the game is not released** until the designer decides (issue #18). Where to host it is decided then.
 
 ## Stack
 | Part | Choice |

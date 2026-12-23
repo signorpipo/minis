@@ -3,6 +3,8 @@ dist/
 .claude/timelog.csv
 .claude/settings.local.json
 *.log
+.env
+.env.*
 .DS_Store
 Thumbs.db
 __pycache__/

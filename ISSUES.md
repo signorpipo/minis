@@ -166,12 +166,13 @@ Next number: **#42**
 - **Notes:** Split from #4. Settle "To settle before prototype 2" in GAME_DESIGN.md first. Check that players can count cells inside merged bodies with no numbers.
   - 2026-12-16: Designer's rules: an auto-pop leaves nothing (no stand-in stone), and a full body gets a last chance to be popped by hand.
 
-### #18 · Decide when and how Minis may be published
+### #18 · Decide when and how the game may be released
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-16
-- **What:** Decide what has to be in the game before anyone but playtesters gets it. Until then, publish nothing.
+- **What:** Decide what has to be in the game before anyone but playtesters gets it. Until then, release no playable build.
 - **Done when:** the decision is in TECH.md (Platform), after real legal advice if it will be sold.
 - **Notes:** The bare falling-block core is close to Tetris. In [Tetris Holding v. Xio Interactive](https://en.wikipedia.org/wiki/Tetris_Holding,_LLC_v._Xio_Interactive,_Inc.) (D.N.J., 30 May 2012) a look-alike lost on copyright and trade dress; the claimed trade dress included brightly coloured four-block pieces and a playfield higher than wide. Not legal advice. Claude's recommendation: testers only until merging, eggs and Minis are in. Also check the seven-colour sticker pieces and the 10×14 board against this.
   - 2026-12-16: Designer: "Decide later, publish nothing meanwhile."
+  - 2026-12-23: Designer: the source code goes public on GitHub. Releasing the game stays open.
 
 ### #23 · The moving piece sometimes pops over most of a cell
 - **Type:** bug · **Status:** todo · **Opened:** 2026-12-17

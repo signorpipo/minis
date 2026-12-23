@@ -9,7 +9,7 @@ It holds what the other docs don't, plus a map to them. It is a snapshot: **if i
 - **Not built:** landing grace, random piece order (features 9 and 10), speed levels, game over screens, sound, real Time and Best. Lines is real. See PLAN.md.
 - **`main` is the base and holds everything** (head `ed0c0f7`, 2026-12-22). The designer said yes to merging `prototype-1` into it (175 commits). CLAUDE.md now says: short branches cut from `main`, merged only after the designer approves that piece. `prototype-1`, `refactor-motion` and `refactor-draw` are finished and inside `main`; kept for the history (designer, 2026-12-23). `step6-parked` was deleted. `prototype-1-look` is old.
 - **Work in progress: nothing uncommitted.** One helper outside git: `tmp-shots.mjs` (see section 10) and its baselines on the Desktop.
-- No remote, nothing pushed, nothing published (#18).
+- The repository is meant to be public (2026-12-23). **Never push unless the designer asks for it themself** (CLAUDE.md, "Git"). The game itself is not released (#18).
 
 **Start the next session like this**
 1. Read this file and [ISSUES.md](../ISSUES.md) (#34 waiting for the designer's "it feels the same", #39, #41).
@@ -171,5 +171,5 @@ Then remove the built page's script and stylesheet tags, put the CSS in a `<styl
 - #41: keep the screenshot check?
 - The finished branches `prototype-1`, `refactor-motion`, `refactor-draw` and `prototype-1-look` are kept, for the history (designer, 2026-12-23). `step6-parked` was deleted.
 - #28 the hard-drop question is answered by play (it is built), #30 two CLAUDE.md lines.
-- #5 rename the folder to `minis`, #6 the domain, #18 publishing ("decide later, publish nothing meanwhile").
+- #5 rename the folder to `minis`, #6 the domain, #18 releasing the game (undecided; the source code is public).
 - Design questions: GAME_DESIGN.md, "Open questions".
