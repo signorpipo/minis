@@ -251,7 +251,7 @@ Next number: **#42**
 - **Type:** bug · **Status:** todo · **Opened:** 2026-12-22
 - **What:** When the last piece ends the game (a full column, or the last clear on a stuck board), the game stops at once but its animation is still playing, and the restart comes one second after the lock, so it looks frozen and then restarts. Seen on `?test=tall-stub` (board 5) after several hard drops. Also on `refactor-motion`; not from the refactor.
 - **Done when:** the last clear finishes before the restart wait starts.
-- **Notes:** A fix exists on the branch `step6-parked` (commit `7c6c995`: `StartAgain` takes a `busy` flag, `LineClear.playing`), with a unit test. It was not tried in a browser by the designer and is parked with step 6 of #34. The last drop's own landing squash is not covered.
+- **Notes:** A fix was tried on the branch `step6-parked` (`StartAgain` takes a `busy` flag, `LineClear.playing`, a unit test), never tried in a browser. The branch was deleted on 2026-12-23 (designer: not needed), so the fix has to be written again. The last drop's own landing squash is not covered.
 
 ### #41 · Keep the fixed-time screenshot check?
 - **Type:** task · **Status:** waiting on designer · **Opened:** 2026-12-22

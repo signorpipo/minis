@@ -98,7 +98,7 @@ Done as 5.0 to 5.3 on `refactor-motion`: 23 new golden scenes for missed branche
 
 ### Step 6, parked (2026-12-22)
 
-Tried and set aside by the designer; the work is kept on the branch `step6-parked` (cut from `refactor-motion` at `786d4b7`) in case we want it again:
+Tried and set aside by the designer; the branch that kept the work (`step6-parked`) was deleted on 2026-12-23. What it did:
 - 6.1: one `resetMotion()` in `main.ts` for the six picture-side objects (they were reset in two places).
 - 6.2: `line-clear.ts` split, 986 to 434 lines (`clear-pop.ts`, `clear-common.ts`); every scene's numbers identical to full precision.
 - Also on that branch: the fix for #39 (the restart after game over waits for the last line clear).
@@ -106,7 +106,7 @@ Not merged and not tested by the designer in the browser. Still open after it: s
 
 ## Step 6 result (2026-12-22)
 
-Built fresh on `refactor-motion`; nothing taken from `step6-parked`.
+Built fresh on `refactor-motion`; nothing taken from `step6-parked` (since deleted).
 - 6.1: `resetMotion()` in `main.ts` resets the six picture-side objects; `startOver` and the restart path both call it.
 - 6.2: `line-clear.ts` (986 lines) split in three: `line-clear.ts` (440, the stages and the `LineClear` class), `clear-pop.ts` (538, how the squares pop) and `clear-common.ts` (45, shared constants, `swing`, `wobble`, `widening`). `line-clear.ts` still exports `ClearDrawn`, `Ghost`, `popped` and `pressedBy`.
 - Checked: golden scenes unchanged, full-precision numbers of all scenes identical old vs new, `npm run check` (2,337 tests) and `npm run test:browser` (67) pass.
