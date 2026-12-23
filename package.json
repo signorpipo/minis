@@ -1,6 +1,7 @@
 {
 	"name": "minis",
 	"private": true,
+	"license": "ISC",
 	"version": "0.0.0",
 	"description": "Minis: A Tetromino Experiment",
 	"type": "module",
