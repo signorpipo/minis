@@ -109,12 +109,6 @@ Next number: **#42**
   - 2026-12-17: Designer: **"Okay, it's mostly fine like this, so no need to work much on this for now, maybe later on."** The preview and the injection are accepted as they are. More polish only if they ask.
   - 2026-12-17: **End of session.** An audit (random keys, logic only) found #23 to #26, none fixed. It also showed that Claude's "you no longer steer it blind, only the first piece of a game still has to" was **wrong** (#25). Waiting on the designer: merging (#27), and hard drop with the wait before a lock (#28). Nothing after bc1a2eb is merged. Handoff rewritten in [docs/HANDOFF.md](docs/HANDOFF.md).
 
-### #5 · Rename the project folder to `minis`
-- **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
-- **What:** The folder is still called `tetris`. Rename it to `minis` to match the naming rule in [CLAUDE.md](CLAUDE.md).
-- **Done when:** the folder is renamed and a session opened in the new folder works.
-- **Notes:** Best done by the designer outside a Claude session, since sessions run inside the folder. Nothing in the project depends on the folder's name.
-
 ### #6 · Check and register a domain for the game
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
 - **What:** Find a free domain for "Minis: A Tetromino Experiment" (plain `minis` names are taken) and register it.
@@ -261,6 +255,12 @@ Next number: **#42**
 - **Notes:** It takes about 2.5 minutes, so it belongs at check-ins, not on every small feature. It does not reach the settling wiring or a single instant hard drop (see HANDOFF.md, section 7). Baselines were saved in `shots-a2`, `shots-soft-a` and `shots-tap-a` on the Desktop.
 
 ## Done
+
+### #5 · Rename the project folder to `minis`
+- **Type:** chore · **Status:** done · **Opened:** 2026-12-11 · **Closed:** 2026-12-23
+- **What:** The folder is still called `tetris`. Rename it to `minis` to match the naming rule in [CLAUDE.md](CLAUDE.md).
+- **Done when:** the folder is renamed and a session opened in the new folder works.
+- **Notes:** Best done by the designer outside a Claude session, since sessions run inside the folder. Nothing in the project depends on the folder's name. 2026-12-23: the folder is now `Documents/Claude/Workspace/minis` (the designer's request), and the Claude session was moved there.
 
 ### #7 · Shrink the repository before pushing to GitHub
 - **Type:** chore · **Status:** done · **Opened:** 2026-12-11 · **Closed:** 2026-12-23

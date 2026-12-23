@@ -141,7 +141,7 @@ Then remove the built page's script and stylesheet tags, put the CSS in a `<styl
 
 ## 10. Traps on this PC and stack
 
-- **Git Bash:** start commands with `cd /c/Users/.../tetris`, because a `cd` sticks. A very long command is refused, so write long scripts in parts.
+- **Git Bash:** start commands with `cd /c/Users/.../Documents/Claude/Workspace/minis`, because a `cd` sticks. A very long command is refused, so write long scripts in parts.
 - **Scripted edits:** some files have CRLF and Biome re-wraps lines. Check that every replacement matched exactly once, and write only if all did. A replacement that matched the wrong line once put #4's history out of order.
 - **Vite can cache a half-written CSS file as empty.** Compare with `curl` and `touch` the file.
 - **PixiJS `BlurFilter`** needs `padding` at 4x its strength, and can't be constructed in Node (the tests mock it).
@@ -171,5 +171,5 @@ Then remove the built page's script and stylesheet tags, put the CSS in a `<styl
 - #41: keep the screenshot check?
 - The finished branches `prototype-1`, `refactor-motion`, `refactor-draw` and `prototype-1-look` are kept, for the history (designer, 2026-12-23). `step6-parked` was deleted.
 - #28 the hard-drop question is answered by play (it is built), #30 two CLAUDE.md lines.
-- #5 rename the folder to `minis`, #6 the domain, #18 releasing the game (undecided; the source code is public).
+- #6 the domain, #18 releasing the game (undecided; the source code is public).
 - Design questions: GAME_DESIGN.md, "Open questions".
