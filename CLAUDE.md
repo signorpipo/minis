@@ -32,7 +32,7 @@ Target: the browser first (Steam maybe later), PC. TypeScript, **PixiJS** (2D, W
 - `docs/presentations/`: the PDFs and slideshow made to discuss the game, with the scripts that build them. They predate the name, the collecting story and the current paper-sticker look: history, not sources of truth.
 - `docs/art/`: concept art (`concept/`: the designer's PNG images set the world, layout and colours; `v1`-`v7` and `gen*.py` are the old dusk frames), the shader pickers (`shader-picker/`), the board size comparer (`board-size/`), the 10×14 mockup of the bright look (`mockup/`), the comic look tests (`comic-test/`, `comic-test-2/`, `comic-test-3/` = sticker diorama, `comic-test-4/` = paper shadow-box), the minimal playtest look (`prototype-look/`), the animated plan cards (`plan-cards/`), the long-text font check (`long-text/`) and the first 3D mood test (`mood-test/`).
 - `ISSUES.md` at the root: the issue list.
-- `references/`: **everything that comes from other people** (screenshots, art and pages about other games or works, downloaded material). Put it here and nowhere else. Git ignores it: the repository is public, so it is never committed. The reference game pickers are in `references/visual-inspiration/`. A fresh clone does not have this folder.
+- `docs/art/references/`: **everything that comes from other people** (screenshots, art and pages about other games or works, downloaded material). Put it here and nowhere else. Git ignores it: the repository is public, so it is never committed. The reference game pickers are in `docs/art/references/visual-inspiration/`. A fresh clone does not have this folder.
 - The prototype's look comes from the designer's old game, `Breakout Orbit.html` (outside this repo, on their Desktop; never edit it). The values taken from it are in TECH.md, "First step".
 - `.claude/skills/`: skills copied from others (see Skills below). Kept on this PC only, not in the repository. Work time is no longer tracked (designer, 2026-12-23: it was not useful), so don't add it back.
 
@@ -77,7 +77,7 @@ Before recommending a rule or a number:
 - Commit after each finished step, with a clear message.
 - **Never push unless the designer asks for it explicitly, themself** (2026-12-23). The repository is public, so a push publishes. One request covers that push only, not later ones; approving a commit or a merge is not asking for a push.
 - `main` is the base (2026-12-22: `prototype-1` was merged into it, and the prototype is built from `main` on). Small chores (tidying folders, docs) go straight onto `main`. Each feature or refactor step goes on a short branch cut from `main` (now `refactor-draw`, for the optional step 8.3 of #34), and is merged into `main` locally only after the designer approves that piece of work. Approving a plan, or liking something, isn't approving a merge; if unsure, ask.
-- Ignored: `node_modules/`, `dist/`, `.env` files, `references/`, `.claude/skills/`, `.claude/settings.local.json`.
+- Ignored: `node_modules/`, `dist/`, `.env` files, `references/` (any folder with this name), `.claude/skills/`, `.claude/settings.local.json`.
 
 ## Issues
 
