@@ -76,7 +76,7 @@ Before recommending a rule or a number:
 
 - Commit after each finished step, with a clear message.
 - **Never push unless the designer asks for it explicitly, themself** (2026-12-23). The repository is public, so a push publishes. One request covers that push only, not later ones; approving a commit or a merge is not asking for a push.
-- `main` is the base (2026-12-22: `prototype-1` was merged into it, and the prototype is built from `main` on). Each feature or refactor step goes on a short branch cut from `main` (now `refactor-draw`, for the optional step 8.3 of #34), and is merged into `main` locally only after the designer approves that piece of work. Approving a plan, or liking something, isn't approving a merge; if unsure, ask.
+- `main` is the base (2026-12-22: `prototype-1` was merged into it, and the prototype is built from `main` on). Small chores (tidying folders, docs) go straight onto `main`. Each feature or refactor step goes on a short branch cut from `main` (now `refactor-draw`, for the optional step 8.3 of #34), and is merged into `main` locally only after the designer approves that piece of work. Approving a plan, or liking something, isn't approving a merge; if unsure, ask.
 - Ignored: `node_modules/`, `dist/`, `.env` files, `references/`, `.claude/skills/`, `.claude/settings.local.json`.
 
 ## Issues
