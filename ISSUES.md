@@ -57,7 +57,7 @@ Next number: **#42**
   - 2026-12-16: The rest of the prototype was planned, independently reviewed, shown as animated cards and **saved at the designer's request: [PLAN.md](docs/design/PLAN.md), 26 features**, which replaces the numbering of "pieces" above. Three rules changed with it: a turn may lift just enough (replaces "never upward"), soft drop tops out at 60 rows a second, a squish never covers a neighbour. Next: feature 1, the seven shapes, when the designer asks.
   - 2026-12-16: Designer: **"Yes, merge"**. The cell lines, readable readouts, plan and rule changes are in main.
   - 2026-12-16: **Feature 1 built:** the seven shapes standing still (`src/core/pieces.ts`, drawn as fused shapes with gaps and seams), as they appear and in a touching pile. Designer: **right, tick it and merge**, and **the next-piece preview becomes fused** like the pieces. They asked to confirm the direction first, so that change and feature 2 wait for their answer.
-  - 2026-12-16: The next piece is fused, with cell marks (043595f). A full Debug panel was started and **the designer stopped it as over-engineered: "Just remove everything. I just want the panel to show, to be there, and we can start adding stuff as we go and as we need it."** It was removed before any commit. Feature 2 is now a panel that opens with one working value (gap between pieces). Waiting for the designer to try both.
+  - 2026-12-16: The next piece is fused, with cell marks (8729aac). A full Debug panel was started and **the designer stopped it as over-engineered: "Just remove everything. I just want the panel to show, to be there, and we can start adding stuff as we go and as we need it."** It was removed before any commit. Feature 2 is now a panel that opens with one working value (gap between pieces). Waiting for the designer to try both.
   - 2026-12-16: Designer: the panel was hard to see over the board; use Breakout Orbit's padding, colour and slight transparency. Done (TECH.md, "First step"). Its exact transparency failed over our pieces, so ours is 80% solid. Waiting for the designer to look.
   - 2026-12-16: Designer: the gap to the board was double, so it now equals the tab's gap; the menu and slider take Breakout Orbit's style; and **its button and panel animation is now the rule for all the UI**, buttons and pages (TECH.md, "UI motion"). Waiting for the designer to look.
   - 2026-12-16: Designer: **"Yes, merge"**. Feature 2, the fused next piece and the UI motion are in main. Next: feature 3, a piece falls, when the designer asks.
@@ -107,7 +107,7 @@ Next number: **#42**
   - 2026-12-17: Designer on test 1: **"I like the idea"**. Higher, both the jump and the hiding line, gone for longer, and **faded where it goes in and out**, "right now the padding is a line". Built. Tests 2 and 3 stay until they say 1 is the one.
   - 2026-12-17: Designer: **"I think I like it this way"**: test 1 is picked, the other two are deleted. Two changes: no more waiting once the pieces have stabilized, so **it already starts to animate then**, and **the fade starts at the board's top line**, not under the padding. Built.
   - 2026-12-17: Designer: **"Okay, it's mostly fine like this, so no need to work much on this for now, maybe later on."** The preview and the injection are accepted as they are. More polish only if they ask.
-  - 2026-12-17: **End of session.** An audit (random keys, logic only) found #23 to #26, none fixed. It also showed that Claude's "you no longer steer it blind, only the first piece of a game still has to" was **wrong** (#25). Waiting on the designer: merging (#27), and hard drop with the wait before a lock (#28). Nothing after ed78363 is merged. Handoff rewritten in [docs/HANDOFF.md](docs/HANDOFF.md).
+  - 2026-12-17: **End of session.** An audit (random keys, logic only) found #23 to #26, none fixed. It also showed that Claude's "you no longer steer it blind, only the first piece of a game still has to" was **wrong** (#25). Waiting on the designer: merging (#27), and hard drop with the wait before a lock (#28). Nothing after bc1a2eb is merged. Handoff rewritten in [docs/HANDOFF.md](docs/HANDOFF.md).
 
 ### #5 · Rename the project folder to `minis`
 - **Type:** chore · **Status:** waiting on designer · **Opened:** 2026-12-11
@@ -298,24 +298,24 @@ Next number: **#42**
 - **Type:** task · **Status:** done · **Opened:** 2026-12-18 · **Closed:** 2026-12-18
 - **What:** The designer asked to skip tests while tuning; they were brought up to date at the end of the session, with the work committed.
 
-### #27 · Merge the work since ed78363 into main
+### #27 · Merge the work since bc1a2eb into main
 - **Type:** chore · **Opened:** 2026-12-17 · **Closed:** 2026-12-18
-- **What:** Features 5 and 6, their motion, the sharp text, the next piece and the injection are only on `prototype-1` (25 commits up to 6bc5e57, plus the end-of-session docs).
+- **What:** Features 5 and 6, their motion, the sharp text, the next piece and the injection are only on `prototype-1` (25 commits up to 827e6ff, plus the end-of-session docs).
 - **Done when:** the designer says yes to this merge, the check-in passes and `main` has it.
 - **Notes:** Liking the work wasn't a yes to merge, and neither was the end-of-session cleanup. Tell them about #23 to #26 when asking.
   - 2026-12-18: Designer: **"you can merge what we have done"**. Check-in passed (2031 tests, 71 browser tests, both links, both themes, 500x700 and 1080p, 121 fps; draw calls not counted). Told about #23 to #26 before.
 
 ### #22 · A second touchdown doesn't squash what's below
-- **Type:** bug · **Opened:** 2026-12-17 · **Closed:** 2026-12-17, in e8c1daa "Every touchdown presses on what's below"
+- **Type:** bug · **Opened:** 2026-12-17 · **Closed:** 2026-12-17, in 2af4fd2 "Every touchdown presses on what's below"
 - **What:** Reported as "a zeta piece falls down on the bottom, but the upper part touches something, it does not squash". When a piece touches down, slides off and lands again, the pieces under the second landing don't give. The piece itself still squashes.
 - **Done when:** every touchdown squashes what is under it, with a test seen failing first.
-- **Notes:** Came in with aecc7f3: `PieceMotion.pressed` keeps the first landing's cells until the piece locks.
+- **Notes:** Came in with c313377: `PieceMotion.pressed` keeps the first landing's cells until the piece locks.
   - 2026-12-17: Reproduced in a logic-only script with random keys: the pile stayed still on 1129 of 1373 later touchdowns. Clearing `pressed` at each drop, tried on a throwaway copy only, brought that to 94, and the motion's safety test still passed. The other 94, and 132 of 4645 first touchdowns, are not explained yet.
   - 2026-12-17: A piece touched only at the side never reacts: not built yet (PLAN.md feature 19). Asked the designer which of the two they saw. They asked to be answered before anything else, so the code is untouched.
   - 2026-12-17: Designer: **"Yeah, fix it, of course."** Fixed: each touchdown presses again. The tests failed on the bug (0% on the Z case, 240 stiff random landings) and pass now. The unexplained rest is explained: over 1,500 random games 0 of 14,614 landings where the piece stayed were stiff, and all 812 stiff ones slid during the landing, when the pile lets go by design. A touch only at the side still waits for feature 19.
 
 ### #21 · The Debug panel can steal the game's keys
-- **Type:** bug · **Opened:** 2026-12-16 · **Closed:** 2026-12-17, in 91e70c0 "The down key: soft drop"
+- **Type:** bug · **Opened:** 2026-12-16 · **Closed:** 2026-12-17, in d69a1c5 "The down key: soft drop"
 - **What:** After a mouse click the Debug tab keeps focus, so Space closes the panel. After a click on the slider's name the slider has focus, so the arrow keys move it. Reproduced in Chrome and Edge. Harmless until the game has keys.
 - **Done when:** after any mouse use of the panel the keys go to the game, with a browser test seen failing first. Needed by PLAN.md feature 5.
 - **Notes:** dragging the slider already gives the keys back.

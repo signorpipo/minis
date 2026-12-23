@@ -7,7 +7,7 @@ It holds what the other docs don't, plus a map to them. It is a snapshot: **if i
 
 - **It plays:** a start screen with Play, pause with P, pieces fall, move, turn, soft drop, hard drop (Space), land and pile up. Full lines clear and the pieces over them fall. The picture is plain-looking but heavily animated (squash, hop, pop of the squares, entry of the next piece).
 - **Not built:** landing grace, random piece order (features 9 and 10), speed levels, game over screens, sound, real Time and Best. Lines is real. See PLAN.md.
-- **`main` is the base and holds everything** (head `04652de`, 2026-12-22). The designer said yes to merging `prototype-1` into it (175 commits). CLAUDE.md now says: short branches cut from `main`, merged only after the designer approves that piece. `prototype-1`, `refactor-motion` and `refactor-draw` are finished and inside `main`; kept for the history (designer, 2026-12-23). `step6-parked` was deleted. `prototype-1-look` is old.
+- **`main` is the base and holds everything** (head `ed0c0f7`, 2026-12-22). The designer said yes to merging `prototype-1` into it (175 commits). CLAUDE.md now says: short branches cut from `main`, merged only after the designer approves that piece. `prototype-1`, `refactor-motion` and `refactor-draw` are finished and inside `main`; kept for the history (designer, 2026-12-23). `step6-parked` was deleted. `prototype-1-look` is old.
 - **Work in progress: nothing uncommitted.** One helper outside git: `tmp-shots.mjs` (see section 10) and its baselines on the Desktop.
 - No remote, nothing pushed, nothing published (#18).
 
