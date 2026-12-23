@@ -12,9 +12,9 @@ It holds what the other docs don't, plus a map to them. It is a snapshot: **if i
 - No remote, nothing pushed, nothing published (#18).
 
 **Start the next session like this**
-1. Read this file, [ISSUES.md](../ISSUES.md) (#31, #33, #34) and [PLAN.md](design/PLAN.md) (feature 11 notes).
+1. Read this file, [ISSUES.md](../ISSUES.md) (#31, #33, #42) and [PLAN.md](design/PLAN.md) (feature 11 notes).
 2. Run `git status`, `git log --oneline -5` and `npm run check` (2,242 tests, about 10 s). Start the preview with the `minis` config (port 5173). The normal game is `http://localhost:5173/`. The line-clear test boards are on `http://localhost:5173/?test` (R = next setup, T = restart this one, Q = slow motion).
-3. Tell the designer in a few lines where things are, then wait. The designer's last open question: **start the motion refactor branch (#34)?** They said "that's fine" to closing the golden-test gaps and have not yet said to start the branch.
+3. Tell the designer in a few lines where things are, then wait.
 
 ## 2. How the designer wants to work (learned the hard way)
 
@@ -90,11 +90,9 @@ Both links (`/` and `/prototype`) still load the same `main.ts`.
 - The pile jumps to its end state if the next piece hard-drops before the previous clear starts to fall (section 5).
 - A piece near the top of the board is a little faded, always (designer's choice for now).
 - The dev test boards: the full-board setups do not refill by themselves (they came back under the entering piece); press T.
-- The refactor idea (#34) was reviewed by an independent reviewer; its corrections are in the plan.
 
 ## 8. Possible next steps
 
-- **#34, share the motion code:** read [REFACTOR_MOTION.md](design/REFACTOR_MOTION.md) (the plan, reviewed and corrected). Five steps (curves, squash, fall, gives after a spike, timeline), each one commit on a **new branch `refactor-motion`** cut from `prototype-1`, each must leave the 28 golden scenes unchanged. Open decisions for the designer: keep the hard drop's and the clear's falls as two parameter sets (recommended) or make them one; all five steps or stop after three. A card version of the plan was shown in chat.
 - Or: update the PLAN.md and ISSUES.md notes, run the check-in (`npm run test:browser`, screenshots, fps), and ask the designer about the merge into `main`.
 - Then features 9 (landing grace), 10 (piece order), 12 (the picture catches up), 13 (replays).
 
@@ -158,7 +156,6 @@ Then remove the built page's script and stylesheet tags, put the CSS in a `<styl
 
 ## 12. Waiting on the designer, and loose ends
 
-- The refactor branch (#34): go or not.
 - The merge of `prototype-1` into `main` (needs a full check-in first; no yes yet).
 - #28 the hard-drop question is answered by play (it is built), #30 two CLAUDE.md lines.
 - #5 rename the folder to `minis`, #6 the domain, #18 publishing ("decide later, publish nothing meanwhile").

@@ -263,16 +263,10 @@ Next number: **#43**
      the test boards, the drawing of the game.
 - **Done when:** `npm run refactor-check` passes and the code is better
   organised, as the points above describe.
-- **Notes:** Replaces #34 on this branch. Bug fixes and new features are
+- **Notes:** Bug fixes and new features are
   not part of it.
 
 ## Done
-
-### #34 · Share the motion code: one squash, one fall, one fade
-- **Type:** tech · **Status:** replaced by #42 · **Opened:** 2026-12-21 · **Closed:** 2026-12-23
-- **What:** The same motion (squash, fall, fade, ease) is written again in the landing, the hard drop, each stage of a line clear, the entry and the pile's reaction, so a fix in one place leaves the others. Build a few shared blocks, with parameters where the cases differ, and move each situation to them on a separate branch, one at a time.
-- **Done when:** each block exists once, every situation uses it, the golden tests still pass unchanged (or a changed snapshot is named and approved), and the designer says it feels the same.
-- **Notes:** 2026-12-21: step 0 done on `prototype-1`: `tests/unit/motion-golden.test.ts` plays 15 scenes (the test setups, hard drops early and late, a clear, a chain, natural falls) through the motion code and pins every drawn number in a snapshot; it also checks all numbers are real and everything ends at rest. Seen failing with a fall curve, a landing curve and the settling curve changed. The refactor itself is not started; it goes on its own branch. 2026-12-21: the gaps the review found are closed (28 scenes; keys, reduced motion, other sampling and frame times, extreme settings); plan corrected in REFACTOR_MOTION.md.
 
 ### #32 · Line-clear tests were out of date
 - **Type:** task · **Status:** done · **Opened:** 2026-12-18 · **Closed:** 2026-12-18
