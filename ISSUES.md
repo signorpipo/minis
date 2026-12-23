@@ -20,7 +20,7 @@ Design questions ("should X work like Y?") stay in the open-question lists of th
 - **Notes:** links, findings, decisions (newest last).
 ```
 
-Next number: **#35**
+Next number: **#43**
 
 ## Open
 
@@ -246,13 +246,34 @@ Next number: **#35**
 - **Done when:** they approve how it looks.
 - **Notes:** The bend's height is the "Clear bend" slider. Single separate pieces are right already. 2026-12-21: the bend was replaced: only the landed piece squashes, and the pieces standing on the line hop. The designer says the corners work now. Waiting for their word to close.
 
+### #42 · Refactor the motion and drawing code
+- **Type:** tech · **Status:** todo · **Opened:** 2026-12-23
+- **What:** The same motion is written in several places, so a fix in one
+  leaves the others, and a few files do too much. To bring together or tidy:
+  1. The easing curves (slow start and end, bell, easing toward a target).
+  2. The squash: landing, hard drop, entry, the press on the pile.
+  3. The fall and its stretch: hard drop, fall after a line clear, settling.
+  4. What sinks under a hit, and the "at rest" state.
+  5. Small repeats: the tick's length, holding a number between 0 and 1,
+     the width and height limits.
+  6. The stages of the line clear, in one very long file (947 lines).
+  7. The motion folder: every file on one level.
+  8. main.ts (490 lines): creating and resetting the drawing objects (in
+     three places), the Debug panel's sliders (the slider part of #29),
+     the test boards, the drawing of the game.
+- **Done when:** `npm run refactor-check` passes, with no screenshot
+  difference and no change to the golden snapshot, and the designer says
+  the game feels the same.
+- **Notes:** Replaces #34 on this branch. Bug fixes and new features are
+  not part of it.
+
+## Done
+
 ### #34 · Share the motion code: one squash, one fall, one fade
-- **Type:** tech · **Status:** doing · **Opened:** 2026-12-21
+- **Type:** tech · **Status:** replaced by #42 · **Opened:** 2026-12-21 · **Closed:** 2026-12-23
 - **What:** The same motion (squash, fall, fade, ease) is written again in the landing, the hard drop, each stage of a line clear, the entry and the pile's reaction, so a fix in one place leaves the others. Build a few shared blocks, with parameters where the cases differ, and move each situation to them on a separate branch, one at a time.
 - **Done when:** each block exists once, every situation uses it, the golden tests still pass unchanged (or a changed snapshot is named and approved), and the designer says it feels the same.
 - **Notes:** 2026-12-21: step 0 done on `prototype-1`: `tests/unit/motion-golden.test.ts` plays 15 scenes (the test setups, hard drops early and late, a clear, a chain, natural falls) through the motion code and pins every drawn number in a snapshot; it also checks all numbers are real and everything ends at rest. Seen failing with a fall curve, a landing curve and the settling curve changed. The refactor itself is not started; it goes on its own branch. 2026-12-21: the gaps the review found are closed (28 scenes; keys, reduced motion, other sampling and frame times, extreme settings); plan corrected in REFACTOR_MOTION.md.
-
-## Done
 
 ### #32 · Line-clear tests were out of date
 - **Type:** task · **Status:** done · **Opened:** 2026-12-18 · **Closed:** 2026-12-18
